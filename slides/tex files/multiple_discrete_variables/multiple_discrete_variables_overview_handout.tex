@@ -1,0 +1,1508 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepackage{pifont,wasysym}
+\usepackage{blkarray}
+\usetikzlibrary{arrows,automata}
+%\usepgfplotslibrary{external}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{Multiple Discrete Variables (Overview)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Key questions}
+\uncover<2->{How to jointly model multiple uncertain quantities}\\ $ $\\
+\uncover<3->{How to estimate causal relationships from data} \\ $ $ \\
+\uncover<4->{How to fight the curse of dimensionality}   
+}
+
+\frame{
+\frametitle{Question 1}
+How to jointly model multiple uncertain quantities\\ $ $\\
+\uncover<2->{Represent them as random variables in the \blue{same probability space}}   
+}
+
+\frame{
+\frametitle{Rolling a die twice}
+Probability space representing two rolls of a six-sided die \\ $ $ \\
+\uncover<1->{Outcomes:}
+\uncover<1->{
+\begin{align*}
+\omega := \MAT{\omega_1 \\ \omega_2} \qquad \omega_1,\omega_2 \in \keys{1,2,3,4,5,6}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Random variables}
+Define random variables to represent first roll, second roll and sum of rolls\\ 
+\begin{align*}
+\uncover<2->{\rnd{a}(\omega) & := \omega_1}\\ 
+\uncover<2->{\rnd{b}(\omega) & := \omega_2 } \\
+\uncover<2->{\rnd{c}(\omega) & := \omega_1 + \omega_2}
+\end{align*} $ $ \\
+\uncover<3->{
+The outcome \blue{fixes} the values of all random variables \blue{simultaneously} \\ $ $ \\
+}
+\begin{center}
+\uncover<4->{If $\omega = \sMATsq{3\\1}$ \qquad $\uncover<5->{\rnd{a}(\omega)=3}$ \quad  $ \uncover<5->{\rnd{b}(\omega)=1}$ \quad $\uncover<5->{\rnd{c}(\omega)=4}$}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample space}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\node at (1.75,3) {\scriptsize $A_1:=\keys{\rnd{a}=a_1}$ };
+\node at (5.25,3) {\scriptsize $A_2:=\keys{\rnd{a}=a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<1->{
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (3.25,1.5) {\scriptsize $B_2:=\keys{\rnd{b}=b_2}$ };
+\node at (3.25,4) {\scriptsize $B_1:=\keys{\rnd{b}=b_1}$ };
+\end{tikzpicture}
+} \\
+\uncover<2->{
+\begin{tikzpicture}[scale=0.7] 
+%\clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (1.75,4) { $A_1\cap B_1$ };
+\node at (5.25,4) { $A_2\cap B_1$ };
+\node at (1.75,1.5) { $A_1\cap B_2$ };
+\node at (5.25,1.5) { $A_2\cap B_2$ };
+\end{tikzpicture}
+}
+&
+\end{tabular}
+}
+
+\frame{
+\frametitle{Sample space}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\node at (1.75,3) {\scriptsize $A_1:=\keys{\rnd{a}=a_1}$ };
+\node at (5.25,3) {\scriptsize $A_2:=\keys{\rnd{a}=a_2}$ };
+\end{tikzpicture}
+& 
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (3.25,1.5) {\scriptsize $B_2:=\keys{\rnd{b}=b_2}$ };
+\node at (3.25,4) {\scriptsize $B_1:=\keys{\rnd{b}=b_1}$ };
+\end{tikzpicture} \\
+\begin{tikzpicture}[scale=0.7] 
+%\clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+\fill[gray!30] (0,0) rectangle (3.5,3);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (1.75,4) { $A_1\cap B_1$ };
+\node at (5.25,4) { $A_2\cap B_1$ };
+\node at (1.75,1.5) { $A_1\cap B_2$ };
+\node at (5.25,1.5) { $A_2\cap B_2$ };
+\end{tikzpicture}
+&
+\includegraphics[width=0.75\linewidth]{../figs/probability_space_random_variables/joint_pmf_simple_example}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Joint probability mass function}
+The joint pmf of $\ra: \Omega \rightarrow A$ and $\rb: \Omega \rightarrow B$ is defined as \\
+\begin{align*}
+p_{\ra, \rb}\brac{a, b} & := \P \brac{ \ra = a, \rb = b } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Joint pmf}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{Random vector}
+Each entry $\rx[i]$ is a random variable in the same probability space \\ 
+\renewcommand{\arraystretch}{1.5}
+\begin{align*}
+\rx := \MAT{ \rx[1] \\ \rx[2] \\ \cdots \\ \rx[d]}
+\end{align*}
+}
+
+\frame{
+\frametitle{Joint probability mass function}
+The joint pmf of a discrete random vector $\rx$ is
+\begin{align*}
+p_{\rx}\brac{x} & := \P \brac{ \rx[1] = x[1], \rx[2] = x[2], \ldots, \rx[d] = x[d] }
+\end{align*}
+}
+
+\frame{
+\frametitle{Computing probabilities}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_blue}
+\end{center}
+\vspace{-0.3cm}
+\begin{align*}
+\P( \skeys{ \ra < 2 ,\rb > 1 } ) & =  \uncover<2->{ p_{\ra,\rb}(1,2)  +  p_{\ra,\rb}(1,3)  = 0.5}
+\end{align*}
+}
+
+\frame{
+\frametitle{Properties of joint pmfs?}
+\uncover<2->{Joint pmfs are nonnegative (they are probabilities)} \\
+\begin{align*}
+ \uncover<2->{&\sum_{a \in A} \sum_{b \in B} p_{\ra,\rb}\brac{a,b} =} \uncover<2->{\P\brac{\keys{\ra \in A}\cap \skeys{\rb \in B} } } \uncover<2->{= 1} \\ { } \\
+ \uncover<2->{& \sum_{x[1] \in R_1}\sum_{x[2] \in R_2} \cdots \sum_{x[d] \in R_d} p_{\rx}\brac{x}  =}  \uncover<2->{1}
+\end{align*} $ $\\
+ \uncover<2->{Any function with these properties is a \blue{valid joint pmf}}
+}
+
+\frame{
+\frametitle{Estimating a joint pmf from data}
+If data equal
+\begin{align*}
+\MAT{2 \\1}, \MAT{2 \\2}, \MAT{3 \\1}, \MAT{2 \\1}
+\end{align*}
+$ $ \\
+\uncover<1->{How would you estimate $p_{\ra,\rb}\brac{\sMATsq{2 \\1}}$?}
+}
+
+\frame{
+\frametitle{Empirical joint pmf}
+Data: $X := \keys{x_1,x_2,\ldots,x_n}$\\ $ $ \\
+The empirical joint pmf  is
+\begin{align*}
+p_{X}(v) &:= \frac{ \sum_{i=1}^{n} 1_{x_i = v} }{n},
+\end{align*}
+where $1_{x_i = v}$ equals one if $x_i = v$ and zero otherwise
+}
+
+%\frame{
+%\frametitle{Movie ratings}
+%Movielens dataset\\ $ $ \\
+%Users give 1-5 ratings to movies \\ $ $ \\
+%\uncover<2->{\blue{Goal:} Model ratings for Independence Day and Mission Impossible}
+%}
+%
+%\frame{
+%\frametitle{Movie ratings}
+%
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+%      \hline
+%    \textbf 2 & 3  & 12 &18& 11& 5 \\
+%      \hline 
+%     \textbf 3 &5 &14& 37 &41& 17 \\
+%      \hline
+%   \textbf   4 &6 &15 &20 &47 &19 \\
+%      \hline
+%   \textbf   5 &0 &0 &4& 12 &17 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Empirical joint pmf (\%)}
+%
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+%      \hline
+%    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+%      \hline 
+%     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+%      \hline
+%   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+%      \hline
+%   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/maps/map_oregon} \\ $ $\\
+\blue{Goal:} Model precipitation in Coos Bay, Corvallis, John Day
+\end{center}
+}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.5cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.7253 ] \edge node[auto=left] {1};  [.162 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.318 ] \edge node[auto=left] {1};  [.34 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.462 ] \edge node[auto=left] {1};  [.30 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.432 ] \edge node[auto=left] {1}; [.69 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical joint pmf (\%)}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal distributions}
+In a model with many variables, how do we characterize behavior of \blue{individual} variables? 
+}
+
+\frame{
+\frametitle{$p_{\ra}$?}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//joint_pmf/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//joint_pmf/joint_pmf_colors}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables//joint_pmf/marginal_pmf}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Movie ratings}
+%Movielens dataset\\ $ $ \\
+%Users give 1-5 ratings to movies \\ $ $ \\
+%\blue{Goal:} Model Independence Day and Mission Impossible 
+%}
+%
+%
+%\frame{
+%\frametitle{Empirical joint pmf (\%)}
+%
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+%      \hline
+%    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+%      \hline 
+%     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+%      \hline
+%   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+%      \hline
+%   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Mission Impossible?}
+%
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+%      \hline
+%    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+%      \hline 
+%     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+%      \hline
+%   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+%      \hline
+%   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Marginal pmf}
+%
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//movies/movie_ratings_marginal_pmf_1}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Independence Day?}
+%
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+%      \hline
+%    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+%      \hline 
+%     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+%      \hline
+%   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+%      \hline
+%   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Marginal pmf}
+%
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//movies/movie_ratings_marginal_pmf_2}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Coos Bay?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_1}
+\end{center}
+}
+
+
+%\frame{
+%\frametitle{Coos Bay and John Day?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Marginal joint pmf}
+%
+%\begin{center}
+%{%\small
+%\hspace{2cm}John Day  \vspace{0.5cm} 
+% \\
+%%\vspace{0.5cm} 
+%% 
+% \rotatebox[origin=c]{90}{Coos Bay}   
+% \hspace{0.4cm}
+%    \def\arraystretch{1.25}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 86.43 & 2.24   \\
+%      \hline
+%    \textbf 1 & 10.21 & 1.13 \\
+%      \hline 
+%    \end{tabular} 
+%}
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Corvallis and John Day?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Marginal joint pmf}
+%
+%\begin{center}
+%{%\small
+%\hspace{2cm}John Day  \vspace{0.5cm} 
+% \\
+%%\vspace{0.5cm} 
+%% 
+% \rotatebox[origin=c]{90}{Corvallis}   
+% \hspace{0.4cm}
+%    \def\arraystretch{1.25}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 88.07 & 2.19   \\
+%      \hline
+%    \textbf 1 & 8.56 & 1.18 \\
+%      \hline 
+%    \end{tabular} 
+%}
+%\end{center}
+%}
+%
+%
+%
+%\frame{
+%\frametitle{Corvallis?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Marginal pmf}
+%\begin{center}
+%\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_2}
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{John Day?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Marginal pmf}
+%\begin{center}
+%\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_3}
+%\end{center}
+%}
+
+\frame{
+\frametitle{What if we know that $\ra=3$?}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{What if we know that $\ra=3$?}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_colors}
+\end{center}
+}
+
+\frame{
+\frametitle{Is this a valid pmf?}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/joint_pmf/conditional_pmf_unnorm}
+\end{center}
+}
+
+
+\frame{
+\frametitle{$p_{\rb \cnd \ra}\brac{ b \cnd a} =  \frac{ p_{\ra,\rb}\brac{a,b} }{p_{\ra}\brac{a}} $}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/joint_pmf/conditional_pmf_norm}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Conditional pmf is a valid pmf}
+%Nonnegative? \uncover<2->{Yes} \\ $ $ \\
+%\begin{align*}
+%\uncover<3->{\sum_{b \in B} p_{\rb \cnd \ra}\brac{ b \cnd a} & =}\uncover<4->{ \frac{ \sum_{b \in B} p_{\ra,\rb}\brac{a,b}}{p_{\ra}\brac{a}}  }\\
+%\uncover<5->{& = \frac{p_{\ra}\brac{a}}{p_{\ra}\brac{a}}} \\
+%\uncover<6->{& = 1}
+%\end{align*}
+%\uncover<7->{What about $\sum_{a \in A} p_{\rb \cnd \ra}\brac{ b \cnd a}$? }
+%}
+
+%\frame{
+%\frametitle{Mission Impossible = 1? }
+%
+%\begin{center} 
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+%      \hline
+%    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+%      \hline 
+%     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+%      \hline
+%   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+%      \hline
+%   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional pmf}
+%
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq1}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Marginal and conditional pmfs}
+%
+%{\footnotesize
+%\begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+%Marginal & Mission Impossible = 1 &  Mission Impossible = 2 \\ \\
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_marginal_pmf_2_cond} &
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq1} &\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq2} 
+%\end{tabular}
+%}
+%}
+%
+%\frame{
+%\frametitle{Marginal and conditional pmfs}
+%
+%{\footnotesize
+%\begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+%Mission Impossible = 3 & Mission Impossible = 4 &  Mission Impossible = 5 \\ \\
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq3} &
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq4} &\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/movies/movie_ratings_cond_pmf_2_given_1eq5} 
+%\end{tabular}
+%}
+%}
+
+
+\frame{
+\frametitle{Chain rule for discrete random variables}
+\begin{align*}
+p_{\ra,\rb}\brac{a,b} & = p_{\ra}\brac{a} p_{\rb \cnd \ra}\brac{b \cnd a} \\
+\uncover<1->{& = p_{\rb}\brac{b} p_{\ra \cnd \rb}\brac{a \cnd b} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Chain rule for discrete random vectors}
+{\small
+\begin{align*}
+%\hspace{-0.8cm} & 
+p_{\rx } \brac{ x} 
+& = p_{\rx[1]} \brac{x[1]} \prod_{i=1}^n p_{\rx[i] \cnd \rx[1],\ldots,\rx[i-1] }  \brac{x[i] \cnd x[1],\ldots,x[i-1] }
+%& =  \prod_{i=1}^n p_{\rx[i] \cnd \rx[1],\ldots,\rx[i-1] }  \brac{x[i] \cnd x[1],\ldots,x[i-1] }
+\end{align*} 
+}$ $ \\
+\uncover<1->{\blue{Any order} works!}
+}
+
+%\frame{
+%\frametitle{John Day = 0?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional joint pmf }
+%\begin{center}
+%{
+%\begin{tabular}{   >{\centering\arraybackslash}m{0.45\linewidth}  
+% >{\centering\arraybackslash}m{0.45\linewidth}   }
+%Corvallis  
+%&   
+%Corvallis  
+% \\
+% \rotatebox[origin=c]{90}{Coos Bay}   
+%    \def\arraystretch{1.25}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 84.70 & 4.02   \\
+%      \hline
+%    \textbf 1 & 5.62 & 5.72  \\
+%      \hline 
+%    \end{tabular} 
+%    &
+%   % \vspace{0.5cm} 
+%     \rotatebox[origin=c]{90}{Coos Bay}   
+%     \def\arraystretch{1.25}
+%       \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 85.68 & 3.76   \\
+%      \hline
+%    \textbf 1 & 5.46 & 5.10   \\
+%      \hline 
+%    \end{tabular}
+%   \\ \\
+%    \textbf{Marginal} & \textbf{John Day = 0} 
+%     \end{tabular}
+%}
+%\end{center}
+%}
+
+%\frame{
+%\frametitle{John Day = 1?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional joint pmf }
+%
+%{
+%\footnotesize
+%\begin{tabular}{   >{\centering\arraybackslash}m{0.31\linewidth}  
+% >{\centering\arraybackslash}m{0.3\linewidth}  
+% >{\centering\arraybackslash}m{0.3\linewidth}   }
+%%& \hspace{1.8cm} 
+% %\hspace{0.8cm}  
+%Corvallis  % \vspace{0.2cm} 
+%& %\hspace{0.8cm}  
+%Corvallis % \vspace{0.2cm}
+%& %\hspace{0.8cm} 
+%Corvallis  % \vspace{0.2cm} 
+% \\
+%%\vspace{0.5cm} 
+%% 
+% \rotatebox[origin=c]{90}{Coos Bay}   
+%    \def\arraystretch{1.25}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 84.70 & 4.02   \\
+%      \hline
+%    \textbf 1 & 5.62 & 5.72  \\
+%      \hline 
+%    \end{tabular} 
+%    &
+%   % \vspace{0.5cm} 
+%     \rotatebox[origin=c]{90}{Coos Bay}   
+%     \def\arraystretch{1.25}
+%       \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 85.68 & 3.76   \\
+%      \hline
+%    \textbf 1 & 5.46 & 5.10   \\
+%      \hline 
+%    \end{tabular}
+%    & 
+%    % \vspace{0.5cm} 
+%	\rotatebox[origin=c]{90}{Coos Bay}   
+%      \def\arraystretch{1.25}
+%      \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+%     %\hspace{0.28cm}  
+%     % Counts   
+%     & \textbf 0 & \textbf 1   \\
+%      \hline
+%    \textbf 0 & 54.92 & 11.53   \\
+%      \hline
+%    \textbf 1 & 10.17 & 23.39   \\
+%      \hline 
+%    \end{tabular}\\ \\
+%    \textbf{Marginal} & \textbf{John Day = 0} & \textbf{John Day = 1}    
+%     \end{tabular}
+%}
+%}
+%
+
+\frame{
+\frametitle{Corvallis = 0, John Day = 0?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional pmfs}
+{\footnotesize
+\hspace{5.5cm}Marginal \\
+\hspace{4.5cm} \includegraphics[width=0.2\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}\vspace{0.3cm} \\
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth}   >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth} }
+\uncover<2->{ Corvallis = 0 }&  \uncover<2->{Corvallis = 0} &  \uncover<2->{Corvallis = 1} &  \uncover<2->{Corvallis = 1} \\ 
+\uncover<2->{John Day = 0} &  \uncover<2->{John Day = 1 } &  \uncover<2->{John Day = 0 } &  \uncover<2->{John Day = 1 }\\
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq0}
+}
+& 
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq1}
+}
+&
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq0}
+}
+&
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq1} 
+}\\
+\end{tabular}
+}
+}
+
+%\frame{
+%\frametitle{Coos Bay given only Corvallis = 0?}
+%
+%\begin{center}
+%\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+%\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+%\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional pmfs}
+%{\footnotesize
+%\hspace{5.5cm}Marginal \\
+%\hspace{4.5cm} \includegraphics[width=0.2\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}\vspace{0.3cm} \\
+% \begin{tabular}{  >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth}   >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth} }
+% \uncover<2->{Corvallis = 0} &  \uncover<3->{Corvallis = 1} &  \uncover<4->{John Day = 0} &  \uncover<5->{John Day = 1} \\ 
+%\uncover<2->{
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0}
+%}
+%& 
+%\uncover<3->{
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1}
+%}
+%&
+%\uncover<4->{
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq0}
+%}
+%&
+%\uncover<5->{
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq1} 
+%}\\
+%\end{tabular}
+%}
+%}
+
+\frame{
+\frametitle{Precipitation in Kingston and Hilo}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/multiple_discrete_variables/maps/map_hilo_kingston}
+\vspace{0.3cm}\\
+\blue{Goal:} Model precipitation in Kingston and Hilo
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal and conditional pmfs}
+ 
+\begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+Marginal & \uncover<2->{Kingston = 0} &\uncover<2->{ Kingston = 1 } \\ 
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1_indep}
+&
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_indep}
+}
+& 
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_indep} 
+}
+\end{tabular}
+}
+
+%\frame{
+%\frametitle{Marginal and conditional pmfs}
+%
+% \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+%Marginal & \uncover<2->{Hilo = 0 }& \uncover<3->{Hilo = 1 } \\ 
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_2_indep}
+%&
+%\uncover<2->{\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_2_given_1eq0_indep}
+%}
+%& 
+%\uncover<3->{\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_2_given_1eq1_indep} 
+%}
+%\end{tabular}
+%}
+
+\frame{
+\frametitle{Intuition}
+
+Two random variables $\ra$ and $\rb$ are \blue{independent} if our uncertainty about $\ra$ does \blue{not} change when information about $\rb$ is revealed
+}
+
+%\frame{
+%\frametitle{Independence of two events}
+%
+%Two events $A,B$ are independent if
+%\begin{align*}
+%\P \brac{A \cnd B} = \P \brac{A}
+%\end{align*}
+%\uncover<1->{or equivalently
+%\begin{align*}
+%\P\brac{A \cap B} = \P \brac{A} \P \brac{B}
+%\end{align*}} 
+%}
+
+
+\frame{
+\frametitle{Independence}
+
+$\ra$ and $\rb$ are independent if for any $a$ and $b$ \\ 
+\begin{align*}
+\uncover<1->{ \blue{ p_{\ra \cnd \rb}(a \cnd b) } =} &  \P(\ra = a \cnd \rb = b)  = \P(\ra = a ) 
+ \uncover<1->{ = \blue{p_{\ra }(a )}}
+\end{align*} $ $ \\
+\uncover<1->{Equivalently, 
+\begin{align*}
+p_{\ra , \rb}(a , b) & =  p_{\ra }(a )p_{\rb }(b )
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Independence}
+
+The $d$ entries $\rx[1]$, $\rx[2]$, \ldots, $\rx[d]$ in a discrete random vector $\rx$ are mutually independent if and only if
+ \begin{align*}
+p_{\rx } \brac{ x} & = \prod_{i=1}^d p_{\rx[i]} \brac{x[i] }
+\end{align*}
+for all possible values of the entries
+}
+
+\frame{
+\frametitle{Coos Bay and John Day}
+
+{\footnotesize
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}   >{\centering\arraybackslash}m{0.3\linewidth}  }
+ Marginal & \uncover<2->{John Day = 0} &  \uncover<2->{John Day = 1} \\ 
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}
+& 
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq0}
+}
+&
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq1} 
+}
+\end{tabular}
+}
+}
+
+
+%\frame{
+%\frametitle{Coos Bay given Corvallis}
+%
+%{\footnotesize
+% \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}   >{\centering\arraybackslash}m{0.3\linewidth}  }
+% Marginal & Corvallis = 0 &  Corvallis = 1 \\ 
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}
+%& 
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0}
+%&
+%\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1} 
+%\end{tabular}
+%}
+%}
+
+\frame{
+\frametitle{Coos Bay given Corvallis and John Day}
+
+{\footnotesize
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}   >{\centering\arraybackslash}m{0.3\linewidth}  }
+ Corvallis = 0 & \uncover<2->{Corvallis = 0} &  \uncover<2->{Corvallis = 0} \\ 
+  & \uncover<2->{John Day = 0 }&  \uncover<2->{John Day = 1} \\ 
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0}
+& 
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq0}
+}
+&
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq1} 
+}
+\end{tabular}
+}
+}\frame{
+\frametitle{Coos Bay given Corvallis and John Day}
+
+{\footnotesize
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}   >{\centering\arraybackslash}m{0.3\linewidth}  }
+ Corvallis = 1 & \uncover<2->{Corvallis = 1} &  \uncover<2->{Corvallis = 1} \\ 
+  & \uncover<2->{John Day = 0 }&  \uncover<2->{John Day = 1} \\ 
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1}
+& 
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq0}
+}
+&
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq1} 
+}
+\end{tabular}
+}
+}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/maps/map_oregon} 
+\end{center}
+}
+
+
+%\frame{
+%\frametitle{Conditional independence}
+%
+%Events $A,B$ are \blue{conditionally} independent given $C$ if
+%\begin{align*}
+%\P\brac{A \cnd B, C} = \P \brac{A \cnd C}
+%\end{align*}
+%or equivalently
+%\begin{align*}
+%\P\brac{A \cap B \cnd C} = \P \brac{A \cnd C} \P \brac{B \cnd C}
+%\end{align*} 
+%\\ $ $ \\
+%\uncover<1->{Conditional independence does \blue{not} imply independence or vice versa!}
+%}
+
+\frame{
+\frametitle{Conditional independence}
+
+Two random variables $\ra$ and $\rb$ are \blue{conditionally} independent given $\rnd{c}$ if our uncertainty about $\ra$ does \blue{not} change when $\rb$ is revealed, \blue{as long as the value of $\rnd{c}$ is known} 
+}
+
+\frame{
+\frametitle{Conditional independence}
+
+$\ra$ and $\rb$ are conditionally independent given $\rnd{c}$ if  \\
+ \begin{align*}
+ p_{\ra,\rb \cnd \rnd{c}}\brac{a,b \cnd c } = p_{\ra\cnd \rnd{c}}\brac{a \cnd c} p_{\rb \cnd \rnd{c} }\brac{b \cnd c} \quad \text{ for all } a,b,c
+ \end{align*}
+ }
+ 
+ \frame{
+\frametitle{Question 2}
+How to estimate causal relationships from data\\ $ $\\
+\uncover<2->{Using conditional probabilities, but being \blue{very careful}}   
+}
+ 
+\frame{
+\frametitle{Data}
+NBA games from the 2014/2015 season\\ $ $ \\
+3-point shot percentage \\ $ $ \\
+\uncover<1->{Stephen Curry:} \uncover<1->{41.7\%}\\ $ $ \\
+\uncover<1->{Courtney Lee:} \uncover<1->{\textbf{43.9\%}}\\ $ $ \\
+\uncover<1->{Was Lee the better shooter?}
+}
+
+\frame{
+\frametitle{A closer look at the data}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{  >{\centering\arraybackslash}m{0.32\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+& Stephen Curry & Courtney Lee \\
+\hline
+ \uncover<1->{Short threes ($\leq$ 24 feet)} & \uncover<1->{45/90 = \textbf{50.0\%}} & \uncover<1->{56/116 = 48.3\%} \\
+ \uncover<2->{Long threes ($>$ 24 feet)} & \uncover<2->{145/366 = \textbf{39.6\%}} & \uncover<2->{19/55 = 34.5\%} \\
+ \uncover<3->{Total} & \uncover<3->{190/456 = 41.7\%} & \uncover<3->{75/171 =  \textbf{43.9\%}}  \\
+\end{tabular}
+}
+\endgroup $ $ \\ $ $ \vspace{1cm}\\
+\uncover<4->{Simpson's paradox}
+\end{center}
+}
+
+\frame{
+\frametitle{Causal inference perspective}
+\uncover<1->{3-point shot $\rnd{y}$: If shot goes in $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<1->{Treatment $\rnd{t}$: Player who shoots} \\ $ $ \\
+\uncover<2->{From observed data
+\begin{align*}
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  = 0.417 \\ { } \\
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} } = 0.439
+\end{align*}} 
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\blue{$\po_{\op{Curry}}$}: Outcome if \blue{Curry shoots} \\ $ $ \\
+ \uncover<1->{$\po_{\op{Curry}} = 1$ shot made, $\po_{\op{Curry}} = 0$ shot missed} \\ $ $ \\
+ \uncover<2->{\blue{$\po_{\op{Lee}}$}: Outcome if \blue{Lee shoots} } \\ $ $ \\
+ \uncover<2->{$\po_{\op{Lee}}1 = 1$ shot made, $\po_{\op{Lee}} = 0$ shot missed}\\ $ $ \\
+  \uncover<3->{ What we actually observe:
+\begin{align*}
+\rnd{y} := 
+\begin{cases}
+\po_{\op{Curry}} \quad &\text{if } \quad \rnd{t}= \op{Curry}\\ { }\\
+\po_{\op{Lee}} \quad &\text{if } \quad \rnd{t} = \op{Lee}
+\end{cases}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Was Lee the better shooter?}
+\begin{align*}
+\P\brac{\po_{\op{Lee}} = 1} > \P\brac{\po_{\op{Curry}} = 1} ?
+\end{align*} $ $ \\
+\uncover<2->{\blue{Challenge:} We cannot observe them simultaneously!}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} |  }
+Treatment & Observed outcome & Outcome if Curry & Outcome if Lee \\
+$\rnd{t}$ & $\rnd{y}$ & $\po_{\op{Curry}}$ & $\po_{\op{Lee}}$  \\
+\hline
+\uncover<2->{Curry} & \vspace{0.1cm}\huge \uncover<2->{\frownie{}} &\vspace{0.1cm}  \huge\uncover<2->{ \frownie{} }&  \uncover<2->{\large \textbf{?}}  \\
+\uncover<2->{Curry}  & \uncover<3->{\huge \smiley{}} & \uncover<3->{\huge \smiley{}} &\uncover<3->{\large \textbf{?}}   \\
+\uncover<3->{Lee} & \uncover<3->{\huge \smiley{}} & \uncover<3->{\large \textbf{?}} &   \uncover<3->{\huge \smiley{}}  \\
+\uncover<3->{Lee} &\huge \uncover<3->{\frownie{}} & \uncover<3->{\large \textbf{?}}  &  \huge \uncover<3->{\frownie{}} \\
+\uncover<3->{Lee} & \uncover<3->{\huge \smiley{}}  &  \uncover<3->{\large \textbf{?}}  & \uncover<3->{\huge \smiley{}}   \\
+\end{tabular}\\ $ $ \\  $ $ \\
+\uncover<4->{? are \blue{counterfactuals}}
+\end{center}
+}
+
+\frame{
+\frametitle{When does this hold?}
+{\footnotesize
+\begin{align*}
+  P\brac{\po_{\op{Curry}} = 1} & \; \red{=?} \; P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} } \uncover<1->{ = P\brac{\po_{\op{Curry}} = 1 \cnd \rnd{t} = \op{Curry} }   }  \\ { } \\
+ P\brac{\po_{\op{Lee}} = 1} &\; \red{=?} \;   P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} }  \uncover<1->{ = P\brac{\po_{\op{Lee}} = 1 \cnd \rnd{t} = \op{Lee} } }
+\end{align*}
+} $ $ \\
+\uncover<2->{True if $\rnd{t}$ and $\po_{\op{Curry}}$ / $\po_{\op{Lee}}$ are \blue{independent}}\\ $ $ \\
+\uncover<2->{Are they independent?}
+}
+
+\frame{
+\frametitle{Shot distance}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{  >{\centering\arraybackslash}m{0.28\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+& Stephen Curry & Courtney Lee \\
+\hline
+ \uncover<1->{Short threes ($\leq$ 24 feet)} & \uncover<1->{45/90 = 50.0\%} & \uncover<1->{56/116 = 48.3\%} \\
+ \uncover<1->{Long threes ($>$ 24 feet)} & \uncover<1->{145/366 = 39.6\%} & \uncover<1->{19/55 = 34.5\%} \\
+% \uncover<1->{Total} & \uncover<1->{190/456 = 41.7\%} & \uncover<1->{75/171 =  \textbf{43.9\%}}  \\
+\end{tabular}
+}
+\endgroup 
+\end{center} $ $ \vspace{0.5cm}\\
+Distance is a \blue{confounding factor} \\ $ $\\
+We can adjust for it (if it's the only one!)
+}
+
+\frame{
+\frametitle{Toy examples have very few variables}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Curse of dimensionality}
+Total weather stations in dataset: 134\\ $ $ \\
+%\uncover<2->{Can we estimate the joint pmf reliably?} \\ $ $ \\
+Entries of joint pmf: \uncover<2->{$\red{2^{134}} \geq 10^{40}$!!!}\\ $ $ \\
+\uncover<3->{Number of data: 8,760\ldots} \\ $ $ \\
+\uncover<4->{Dependencies \blue{explode exponentially}!}
+}
+
+\frame{
+\frametitle{Question 3}
+How to fight the curse of dimensionality\\ $ $\\
+\uncover<2->{Make independence assumptions \blue{even if they don't hold!}}   
+}
+
+\frame{
+\frametitle{Classification}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+$x_i$ is $d$-dimensional vector (e.g. picture), $y_i$ is class (e.g. \emph{dog}) \\ $ $ \\
+\uncover<2->{\blue{Goal:} Assign class to new data}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+Model data as random vector $\rx$ and class as random variable $\ry$\\ $ $ \\
+\uncover<2->{For new data vector $x$:}
+\begin{align*}
+\uncover<3->{\hat{y} & := \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x)} %\\ 
+%& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{ p_{\rx,\ry}(x,y) }{ \sum_{w \in \keys{1,2,\ldots,c}} p_{\rx,\ry}(x,w) }}
+\end{align*} 
+\uncover<4->{\red{Problem:} $p_{\ry \cnd \rx}(\cdot \cnd x)$ is impossible to estimate for all $x$!} \\ $ $ \\
+\uncover<5->{\blue{Naive Bayes:} Assume conditional independence given class}
+}
+
+\frame{
+\frametitle{Time series}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/multiple_discrete_variables/precipitation_markov_chain/markov_chain_precipitation}
+\end{center} $ $ \vspace{0.5cm}\\
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $ \\
+$x_i$ is measurement at time $i$
+}
+
+\frame{
+\frametitle{Modeling time series}
+Represent precipitation at each time by a random variable $\ra_i$ \\ $ $ \\
+\uncover<2->{Then estimate joint pmf of $\ra_1$, \ldots, $\ra_n$ from data} \\ $ $ \\
+\uncover<3->{Entries in joint pmf?} \uncover<4->{\red{$2^n$} (if $n=100$, more than $10^{30}$!)} \\ $ $ \\
+\uncover<5->{Curse of dimensionality}
+}
+
+\frame{
+\frametitle{Markov property}
+
+%\emph{The future is conditionally independent of the past, given the present}\\ $ $ \\
+\uncover<1->{
+$\ra_1$, $\ra_2$, \ldots, $\ra_n$ satisfy the Markov property if: \\ $ $ \\ 
+$\ra_{i+1}$ is \blue{conditionally independent} of $\ra_1 ,\ldots,\ra_{i-1}$ given $\ra_{i}$ \\
+}
+\begin{align*}
+ \uncover<2->{
+& p_{ \ra_{ i+1} \cnd \ra_1 ,\ldots,\ra_{i}  }\brac{ a_{i+1} \cnd a_1, a_2, \ldots, a_i } =  p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} }} \\ { } \\
+ \uncover<3->{
+& p_{ \ra_1 ,\ra_2, \ldots,\ra_{n}  }\brac{ a_1, a_2, \ldots, a_n}} 
+% \uncover<5->{& =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_1,\ra_{2} } \brac{a_3 \cnd a_1, a_2} \\
+%& \quad \; p_{ \ra_{4} \cnd  \ra_1,\ra_{2},\ra_{3} } \brac{a_4 \cnd \blue{a_1, a_2,a_3}}\ldots} \\
+ \uncover<4->{ =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_{2} } \brac{a_3 \cnd  a_2} \ldots }
+\end{align*}
+}
+
+
+%\frame{
+%\frametitle{Finite state Markov chain}
+%Each entry takes value in finite set of \emph{states} $\keys{s_1,\ldots,s_m}$ \\ $ $ \\
+%\uncover<2->{Marginal pmf represented by \blue{state vector}: 
+%\begingroup
+%\renewcommand*{\arraystretch}{1.5}
+%\begin{align*}
+%\pi_i & := \MAT{ p_{\ra_{i}} \brac{s_1} \\  p_{\ra_{i}} \brac{s_2} \\ \cdots \\ p_{\ra_{i}} \brac{s_m} }.
+%\end{align*}
+%\endgroup
+%}
+%}
+
+
+\frame{
+\frametitle{Time homogeneous finite state Markov chain}
+All transition probabilities are the same 
+\begin{align*}
+ &p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} } = p_{\op{cond}}\brac{ a_{ i+1} \cnd a_{i} }  \qquad 1 \leq i \leq n-1
+ \end{align*}
+%  $ $ \\
+%\uncover<2->{Transition matrix  
+%\begin{align*} 
+%T := \def\arraystretch{1.25}
+%\MAT{ 
+%p_{\op{cond}}(s_1 \cnd s_1) & p_{\op{cond}}( s_1 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+%p_{\op{cond}}( s_2 \cnd s_1) & p_{\op{cond}}( s_2 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+%\cdots & \cdots & \cdots & \cdots \\
+%p_{\op{cond}}( s_m \cnd s_1) & p_{\op{cond}}( s_m \cnd s_2) & \cdots & p_{\op{cond}}(s_m \cnd s_m) 
+%}
+%\end{align*}$ $ \\
+%}
+%\uncover<3->{State vector  
+%\begin{align*} 
+%\pi_i = T \pi_{i-1} = T^{i-1} \pi_1
+%\end{align*}
+%}
+}
+
+\frame{
+\frametitle{Precipitation data}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/multiple_discrete_variables/precipitation_markov_chain/markov_chain_precipitation}
+\end{center}
+}
+
+\frame{
+\frametitle{Precipitation data}
+{\footnotesize
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}   }
+     Marginal probabilities  & \uncover<1->{1-step conditional probabilities } \vspace{5pt}\\ 
+     & \hspace{9pt}      \uncover<1->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+       \begin{tabular}{ |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}  | }
+     %\hspace{0.28cm}  
+     % Counts   
+      \hline
+    \textbf{No} & 88.7   \\
+      \hline
+    \textbf{Yes} & 11.3   \\
+      \hline 
+    \end{tabular} 
+    }
+     & 
+     \uncover<1->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    } 
+     \end{tabular}
+      \end{center}
+}
+}
+
+\frame{
+\frametitle{What we have learned}
+\uncover<2->{How to jointly model multiple uncertain quantities}\\ $ $\\
+\uncover<3->{How to estimate causal relationships from data} \\ $ $ \\
+\uncover<4->{How to fight the curse of dimensionality} 
+}
+
+
+\end{document}

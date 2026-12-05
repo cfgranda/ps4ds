@@ -1,0 +1,864 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Probability}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}%\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+\titlepage
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<1-> Probability spaces \\ $ $ \\
+\item<1-> Conditional probability \\ $ $ \\
+\item<1-> \blue{Estimating probabilities from data} \\ $ $ \\
+\item<1-> Independence \\ $ $ \\
+\item<1-> Conditional independence \\ $ $ \\
+\item<1-> \blue{The Monte Carlo method}
+\end{itemize}
+}
+
+\frame{
+\frametitle{How do we model uncertainty using probability spaces?}
+\begin{enumerate}
+\item<2-> Represent phenomenon of interest as experiment with mutually exclusive \blue{outcomes}\\ $ $ \\
+%\item<2-> Set of all outcomes is the \blue{sample space}\\ $ $\\
+\item<2-> Group outcomes in sets called \blue{events}\\ $ $ \\
+\item<2-> Assign a \blue{probability} to each event %quantifies how likely it is to occur
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Mathematical definition}
+A probability space consists of\\ $ $ \\
+\begin{itemize}
+\item A \blue{sample space} $\Omega$ containing all possible outcomes\\ $ $ \\
+\item A \blue{collection} ($\sigma$-algebra) of events $\ml{C}$ \\ $ $ \\
+\item A \blue{probability measure} $\P$ that assigns probabilities to the events in the collection
+\end{itemize} %$ $ \\
+%\uncover<2->{Enforces reasonable constraints on probabilistic model!} \\ $ $ \\
+%\uncover<3->{No guarantee that model is accurate/useful (that is the goal of statistics)}
+}
+
+%\frame{
+%\frametitle{Six-sided die}
+%Set of outcomes (sample space) \uncover<2->{$\Omega = \keys{1,2,3,4,5,6}$} \\ $ $ \\
+%\uncover<3->{Examples of events:}\\ $ $ \\
+%\uncover<4->{$A := \keys{1,3,5}$}\\ $ $ \\
+%\uncover<5->{$B := \keys{4}$}\\ $ $ \\
+%\uncover<6->{$C := \keys{1,2,3,4,5,6}$} 
+%}
+
+\frame{
+\frametitle{Collection of events}
+Given a sample space $\Omega$, we assign probabilities to a pre-defined collection $\ml{C}$ of events, called a $\sigma$-algebra \\ $ $ \\
+\uncover<2->{What events need to be in $\ml{C}$?} \\ $ $ \\
+\begin{enumerate}
+\item<3-> $ $ \uncover<2->{$\Omega \in \ml{C}$ } \\ $ $ \\
+\item<3-> $ $If an event $A \in \ml{C} $ then \uncover<3->{$A^c \in \ml{C}$} \\ $ $ \\
+\item<3-> $ $If the events $A, B \in  \ml{C}$, then \uncover<3->{$A \cup B \in \ml{C}$} \\ $ $ \\
+\uncover<3->{For countably infinite sequences; if $A_1, A_2, A_3, \ldots \in \ml{C}$ then $\cup_{i=1}^{\infty} A_i \in \ml{C}$ }
+\end{enumerate}
+}
+
+%\frame{
+%\frametitle{Six-sided die}
+%Set of outcomes (sample space) \uncover<1->{$\Omega = \keys{1,2,3,4,5,6}$} \\ $ $ \\
+%What collections are valid? \\ $ $ \\ 
+%\uncover<2->{$\keys{\Omega,\emptyset}$}\\ $ $ \\
+%\uncover<3->{Power set}\\ $ $ \\
+%\uncover<4->{$\keys{\Omega,\keys{1}, \keys{2,3,4,5,6},\emptyset}$}\\ $ $ \\
+%\uncover<5->{$\keys{\Omega,\keys{1},\keys{1,2}, \keys{2,3,4,5,6},\emptyset}$} 
+%}
+
+\frame{
+\frametitle{Probability measure}
+Assigns probability to each event\\ $ $ \\
+\blue{Intuitive definition?}\\ $ $ \\
+\uncover<2->{If we repeat the experiment many times}  % \\
+\uncover<2->{
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Probability measure}
+Function mapping events in the collection to probabilities\\ $ $ \\
+\uncover<2->{Properties?} \\ $ $ \\
+\begin{enumerate}
+\item<3-> $\P\brac{A} \geq 0$ for any event $A \in \ml{C}$ \\ $ $ \\
+\item<3-> $\P\brac{\Omega} = \uncover<3->{1}$ \\ $ $ \\
+\item<3-> If  $A, B \in  \ml{C}$ are disjoint then
+ \begin{align*}
+\P\brac{ A \cup B} = \uncover<3->{\P \brac{A} + \P \brac{B}}
+\end{align*}
+ \uncover<3->{For countably infinite sequences of disjoint sets: $A_1, A_2,A_3, \ldots \in \ml{C}$ 
+ \begin{align*}
+\P\brac{\lim_{n \rightarrow \infty } \cup_{i=1}^{n}A_i} = \lim_{n \rightarrow \infty } \sum_{i=1}^{n} \P \brac{A_i}
+\end{align*}}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Consequences of definition}
+\begin{align*}
+\P(A^c) & = \uncover<2->{1-\P(A)}   \\ { } \\
+ \uncover<1->{\P\brac{E_1 \cup E_2} & = } \uncover<2->{ \P\brac{E_1 } +\P\brac{ E_2} - \P\brac{E_1 \cap E_2}}
+\end{align*} 
+%$ $ \\
+%\uncover<3->{ Wait a minute, are we sure $E_1 \cap E_2 \in \ml{C}$?} \\ $ $\\
+%\uncover<4->{ Yes, $E_1 \cap E_2 = (E_1^c \cup E_2^c)^c$}
+}
+
+
+\frame{
+\frametitle{Conditional probability}
+
+The \blue{conditional probability} of an event $B \in \ml{C}$ \blue{given} $A$ is
+\uncover<2->{
+\begin{align*}
+\P \brac{ B \cnd A} &:= \frac{ \P \brac{ B \cap A} }{ \P\brac{A} } 
+\end{align*} $ $ \\
+$\P \brac{ B}$ is the \blue{prior} probability\\ $ $ \\
+$\P \brac{B \cnd A}$ is the \blue{posterior} probability
+}
+} 
+
+
+\frame{
+\frametitle{Notation}
+\begin{align*}
+\P\brac{A,B,C} & : = \P\brac{ A \cap B \cap C}\\ 
+{ } \\
+\P \brac{ D \cnd A , B , C } & := \P \brac{ D \cnd A \cap B \cap C }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Chain rule}
+
+\uncover<2->{From definition of conditional probability $\P \brac{ B \cnd A}:= \frac{ \P \brac{ A , B} }{ \P\brac{A} }$} 
+\begin{align*}
+\P \brac{A , B} =\uncover<2->{ \P \brac{A}\P \brac{B \cnd A}} \uncover<2->{= \P \brac{B}\P \brac{A \cnd B}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Chain rule}
+\uncover<1->{For any three events $A$, $B$, $C$}
+\begin{align*}
+\uncover<1->{\P \brac{A , B , C} & =} 
+%\uncover<2->{\P \brac{A} P\brac{ B , C \cnd A} }\\
+ \uncover<2->{ \P \brac{A} P\brac{ B \cnd A} P\brac{ C \cnd A,B}}
+%\\ { } \\
+%\uncover<3->{\P\brac{ C \cnd A , B} } &  \uncover<3->{=\frac{\P \brac{A , B , C}}{\P \brac{A, B }}} \\
+%& \uncover<4->{= \frac{ \P\brac{ B , C \cnd A} }{\P\brac{ B \cnd A}  }}
+\end{align*}
+\uncover<3->{Does the order matter?} \uncover<4->{\blue{No!}
+\begin{align*}
+\P \brac{A , B , C} & = \P \brac{C} P\brac{ A \cnd C} P\brac{ B \cnd A,C}
+\end{align*} }
+}
+
+%\frame{
+%\frametitle{Chain rule}
+%For any sequence of events $S_1, S_2, S_3, \ldots$
+%\begin{align*}
+%\P \brac{\cap_i S_i} & = \P \brac{S_1}\P \brac{S_2 | S_1} \P \brac{S_3 | S_1 , S_2} \ldots\\
+%& = \prod_{i} \P \brac{S_i | \cap_{j=1}^{i-1} S_j}
+%\end{align*}
+%\uncover<2->{Order is \blue{completely arbitrary}\\ $ $ \\
+%Important to choose order wisely!}
+%}
+
+\frame{
+\frametitle{Law of Total Probability}
+\def \zoomscale{0.5}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3,3);
+\draw[very thick] (0,3) rectangle (3,6);
+\draw[very thick] (3,0) rectangle (6,6);
+\node at (1.5,1.5) { $A_2$ };
+\node at (1.5,4.5) { $A_1$ };
+\node at (4.5,3) { $A_3$ };
+\end{tikzpicture}
+& 
+\uncover<1->{
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\draw[very thick] (2.75,3.25) circle (2);
+\draw[very thick, dotted] (0,3) -- (3,3);
+\draw[very thick, dotted] (3,0) -- (3,6);
+\node at (3.75,3.5) { $B$ };
+\end{tikzpicture}}
+\end{tabular}\\
+\uncover<1->{
+\small
+\begin{tabular}{>{\centering\arraybackslash}m{0.14\linewidth} >{\centering\arraybackslash}m{0.01\linewidth} >{\centering\arraybackslash}m{0.14\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}  >{\centering\arraybackslash}m{0.19\linewidth}   }
+\uncover<2->{\begin{tikzpicture}[scale=\zoomscale]
+\clip (0,3) rectangle (3,6);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture} 
+& + &
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (0,0.9) rectangle (3,3);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}
+& + &
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (3,0) rectangle (4.75,6);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}}
+& = &
+ \begin{tikzpicture}[scale=\zoomscale]
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}\\
+\uncover<2->{$\P(A_1 \cap B)$
+& + &
+$\P(A_2 \cap B)$
+& + &
+$\P(A_3 \cap B)$}
+& = &
+ $\P( B)$
+\end{tabular}
+}
+}
+
+%\frame{
+%\frametitle{Law of Total Probability}
+% $A_1, A_2, \ldots \in \ml{C}$ is a \blue{partition} of $\Omega$ if \\ ${}$\\
+%\begin{itemize}
+%\item $A_i$ and $A_j$ are disjoint if $i \neq j$ \\ $ $ \\
+%\item $\Omega = \cup_i A_i$
+%\end{itemize} $ $ \\
+%\uncover<2->{
+% For any event $S \in \ml{C}$}
+%\begin{align*}
+%\uncover<2->{\P\brac{S} &=} \uncover<2->{\sum_{i} \P\brac{\cup_i (A_i \cap S)}} \\
+% \uncover<3->{&=\sum_{i} \P\brac{A_i,S}} \\
+%\uncover<4->{&=  \sum_{i} \P\brac{A_i} \P\brac{S | A_i}} 
+%\end{align*}
+%}
+
+%\frame{
+%\frametitle{Flights and rain}
+%\begin{center}
+%R: Rain \qquad L: Late
+%\end{center}
+%\begin{align*}
+% \P \brac{R} & = 0.2 \quad 
+% \P\brac{L | R }  = 0.75\quad
+%   \P\brac{L | R^c }  =  0.125 \\ {}\\
+% \P\brac{L} & =\uncover<2->{ \P \brac{R,L } +  \P\brac{ R^c ,L} } \\
+%  \uncover<3->{& = \P \brac{R}  \P\brac{L | R } +  \P\brac{ R^c }  \P\brac{L | R^c} } \\
+% \uncover<4->{& = 0.2 \cdot 0.75 + 0.8 \cdot 0.125 = 0.25 } 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Bayes' Rule}
+For any events $A$ and $B$ in a probability space $\brac{\Omega, \ml{C}, \P}$
+\begin{align*}
+\P \brac{A \cnd B} = \uncover<2->{\frac{\P \brac{ A}\P \brac{B \cnd A}}{\P \brac{B }}}
+\end{align*}
+\uncover<2->{as long as $\P \brac{B } > 0$}
+}
+
+%\frame{
+%\frametitle{Flights and rain}
+%
+%\begin{align*}
+%& \P \brac{R} = 0.2 \quad 
+% \P\brac{L | R } = 0.75\quad  
+%  \P\brac{L | R^c } =  0.125 
+%\end{align*}
+%\begin{align*}
+% \P\brac{R| L} & \uncover<2->{ = \frac{ \P\brac{R, L} }{  \P\brac{ L} } } \\ 
+% & \uncover<3->{ = \frac{ \P\brac{L | R }  \P \brac{R} }{   \P\brac{L,R } +  \P\brac{L , R^c } } } \\ 
+% & \uncover<4->{ = \frac{ \P\brac{L | R }  \P \brac{R} }{   \P\brac{L | R }  \P \brac{R} +  \P\brac{L | R^c }  \P \brac{R^c}} } \\
+% & \uncover<5->{ = \frac{0.75 \cdot 0.2}{0.75 \cdot 0.2 + 0.125 \cdot 0.8} = 0.6 } 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Great, but in practice}
+How do we estimate probabilities from data? \\ $ $ \\
+\uncover<2->{We need \blue{statistics}!}
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Six-sided die}
+ \blue{Data collection:} We roll the die 60 times and observe 8 twos \\ $ $ \\
+\uncover<1->{Probability of event \emph{Rolling a two}?}
+}
+
+\frame{
+\frametitle{Empirical probability}
+Let $A$ be an event and $X := \keys{x_1, x_2, \ldots, x_n}$ a dataset \\ $ $ \\
+The empirical probability of $A$ is 
+\begin{align*}
+\P_X(A) &:= \uncover<2->{ \frac{ \sum_{i=1}^{n} 1\brac{x_i \in A} }{n} }
+\end{align*}
+ \uncover<2->{where $1\brac{x_i \in A}$ is one if $x_i \in A$ and zero otherwise} \\ $ $ \\
+\uncover<3->{ This is a \blue{statistical estimator}!}
+}
+
+
+%\frame{
+%\frametitle{Six-sided die}
+% \blue{Data collection:} We roll the die 60 times and obtain
+%\begin{align*}
+%x_1 := 10 , \quad x_2 := 8, \quad x_3 := 18, \quad x_4 := 7, \quad x_5 := 7, \quad x_6 := 10
+%\end{align*}
+%Empirical probabilities?
+% \uncover<3->{
+%\begin{alignat}{3}
+%\P_X(\keys{1}) & = \frac{10}{60} &\qquad \P_X(\keys{2}) &= \frac{8}{60} & \qquad \P_X(\keys{3}) &= \frac{18}{60}  \notag\\[10pt]
+% \P_X(\keys{4}) & = \frac{7}{60} &\qquad \P_X(\keys{5}) & = \frac{7}{60} &\qquad \P_X(\keys{6}) & = \frac{10}{60} \notag % blue
+%\end{alignat}
+%}
+%}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center}
+\begin{align*}
+\P(B) & = \uncover<2->{\frac{239}{400} = 0.598} \\[10pt] 
+\P(D) & = \uncover<2->{\frac{172}{400} = 0.43}
+\end{align*}
+}
+
+\frame{
+\frametitle{Are empirical probabilities exact?}
+\uncover<2->{We simulate a fair coin flip twenty times \\ $ $ \\
+\begin{center}
+{\scriptsize
+\begin{tabular}{  |>{\arraybackslash}m{0.215\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} |  >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | }
+\hline
+ \uncover<3->{Heads (out of 20) & 15 & 13 & 10 & 9 & 9 & 8 & 9 & 9 & 12 & 8 }\\ 
+\uncover<4->{Empirical prob. & 0.75 & 0.65 & 0.5 & 0.45 & 0.45 & 0.4 & 0.45 & 0.45 & 0.6 & 0.4}\\
+\hline
+\end{tabular}
+}
+\end{center} } 
+}
+
+\frame{
+\frametitle{How do we estimate conditional probabilities?}
+\uncover<2->{Intuitive definition \\ 
+\begin{align*}
+\P(\text{event $B$} \cnd \text{event $A$} ) = \frac{\text{number of times $A$ and $B$ occur}}{\text{number of times $A$ occurs}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Empirical conditional probability}
+Let $A$ and $B$ be events, and $X := \keys{x_1, x_2, \ldots, x_n}$ a dataset \\ $ $ \\
+The empirical conditional probability of $B$ given $A$ is 
+\begin{align*}
+\P_X(B \cnd A) &:=  \uncover<2->{\frac{ \sum_{i=1}^{n} 1\brac{x_i \in A \cap B} }{\sum_{i=1}^{n} 1\brac{{x_i \in A}} }}
+\end{align*}
+ \uncover<2->{where $1\brac{x_i \in S}$ is one if $x_i \in S$ and zero otherwise}
+}
+
+\frame{
+\frametitle{Conditional probabilities}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center} 
+\begin{align*}
+\P(D \cnd B)  & = \uncover<2->{\frac{151}{239} = 0.632} \\[10pt] 
+\uncover<1->{\P(D \cnd B^c) & =} \uncover<2->{\frac{21}{161} = 0.130}
+\end{align*}
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Immigration} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Anti-satellite test ban} } &
+\multicolumn{1}{ |c| }{Yes} & 124 & 113      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 89 & 93  \\ \cline{1-4}
+\end{tabular}
+\endgroup
+\end{center}
+\begin{align*}
+\P(A) & = \uncover<2->{\frac{237}{419} = 0.566} \uncover<3->{\quad  \blue{\approx} } \quad \uncover<1->{\P(A \cnd I) = }   \uncover<3->{\frac{124}{213}   = 0.582 }
+%\\
+%\P( I) & = \uncover<3->{\frac{213}{419} = 0.508}\\
+%\P(A, I) & = \uncover<4->{\frac{124}{419} = 0.296}\uncover<5->{ \quad  \blue{\approx} \quad 0.288 = \P(A)\P(I) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Independence of two events}
+Two events $A,B$ are independent if
+\uncover<2->{
+\begin{align*}
+\P \brac{B \cnd A} = \P \brac{B}
+\end{align*}
+or equivalently
+\begin{align*}
+\P\brac{A \cap B} = \P \brac{A} \P \brac{B \cnd A} = \P \brac{A} \P \brac{B}
+\end{align*}}  % $ $ \\
+%\uncover<3->{What about multiple events?}
+%A collection of sets $S_1, S_2, \ldots \in \mathcal{F}$ is independent if
+%\begin{align*}
+%\P\brac{\cap_i S_i} = \prod_i \P \brac{S_i}
+%\end{align*}
+}
+
+\frame{
+\frametitle{Independence of multiple events}
+The events $A_1, A_2, \ldots, A_n \in \mathcal{F}$ are \blue{mutually independent}\\ if and only if for any %\emph{possible subset} %$A_{i_1}$, $A_{i_2}$, \ldots, $A_{i_m}$ where 
+$\keys{i_1,i_2,\ldots,i_m} \subseteq \keys{1,2,\ldots,n}$
+\begin{align*}
+\P\brac{ \cap_{j=1}^{m} A_{i_j}} = \prod_{j=1}^{m} \P \brac{A_{i_j}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Brady and Hurricanes}
+% \vspace{1.5cm}
+Events of interest: \\$ $ \\
+Tom Brady wins Super Bowl (\blue{$T$}) \\ $ $ \\
+Category 5 hurricane in the North Atlantic Ocean (\blue{$H$}) \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/brady_hurricanes}
+\end{center}
+}
+\begin{align*}
+\uncover<3->{\P(H) & =}  \uncover<4->{\frac{8}{20} = 0.4} \\[10pt]
+\uncover<3->{\P(H \cnd T) & =} \uncover<5->{\frac{4}{7} = 0.571}
+\end{align*}
+}
+
+\frame{
+\frametitle{Brady and Hurricanes}
+% \vspace{1.5cm}
+What if Brady had won in 2011 and lost in 2016? \\ $ $ \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/brady_hurricanes_mod}
+\end{center}
+}
+\begin{align*}
+\uncover<1->{\P(H) & =}  \uncover<2->{\frac{8}{20} = 0.4} \\[10pt]
+\uncover<1->{\P(H \cnd T) & =} \uncover<3->{\frac{3}{7} = 0.43}
+\end{align*}
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+\cline{3-4}
+\multicolumn{2}{ c| }{\multirow{2}{*}{Democrats}} & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 144 & 73      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 14 & 14  \\ \cline{1-4}
+\end{tabular}
+\endgroup
+\end{center}
+\begin{align*}
+ %& \P(B, D \cnd R^{\,c})  = \uncover<2->{\frac{144}{245}=0.588} \quad \uncover<5->{\blue{\approx} \quad \P(B \cnd R^c) \P(D \cnd R^c) =  0.571} \\
+ &  \P(B \cnd \text{Dem})  = \uncover<2->{ \frac{217}{245}=0.886}  \quad \uncover<3->{\blue{\approx} }\quad 
+ % \qquad
+ %\P(D\cnd R^{\,c})  = \uncover<4->{\frac{158}{245}=0.645 } \\
+  \uncover<1->{ \P(B \cnd \text{Dem},D)  =} \uncover<3->{ \frac{144}{158}  = 0.911}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Conditional independence}
+$A,B$ are \blue{conditionally} independent \blue{given $C$} if
+\uncover<2->{
+\begin{align*}
+\P\brac{A \cnd B, C} = \P \brac{A \cnd C}
+\end{align*}
+or equivalently
+\begin{align*}
+\P\brac{A \cap B \cnd C} = \P \brac{A \cnd C} \P \brac{B \cnd C}
+\end{align*} }
+}
+
+\frame{
+\frametitle{Independence and conditional independence}
+Does independence imply conditional independence? \uncover<2->{\blue{No!}} \\ $ $ \\
+\uncover<3->{Does conditional independence imply independence?} \uncover<4->{\blue{No!}}
+}
+
+%\frame{
+%\frametitle{House of Representatives 1984}
+%
+%\begin{center}
+%\begingroup
+%\renewcommand{\arraystretch}{1.5}
+%\begin{tabular}{cc|c|c|l}
+%\cline{3-4}
+%& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+%& & Yes & No \\ \cline{1-4}
+%\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+%\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+%\multicolumn{1}{ |c  }{}                        &
+%\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+%\end{tabular} 
+%\endgroup
+%\end{center}
+%\begin{align*}
+%\P(D) & = \uncover<1->{\frac{172}{400} = 0.43}\\
+%\P(D \cnd B)  & =\uncover<1->{ \frac{151}{239} = 0.632}
+%\end{align*}
+%\begin{center}
+%\uncover<1->{\emph{Is dependence due to political affiliation?}}
+%\end{center}
+%}
+
+
+%\frame{
+%\frametitle{House of Representatives 1984}
+%
+%\begin{center}
+%\begingroup
+%\renewcommand{\arraystretch}{1.5}
+%\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+%\cline{3-4}
+%\multicolumn{2}{ c| }{\multirow{2}{*}{Republicans}} & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+%& & Yes & No \\ \cline{1-4}
+%\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+%\multicolumn{1}{ |c| }{Yes} & 7 & 15      \\ \cline{2-4}
+%\multicolumn{1}{ |c  }{}                        &
+%\multicolumn{1}{ |c| }{No} & 7 & 126  \\ \cline{1-4}
+%\end{tabular}
+%\endgroup
+%\end{center}
+%\begin{align*}
+%&  \P(B,D \cnd R)  = \uncover<2->{\frac{7}{155}=0.045} \quad \uncover<5->{\blue{\neq} \quad \P(B \cnd R) \P(D \cnd R) = 0.013} \\
+%& \P(B \cnd R)  = \uncover<3->{\frac{22}{155}=0.142}  \qquad
+%  \P(D \cnd R)  = \uncover<4->{\frac{14}{155}=0.090}   \\
+% &\uncover<6->{ \P(B \cnd R,D)  = }\uncover<7->{\frac{7}{14} = 0.5}
+%\end{align*}
+%}
+
+
+
+\frame{
+\frametitle{Life is not a homework problem}
+\uncover<1->{
+In practice, we often cannot compute probabilities exactly, even when we have all the necessary information!
+}
+}
+
+ \frame{
+\frametitle{2021 Tokyo Olympics}
+3x3 basketball tournament\\ $ $ \\
+Participants: Belgium, China, Japan, Latvia, the Netherlands, Poland, the Russian Olympic Committee (ROC), and Serbia\\  $ $ \\
+\blue{Goal:} Estimate probability that each team wins gold, silver or bronze
+}
+
+\frame{
+\frametitle{Tournament}
+Group stage followed by bracket \\ $ $\\
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+[ every text node part/.style={draw, align = left, inner sep = 0pt} ]
+
+% Setup for horizontal tree
+    % Grow tree to right with nodes placed clockwise(')
+    \tikzset{grow'=left}
+    % Use edges with 90° bends instead of default straight
+    \tikzset{edge from parent/.style = { draw,
+             edge from parent path = { (\tikzparentnode.west) 
+                                        -- +(-8pt, 0)
+                                        |- (\tikzchildnode.east) }}}
+    % Increase horizontal spacing (adjust if length of name is long)
+    \tikzset{level distance = 8em}
+    % Adjust the alignment of the nodes
+    \tikzset{every tree node/.style = {draw, anchor = base west}}
+
+\Tree[ .{Champion}
+        [     .{Finalist 2}  [.{Semi-finalist 2} {Seed 6} {Seed 5} ] {Seed 2} ]
+        [.{Finalist 1}   {Seed 1}  [.{Semi-finalist 1} {Seed 3} {Seed 4} ]] 
+        ]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/olympics_3x3_rankings}
+\end{center}
+}
+
+\frame{
+\frametitle{Assumption}
+
+Result of game only depends on total rating points of team members \\ $ $ \\
+\begin{align*}
+\P(\text{A beats B}) &= \frac{\text{Total points of A} }{ \text{Total points of A} + \text{Total points of B} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Points}
+%\begin{center}
+\hspace{1.7cm}
+\begin{tabular}{c|c}
+Country & Ranking points  \\ \hline
+Serbia & 2,997,304  \\
+Latvia & 2,959,152 \\
+ROC & 970,438  \\
+Netherlands & 768,134  \\
+Belgium & 664,381 \\
+Poland & 654,908  \\
+China & 356,522  \\
+Japan & 334,018 
+\end{tabular}
+%\end{center} 
+$ $ \vspace{0.2cm}\\ 
+\begin{align*}
+\uncover<2->{&\P(\text{Belgium beats Poland}) = 0.504}\\
+\uncover<3->{&\P(\text{China beats Serbia}) = 0.106}\\
+\uncover<4->{&\P(\text{Latvia beats Netherlands}) = 0.794}
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability that Belgium wins bronze?}
+
+\uncover<2->{Just compute the probability of all the ways that Belgium can win bronze and add them}\\ $ $ \\
+\uncover<3->{Is this easy to do?} \uncover<4->{Yes, just check all possible results}\\ $ $ \\
+\uncover<5->{Wait, how many results do we need to check? \uncover<6->{ \blue{$2^{40}> 10^{12} $! } } \\ 
+(Total games: 40)}
+
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+
+To approximate the probability of an event $A$, we\\ $ $ \\
+\begin{enumerate}
+\item<2-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n $ \\  $ $ \\
+\item<3-> Compute the fraction of the outcomes in $A$,
+\begin{align*}
+\P_{\text{MC}} \brac{A}&:= \frac{ \sum_{i=1}^{n} 1\brac{s_i \in A} }{n}
+\end{align*}
+where $1\brac{x_i \in A}$ is one if $s_i \in A$ and zero otherwise
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Estimated probabilities ($n=10^4$)}
+
+\begin{center}
+{
+\footnotesize
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Country & Ranking points & \multicolumn{4}{ c| }{Probability of winning (\%)} \\ %\cline{3-6}
+& & Gold & Silver & Bronze & Group  \\ \hline
+Serbia & 2,997,304 & \uncover<2->{43.2} & \uncover<3->{27.1} & \uncover<4->{19.6} & \uncover<5->{43.3} \\
+Latvia & 2,959,152 & \uncover<2->{42.0} & \uncover<3->{28.0}& \uncover<4->{18.9} & \uncover<5->{42.9}\\
+ROC & 970,438 & \uncover<2->{6.3} & \uncover<3->{14.9}& \uncover<4->{18.9} &  \uncover<5->{5.6} \\
+Netherlands & 768,134 & \uncover<2->{3.6} & \uncover<3->{10.3}& \uncover<4->{14.4} &  \uncover<5->{3.2} \\
+Belgium & 664,381 & \uncover<2->{2.2} &\uncover<3->{8.5} &\uncover<4->{11.4} &  \uncover<5->{2.4}\\
+Poland & 654,908 & \uncover<2->{2.2} &\uncover<3->{7.7} & \uncover<4->{11.3} &  \uncover<5->{2.1} \\
+China & 356,522 & \uncover<2->{0.3} &\uncover<3->{1.7 }& \uncover<4->{3.1} &  \uncover<5->{0.4} \\
+Japan & 334,018 & \uncover<2->{0.2} & \uncover<3->{1.7}& \uncover<4->{2.5} &  \uncover<5->{0.2}\\  \hline
+\end{tabular}
+\endgroup 
+}\\ $ $ \vspace{0.5cm}\\
+\uncover<6->{Actual result?}  \quad
+\uncover<7->{Gold: \emph{Latvia} \quad Silver: \emph{ROC}  \quad Bronze: \emph{Serbia} }
+\end{center}
+}
+
+
+\frame{
+\frametitle{Summary}
+\begin{itemize}
+\item<1-> Probability spaces \\ $ $ \\
+\item<1-> Conditional probability \\ $ $ \\
+\item<1-> \blue{Estimating probabilities from data} \\ $ $ \\
+\item<1-> Independence \\ $ $ \\
+\item<1-> Conditional independence \\ $ $ \\
+\item<1-> \blue{The Monte Carlo method}
+\end{itemize}
+}
+
+\end{document}

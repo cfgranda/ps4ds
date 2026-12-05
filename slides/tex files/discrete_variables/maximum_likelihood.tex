@@ -1,0 +1,392 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Maximum-Likelihood Estimation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Fit parametric models to data
+}
+
+\frame{
+\frametitle{Free throws}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<2->{Parametric model
+\begin{align*}
+p_{\theta} (s) &=   \theta^s  ( 1 - \theta)  
+\end{align*}}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.8 $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.95 $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{One data point}
+Given a data point $a$ and a parametric pmf $p_{\theta}$, how should we choose $\theta$?\\ $ $\\
+\uncover<2->{Change of perspective: Interpret $p_{\theta}(a)$ as \blue{a function of $\theta$}}\\ $ $ \\
+\uncover<3->{Assign the \emph{highest possible probability} to $a$}\\ $ $ \\
+\uncover<4->{What if we have more data?}
+}
+
+\frame{
+\frametitle{Assumptions}
+Let $\ra_1$, $\ra_2$, \ldots, $\ra_n$ be discrete random variables defined on the same probability space\\ $ $ \\
+\uncover<2->{They are \blue{identically distributed} if they have the \blue{same pmf} }\\$ $ \\%  (in our case $p_{\theta}$)} \\$ $ \\
+\uncover<3->{They are \blue{independent}, if the events $\ra_1=a_1$, $\ra_2=a_2$, \ldots, $\ra_n=a_n$ are mutually independent} \\ $ $ \\
+\uncover<4->{We often model data as \blue{i.i.d.}}
+}
+
+\frame{
+\frametitle{I.i.d. data}
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $\\
+Under i.i.d. assumptions
+\begin{align*}
+& \P(\ra_1 = x_1, \ra_2 = x_2, \ldots, \ra_n = x_n)\\
+ & = \uncover<2->{\P(\ra_1 = x_1)\P( \ra_2 = x_2) \cdots \P( \ra_n = x_n) } \\
+& \uncover<3->{= \prod_{i=1}^{n} p_{\theta}(x_i) }
+\end{align*}
+\uncover<4->{We choose $\theta$ to \blue{maximize this probability}}
+}
+
+\frame{
+\frametitle{Likelihood}
+
+The likelihood of a model $p_{\theta}$ given data $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+\mathcal{L}_{X}(\theta) := \prod_{i=1}^{n} p_{\theta}\brac{x_i}
+\end{align*} $ $ \\
+\uncover<2->{The log-likelihood function is 
+\begin{align*}
+\log \mathcal{L}_{X}(\theta) = \sum_{i=1}^{n} \log p_{\theta}\brac{x_i}
+\end{align*} }
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+Given $p_{\theta}: A \rightarrow \R^{+}$ and a dataset $X := \keys{x_1, x_2, \ldots, x_n}$, the maximum-likelihood estimate of $\theta$ is 
+\begin{align*}
+\theta_{\op{ML}} & := \arg \max_{\theta} \mathcal{L}_{X}(\theta)\\
+& =  \arg \max_{\theta} \log \mathcal{L}_{X}(\theta)
+\end{align*}
+}
+
+\frame{
+\frametitle{Bernoulli distribution}
+
+%Coin flip such that probability of heads is $\theta$ \\ $ $ \\
+\uncover<1->{Bernoulli pmf with parameter $\theta$} \\ $ $ 
+\begin{align*}
+& \uncover<1->{p_{\theta}\brac{1} = }  \uncover<1->{ \theta}  \\ { } \\
+ & \uncover<1->{p_{\theta}\brac{0} =}  \uncover<1->{1-\theta}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Likelihood}
+\begin{align*}
+\mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} & =\uncover<2->{ \prod_{i=1}^{n} p_{\theta}\brac{x_i} } \\
+\uncover<3->{& =  \theta^{n_1} \brac{1-\theta}^{n_0}}\\ { } \\
+\uncover<4->{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} &  = n_{1}\log \theta + n_{0}\log \brac{1-\theta}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood (60 ones, 40 zeros)}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$ \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+ylabel near ticks,
+xmin= 0,  xmax = 1,
+ymin=0, ymax=7e-30
+] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {(x^60) * ((1-x)^(100-60))};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,0)(0.6,5.91e-30)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Log likelihood (60 ones, 40 zeros)}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$\log \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+xmin= 0, ymin=-175, xmax = 1, ymax=-50] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {60 *ln(x) + (100-60)*ln(1-x)};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,-200)(0.6,-67.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate}
+
+\begin{align*}
+\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} &  = n_{1}\log \theta + n_{0}\log \brac{1-\theta}\\ { } \\
+\uncover<2->{\der{\theta}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\theta}} & =} \uncover<3->{\frac{n_{1}}{\theta} - \frac{n_{0}}{1-\theta}}\\ { }  \\
+ \uncover<4->{\derTwo{\theta}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\theta}} & =} \uncover<5->{  -\frac{n_{1}}{\theta^2} - \frac{n_{0}}{\brac{1-\theta}^2}} \uncover<6->{<0 \qquad \text{for all $\theta \in [0,1]$}} \\ { } \\
+\uncover<7->{\theta_{\text{ML}}& =}  \uncover<8->{ \frac{n_1}{n_0 + n_1}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (60 ones, 40 zeros)}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$\log \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+xmin= 0, ymin=-175, xmax = 1, ymax=-50] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {60 *ln(x) + (100-60)*ln(1-x)};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,-200)(0.6,-67.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Free throws}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+Parametric model
+\begin{align*}
+p_{\theta} (s) &=   \theta^s  ( 1 - \theta)  
+\end{align*}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+\begin{align*}
+\log \mathcal{L}_{\keys{x_1, \ldots, x_{n}}}\brac{\theta} & \uncover<2->{ = \sum_{i=1}^{n} \log p_{\theta}\brac{x_i} }\\
+&  \uncover<3->{= \sum_{i=1}^{n} \log \brac{ \theta^{x_i} (1-\theta)} }\\
+& \uncover<4->{ =  \sum_{i=1}^{n} \brac{x_i  \log \theta + \log  \brac{1-\theta} } }\\
+&  \uncover<5->{=  \brac{ \sum_{i=1}^{n} x_i } \log \theta+ n \log \brac{1-\theta} } \\
+&  \uncover<6->{= n_{\text{made}} \log  \theta   + n_{\text{missed}} \log \brac{1-\theta}}
+\end{align*} 
+ \uncover<7->{Same as Bernoulli!}  \uncover<8->{\blue{$\theta_{\op{ML}} = 0.875$} is fraction of made free throws}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/discrete_variables/free_throws/free_throws_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.8 $}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.95 $}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.875 $}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{How stable is the ML estimate?}
+
+We simulate 3,015 i.i.d. free throws from 
+\begin{align*}
+p_{\theta} (s) &=   \theta_{\op{true}}^s  ( 1 - \theta_{\op{true}})  
+\end{align*}
+with \blue{$\theta_{\op{true}} := 0.875$} and compute $\theta_{\op{ML}}$
+}
+
+\frame{
+\frametitle{Log-likelihood}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_loglikelihood_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.873$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_loglikelihood_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.879$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_loglikelihood_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.867$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+To fit parametric models using maximum likelihood
+}
+
+\end{document}

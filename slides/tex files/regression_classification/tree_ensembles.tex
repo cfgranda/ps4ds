@@ -1,0 +1,876 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usepackage{tikz-qtree}
+\usepackage{forest}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Tree Ensembles: \\ Bagging, Random Forests and Boosting}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Trees}
+Interpretable nonlinear models for regression and classification \\ $ $ \\
+\uncover<2->{\blue{Problem:}} \uncover<2->{Overfitting}   
+}
+
+\frame{
+\frametitle{Example}
+\blue{Response:} Temperature in Manhattan (Kansas) \\ $ $ \\
+\uncover<2->{\blue{Features:} \vspace{0.2cm}\\(1) Hour of the day (0-23)\vspace{0.2cm}\\ (2) Day of the year (1-365)} \\ $ $ \\
+\uncover<3->{\blue{Training data:} 2015} \\ $ $ \\
+\uncover<4->{\blue{Test data:} 2016}
+}
+
+\frame{
+\frametitle{Training data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Test data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2016} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+
+ \frame{ 
+\frametitle{Regression tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_4_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Regression tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\blue{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\blue{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\blue{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\blue{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\vspace{1cm}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}  \vspace{0.2cm} \\
+\begin{center}
+\uncover<2->{Interpretable!} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Fit to the training data}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+  11 leaves &  \uncover<2->{15 leaves} & \\ 
+   \end{tabular}  \vspace{-0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2015} 
+ & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2015}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }\\
+  \uncover<1->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} }
+&  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+  \end{tabular} 
+}
+
+\frame{
+\frametitle{Generalization to the test data}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+  11 leaves & 15 leaves & \\ 
+   \end{tabular}  \vspace{-0.2cm}\\
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} 
+& \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2016} }
+ & \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2016}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  } 
+  \end{tabular} 
+}
+
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_errors} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Ensembles}
+\blue{Problem:} Simple trees underfit / Complex trees overfit \\ $ $ \\
+\uncover<2->{\blue{Solution:} Combine multiple simple trees} \\ $ $ \\
+\uncover<3->{Three main strategies:} \\ $ $
+\begin{enumerate}
+\item<4-> Bagging \\ $ $ 
+\item<5-> Random forests \\ $ $
+\item<6-> Boosting
+\end{enumerate}  
+}
+
+\frame{
+\begin{center} 
+ \LARGE \textbf{\blue{Bagging}}
+\end{center}  
+}
+
+\frame{
+\frametitle{Motivation}
+\uncover<2->{Response: $\rnd{y}$}  \\ $ $ \\
+\uncover<3->{$B$ different models: \blue{$\rnd{t}_b := \rnd{y} + \rnd{z}_b$}, $1 \leq b \leq B$} \\ $ $ \\
+\uncover<4->{\blue{Independent} errors $\rnd{z}_1$, \ldots, $\rnd{z}_B$ with zero mean and variance $\sigma^2$} 
+\begin{align*}
+\uncover<5->{\op{MSE}_{\op{individual}} := \E\sqbr{ \brac{ \rnd{y} - \rnd{t}_b}^2} =}  \uncover<6->{\E\sqbr{ \rnd{z}_b^2} = \blue{\sigma^2}}
+\end{align*}
+\uncover<7->{For an \blue{ensemble} $\rnd{w}:= \blue{\frac{1}{B} \sum_{b=1}^B\rnd{t}_b}$ }
+\begin{align*}
+\uncover<8->{\op{MSE}_{\op{ensemble}} & := \E\sqbr{ \brac{ \rnd{y} - \rnd{w} }^2}}\uncover<9->{  =  \E\sqbr{\brac{\frac{1}{B} \sum_{b=1}^B \rnd{z}_b}^2}}\\
+\uncover<10->{& = \frac{1}{B^2}\var\sqbr{ \sum_{b=1}^B \rnd{z}_b }}\uncover<11->{ = \frac{1}{B^2}\sum_{b=1}^B \var\sqbr{  \rnd{z}_b }} \uncover<12->{= \blue{\frac{\sigma^2}{B}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Bagging}
+\uncover<2->{\blue{Idea:} Combine trees learned from different data} \\ $ $ \\
+\uncover<3->{\red{Problem:} Where do we get different datasets?}
+}
+
+\frame{
+\frametitle{The bootstrap}
+Resampling the available data!\\ $ $ \\
+\uncover<2->{Samples: $x_1, \ldots, x_n$} \\ $ $ \\
+\uncover<3->{Bootstrap indices: $\rnd{k}_1$, $\rnd{k}_2$, \ldots, $\rnd{k}_n$}\\ $ $ \\ 
+\uncover<3->{Sampled independently and uniformly with replacement }
+\begin{align*}
+\uncover<3->{\P\brac{\rnd{k}_j = i} = \frac{1}{n} \qquad 1 \leq i, j \leq n}
+\end{align*}
+\uncover<4->{Bootstrap samples: $\rnd{b}_1$, \ldots, $\rnd{b}_n$ 
+\begin{align*}
+\rb_j = x_{\rnd{k}_j} \qquad 1 \leq j \leq n
+\end{align*}}
+}
+
+\frame{
+\frametitle{Bagging (bootstrap aggregating)}
+\uncover<2->{\blue{Idea:} Fit trees to datasets produced via bootstrapping} \\ $ $ \\
+\uncover<3->{Given training data $(x_1,y_1)$, $(x_2,y_2)$, ..., $(x_n,y_n)$} \\ $ $ \\
+\begin{enumerate}
+\item<4-> Bootstrapping: Resample $n$ data points independently and uniformly $B$ times \\ $ $\\
+\item<5-> Fit a tree $t_b$ to each bootstrap dataset for $1\leq b \leq B$ \\ $ $ \\ 
+\item<6-> For new input feature vector, average output of the $B$ trees
+\begin{align*}
+\uncover<6->{n\ell_{\op{bagging}}(x) := \blue{\frac{1}{B} \sum_{b=1}^{B} t_b}(x)}
+\end{align*}
+\end{enumerate}  
+}
+
+\frame{
+\frametitle{Training data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Tree 1 & \uncover<2->{Tree 2} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_14} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} }\\ \\
+\uncover<3->{Tree 3} & \uncover<4->{32-tree ensemble} \\
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_3}} 
+& \uncover<4->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model}} &
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging_individuals}\end{center}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging} 
+\end{center}
+}
+
+\frame{
+\frametitle{Less error, but...}
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.6\linewidth}  >{\centering\arraybackslash}m{0.12\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} 
+\end{tabular} \vspace{1cm}\\ 
+\uncover<2->{No longer interpretable!}
+\end{center}
+}
+
+
+\frame{
+\begin{center} 
+ \LARGE \textbf{\blue{Random Forests}}
+\end{center}  
+}
+
+\frame{
+\frametitle{Motivation}
+Bagging averages trees that are very \blue{similar} \\
+\begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.07\linewidth}   }
+ Tree 1 & Tree 2 \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_14} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\ 
+Tree 3 & 32-tree ensemble \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_3} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}
+\end{tabular}
+\end{center}
+\uncover<2->{\blue{Idea:} Modify tree construction to induce more variety}
+}
+
+\frame{
+\frametitle{Random forests}
+%Same framework as bagging \\ $ $ \\
+\uncover<2->{Given training data $(x_1,y_1)$, $(x_2,y_2)$, ..., $(x_n,y_n)$} \\ $ $ \\
+\begin{enumerate}
+\item<3-> Bootstrapping: Resample $n$ data points independently and uniformly $B$ times \\ $ $\\
+\item<4-> Fit a tree $t_b$ to each bootstrap dataset for $1\leq b \leq B$ via \blue{\textbf{randomized} recursive binary splitting}  \\ $ $ \\ 
+\item<5-> For new input feature vector, average output of the $B$ trees
+\begin{align*}
+n\ell_{\op{rf}}(x) := \blue{\frac{1}{B} \sum_{b=1}^{B} t_b}(x)
+\end{align*}
+\end{enumerate}  
+}
+
+\frame{
+\frametitle{Recursive binary splitting}
+\vspace{-0.3cm}
+\begin{tabular}{   >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+  { \tiny
+\begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$-1.4^{\circ}$,edge label={node[midway,left,font=\tiny]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\tiny]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\tiny]{$d \leq 296$}}
+    [$13.7^{\circ}$,edge label={node[midway,left,font=\tiny]{$d \leq 144$}}] 
+    [$22.7^{\circ}$,edge label={node[midway,right,font=\tiny]{$d >144$}}]
+    ]
+    [$6.7^{\circ}$,edge label={node[midway,right,font=\tiny]{$d > 296$}}]
+    ]
+    ]
+\end{forest}
+}
+  &   \uncover<2->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_3_numbers}  }
+%  & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+   \end{tabular} \vspace{0.3cm} \\
+    \begin{tabular}{   >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+  \uncover<4->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_thresholds_hour} }
+ &  \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_thresholds_day} }
+   \end{tabular}   
+}
+
+\frame{
+\frametitle{Randomized binary splitting}
+     \uncover<2->{Only consider a random subset of features at each split} \\ $ $ \\
+\uncover<3->{For our example,  we choose a random feature 20\% of the time} \\ $ $ \\         
+     \uncover<4->{If there are $d$ features, $\sqrt{d}$ is a popular choice} 
+}
+
+\frame{
+\frametitle{5-leaf trees: Bagging}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Tree 1 & Tree 2 \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_14} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\ \\
+Tree 3 & 32-tree ensemble \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_3} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}
+\end{tabular}
+}
+
+\frame{
+\frametitle{5-leaf trees: Random forest}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Tree 1 & Tree 2 \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_14} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\ \\
+Tree 3 & \uncover<2->{32-tree ensemble} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_3} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging} \\
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_rf}} 
+\end{center}
+}
+
+\frame{
+\begin{center} 
+ \LARGE \textbf{\blue{Boosting}}
+\end{center}  
+}
+
+\frame{
+\frametitle{Ensembling strategies}
+Bagging and random forests combine \blue{independent} trees \\ $ $ \\
+\uncover<2->{Boosting combines \blue{complementary trees}}
+}
+
+\frame{
+\frametitle{Naive boosting}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & \uncover<2->{Tree} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} }\\
+  \uncover<3->{Residual} \\
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_1}} & \uncover<4->{Additional tree fits residual}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 2}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_1} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_1} } & \uncover<3->{  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_1} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 3}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_2} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_2}} & \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_2} } 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 4}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_3} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_3} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_3} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 5}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_4} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_4} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_4} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 10}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_9} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_9} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_9} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 20}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_19} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_19} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_19} 
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Tree 30}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_29} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_29} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_29} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Naive boosting}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/naive_boosting_errors} 
+\end{center}
+}
+
+\frame{
+\frametitle{Challenge: How to avoid overfitting?}
+\uncover<2->{Scale down contribution of new trees}\\ $ $ \\
+\uncover<3->{Simple approach: Multiply by a small constant $\gamma$ }
+}
+
+\frame{
+\frametitle{Boosting ($\gamma = 0.1$)}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & \uncover<2->{Tree} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} &  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}} \\
+ \uncover<3->{Weighted tree} &  \uncover<4->{Residual} \\
+ \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_0}} &  \uncover<4->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_1} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 2}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_1} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_1}} & \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_1} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 3}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_2} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_2} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_2} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 4}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_3} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_3} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_3} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 5}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_4} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_4} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_4} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 10}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_9} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_9} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_9} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 20}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_19} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_19} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_19} 
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Tree 30}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_29} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_29} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_29} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Boosting}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/boosting_errors} 
+\end{center}
+}
+
+\frame{
+\frametitle{Bagging vs random forests vs boosting}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/temp_day_hour/boosting/tree_ensemble_errors} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to build complex models combining simple models (trees)}\\ $ $ \\
+ \uncover<3->{Three ensembling strategies:} \\ $ $ 
+ \begin{enumerate}
+ \item<4-> \blue{Bagging:} Averaging models fit to bootstrapped data \\ $ $  \\
+ \item<5-> \blue{Random forests:} Averaging randomized models fit to bootstrapped data \\ $ $  \\
+  \item<6-> \blue{Boosting:} Building complementary models by (carefully) fitting residuals
+ \end{enumerate} $ $ \\
+\uncover<7->{Tradeoff: We gain accuracy but lose interpretability} \\ $ $ \\
+ \uncover<8->{Overfitting is a constant threat!} 
+}
+
+\end{document}

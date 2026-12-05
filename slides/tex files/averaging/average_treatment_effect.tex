@@ -1,0 +1,316 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Average Treatment Effect}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Estimate \blue{causal} effect of a \emph{treatment} from data  
+}
+
+\frame{
+\frametitle{All caps titles}
+\blue{Goal:} Determine whether all caps titles \blue{cause} YouTube videos to get more views\\ $ $ \\
+\uncover<2->{\blue{Treatment} $\rnd{t}$: if title is all caps $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<3->{\blue{Data:} Number of views $\rnd{y}$}%\\ $ $ \\
+% \uncover<1->{We are interested in whether the \blue{average} number of views changes}  
+}
+
+\frame{
+\frametitle{Potential outcomes}
+ \uncover<2->{\blue{$\po_0$}: Views if all titles are proper case} \\ $ $ \\
+\uncover<3->{\blue{$\po_1$}: Views if all titles are all caps } \\ $ $ \\
+  \uncover<4->{ Observed data:
+\begin{align*}
+\rnd{y} := 
+\begin{cases}
+\po_0 \quad \text{if } \quad \rnd{t}= 0 \\ { }\\
+\po_1 \quad \text{if } \quad \rnd{t} = 1
+\end{cases}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Average treatment effect}
+\begin{align*}
+\op{ATE} := \E\sqbr{\po_1 } - \E\sqbr{\po_0 } 
+\end{align*}$ $ \\
+\uncover<2->{\blue{Challenge:} We do not observe $\po_0$ and $\po_1$ directly}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} |  }
+Treatment & Observed outcome & Outcome if proper case & Outcome if all caps \\
+$\rnd{t}$ & $\rnd{y}$ & $\po_{0}$ & $\po_{1}$  \\
+\hline
+\uncover<2->{\xmark} & \vspace{0.1cm}  \uncover<3->{102} &\vspace{0.1cm}   \uncover<4->{102 }&  \uncover<5->{\large \textbf{?}}  \\
+\uncover<6->{\xmark}  & \uncover<6->{45} & \uncover<6->{45} &\uncover<6->{\large \textbf{?}}   \\
+\uncover<7->{\tick} & \uncover<7->{330} & \uncover<8->{\large \textbf{?}} &   \uncover<9->{330}  \\
+\uncover<10->{\tick} &  \uncover<10->{121} & \uncover<10->{\large \textbf{?}}  &    \uncover<10->{121} \\
+\uncover<11->{\tick} & \uncover<11->{23}  &  \uncover<11->{\large \textbf{?}}  & \uncover<11->{23}   \\
+\end{tabular}\\ $ $ \\  $ $ \\
+\uncover<12->{? are \blue{counterfactuals}}
+\end{center}
+\uncover<13->{Is $\mu_{\rnd{y} \cnd \rnd{t} } (1) - \mu_{\rnd{y} \cnd \rnd{t} } (0)$ a reasonable estimate for the ATE?}
+}
+
+\frame{
+\frametitle{Detour: Private classes}
+Dataset of student grades from school in Portugal\\ $ $ \\
+Some students take private classes, but \blue{are they useful}?\\ $ $ \\
+\uncover<2->{\blue{Treatment} $\rnd{t}$: if student receives private classes $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<3->{\blue{Data}: Grades $\rnd{y}$}\\ $ $ \\
+\uncover<4->{Does the treatment cause the \blue{average} grade to increase?}  
+}
+
+\frame{
+\frametitle{Difference in conditional mean}
+\begin{align*}
+& \mu_{\rnd{y} \cnd \rnd{t}} (1) = 10.94 \qquad \mu_{\rnd{y} \cnd \rnd{t}} (0) = 9.98 \\ { } \\
+\uncover<2->{& \text{observed ATE} := \mu_{\rnd{y} \cnd \rnd{t}} (1) - \mu_{\rnd{y} \cnd \rnd{t}} (0) = 0.96}
+\end{align*} $ $ \\
+\uncover<2->{Case closed?}
+}
+
+\frame{
+\frametitle{Possible confounder}
+We also know whether students previously failed the course ($\rnd{c}=1$) or not ($\rnd{c}=0$)\\
+\begin{align*}
+\uncover<2->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,1) & = 8.95 \qquad \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,0) = 6.66} \\ { } \\
+\uncover<3->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,1) &= 11.20 \qquad \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,0) = 11.31}\\ { } \\
+\uncover<4->{p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 1) & = 0.12 \qquad  p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 0)  = 0.29}
+\end{align*}
+}
+
+\frame{
+\frametitle{Effect of confounder on observed ATE}
+ \uncover<2->{By the chain rule: $f_{\rnd{y} \cnd  \rnd{t}}(y \cnd t) = \sum_{c = 0}^{1} p_{\rnd{c} \cnd \rnd{t}}(c \cnd t) f_{\rnd{y} \cnd \rnd{c}, \rnd{t}}(y \cnd c,t)$}
+\begin{align*}
+\mu_{\rnd{y} \cnd \rnd{t}} (t) &= \int_{y = -\infty}^{\infty} f_{\rnd{y} \cnd  \rnd{t}}(y \cnd t)  y \diff{y}\\
+& \uncover<3->{=  \sum_{c = 0}^{1} p_{\rnd{c} \cnd \rnd{t}}(c \cnd t) \int_{y = -\infty}^{\infty} f_{\rnd{y} \cnd \rnd{c}, \rnd{t}}(y \cnd c,t)  y \diff{y}} \\
+\uncover<4->{&=  \sum_{c = 0}^{1} p_{\rnd{c} \cnd \rnd{t}}(c \cnd t)  \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (c,t)}
+\end{align*}
+}
+
+\frame{
+\frametitle{Effect of confounder on observed ATE}
+\begin{align*}
+\mu_{\rnd{y} \cnd \rnd{t}} (1) & =  \uncover<2->{ \red{p_{\rnd{c} \cnd \rnd{t}}(0 \cnd 1)}  \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,1) + \blue{p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 1)}  \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,1) }\\
+ \uncover<3->{ & = \red{0.88} \cdot 11.20 + \blue{0.12} \cdot 8.95}\\ 
+&  \uncover<4->{ = \underset{\underset{ \rnd{c}=0 }{\uparrow}}{9.85} +  \underset{\underset{ \rnd{c}=1 }{\uparrow}}{1.09}}  \uncover<5->{ = 10.94}\\ { } \\
+ \uncover<6->{\mu_{\rnd{y} \cnd \rnd{t}} (0) & = } \uncover<7->{ \red{p_{\rnd{c} \cnd \rnd{t}}(0 \cnd 0)}  \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,0) + \blue{p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 0)}  \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,0)} \\
+ \uncover<8->{& =  \red{0.71} \cdot  11.31 + \blue{0.29} \cdot 6.66}  \\
+ \uncover<9->{& = \underset{\underset{ \rnd{c}=0 }{\uparrow}}{8.08} + \underset{\underset{ \rnd{c}=1 }{\uparrow}}{1.90}} \uncover<10->{ = 9.98}
+\end{align*}
+}
+
+\frame{
+\frametitle{How can we avoid effect of confounders?}
+\uncover<2->{Randomizing treatment!}\\ $ $ \\
+\uncover<3->{This renders treatment $\rnd{t}$ \blue{independent} to potential outcomes $\po_0$ and $\po_1$} 
+}
+
+\frame{
+\frametitle{If treatment is randomized}
+\begin{align*}
+\mu_{\rnd{y} \cnd \rnd{t} } (1)  & = \uncover<2->{\mu_{\po_1 \cnd \rnd{t} } (1)} \\
+ \uncover<3->{&= \int_{x}x f_{\po_1 \cnd \rnd{t}} (x \cnd 1) \diff{x} }\\
+ \uncover<4->{&= \int_{x}x f_{\po_1} (x ) \diff{x}} \\
+ \uncover<5->{& = \E\sqbr{\po_1 }} \\ { } \\
+ \uncover<6->{\mu_{\rnd{y} \cnd \rnd{t} } (0)  & =\E\sqbr{\po_0 }}
+\\ { } \\
+\uncover<7->{\op{ATE} & = \mu_{\rnd{y} \cnd \rnd{t} } (1) - \mu_{\rnd{y} \cnd \rnd{t} } (0)}
+\end{align*}
+}
+
+\frame{
+\frametitle{YouTube videos}
+ \uncover<2->{All caps: 19\\ $ $ \\ 
+No all caps: 26}\\ $ $\\
+\begin{align*}
+ \uncover<3->{\op{ATE} &= \mu_{\rnd{y} \cnd \rnd{t} } (1) - \mu_{\rnd{y} \cnd \rnd{t} } (0) \\
+& = 133 - 132 \approx 0 }
+\end{align*}
+}
+
+\frame{
+\frametitle{YouTube videos}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/averaging/boxplot_views}   
+\end{center}
+}
+
+\frame{
+\frametitle{What if we cannot randomize?}
+%\uncover<2->{We record the age of the patients}\\ 
+\begin{align*}
+\uncover<2->{\E\sqbr{\po_1 } & =  \E\sqbr{ \mu_{\po_1 \cnd \rnd{c} } (\rnd{c})} }\\
+\uncover<3->{& =  \sum_{c \in C} \blue{p_{\rnd{c}}(c)} \red{\mu_{\po_1 \cnd \rnd{c} } (c)}}
+\end{align*} 
+ $ $ \\
+\uncover<4->{Do we know $p_{\rnd{c} }$?}  \\ $ $ \\
+\uncover<5->{Do we know $\mu_{\po_0 \cnd \rnd{c} } $ and $\mu_{\po_1 \cnd \rnd{c} } $?}  
+}
+
+\frame{
+\frametitle{$\mu_{\po_0 \cnd \rnd{c} } $ and $\mu_{\po_1 \cnd \rnd{c} } $ }
+Assumption:  $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{c}$
+\begin{align*}
+\uncover<2->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,0) & =} \uncover<3->{ \mu_{\po_0 \cnd \rnd{c},\rnd{t} } (c,0) } \\
+\uncover<4->{&= \int_{x}x f_{\po_0 \cnd \rnd{c},\rnd{t}} (x \cnd c,0) \diff{x} } \\
+\uncover<5->{&= \int_{x}x f_{\po_0 \cnd \rnd{c}} (x \cnd c) \diff{x} }\\
+\uncover<6->{& = \red{ \mu_{\po_0 \cnd \rnd{c} } (c)}} \\ { } \\
+\uncover<7->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,1) & = \red{ \mu_{\po_1 \cnd \rnd{c} } (c)}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Adjusting for a confounding factor}
+Assumption:  $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{c}$
+\begin{align*}
+\uncover<2->{\E\sqbr{\po_1 } & =  \sum_{c \in C} p_{\rnd{c}}(c)  \mu_{\po_1 \cnd \rnd{c} } (c)} \\
+\uncover<3->{ & =  \sum_{c \in C} \blue{p_{\rnd{c}}(c)} \red{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,1) }} \\ { } \\
+\uncover<4->{\E\sqbr{\po_0 } & =   \sum_{c \in C} \blue{p_{\rnd{c}}(c)} \red{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,0) }} \\ { } \\
+\uncover<5->{\op{ATE} &= \sum_{c \in C} p_{\rnd{c}}(c) \mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,1) - \sum_{c \in C} p_{\rnd{c}}(c) \mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,0) }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Private classes}
+\begin{align*}
+& \text{adjusted ATE} \\
+& = \sum_{c=0}^{1} p_{\rnd{c}}(c)\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (c,1) - \sum_{c=0}^{1}p_{\rnd{c}}(c)\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (c,0)\\
+%& = \sbrac{\underbrace{0.79 \cdot 11.20}_{\rnd{c}=0} + \underbrace{0.21 \cdot 8.95}_{\rnd{c}=1} } -  \sbrac{\underbrace{0.79 \cdot 11.31}_{\rnd{c}=0} + \underbrace{0.21 \cdot 6.66}_{\rnd{c}=1}} \\
+\uncover<2->{& = \sbrac{ 0.79 \cdot 11.20 + 0.21 \cdot 8.95 } -  \sbrac{ 0.79 \cdot 11.31  +  0.21 \cdot 6.66 }} \\ 
+\uncover<3->{&= 0.39} \uncover<4->{\;\red{< 0.93} }
+\end{align*} 
+$ $ \\
+ \uncover<4->{Are our assumptions correct?}  \uncover<5->{\red{No}} \\ $ $ \\
+\uncover<6->{Is this a better measure of the effect of the private classes?} \uncover<7->{\blue{Yes}}
+}
+
+
+\frame{
+\frametitle{What have we learned}
+ \uncover<2->{Confounding factors can completely distort the average treatment effect}\\ $ $ \\
+ \uncover<3->{Randomization neutralizes confounders} \\ $ $ \\
+ \uncover<4->{We can adjust for known confounders under conditional independence assumptions} 
+}
+
+\end{document}

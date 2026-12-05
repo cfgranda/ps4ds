@@ -1,0 +1,516 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression: Coefficient Error}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features \\ $ $\\
+\uncover<2->{For example, temperature in Versailles (Kentucky) from temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<2->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+%\uncover<3->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+% \begin{align*}
+%\uncover<4->{\ell_{\op{OLS}} (x_i)  & =}\uncover<4->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } +  m(Y) } 
+%\end{align*} 
+%\\$ $ \\ $ $ \\
+\uncover<3->{\blue{Key question:} Do we recover the \emph{\red{correct}} linear relationship?}
+}
+
+\frame{
+\frametitle{Linear response with additive noise}
+\begin{align*}
+\ry := \rx^T \blue{\beta_{\op{true}}} + \rnd{z}
+\end{align*} $ $ \\ 
+%\uncover<2->{Noise $\rnd{z}$ with variance $\sigma^2$ independent from the features} \\ $ $ \\
+\uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<3->{For simplicity, everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+%\frame{
+%\frametitle{Linear MMSE estimator}
+% \begin{align*}
+%\beta_{\op{MMSE}} &  =\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry} \\ { } \\
+%\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx 
+%\end{align*} $ $\\
+%Assumes access to true covariance matrix and cross-covariance
+%}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+\begin{align*}
+\ry & := \rx^T \beta_{\op{true}} + \rnd{z} \\ { } \\
+\uncover<2->{\beta_{\op{MMSE}} &  =\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}}\\
+\uncover<8->{& = \blue{\beta_{\op{true}}}} \\ { } \\
+\uncover<3->{\Sigma_{\rx\ry} & = \E\sqbr{\rx \ry}} \\
+\uncover<4->{& = \E\sqbr{\rx \brac{ \rx^T \beta_{\op{true}} + \rnd{z}} }} \\
+\uncover<5->{& = \E\sqbr{\rx  \rx^T } \beta_{\op{true}} + \E\sqbr{\rx\rnd{z}}} \\
+\uncover<6->{& = \Sigma_{\rx} \beta_{\op{true}} +  \E\sqbr{\rx}\E\sqbr{ \rnd{z}}} \\
+\uncover<7->{& = \Sigma_{\rx}\beta_{\op{true}}} 
+\end{align*}
+}
+
+
+%\frame{
+%\frametitle{MSE}
+%\begin{align*}
+%\op{MSE} & = \uncover<2->{\E\sqbr{ \ry -\beta_{\op{OLS}}^T \rx   }\\
+% & = \E\sqbr{ \brac{\beta_{\op{true}}^T\rx + \rnd{z} -\beta_{\op{true}}^T\rx }^2} \\
+% & = \E\sqbr{ \rnd{z} ^2}  = \blue{\sigma^2}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{End of story?}
+\uncover<2->{No! In practice, we compute linear models from \blue{data}} 
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<2->{Ordinary-least-squares (OLS) estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \blue{\Sigma_{XY}^T \Sigma_{X}^{-1}} \brac{ x_i - \blue{m(X)} } +  \blue{m(Y)} } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear response with additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+y_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + z_{\op{train}} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+%\uncover<2->{Noise $\rnd{z}$ with variance $\sigma^2$ independent from the features} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<3->{For simplicity, everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+ \begin{align*}
+\uncover<1->{\ell_{\op{OLS}} (x_i)  & = \blue{\beta_{\op{OLS}}^T} \,x_i } \\ { } \\
+\uncover<2->{ \beta_{\op{OLS}} & =  \Sigma_{X}^{-1} \Sigma_{XY}}\\
+ \uncover<7->{ & = \blue{\beta_{\op{true}}+ \Sigma_{X}^{-1} \Sigma_{XZ}}} \\ { } \\
+ \uncover<3->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_iy_i} \\
+  \uncover<4->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_i(x_i^T\beta_{\op{true}} + z_{\op{train}}[i])} \\
+ \uncover<5->{& =   \brac{\frac{1}{n-1} \sum_{i=1}^{n}x_ix_i^T}\beta_{\op{true}} +  \frac{1}{n-1} \sum_{i=1}^{n}x_i z_{\op{train}}[i]} \\
+ \uncover<6->{& = \Sigma_{X}\beta_{\op{true}}+  \Sigma_{XZ} }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Example with independent noise samples}
+\begin{align*}
+\uncover<3->{\underbrace{\MAT{0.33 \\ 0.91 \\-1.51\\ -0.10}}_{y_{\op{train}}}  :=} \underbrace{\MAT{ 0.46 &0.44 \\  0.97 &1.03 \\-1.52 &-1.51 \\ 0.09& 0.04 }}_{ X_{\op{train}} }  \underbrace{\MAT{0.75 \\ 0.25 }}_{ \beta_{\op{true}} }  \uncover<2->{+ \underbrace{\MAT{-0.13\\ -0.08 \\ 0.01 \\-0.18}}_{ z_{\op{train}}}}
+\end{align*}
+\begin{align*}
+ \uncover<4->{ \Sigma_{XZ} = \MAT{-0.055 \\-0.053} } %\qquad
+%\Sigma_{X} = \MAT{1.45 & 1.33 \\ 1.33 & 1.3}  }
+\end{align*}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{align*}
+& \beta_{\op{OLS}} \\
+& =  \beta_{\op{true}}+ \Sigma_{X}^{-1} \Sigma_{XZ} \\
+ \uncover<4->{& =  \beta_{\op{true}}+ U\Lambda^{-1}U^{T} \Sigma_{XZ}} \\
+\uncover<5->{& = \MAT{0.75 \\ 0.25} + \MAT{0.70 & -0.71 \\ 0.71 & 0.70} \MAT{0.43 & 0 \\ 0 & \blue{1033}} \MAT{0.70 & 0.71 \\ -0.71 & 0.70}  \MAT{-0.055 \\-0.053}} \\
+\uncover<6->{& =  \MAT{-0.71 \\ 1.65} }
+\end{align*}
+\begin{align*}
+\uncover<2->{\Sigma_{X} &= \MAT{1.15 & 1.16 \\ 1.16 & 1.17 }  }\\
+\uncover<3->{& = \underbrace{\MAT{0.70 & -0.71 \\ 0.71 & 0.70} }_{U}\underbrace{\MAT{2.33 & 0 \\ 0 & \blue{9.68\cdot 10^{-4}}} }_{\Lambda}\underbrace{\MAT{ 0.70 & 0.71 \\ -0.71 & 0.70} }_{U^T}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Why does noise amplification happen?}
+\begin{align*}
+y_{\op{OLS}} & := X_{\op{train}}\beta_{\op{OLS}}\\ { } \\
+\uncover<2->{y_{\op{ideal}} & := X_{\op{train}} \beta_{\op{true}} }
+\end{align*} $ $ \\
+\begin{align*}
+\uncover<3->{\normTwo{y_{\op{OLS}} - y_{\op{train}}  }^2 = 0.036} \quad  \uncover<4->{\blue{<} \quad 0.055 & = \normTwo{y_{\op{ideal}} - y_{\op{train}}  }^2} \\ \uncover<5->{& =\normTwo{z_{\op{train}}  }^2}
+\end{align*} $ $ \\
+\begin{center}
+\uncover<6->{\blue{Overfitting!}}
+\end{center}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+OLS coefficients &  \uncover<2->{Smallest eigenvalue of $\Sigma_{X}$}  \\ \\
+  \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coefficients} &   \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/weather/cov_matrix_smallest_eigenvalue}}  
+  \end{tabular}
+} 
+
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \blue{\rz} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<3->{Noise $\rnd{z}$ is \blue{i.i.d. with variance $\sigma^2$} and independent from the features} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<4->{For simplicity, everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Features ($n:=80$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=80$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical observations}
+\begin{itemize}
+\item<2-> OLS coefficients are centered at true coefficients \\ $ $ 
+\item<3-> Variance decreases as number of training data \blue{$n$} grows \\ $ $
+\item<4-> When features are collinear, variance is large in \blue{directions of low feature variance}
+\end{itemize}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{align*}
+\rnd{\beta}_{\op{OLS}} & =  \beta_{\op{true}}+ \Sigma_{X}^{-1}\widetilde{\Sigma}_{XZ} \\ { } \\
+ \uncover<1->{\widetilde{\Sigma}_{XZ}  &:=\frac{1}{n-1} \sum_{i=1}^{n}x_i \rnd{z}_i} \\ { } \\
+ \uncover<2->{\E\sqbr{\rnd{\beta}_{\op{OLS}}} & =}  \uncover<3->{\beta_{\op{true}} +  \Sigma_{X}^{-1}\E\sqbr{\widetilde{\Sigma}_{XZ}}} \\
+ \uncover<4->{& = \beta_{\op{true}} +  \Sigma_{X}^{-1} \frac{1}{n-1} \sum_{i=1}^{n}x_i \E\sqbr{\rnd{z}_i} }\\
+ \uncover<5->{& =  \blue{ \beta_{\op{true}}  \qquad {\text{Unbiased!}}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix of coefficients}
+ \begin{align*}
+\rnd{\beta}_{\op{OLS}} & =  \beta_{\op{true}}+ \Sigma_{X}^{-1}\widetilde{\Sigma}_{XZ} \\ { } \\
+ \uncover<2->{\cnt{\rnd{\beta}_{\op{OLS}}} & =\Sigma_{X}^{-1}\widetilde{\Sigma}_{XZ} } \\ { } \\ 
+ \uncover<3->{\Sigma_{\rnd{\beta}_{\op{OLS}}} & = \E\sqbr{\cnt{\rnd{\beta}_{\op{OLS}}}\cnt{\rnd{\beta}_{\op{OLS}}}^T}} \\
+ \uncover<4->{& = \E\sqbr{\Sigma_{X}^{-1}\widetilde{\Sigma}_{XZ}\widetilde{\Sigma}_{XZ}^T\Sigma_{X}^{-1}}} \\
+ \uncover<5->{& = \Sigma_{X}^{-1}\E\sqbr{\widetilde{\Sigma}_{XZ}\widetilde{\Sigma}_{XZ}^T}\Sigma_{X}^{-1}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix of coefficients}
+\begin{align*}
+\Sigma_{\rnd{\beta}_{\op{OLS}}} & = \Sigma_{X}^{-1}\E\sqbr{\widetilde{\Sigma}_{XZ}\widetilde{\Sigma}_{XZ}^T}\Sigma_{X}^{-1} \\
+ \uncover<6->{& = \frac{\sigma^2}{n-1} \Sigma_{X}^{-1}\Sigma_{X}\Sigma_{X}^{-1} }\uncover<7->{ = \blue{\frac{\sigma^2}{n-1}  \Sigma_{X}^{-1} } } \qquad \uncover<8->{\propto \quad \blue{\frac{1}{n} }}\\ { } \\
+\E\sqbr{\widetilde{\Sigma}_{XZ}\widetilde{\Sigma}_{XZ}^T} & = \uncover<2->{ \E\sqbr{  \frac{1}{n-1} \sum_{i=1}^{n}x_i \rnd{z}_i  \frac{1}{n-1} \sum_{j=1}^{n} \rnd{z}_jx_j^T }} \\
+\uncover<3->{& =  \frac{1}{(n-1)^2} \sum_{i=1}^{n}\sum_{j=1}^{n}x_i \E\sqbr{\rnd{z}_i  \rnd{z}_j }x_j^T }\\
+\uncover<4->{& =  \frac{\sigma^2}{(n-1)^2} \sum_{i=1}^{n}x_ix_i^T} \\
+\uncover<5->{& =  \frac{\sigma^2}{n-1} \Sigma_{X} }
+\end{align*}
+}
+
+\frame{
+\frametitle{PCA perspective}
+Feature sample covariance matrix:
+\begin{align*}
+ \Sigma_{X} \uncover<2->{ & = 
+ {\footnotesize
+ \MAT{u_1 & u_2 & \cdots & u_d} 
+ \MAT{ \xi_{1} & 0 & \cdots & 0 \\ 0 & \xi_2 & \cdots & 0 \\ \cdots & \cdots & \ddots & \cdots \\
+  0 & 0 & \cdots & \xi_d } \MAT{u_1 & u_2 & \cdots & u_d}^T}
+  }
+\end{align*}
+\begin{align*}
+\uncover<3->{ & \Sigma_{\rnd{\beta}_{\op{OLS}}}  =  \frac{\sigma^2}{n-1}  \Sigma_{X}^{-1}}\\
+ \uncover<4->{ & = \frac{\sigma^2}{n-1}
+ {\footnotesize
+  \MAT{u_1 & u_2 & \cdots & u_d} 
+ \MAT{ 1/\xi_{1} & 0 & \cdots & 0 \\ 0 & 1 / \xi_2 & \cdots & 0 \\ \cdots & \cdots & \ddots & \cdots \\
+  0 & 0 & \cdots & 1/\xi_d } \MAT{u_1 & u_2 & \cdots & u_d}^T}
+  }
+\end{align*}
+\uncover<5->{ Variance in the $j$th principal direction of the features:}
+\begin{align*}
+\uncover<6->{ \var\sqbr{u_j^T \rnd{\beta}_{\op{OLS}} } = \frac{\sigma^2}{(n-1) \, \blue{\xi_j} }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Theoretical conclusions}
+\begin{itemize}
+\item<2-> OLS coefficients are \blue{unbiased} (centered at true coefficients) \\ $ $ 
+\item<3-> The estimator is \blue{consistent} (error tends to zero as number of training data \blue{$n$} grows) \\ $ $
+\item<4-> Coefficient variance is large in \blue{feature principal directions with low variance}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Non-collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Non-collinear features ($n:=80$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Non-collinear features ($n:=80$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{OLS coefficients recover linear structure, if there's \blue{enough data}} \\ $ $ \\
+% \uncover<3->{Collinear features result in \blue{noise amplification}}\\ $ $ \\
+ \uncover<3->{OLS coefficient estimator is \blue{unbiased}, but can have large \blue{variance} due to feature collinearity} 
+}
+
+\end{document}

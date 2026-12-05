@@ -1,0 +1,549 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Histogram and Kernel Density Estimation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Estimate probability density from data
+}
+
+
+\frame{
+\frametitle{Probability density function}
+
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -1.2, xmax=0.8, ymin=-3, ymax=1.5, 
+ width=\textwidth, height=0.6\textwidth, legend entries={{\footnotesize $P\brac{\ra \in [a-\epsilon,a] }\approx \, \epsilon \,f_{\ra}(a)$}},
+    legend pos=south west,
+    legend style={draw=none},
+    xtick style={draw=none},
+   xticklabels={$a$,\footnotesize $-$,$\epsilon$,$a$}, xtick={-0.2,-0.15,-0.1,0},
+yticklabels={0,$f_{\ra}(a)$}, ytick={-3,1},
+xticklabel style={yshift=-2pt},width=\textwidth,
+        height=0.55\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal,very thick, domain=-1.2:0.8, samples=201,name path=pdf] {(1 - x^2 + x^3};
+\path[name path=axispdf] (axis cs:-0.2,-3) -- (axis cs:0.2,-3);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=-0.2:0}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Definition}
+
+Let $\ra: \Omega \rightarrow \R$ be a random variable with cdf $F_{\ra}$\\ $ $ \\ 
+If $F_{\ra}$ is differentiable, the pdf of $\ra$ is
+\begin{align*}
+f_{\ra}\brac{a} & :=  \frac{ \diff{ F_{\ra} }\brac{a} }{ \diff{a} }
+%\\ & = \lim_{h \rightarrow 0} \frac{F_{\ra}\brac{x + h} - F_{\ra}\brac{a} }{h}.
+\end{align*}
+}
+
+\frame{
+\frametitle{How to estimate a pdf from data?}
+Can we just differentiate the empirical cdf?
+}
+
+\frame{
+\frametitle{Empirical cdf}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The empirical cumulative distribution function $F_{X}: \R \rightarrow [0,1]$ equals
+\begin{align*}
+F_X\brac{a} := \frac{1}{n}\sum_{i=1}^{n} \mathrm{1}_{x_i \leq a}
+\end{align*}
+where $1_{x_i \leq a}$ equals one if $x_i \leq a$ and zero otherwise 
+}
+
+\frame{
+\frametitle{Empirical cdf}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/continuous_variables/gdp/empirical_cdf_gdp_zoom}
+\end{center}
+}
+
+\frame{
+\frametitle{How to estimate a pdf from data?}
+We need it to be nonnegative and integrate to one\\ $ $ \\
+\uncover<2->{We cannot use empirical probabilities, probability of each data point is zero!}\\ $ $ \\
+\uncover<3->{We need to make some assumption about the density}
+}
+
+\frame{
+\frametitle{Histogram}
+Since $\P(a-\epsilon < \ra \leq a) \approx \epsilon f_{\ra}(a)$ \\ $ $ \\
+\begin{enumerate}
+\item<2-> Divide possible values into \blue{bins} \\ $ $
+\item<3-> Approximate the probability of each bin using empirical probability \\ $ $ 
+\item<4-> Assume \blue{constant} density in each bin (divide probability by bin width)
+\end{enumerate} 
+}
+
+
+\frame{
+\frametitle{Height in US army}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50}
+\end{center}
+}
+
+\frame{
+\frametitle{Normalized histogram}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram}
+Let $X:=\keys{x_1, x_2, \ldots, x_n}$ be data in an interval of length $\ell$ \\ $ $ \\
+\begin{enumerate}
+\item<2-> Divide interval into $b$ bins of length $\ell / b$\\ $ $\\
+\item<3-> Count fraction of data in each bin
+\begin{align*}
+c_i := \sum_{j=1}^{n} 1_{  x_j \in \ml{B}_i  }, \quad 1 \leq i \leq b
+\end{align*}
+where $1_{ x_j \in \ml{B}_i }$ equals one if $x_j $ is in $\ml{B}_i$ and zero otherwise\\ $ $ \\
+\item<4-> Normalize to obtain density estimate for $t \in \ml{B}_i$ 
+\begin{align*}
+f_{\op{hist}}(t) &:= \frac{b c_i}{ \ell n} 
+\end{align*}
+\end{enumerate}
+}
+
+
+\frame{
+\frametitle{Is $f_{\op{hist}}$ a valid pdf?}
+\begin{align*}
+f_{\op{hist}}(t) &= \sum_{j=1}^{n} \Pi_j(t)
+\end{align*}
+$\Pi_j$: rectangle of length $\frac{\ell}{b}$ in bin $\ml{B}_j$ where $x_j$ is located 
+\begin{align*}
+ \Pi_j(t)  = \begin{cases}
+ \frac{b}{n \ell} \qquad &\text{for } t \in \ml{B}_j\\ 
+ 0 \qquad &\text{otherwise}
+ \end{cases}
+\end{align*}
+\uncover<2->{Total area?} \uncover<3->{$n$ rectangles with area $\frac{\ell}{b} \frac{b}{n \ell} = \frac{1}{n}$}
+}
+
+\frame{
+\frametitle{Height in US army: 50 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: 20 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature20_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: 10 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature10_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: 40 bins}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp40_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: 20 bins}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp20_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: 10 bins}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp10_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Wait a minute}
+\begin{align*}
+f_{\op{hist}}(t) &= \sum_{j=1}^{n} \Pi_j(t)
+\end{align*}
+$\Pi_j$: rectangle of length $\frac{\ell}{b}$ in bin $\ml{B}_j$ where $x_j$ is located 
+\begin{align*}
+ \Pi_j(t)  = \begin{cases}
+ \frac{b}{n \ell} \qquad &\text{for } t \in \ml{B}_j\\ 
+ 0 \qquad &\text{otherwise}
+ \end{cases}
+\end{align*}
+\uncover<2->{Shouldn't $\Pi_j$ be centered at data point $x_j$?} % \\ $ $ \\
+% \uncover<3->{Does $\Pi_j$ need to be rectangular?} 
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={},ytick={},
+ xticklabels={\footnotesize $\phantom{+ \frac{h}{2}}x_1\phantom{+ \frac{h}{2}}$ ,\footnotesize $\phantom{+ \frac{h}{2}} x_2 \phantom{+ \frac{h}{2}} $,\footnotesize $\phantom{+ \frac{h}{2}} x_3 \phantom{+ \frac{h}{2}}$}, xtick={0.5,2,2.5}, xlabel=$a$,tick label style={font=\footnotesize},
+ legend pos = north west]
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+{ }
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_1-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_1 \phantom{+ \frac{h}{2}}$, \footnotesize $x_1+\frac{h}{2}$}, xtick={0,0.5,1},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$\frac{K_{h}(a-x_1)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(1,0)(4.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} :=\frac{1}{3h}K\brac{\frac{a - x_1 }{h}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_2-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_2 \phantom{+ \frac{h}{2}}$, \footnotesize $x_2+\frac{h}{2}$}, xtick={1.5,2,2.5},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+ \addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(1.5,0)};
+\legend{$\frac{K_{h}(a-x_2)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(2.5,0)(4.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(1.5,0.333)(2.5,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(2.5,0)(2.5,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \blue{\frac{1}{3h}K\brac{\frac{a - x_2 }{h}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_3-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_3 \phantom{+ \frac{h}{2}}$, \footnotesize $x_3+\frac{h}{2}$}, xtick={2,2.5,3},
+  xlabel=$a$,tick label style={font=\footnotesize}]
+\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(2,0)};
+\legend{$\frac{K_{h}(a-x_3)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(2,0.333)(3,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(2,0)(2,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \blue{ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$,$\frac{2}{3h}$},ytick={0.333,0.666},
+ xticklabels={\footnotesize $\phantom{+ \frac{h}{2}}x_1\phantom{+ \frac{h}{2}}$ ,\footnotesize $\phantom{+ \frac{h}{2}} x_2 \phantom{+ \frac{h}{2}} $,\footnotesize $\phantom{+ \frac{h}{2}} x_3 \phantom{+ \frac{h}{2}}$}, xtick={0.5,2,2.5}, xlabel=$a$,tick label style={font=\footnotesize},
+ legend pos = north west]
+\addplot[violet, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$f_{X,h}(a)$}
+\addplot[violet, very thick,  samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[violet, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot[violet, very thick, samples=2] coordinates {(1.5,0.333)(2,0.333)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(2.5,0.333)(2.5,0.666)};
+\addplot[violet, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[violet, very thick, samples=2] coordinates {(2,0.666)(2.5,0.666)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(2,0.333)(2,0.666)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot[violet, very thick, samples=2] coordinates {(2.5,0.333)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+ f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Do we need to use rectangles?}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -1.5, xmax=5, ymin=-0.1, ymax=0.7, xlabel=$x$,width=\textwidth,
+        height=0.5\textwidth, xticklabels={$x_1$,$x_2$,$x_3$},xtick={0.5,2,2.5},xlabel=$a$,ytick=\empty]
+% xticklabels={a,b}, xtick={0,1},
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[gray,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[brown,very thick, domain=-1.5:5, samples=201] {exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[olive,very thick, domain=-1.5:5, samples=201] {exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[violet,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3 +exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3+ exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\legend{$\frac{K_{h}(a-x_1)}{3}$,$\frac{K_{h}(a-x_2)}{3}$,$\frac{K_{h}(a-x_3)}{3}$,$f_{X,h}(a)$}
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} \end{center}
+\vspace{-0.3cm}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+%Assumption: density is \blue{smooth}\\ $ $ \\
+%Density at point $a$ is a \blue{local weighted average} of points close to $a$\\ $ $ \\
+Data $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $\\ 
+Kernel density estimate with bandwidth $h$ is
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{n \, h}\sum_{i=1}^{n} K\brac{\frac{a - x_i }{h}}
+\end{align*}
+where $K$ is a \blue{kernel} that satisfies
+\begin{align*}
+& K\brac{a}  \geq 0 \quad \text{for all } a \in \R, \\
+ \int_{\R} &  K\brac{a} \diff{x}  = 1
+\end{align*}
+\uncover<2->{Estimate is composed of copies of the kernel \blue{centered at each data point}} \\ $ $ \\
+\uncover<3->{Is estimate a valid pdf?} 
+}
+
+
+\frame{
+\frametitle{Height in US army: $h=0.25$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature0}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: $h=1.5$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature1}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: $h=5$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature2}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: $h=1.5$}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp0}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: $h=3$}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp1}
+\end{center}
+}
+
+\frame{
+\frametitle{GDP per capita: $h=6$}
+
+\begin{center}
+\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp2}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+How to estimate probability densities from data using the histogram and kernel density estimation
+}
+
+\end{document}

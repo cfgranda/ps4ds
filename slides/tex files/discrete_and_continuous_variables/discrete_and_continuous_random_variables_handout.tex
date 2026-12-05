@@ -1,0 +1,690 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+\usepackage{pifont,wasysym}
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Joint Distribution of Discrete\\ and Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Manipulate discrete and continuous quantities in the \blue{same} probabilistic model
+}
+
+\frame{
+\frametitle{Notation}
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Discrete random variable}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Probability mass function}
+
+The probability mass function (pmf) of $\ra$ is the probability that $\ra$ equals each of its possible values $a_1$, $a_2$, \ldots:\\
+\begin{align*}
+p_{\ra}\brac{a_i} & :=  \P\brac{ \set{\omega}{ \ra\brac{\omega}  = a_i}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.7}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<2->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\end{tikzpicture}
+\end{tabular}
+}
+
+%\frame{
+%\frametitle{Continuous random variables}
+% \def \zoomscale{0.8}
+%\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+%\uncover<1->{\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0.5,5.5) { $\Omega$ };
+%\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%  \fill[gray!30]  (4.25,4.25) circle (1.25);
+%\draw[very thick]  (4.25,4.25) circle (1.25);
+% \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+% \draw[very thick] (0.5,0.5) rectangle (3,3);
+%\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+%\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+%\node at (1.25,1) { $\bullet$ $\omega_3$ };
+%\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+%\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+%\end{tikzpicture}}  &
+%\begin{tikzpicture}[scale=0.7]
+%%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0,0.5) { $\R$ };
+%\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+%\draw[very thick] (0.8,1) -- (2,1);
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+%(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+%{ $\ml{I}_1$};
+%\draw[very thick] (3,1) -- (5.5,1);
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+%(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+%{ $\ml{I}_2$};
+%\end{tikzpicture}
+%\end{tabular}
+%}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.8}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{User interface}
+The cumulative distribution function (cdf) of a random variable $\ra$ is 
+\begin{align*}
+F_{\ra}\brac{a} & := \P( \rnd{a} \leq a ) %\P \brac{ X \leq x }.
+\end{align*} 
+Probability that $\ra$ is less than or equal to $a$, for all $a \in \R$ \\ $ $ \\
+\uncover<2->{If $F_{\ra}$ is differentiable, the probability density function (pdf) of $\ra$ is
+\begin{align*}
+f_{\ra}\brac{a} & :=  \frac{ \diff{ F_{\ra} }\brac{a} }{ \diff{a} }
+%\\ & = \lim_{h \rightarrow 0} \frac{F_{\ra}\brac{x + h} - F_{\ra}\brac{a} }{h}.
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+How can we jointly model discrete and continuous quantities? \\ $ $ \\
+\uncover<2->{We represent them as random variables \blue{in the same probability space}}
+}
+
+%\frame{
+%\frametitle{Discrete and continuous variables}
+%\def \zoomscale{0.45}
+%\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+%\uncover<3->{
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-1) rectangle (6.5,6.5);
+%\node at (0.25,-0.45) { $\Omega$ };
+%\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (0,0) rectangle (6,3);
+%\draw[very thick] (0,3) rectangle (6,6);
+%\node at (2.5,1.25) { $D_2$ };
+%\node at (2.5,4.5) { $D_1$ };
+%\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+%\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+%\end{tikzpicture}
+%}
+%&
+%\uncover<5->{
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-1) rectangle (6.5,6.5);
+%\node at (0.25,-0.45) { $\Omega$ };
+%\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (3.5,3.25) circle (2); % node {A};
+%\draw[very thick] (3.5,3.25) circle (2);  % node {A};
+%\node at (3.5,3.25) { $C^{-1}$ };
+%\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+%\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+%\end{tikzpicture}
+%}
+%&
+%\uncover<6->{
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-1) rectangle (6.5,6.5);
+%\node at (0.25,-0.45) { $\Omega$ };
+%\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\begin{scope}
+%  \clip  (0,3) rectangle (6,6);
+%  \fill[gray!30]  (3.5,3.25) circle (2);
+% % \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%%\draw[very thick] (2,2) circle (2); % node {A};
+%\end{scope}
+%\draw[very thick] (3.5,3.25) circle (2); % node {A};
+%\draw[very thick] (0,0) rectangle (6,3);
+%\draw[very thick] (0,3) rectangle (6,6);
+%\node at (2.8,3.75) { \scriptsize{$D_1 \cap C^{-1}$} };
+%\node at (3,2.5) { \scriptsize{$D_2 \cap C^{-1}$} };
+%\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+%\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+%\end{tikzpicture} 
+%} 
+%\\
+%%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+%\uncover<2->{
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%%\node at (0.5,5.5) { $\R$ };
+%\draw[very thick,dashed,<->] (1,0) -- (1,6);
+%\node at (0.45,3.85) { $d_1$ };
+%\node at (1.75,4) { $\bullet$ $\rnd{d}(\omega_1)$ };
+%\node at (0.45,1.85) { $d_2$ };
+%\node at (1.75,2) { $\bullet$ $\rnd{d}(\omega_2)$ };
+%\end{tikzpicture}
+%}
+%&
+%\uncover<4->{
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0.5,0.5) { $\R$ };
+%\draw[very thick,dashed,<->] (0,1) -- (6,1);
+%\draw[very thick] (1.5,1) -- (4.5,1);
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+%(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.6cm] 
+%{ $C$}; 
+%\node at (2,1) { $\bullet$ };
+%\node at (2,1.75) { $\rnd{c}(\omega_2)$ };
+%\node at (4,1) { $\bullet$ };
+%\node at (4,1.75) { $\rnd{c}(\omega_1)$ };
+%\end{tikzpicture}
+%}
+%&
+%\begin{tikzpicture}[scale=0.45]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\draw[very thick,dashed,<->] (0.5,0) -- (0.5,6);
+%\draw[very thick,dashed,<->] (0,1) -- (6,1);
+%\node at (4,4) {$\bullet$};
+%\node at (4,5) {  \scriptsize{$\MAT{\rnd{c}(\omega_1) \\ \rnd{d}(\omega_1)}$} };
+%\node at (2,2) {$\bullet$ } ;
+%\node at (3.15,2) { \scriptsize{$\MAT{\rnd{c}(\omega_2) \\ \rnd{d}(\omega_2)}$} };
+%\node at (0,4) { $d_1$ };
+%\node at (0,2) { $d_2$ };
+%\draw[very thick] (1.5,4) -- (4.5,4);
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+%(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.6cm] 
+%{ $C$}; 
+%\end{tikzpicture} % \\
+%%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+%\end{tabular}
+%}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+\def \zoomscale{0.45}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (2.5,1.25) { $D_2$ };
+\node at (2.5,4.5) { $D_1$ };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<5->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (3.5,3.25) circle (2);  % node {A};
+\node at (3.5,3.25) { $C^{-1}$ };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<6->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\begin{scope}
+  \clip  (0,3) rectangle (6,6);
+  \fill[gray!30]  (3.5,3.25) circle (2);
+ % \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (2,2) circle (2); % node {A};
+\end{scope}
+\draw[very thick] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (3,3.5) { \scriptsize{$D_1 \cap C^{-1}$} };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture} 
+} 
+\\
+%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0.5,5.5) { $\R$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\node at (0.45,3.85) { $d_1$ };
+\node at (2.05,4) { $\bullet$ $\rnd{d}(\omega)$ };
+\node at (0.45,1.85) { $d_2$ };
+\end{tikzpicture}
+}
+&
+\uncover<4->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.45,0.4) { $\R$ };
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (1.5,1) -- (4.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.4cm] 
+{ $C$}; 
+\node at (4,1) { $\bullet$ };
+\node at (4,1.75) { $\rnd{c}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\draw[very thick,dashed,<->] (0.5,0) -- (0.5,6);
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\node at (0,4) { $d_1$ };
+\node at (0,2) { $d_2$ };
+\draw[very thick] (1.5,4) -- (4.5,4);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.4cm] 
+{ $C$}; 
+\node at (4,4) {$\bullet$};
+\node at (4,5) {  \scriptsize{$\MAT{\rnd{c}(\omega) \\ \rnd{d}(\omega)}$} };
+\end{tikzpicture} % \\
+%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+\end{tabular}
+}
+
+\frame{
+\frametitle{User interface}
+Joint pmf? \uncover<2->{\xmark} \\ $ $ \\
+\uncover<3->{Joint pdf?} \uncover<4->{\xmark} \\ $ $ \\
+\uncover<5->{Joint cdf?} \uncover<6->{\tick} \uncover<7->{but \frownie}\\ $ $\\
+\uncover<8->{How about marginal pmf and conditional cdf/pdf?} 
+}
+
+\frame{
+\frametitle{Pmf + conditional cdf / pdf} 
+Discrete random variable $\rnd{d}$ and continuous random variable $\rnd{c}$ \\ 
+\begin{align*}
+\uncover<2->{\P \brac{ \rnd{d}=d, \rnd{c} \leq c }} & \uncover<3->{= \P \brac{ \rnd{d} = d } \P\brac{\rnd{c} \leq c \cnd \rnd{d}=d} } \\ 
+&   \uncover<4->{= \red{p_{\rnd{d}}\brac{ d } } \; \blue{ F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} } }
+\end{align*} 
+\begin{align*}
+\uncover<5->{f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} & := \lim_{\epsilon \rightarrow 0} \frac{ \P ( c - \epsilon < \rnd{c} \leq c \cnd \rnd{d} = d )}{\epsilon} }\\
+\uncover<6->{& = \lim_{\epsilon \rightarrow 0} \frac{ F_{\rnd{c}\cnd \rnd{d}} (c \cnd d) -F_{\rnd{c}\cnd \rnd{d}} (c - \epsilon \cnd d)}{\epsilon}} \\
+\uncover<7->{& = \frac{ \text{\emph{d}} F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d}}{\text{\emph{d}}c }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mauna Loa}
+Temperature ($\rnd{c}$) and precipitation ($\rnd{d}$)
+}
+
+\frame{
+\frametitle{Marginal pmf of precipitation}
+ \begin{center}
+  \includegraphics[width=0.55\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Conditional pdf of temperature given precipitation}
+ \begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \end{center}
+ }
+
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{c}$}
+We know $p_{\rnd{d}}$ and $f_{\rnd{c} \cnd \rnd{d}}(\cdot \cnd d)$ for all $d$\\ $ $ \\
+Marginal distribution of $\rnd{c}$? \\ 
+\begin{align*}
+ \uncover<2->{F_{\rnd{c}} \brac{c} & =} \uncover<3->{\P \brac{\rnd{c} \leq c} }\\ 
+& \uncover<4->{= \sum_{d \in D} \P \brac{\rnd{d} = d} \P \brac{\rnd{c} \leq c \cnd d} }\\
+& \uncover<5->{= \sum_{d \in D} p_{\rnd{d}}\brac{d} F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} }\\ { } \\
+\uncover<6->{f_{\rnd{c}} \brac{c} & = \sum_{d \in D} p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d}
+}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mauna Loa}
+
+Temperature ($\rnd{c}$) and precipitation ($d$) \\ $ $ \\
+ \begin{center}
+  \includegraphics[width=0.45\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \hspace{0.3cm}
+ \includegraphics[width=0.35\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Mauna Loa}
+
+$f_{\rnd{c}} \brac{c}  = \uncover<2->{p_{\rnd{d}}\brac{0} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd 0} + p_{\rnd{d}}\brac{1} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd 1}$} \\ $ $ \\
+ \begin{center}
+ \uncover<3->{
+  \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_temp1_station45}
+ }
+ \end{center}
+ }
+
+%\frame{
+%\frametitle{Mixture models}
+%Continuous distribution with discrete parameters modeled as random variables \\ $ $ \\
+%When conditional distribution is Gaussian we call them \blue{Gaussian mixture models}\\ $ $ \\
+%Popular technique for clustering data
+%}
+
+\frame{
+\frametitle{Height data}
+4,082 men and 1,986 women in the United States army \\ $ $ \\
+\uncover<2->{\blue{Goal:} Design parametric model}
+}
+
+\frame{
+\frametitle{Gaussian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Just the men}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_ml} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+\blue{Height}: Continuous random variable $\rnd{h}$ \\ $ $ \\
+\uncover<2->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<3->{Conditional distribution of $\rnd{h}$ given $\rnd{s}$ is Gaussian}
+}
+
+\frame{
+\frametitle{Distribution of $\rnd{s}$?}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$?}
+\uncover<2->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$?}
+\uncover<2->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{h}$?}
+\begin{align*}
+ f_{\rnd{h}}\brac{h}   \uncover<2->{&= \sum_{s=0}^{1} p_{\rnd{s}}\brac{s}f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd s} } \\
+&  \uncover<3->{= \frac{ \pi_{\text{women}}}{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} \\
+& \quad + \frac{ \pi_{\text{men}}}{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_all} 
+\end{center}
+}
+ 
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to jointly model discrete and continuous variables} \\ $ $ \\
+\uncover<3->{Gaussian mixture models}
+}
+
+\end{document}

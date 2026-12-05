@@ -1,0 +1,1118 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usepackage{tikz-qtree}
+\usepackage{forest}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage[absolute,overlay]{textpos}
+
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Classification Trees}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+
+\frame{
+\frametitle{Classification}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+  }
+
+
+\frame{
+\frametitle{Classification}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+\uncover<2->{Each \blue{feature} $x_i$ is a $d$-dimensional vector}\\ $ $ \\ 
+\uncover<3->{The label $y_i$ indicates the \blue{class} (e.g. \emph{Canadian}, \emph{Kama}, or \emph{Rosa})} \\ $ $ \\
+\uncover<4->{\blue{Goal:} Assign class to new data}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+Model features as random vector $\rx$ and label as\\ random variable $\ry$\\ $ $ \\
+\uncover<2->{For new data vector $x$:}
+\begin{align*}
+\uncover<3->{\hat{y} & := \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x)} %\\ 
+%& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{ p_{\rx,\ry}(x,y) }{ \sum_{w \in \keys{1,2,\ldots,c}} p_{\rx,\ry}(x,w) }}
+\end{align*} 
+$ $\\
+\uncover<4->{Is classification easy?} \uncover<5->{No, due to curse of dimensionality!}
+}
+
+
+\frame{
+\frametitle{Discriminative classification}
+%\uncover<1->{Discriminative method for multiclass classification ($c \geq 2$ classes)} \\ $ $ \\ 
+\uncover<2->{\blue{Goal:} Approximate $p_{\ry \cnd \rx} (k \cnd x)$ for $1 \leq k \leq c$   } \\ $ $ \\ 
+\uncover<3->{Logistic and softmax regression:} \\ $ $ \\ 
+\uncover<4->{\blue{Linear} function of features mapped to probabilities}
+}
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+    &
+     \end{tabular}
+     \end{center}
+}
+
+\frame{
+\frametitle{Canadian: $ -7.7 \, a +0.9 \, c -2.9$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, a +0.17 \, c -2.86$ &xx & xx & \\ 
+ \includegraphics[width=0.9\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_2} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Canadian: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, a +0.17 \, c -2.86$ &xx & xx & \\ 
+ \includegraphics[width=0.9\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+%\frame{
+%\frametitle{Kama: $ 0.4 \, a - 1.2\, c +2.7$}
+%\begin{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+%% Canadian & Kama & Rosa \\
+%%$ 2.69 \, a +0.17 \, c -2.86$ &xx & xx & \\ 
+% \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_0} 
+%  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+% % & Estimated probabilities 
+%     \end{tabular}
+%  \end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Kama: Estimated probability}
+%\begin{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+%% Canadian & Kama & Rosa \\
+%%$ 2.69 \, a +0.17 \, c -2.86$ &xx & xx & \\ 
+% \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_0} 
+%  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+% % & Estimated probabilities 
+%     \end{tabular}
+%      \end{center}
+%}
+%
+%\frame{
+%\frametitle{Rosa: $ 7.3 \, a +0.4 \, c +0.2$}
+%\begin{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+%% Canadian & Kama & Rosa \\
+%%$ 2.69 \, a +0.17 \, c -2.86$ &xx & xx & \\ 
+% \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_1} 
+%  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+% % & Estimated probabilities 
+%     \end{tabular}
+%  \end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Rosa: Estimated probability}
+%\begin{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_1_no_legend} 
+%  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+% % & Estimated probabilities 
+%     \end{tabular}
+%      \end{center}
+%}
+
+\frame{
+\frametitle{Goal}
+Model \blue{nonlinear} relationship between features and response \\ $ $ \\
+\uncover<2->{\blue{Idea:} Build a classification tree, in the spirit of regression trees} \\ $ $ \\
+\begin{enumerate}
+\item<3-> Build binary tree that \blue{partitions} the feature space into disjoint regions \\ $ $ 
+\item<4-> Assign \blue{constant probabilities} $p_{\ry \cnd \rx} (k \cnd x)$ for $1 \leq k \leq c$ in each region
+\end{enumerate}
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\uncover<2->{
+\begin{forest}
+    for tree={s sep=16mm,l sep = 15 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}} ]   
+    ]
+\end{forest}
+}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 15 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+ \vspace{0.5cm}
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 8 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+  \vspace{0.5cm}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 8 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\footnotesize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Classification tree for wheat varieties}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+\vspace{2.5cm}
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.35\textwidth}
+\vspace{-4.5cm}
+ \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+    \end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Two key questions}
+ \uncover<2->{How to compute constant probability estimates?} \\ $ $ \\
+ \uncover<3->{How to build the tree?} 
+}
+
+\frame{
+\frametitle{Constant probability estimate?}
+ Consider the $n_R$ feature-response pairs $(x_i,y_i)$ in region $R$ \\ $ $ \\
+ \uncover<2->{\blue{Goal:} Choose constant probability estimate $\theta$}  \\ $ $ \\
+ \uncover<3->{We maximize \blue{conditional} likelihood of labels given features }
+}
+
+\frame{
+\frametitle{Likelihood}
+ We model $i$th feature and label as random variables $\rx_i$ and $\ry_i$ \vspace{0.2cm}\\ 
+\uncover<2->{\blue{Assumption 1:}\\
+ Labels are conditionally independent given the features} \vspace{0.2cm}\\ 
+\uncover<4->{\blue{Assumption 2:}\\
+ $\ry_i$ is conditionally independent from $\keys{\rx_m}_{m \neq i }$ given $\rx_i$} 
+\begin{align*}
+\ml{L}_{XY}(\theta) & :=  \P\brac{\ry_1=y_1,...,\ry_n=y_n \cnd \rx_1=x_1,...,\rx_n=x_n} \\
+\uncover<3->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_1=x_1,...,\rx_n=x_n}} \\
+\uncover<5->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_i=x_i}} \\
+\uncover<6->{&=  \prod_{k=1}^{c} \prod_{\set{i}{\blue{y_i=k}}}   \theta[k]}
+\end{align*}
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+\begin{align*}
+\ml{L}_{XY}(\theta) & =  \prod_{k=1}^{c} \prod_{\set{i}{y_i=k}}   \theta[k]
+\end{align*}
+\uncover<2->{For $c:=2$?} \uncover<3->{Bernoulli likelihood}
+\begin{align*}
+\uncover<4->{\theta_{\op{ML}}[1] & = } \uncover<5->{\frac{n_1}{n} }\\
+\uncover<4->{\theta_{\op{ML}}[2] & = } \uncover<6->{\frac{n_2}{n} }
+\end{align*}
+\uncover<7->{In general, for an arbitrary number of classes $c$}
+\begin{align*}
+\uncover<8->{\theta_{\op{ML}}[k] & =  \frac{n_k}{n} \qquad 1 \leq k \leq c}
+\end{align*}
+}
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+ &
+      \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Canadian: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Kama: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_0} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+
+\frame{
+\frametitle{Rosa: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_1} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+%\frame{ 
+%\frametitle{$a :=0.5$, $c = 0$}
+%\begin{columns}
+%\begin{column}{0.5\textwidth}
+%\vspace{2.5cm}
+% { \scriptsize
+%\begin{forest}
+%    for tree={s sep=16mm,l sep = 10 mm}
+%    [{},nice empty nodes
+%    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+%    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+%    [
+%    {},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+%    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+%    ]
+%    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+%    ]
+%    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+%    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+%    [
+%    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+%    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+%]
+%    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+%    ]
+%    ]
+%\end{forest}
+%}
+% \end{column}
+%\begin{column}{0.35\textwidth}
+%\vspace{-4.5cm}
+% \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+%    \end{column}
+%\end{columns}
+%}
+
+\frame{
+\frametitle{How to build the tree?}
+ \uncover<2->{\blue{Idea:} Choose tree with maximum likelihood}\\ $ $\\
+ \uncover<3->{\blue{Problem:} Intractable, too many possible trees...} \\ $ $ \\
+ \uncover<4->{\blue{Solution:} Recursive binary splitting, greedily choose bifurcations} 
+}
+
+\frame{
+\frametitle{Log-likelihood}
+ We model $i$th feature and label as random variables $\rx_i$ and $\ry_i$ \vspace{0.2cm}\\ 
+\uncover<2->{\blue{Assumption 1:}\\
+ Labels are conditionally independent given the features} \vspace{0.2cm}\\ 
+\uncover<2->{\blue{Assumption 2:}\\
+ $\ry_i$ is conditionally independent from $\keys{\rx_m}_{m \neq i }$ given $\rx_i$} 
+\begin{align*}
+ \uncover<3->{\ml{L}_{XY}(\theta) & = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_i=x_i}}
+\end{align*}
+ \uncover<4->{For tree with regions $\ml{R}:=\keys{R_1,\ldots,R_m}$}
+\begin{align*}
+  \uncover<5->{\ml{L}_{XY}(\ml{R}) &= \prod_{k=1}^{c} \prod_{\set{i}{y_i=k}}  \theta_{R(x_i)}[k]} \\ 
+  \uncover<6->{\log  \ml{L}_{XY}(\ml{R}) &= \sum_{k=1}^{c} \sum_{\set{i}{y_i=k}}  \log \theta_{R(x_i)}[k]}
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood-based splitting}
+Choose split that most increases log-likelihood 
+\begin{align*}
+ \log  \ml{L}_{XY}(\ml{R}) &= \sum_{k=1}^{c} \sum_{\set{i}{y_i=k}}  \log \theta_{R(x_i)}[k]
+\end{align*} $ $ \\ 
+\uncover<2->{If region $R$ is split into $A$ and $B$ }
+\begin{align*} 
+\uncover<2->{\triangle \ml{L}_{XY}   
+&=  \sum_{k=1}^{c}  \brac{  n_A^{[k]} \log \theta_A[k]  +  n_B^{[k]} \log \theta_B[k]  -n_R^{[k]} \log \theta_{R}[k]}} %\\
+%& = n_R H\brac{\theta_R} - n_A H\brac{\theta_A} - n_B H\brac{\theta_B} \\ H(\theta) 
+\end{align*}
+}
+
+\frame{
+\frametitle{Entropy}
+The entropy of a pmf $\theta$ with $c$ entries is
+\begin{align*}
+H\brac{\theta } &:=  -\sum_{k=1}^{c} \theta[k] \log \theta[k] 
+\end{align*}
+\uncover<2->{Metric to quantify \blue{information content} }
+}
+
+\frame{
+\frametitle{Entropy for $c:=2$}
+\begin{center}
+\hspace{-1.5cm}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.05,  xmax = 1.05,% ymin=-1.1, ymax=1.1,
+xlabel=$\theta\sqbr{1}$, ylabel=$H(\theta)$,
+width=0.85\textwidth, % H\brac{ \theta }:= \theta \log \theta + (1-\theta) \log (1-\theta)
+        height=0.45\textwidth]
+\addplot[black,very thick, domain=0.00001:0.99999, samples=401] {-x * ln(x) - (1-x)* ln(1-x)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\vspace{-0.5cm}
+\uncover<2->{Quantifies \blue{purity}} \\ $ $\\
+\uncover<3->{Low entropy} \uncover<4->{-> One class dominates} \uncover<5->{-> Good for classification!} \\ $ $ \\
+\uncover<6->{Alternative: Gini index}
+\begin{align*}
+\uncover<6->{G\brac{\theta } &:=  -\sum_{k=1}^{c} \theta[k] (1- \theta[k] ) }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Likelihood-based splitting}
+If region $R$ is split into $A$ and $B$ 
+\begin{align*} 
+\triangle \ml{L}_{XY}   
+&=  \sum_{k=1}^{c}  \brac{  n_A^{[k]} \log \theta_A[k]  +  n_B^{[k]} \log \theta_B[k]  -n_R^{[k]} \log \theta_{R}[k]} \\
+\uncover<3->{& = \blue{n_R H\brac{\theta_R} - n_A H\brac{\theta_A} - n_B H\brac{\theta_B}}} \\ { } \\
+\uncover<2->{H\brac{\theta } &:=  -\sum_{k=1}^{c} \theta[k] \log \theta[k]}
+\end{align*}
+}
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=3pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=3pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(2,0.5)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(2,0.75)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(2,0.5)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(2,0.75)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(2,-1.39)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(2,0.5)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(2,0.75)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(3,1)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(2,-1.39)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(3,-0.81)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(2,0.5)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(4,0.5)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(2,0.75)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(3,1)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(4,1)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(2,-1.39)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(3,-0.81)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(4,-1.39)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Example}
+\vspace{-1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[axis x line*=bottom,axis y line*=left,xmin= 0, xmax=5.75, ymin=-2.1, ymax=2, xlabel=Possible thresholds,width=0.9\textwidth,
+        height=0.7\textwidth, xtick={1,2,...,5},ytick={-2,-1.5,-1,-0.5,0,0.5,1,1.75},yticklabels={-2,-1.5,-1,-0.5,0,0.5,1,Data},legend style={at={(0.5,1.1)},anchor=south},
+        legend cell align=left,]
+\addlegendimage{only marks, mark=x,mark size=4pt,black, very thick}
+\addlegendimage{only marks,black, very thick, samples=1,mark=o,mark size=4pt}
+\addlegendimage{only marks,blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt}
+\legend{ $ $ $\theta_A[+]$, $ $ $\theta_B[+]$, $ $ $- n_A H\brac{\theta_A} - n_B H\brac{\theta_B}$}
+\addplot[dashed, black, thick, samples=2] coordinates {(0,0)(6,0)};
+\addplot[dashed, black, thick, samples=2] coordinates {(0,1)(6,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(1,1)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(2,0.5)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(4,0.5)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=4pt] coordinates {(5,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(1,0.6)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(2,0.75)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(3,1)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(4,1)};
+\addplot+[black, very thick, samples=1,mark=o,mark size=4pt] coordinates {(5,1)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(1,-1.83)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(2,-1.39)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(3,-0.81)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(4,-1.39)};
+\addplot+[blue, very thick, samples=1,line width=2pt,mark=star,mark size=4pt] coordinates {(5,-1.83)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(0.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(1.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=-,mark size=5pt] coordinates {(2.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(3.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(4.5,1.75)};
+\addplot+[black,line width=3pt, samples=1,mark=+,mark size=5pt] coordinates {(5.5,1.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+}
+
+\frame{ 
+\frametitle{Recursive binary splitting}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\uncover<2->{
+\begin{forest}
+    for tree={s sep=16mm,l sep = 15 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}} ]   
+    ]
+\end{forest}
+}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Recursive binary splitting}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 15 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Recursive binary splitting}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Recursive binary splitting}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+ \vspace{0.5cm}
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 8 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{ 
+\frametitle{Recursive binary splitting}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+  \vspace{0.5cm}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 8 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\footnotesize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{
+\frametitle{Canadian: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Kama: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_0} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+
+\frame{
+\frametitle{Rosa: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_1} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{ 
+\frametitle{Interpretable!}
+  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+    Features: area ($a$), asymmetric coefficient (c)
+  \end{textblock*}
+  \vspace{0.5cm}
+%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+\begin{center} 
+{ \footnotesize
+\begin{forest}
+    for tree={s sep=22mm,l sep = 8 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[midway,left,font=\footnotesize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\footnotesize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+  \end{center}   
+}
+
+\frame{
+\frametitle{What have we learned?}
+  \uncover<2->{How to build nonlinear classification models using trees}
+}
+
+\end{document}

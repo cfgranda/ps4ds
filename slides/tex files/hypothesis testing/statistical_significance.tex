@@ -1,0 +1,353 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Statistical Significance}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Choose a conjecture \\ $ $ \\
+\item<3-> Choose null hypothesis \\ $ $ \\
+\item<4-> Choose test statistic \\ $ $ \\
+% \item  
+\item<5-> Decide significance level $\alpha$ \\ $ $ \\
+\item<6-> Gather data and compute test statistic \\ $ $ \\
+\item<7-> Compute p value \\ $ $ \\
+\item<8-> Reject the null hypothesis if \blue{p value $\leq \alpha$} % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<2->{\blue{Conjecture:}} \uncover<2->{Free throw percentage is higher at home than away}\\ $ $ \\
+\uncover<3->{\blue{Null hypothesis:}} \uncover<3->{Percentage is the same} \\ $ $ \\
+\uncover<4->{\blue{Test statistic:} 
+\begin{align*}
+\uncover<4->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*}
+} $ $ \\
+\uncover<5->{\blue{Significance level:}} \uncover<5->{$\alpha:=0.05$} 
+%\\ $ $ \\
+%\uncover<8->{Test statistic
+%\uncover<2->{Distribution under null hypothesis: Gaussian with mean 0 and variance
+%\begin{align*}
+%\uncover<4->{\sigma_{\op{null}} & := \sqrt{\theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}}}} \\
+%\uncover<5->{& =\sqrt{ \frac{56}{85} \brac{1 - \frac{56}{85} }\brac{\frac{1}{44} + \frac{1}{41}}} }\uncover<6->{= 0.103}
+%\end{align*}
+%}
+}
+
+\frame{
+\frametitle{\uncover<2->{We reject the null hypothesis}}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{What can go wrong?}
+\uncover<2->{Type 1 error: \blue{False positive}} \\ $ $\\
+\uncover<3->{Null hypothesis holds, but we reject it}\\ $ $ \\
+\uncover<4->{Type 2 error: \blue{False negative}} \\ $ $\\
+\uncover<5->{Null hypothesis does not hold, but we do not reject it }
+}
+
+\frame{
+\frametitle{\uncover<2->{$\P\brac{ \text{False positive} } \leq \alpha$}}
+\begin{enumerate}
+\item Choose a conjecture \\ $ $ \\
+\item Choose null hypothesis \\ $ $ \\
+\item Choose test statistic \\ $ $ \\
+% \item  
+\item Decide significance level $\alpha$ \\ $ $ \\
+\item Gather data and compute test statistic \\ $ $ \\
+\item Compute p value \\ $ $ \\
+\item Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{Parametric testing}
+Distribution of test statistic depends on parameter $\theta$\\ $ $ \\
+\uncover<2->{Simple null hypothesis: $\theta = \theta_{\op{null}}$} \\ $ $\\ 
+\uncover<3->{Test statistic under null hypothesis: $\rnd{t}_{\op{null}}$}  \\ $ $\\ 
+\uncover<4->{P-value function 
+\begin{align*}
+\pval(t ) := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t }
+\end{align*}} $ $\\
+\uncover<5->{P value of data is \blue{$\pval(t_{\op{data}} )$}}
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{False positive}
+A false positive happens if \\ $ $\\
+\begin{enumerate}
+\item<2-> Null hypothesis holds \\ $ $ \\
+\item<3-> P value $\leq$ $\alpha$
+\end{enumerate} $ $ \\
+\uncover<5->{P value under null hypothesis?} \uncover<6->{$\rnd{u} := \pval(\rnd{t}_{\op{null}})$ } \\ $ $ 
+\begin{align*}
+\uncover<4->{\P\brac{ \text{False positive} } & = \P\brac{ \text{P value $\leq \alpha$ under null hypothesis} }}\\ 
+\uncover<7->{&= \blue{\P\brac{ \rnd{u} \leq \alpha}}} %\\
+%&= F_{\rnd{u}}\brac{ \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\uncover<2->{P-value function}
+\begin{align*}
+\uncover<2->{\pval(t )& := \P\brac{  \rnd{t}_{\op{null}} \geq t}} \\
+\uncover<3->{& = 1-F_{\rnd{t}_{\op{null}}}(t)}\\ { } \\
+\uncover<4->{\rnd{u} & := \pval(\rnd{t}_{\op{null}})}\\
+\uncover<5->{& = 1-\blue{F_{\rnd{t}_{\op{null}}}(\rnd{t}_{\op{null}}) }}
+\end{align*} $ $ \\
+\uncover<6->{What happens if we plug a random variable \blue{into its own cdf}?}
+}
+
+\frame{
+\frametitle{$\rnd{b}:=F_{\rnd{a}}(\ra)$}
+We assume that $F_{\rnd{a}}$ is invertible\\ $ $ \\
+\uncover<2->{For $0 \leq b \leq 1$}
+\begin{align*}
+\uncover<2->{F_{\rb}\brac{b} & = \P \brac{ \rb \leq b}} \\
+\uncover<3->{& =   \P \brac{ F_{\ra}\brac{\ra} \leq b} }\\
+\uncover<4->{& = \P \brac{ \ra \leq F_{\ra}^{-1}\brac{b}}}  \\
+\uncover<5->{& =  F_{\ra}\brac{  F_{\ra}^{-1}\brac{b}} }\\
+\uncover<6->{&  = b}
+\end{align*} $ $\\
+\uncover<7->{Uniform distribution in $[0,1]$}
+}
+
+\frame{
+\frametitle{$\rnd{c}:=1-F_{\rnd{a}}(\ra)=1-\rb$}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\uncover<2->{For $0 \leq c \leq 1$}
+\begin{align*}
+\uncover<2->{F_{\rnd{c}}\brac{c} & = \P \brac{ \rnd{c} \leq c}} \\
+\uncover<3->{& =   \P \brac{ 1-\rb \leq c} }\\
+\uncover<4->{& = \P \brac{ \rb \geq 1-c}}  \\
+\uncover<5->{& =  1 - (1-c) }\\
+\uncover<6->{&  = c}
+\end{align*} $ $\\
+\uncover<7->{Uniform distribution in $[0,1]$}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+If $\rnd{t}_{\op{null}}$ is continuous
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})\\
+& = 1-F_{\rnd{t}_{\op{null}}}(\rnd{t}_{\op{null}})
+\end{align*}
+\uncover<2->{\blue{Uniform} distribution in $[0,1]$!}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/hypothesis_testing/giannis/giannis_empirical_cdf_p_values} 
+\end{center}
+}
+
+\frame{
+\frametitle{False positives}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})
+\end{align*} $ $ \\
+Uniform distribution in $[0,1]$ \\ $ $ 
+\begin{align*}
+\P\brac{ \text{False positive} } &= \uncover<2->{\P\brac{ \rnd{u} \leq \alpha}} \\
+\uncover<3->{&=  \blue{\alpha}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{\blue{Conjecture:} Probability of rolling 3  > 1/6} \\ $ $ \\
+\uncover<2->{\blue{Null hypothesis:}} \uncover<2->{Probability of rolling 3  = 1/6}\\ $ $ \\
+\uncover<3->{\blue{Test statistic:}} \uncover<3->{Number of 3s (out of 100)}\\ $ $ \\
+\uncover<4->{Distribution under null hypothesis?}\\ $ $ \\ \uncover<5->{Binomial with parameters $n:=100$ and $\theta = 1/6$}\\ $ $ \\
+\uncover<6->{Significance level: $\alpha:=0.05$} %\\ $ $ \\
+%\uncover<7->{\blue{P value:} 0.15 } \uncover<8->{ \blue{$>$ $\alpha$}} \\ $ $ \\
+%\uncover<9->{We don't reject the null hypothesis}
+}
+
+\frame{
+\frametitle{Discrete test statistic}
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})
+\end{align*} $ $ \\
+\uncover<2->{For any $u \in [0,1]$}
+\begin{align*}
+\uncover<2->{F_{\rnd{u}}(u) \leq u} \\ { } \\
+\uncover<3->{\P\brac{ \text{False positive} }} & \uncover<3->{= \P\brac{ \rnd{u} \leq \alpha}} \\
+\uncover<4->{&=F_{\rnd{u}}(\alpha) \leq  \blue{\alpha}}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/hypothesis_testing/die/die_empirical_cdf_p_values} 
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Composite null hypothesis $\theta \in \Theta_{\op{null}}$}
+P value function
+\begin{align*}
+\pval(t ) & :=\sup_{\theta \in \Theta_{\op{null}}}\P\brac{ \rnd{t}_{\theta} \geq t } \uncover<2->{= \sup_{\theta \in \Theta_{\op{null}}} \blue{\pval_{\theta}}(t )}
+\end{align*}
+\uncover<3->{A false positive happens if} \\ $ $\\
+\begin{enumerate}
+\item<4-> Null hypothesis holds, \uncover<2->{\blue{$\theta= \theta_0$} for some $\theta_0 \in \Theta_{\op{null}}$} \\ $ $ \\
+\item<5-> P value $\leq$ $\alpha$
+\end{enumerate}
+\begin{align*}
+\uncover<6->{\P\brac{ \text{False positive} } & = \P\brac{ \op{pv}(\rnd{t}_{\theta_{0}}) \leq \alpha}} \\ 
+\uncover<7->{& = \P\brac{ \sup_{\theta \in \Theta_{\op{null}}} \pval_{\theta}(\rnd{t}_{\theta_{0}} ) \leq \alpha}} \\ 
+\uncover<8->{& \leq \P\brac{ \pval_{\theta_0}(\rnd{t}_{\theta_{0}} ) \leq \alpha}} \\ 
+\uncover<9->{& \; \blue{ \leq \alpha}}
+\end{align*} 
+}
+
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{P value has a \blue{uniform distribution} under null hypothesis}\\ $ $ \\ 
+\uncover<3->{Thresholding p value \blue{controls} the probability of a \blue{false positive}} 
+}
+
+\end{document}

@@ -1,0 +1,28 @@
+%\begin{figure}
+\def \zoomscale{0.75}
+\begin{tabular}{>{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.6\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { \large{$\Omega$} };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\begin{tikzpicture}[scale=\zoomscale]
+\begin{axis}[ width=\linewidth, height=\linewidth,font=\Large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{tabular}
+%\end{figure}

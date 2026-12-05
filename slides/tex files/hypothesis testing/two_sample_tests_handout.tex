@@ -1,0 +1,303 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Two-Sample Tests}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Choose a conjecture \\ $ $ \\
+\item<3-> Choose null hypothesis \\ $ $ \\
+\item<4-> Choose test statistic \\ $ $ \\
+% \item  
+\item<5-> Decide significance level $\alpha$ \\ $ $ \\
+\item<6-> Gather data and compute test statistic \\ $ $ \\
+\item<7-> Compute p value \\ $ $ \\
+\item<8-> Reject the null hypothesis if \blue{p value $\leq \alpha$} % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Conjecture}
+\uncover<2->{\emph{Antetokounmpo's free throw percentage is different at home and away}}
+}
+
+\frame{
+\frametitle{Null hypothesis}
+\uncover<2->{\emph{Antetokounmpo's free throw percentage is the same at home and away}}\\ $ $ \\
+\uncover<3->{\blue{Two-sample test:} Data are separated in two groups} \\ $ $ \\
+\uncover<4->{\emph{Null hypothesis:} Groups are from same distribution} \\ $ $ \\
+\uncover<5->{\emph{Alternative hypothesis:} Groups are from different distributions} 
+}
+
+\frame{
+\frametitle{Test statistic}
+Large value should be evidence against null hypothesis
+\begin{align*}
+\uncover<2->{t_{\op{data}} & := \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} \\ 
+& \uncover<3->{ = \frac{\text{34}}{\text{44}} - \frac{\text{22}}{\text{41}}} \uncover<4->{  =\blue{0.236}}
+\end{align*} $ $ \\
+\uncover<5->{Evidence against null hypothesis?}
+}
+
+\frame{
+\frametitle{P value}
+Probability of observing \blue{larger or equal} test statistic under null hypothesis
+}
+
+\frame{
+\frametitle{Two-sample z test}
+Data: $\rnd{x}_1$, \ldots, $\rnd{x}_n$\\ $ $ \\
+\uncover<2->{Two groups: $A$ and $B$}\\ $ $ \\
+\uncover<3->{One-tailed test statistic
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}}
+\uncover<4->{\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$}
+}
+
+\frame{
+\frametitle{Binomial distribution}
+Binomial random variable $\ra$ with parameters $n$ and $\theta$\\ $ $ \\
+\uncover<2->{ $\approx$ \blue{Gaussian} with mean \blue{$n\, \theta$} and variance \blue{$n\, \theta\, (1-\theta)$}}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}
+Distribution of $\sum_{i \in \ml{A}} \rnd{x}_i$? \uncover<2->{Binomial with parameters $n_A$ and $\theta_{\op{null}}$}\\ $ $ \\ 
+\uncover<3->{$\approx$ Gaussian with mean $n_A\theta_{\op{null}}$ and variance $n_A \theta_{\op{null}} (1-\theta_{\op{null}})$}   
+}
+
+\frame{
+\frametitle{Gaussian random variable}
+If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rb := \alpha \ra + \beta
+\end{align*}
+\uncover<2->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+Distribution of $\sum_{i \in \ml{A}} \rnd{x}_i$? \\ $ $ \\ 
+\uncover<1->{$\approx$ Gaussian with mean $n_A\theta_{\op{null}}$ and variance $n_A \theta_{\op{null}} (1-\theta_{\op{null}})$}  \\ $ $ \\ 
+\uncover<2->{Distribution of $\frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i$?}\\ $ $ \\ 
+\uncover<3->{$\approx$ Gaussian with mean $\theta_{\op{null}}$ and variance $\frac{\theta_{\op{null}} (1-\theta_{\op{null}})}{n_A}$} \\ $ $ \\
+\uncover<4->{Distribution of $-\frac{1}{n_{B}}\sum_{i \in \ml{B}} \rnd{x}_i$?}\\ $ $ \\ 
+\uncover<5->{$\approx$ Gaussian with mean $-\theta_{\op{null}}$ and variance $\frac{\theta_{\op{null}} (1-\theta_{\op{null}})}{n_B}$} 
+}
+
+\frame{
+\frametitle{Independent Gaussians $\ra$ and $\rb$}
+If $\ra_1$ and $\ra_2$ are independent Gaussian with means $\mu_{1}$ and $\mu_2$, and variances $\sigma_1^2$ and $\sigma_2^2$\\ $ $ \\
+ \uncover<1->{$\rnd{s}=\ra_1+\ra_2$ is \blue{Gaussian} with mean \blue{$\mu_{1}+\mu_2$} and variance \blue{$\sigma_1^2+\sigma_2^2$} }
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}
+Distribution of $\rnd{t}_{\op{1-tail}}$? \\ $ $ \\ 
+\uncover<2->{$\approx$ Gaussian with mean $0$ and variance 
+\begin{align*}
+\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}} 
+\end{align*}
+}
+\uncover<3->{In practice, $\theta_{\op{null}} := \frac{\text{Number of 1s}}{n}$}
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\begin{align*}
+\uncover<2->{t_{\op{data}} & := \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} \\ 
+& \uncover<3->{ = \frac{\text{34}}{\text{44}} - \frac{\text{22}}{\text{41}}} \uncover<3->{  =0.236}
+\end{align*} $ $ \\
+\uncover<4->{Under null hypothesis $\approx$ Gaussian with mean $0$ and variance} 
+\begin{align*}
+\uncover<4->{\sigma_{\op{null}} & := \sqrt{\theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}}}} \\
+\uncover<5->{& =\sqrt{ \frac{56}{85} \brac{1 - \frac{56}{85} }\brac{\frac{1}{44} + \frac{1}{41}}} }\uncover<6->{= 0.103}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value function}
+$\rnd{t}_{\op{1-tail}} \approx 0.103 \rnd{z}$\\ $ $ \\
+$\rnd{z}$ is standard Gaussian with mean 0 and variance 1\\ $ $\\
+\begin{align*}
+\uncover<2->{\pval(t )& := \P\brac{  \rnd{t}_{\op{1-tail}}  \geq t}} \\
+\uncover<3->{& = \P\brac{ \rnd{z} \geq \frac{t}{0.103}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Statistical significance}
+\uncover<2->{We \blue{reject} the null hypothesis when p value $\leq \blue{\alpha}$}\\ $ $ \\
+\uncover<3->{Guarantees that probability of a false positive $\leq \alpha$}
+}
+
+\frame{
+\frametitle{Conclusion}
+\uncover<1->{$\alpha := 0.05} \uncover<1->{\geq 0.011$ (or $0.022$)} \\ $ $ \\
+\uncover<2->{We \blue{reject} the null hypothesis!}\\ $ $\\ 
+\uncover<3->{Does this mean taunts \blue{cause} worse percentage?} \uncover<4->{\red{No!}}
+}
+
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{How to design a two-sample test} 
+}
+
+\end{document}

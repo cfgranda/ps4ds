@@ -1,0 +1,331 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression: Explained Variance}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+
+ \frame{
+\frametitle{Regression}
+%\vspace{-0.1cm}
+\blue{Goal:} Estimate response from features 
+\uncover<2->{\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}}
+\vspace{-0.25cm}
+\uncover<3->{\blue{Response:}\\ Premature mortality (deaths < age 75 per $10^4$ people)}\vspace{0.3cm}\\ 
+\uncover<4->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+%\vspace{-0.2cm}
+%\footnotesize{Source: Country Health Rankings and Roadmaps program}
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<2->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<3->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+\uncover<4->{\ell_{\op{OLS}} (x_i)  & =}\uncover<4->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } +  m(Y) } 
+\end{align*}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+ \uncover<2->{\blue{Goal:} Evaluate the estimator}
+}
+
+    \frame{
+\frametitle{One feature $\ra$}
+% \uncover<1->{\blue{Goal:} Quantify how much variance is \emph{explained} by linear MMSE estimator} \\ $ $ 
+ \begin{align*}
+\ry & = 
+\underbrace{ \ell_{\op{MMSE}} (\ra)}_{\text{Linear MMSE estimate}} + \qquad\underbrace{ \ry - \ell_{\op{MMSE}} (\ra) }_{\text{Residual}} 
+\end{align*} $ $ \vspace{0.5cm} \\
+ \uncover<2->{Residual uncorrelated with $\ell_{\op{MMSE}} (\ra)$} \\
+ \begin{align*}
+ \uncover<3->{ \var\sqbr{\ry} & = \var\sqbr{ \ell_{\op{MMSE}} (\ra) } + \var\sqbr{\ry - \ell_{\op{MMSE}} (\ra) }} \\ { } \\
+\uncover<4->{ \var \sqbr{\ell_{\op{MMSE}} (\ra) } &=  \blue{\rho_{\ra,\ry}^2} \var\sqbr{\ry} }\uncover<5->{=  \blue{R^2} \var\sqbr{\ry}} 
+\end{align*}
+ }   
+
+  \frame{
+\frametitle{$\rho_{\ra,\ry} = 0.75$\uncover<5->{, $R^2 = 0.56$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0.56} &  \uncover<6->{Variance: 0.44}
+\end{tabular}
+ }
+
+
+\frame{
+\frametitle{Geometric intuition}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{align*}
+   \uncover<2->{\PROD{ \ell_{\op{MMSE}}(\rx) }{ \ry -\ell_{\op{MMSE}}(\rx) } = } &   \uncover<3->{0} 
+\end{align*}
+\end{column}
+\begin{column}{0.6\textwidth}  %%<--- here
+   % \begin{center}
+   \hspace{-0.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Uncorrelated residual}
+\begin{align*}
+& \cov\sqbr{ \ell_{\op{MMSE}}\brac{\rx} , \ry - \ell_{\op{MMSE}}\brac{\rx} }\\
+ \uncover<2->{&= \E\sqbr{ \cnt{ \ell_{\op{MMSE}}\brac{\rx} } \cnt{\ry - \ell_{\op{MMSE}}\brac{\rx} } } }\\
+\uncover<6->{& =  \E\sqbr{ \beta_{\op{MMSE}}^T \cnt{\rx} \brac{ \cnt{\ry} - \cnt{\rx}^T \beta_{\op{MMSE}} }}}\\
+\uncover<7->{& = \beta_{\op{MMSE}}^T \E\sqbr{  \cnt{\rx}  \cnt{\ry}} -  \beta_{\op{MMSE}}^T \E\sqbr{\cnt{\rx}\cnt{\rx}^T} \beta_{\op{MMSE}} }\\
+\uncover<8->{& = \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry} -  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}\Sigma_{\rv{x}} \Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}} \\
+\uncover<9->{& = \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}  -  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}} \\
+\uncover<10->{& =0} 
+\end{align*} \\ 
+\begin{align*}
+ \uncover<3->{\cnt{ \ell_{\op{MMSE}}\brac{\rx} } & =  \ell_{\op{MMSE}}\brac{\rx} - \E\sqbr{ \ell_{\op{MMSE}}\brac{\rx} }} \\
+ \uncover<4->{& = \beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} - \beta_{\op{MMSE}}^T \mu_{\rx} - \alpha_{\op{MMSE}} }\\
+ \uncover<5->{& = \beta_{\op{MMSE}}^T \cnt{\rx} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Decomposition of variance}
+\begin{align*}
+\var \sqbr{\ry} & = \var \sqbr{\ell_{\op{MMSE}}(\rx) + \ry - \ell_{\op{MMSE}}(\rx)} \\
+\uncover<2->{& =  \var \sqbr{\ell_{\op{MMSE}}(\rx)} +\var\sqbr{ \ry - \ell_{\op{MMSE}}(\rx)}}  \\
+\uncover<6->{& = \blue{\var \sqbr{\ell_{\op{MMSE}}(\rx)} + \op{MSE} }} \\ { } \\
+\uncover<3->{\E\sqbr{\ry - \ell_{\op{MMSE}}\brac{\rx} } & = \E\sqbr{\ry - \beta_{\op{MMSE}}^T \rx - \alpha_{\op{MMSE}} }} \\
+\uncover<4->{& = \E\sqbr{\ry} - \beta_{\op{MMSE}}^T  \E\sqbr{ \rx} -  \alpha_{\op{MMSE}}  }\\
+%& = \E\sqbr{\ry} - \beta_{\op{MMSE}}^T  \E\sqbr{ \rx} -  \E\sqbr{\ry} + \beta_{\op{MMSE}}^T  \E\sqbr{ \rx} \\
+\uncover<5->{& = 0}
+\end{align*}
+}
+
+\frame{
+\frametitle{Coefficient of determination}
+\begin{align*}
+\var \sqbr{\ry} & = \var \sqbr{\ell_{\op{MMSE}}(\rx)} + \op{MSE} \\ { } \\
+R^2 & :=  \blue{ \frac{\var \sqbr{\ell_{\op{MMSE}}(\rx)} }{\var \sqbr{\ry}} }\\
+\uncover<2->{& = \frac{\var \sqbr{\ry} - \op{MSE}}{\var \sqbr{\ry}}} \\ 
+\uncover<3->{& = 1 - \frac{\op{MSE}  }{\var \sqbr{\ry}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+\begin{align*}
+ \ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  & = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281 \\ { } \\
+ \uncover<2->{\ell_{\op{OLS}}\brac{ x_{\op{tobacco}}} & = 22.52 \, x_{\op{tobacco}}  + 2 }\\ { } \\
+\uncover<3->{\ell_{\op{OLS}}\brac{ x_{\op{income}}} & = - 5.57 \, x_{\op{income}} + 692}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Variance of the response: $1.35\cdot 10^{4}$}
+ \uncover<2->{\begin{center}
+ \begin{tikzpicture}[scale=0.8]
+\begin{axis}[xbar stacked,bar width=15,ytick={0,1,  2},
+yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+xtick={0,5*1e3,1e4},
+xticklabels={$0$,$5\cdot 10^{3}$,$10^4$},
+%title = Variance of the response ($1.35\cdot 10^{4}$),
+ymin=-0.6,   ymax=2.6,
+xmin=0,xmax = 13500,
+scaled x ticks=false,
+width=0.9\linewidth,height=0.7\linewidth,
+legend style={at={(0.5,-0.20)},
+      anchor=north},
+      legend cell align={left}
+]% ,symbolic y coords={a,b,c}]
+\addplot[fill=gray!10,draw=black] coordinates
+{(13456*0.595,0) (13456*0.437,1) (13456*0.511,2) };
+\addplot[fill=black,draw=black] coordinates
+{(13456*(1-0.595),0) (13456*(1-0.437),1) (13456*(1-0.511),2) };
+\legend {Explained variance,Mean squared error};
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+}
+
+\frame{
+\frametitle{Explained variance}
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[xbar stacked, bar width=15, ytick=\empty,ytick={0,1,  2},
+yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+%title = Normalized variance,
+ymin=-0.6,   ymax=2.6,
+xmin=0,   xmax=1,
+width=0.9\linewidth,height=0.7\linewidth,
+legend style={at={(0.5,-0.20)},
+      anchor=north},
+      legend cell align={left}
+]% ,symbolic y coords={a,b,c}]
+\addplot[fill=gray!10,draw=black] coordinates
+{(0.595,0) (0.437,1) (0.511,2) };
+\addplot[fill=black,draw=black] coordinates
+{(1-0.595,0) (1-0.437,1) (1-0.511,2) };
+\legend {Explained variance,Unexplained variance};
+\end{axis}
+\node at (1.6,1.35) {{\footnotesize$R^2 = 0.59$}};
+\node at (1.6,3.5) {{\footnotesize$R^2 = 0.44$}};
+\node at (1.6,5.6) {{\footnotesize$R^2 = 0.51$}};
+\end{tikzpicture} \\ $ $ \\
+ \uncover<2->{
+ Sample correlation coefficient between tobacco and income: \blue{-0.6}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{How to evaluate a linear-regression model using its explained variance} \\ $ $ \\
+ \uncover<3->{Connection between explained variance and mean squared error}
+}
+
+\end{document}

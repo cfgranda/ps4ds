@@ -1,0 +1,543 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{setspace}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Longest Tennis Match in History}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Tennis}
+\uncover<2->{Match divided into \blue{sets}}\uncover<3->{, divided into \blue{games}}\uncover<4->{, divided into \blue{points}}\\ $ $\\
+\begin{itemize}
+%\item Match divided into \blue{sets}, divided into \blue{games}, divided into \blue{points} \\ $ $\\
+\item<5-> First player to win at least 4 points and lead \blue{by 2}, wins game \\ $ $\\
+\item<6-> First player to win at least 6 games and lead \blue{by 2}, wins set \\ $ $\\
+\item<7-> Exception: Tie-break (more on this later)\\ $ $ \\
+% At 6-6 a special game (tie-break) decides the set \\ $ $ \\
+\item<8-> In Grand Slams (e.g. Wimbledon), first player to win 3 sets wins the match \\ $ $ \\
+\item<9-> Wimbledon 2023 final: 1-6, 7-6, 6-1, 3-6, 6-4 
+\end{itemize}
+}
+
+\frame{
+\frametitle{Longest matches before 2010}
+\uncover<2->{Smith/van Dillen vs Cornejo/Fillol: 7-9, \blue{37-39}, 8-6, 6-1, 6-3} \\ $ $ \\
+\uncover<3->{Gonzales vs Pasarell: \blue{22-24}, 1-6, 16-14, 6-3, 11-9} \\ $ $ \\
+\uncover<4->{Lara/Loyo-Mayo vs Santana/Garcia: 10-12, \blue{24-22}, 11-9, 3-6, 6-2}\\ $ $ \\
+\uncover<5->{Drysdale/Moore vs Emerson/Barnes: \blue{29-31}, 8-6, 3-6, 8-6, 6-2}
+}
+
+\frame{
+\frametitle{Wimbledon 2010 First Round}
+\begin{center}
+\uncover<2->{\includegraphics[width=\textwidth]{../figs/probability/tennis/scoreboard.jpg}}
+\end{center}
+\vspace{0.4cm}
+\footnotesize
+\uncover<2->{Image credit: Voo de Mar (Wikipedia)}
+}
+
+\frame{
+\frametitle{70 + 68 = 138 games! (8 hours 11 minutes!)}
+%\uncover<2->{\blue{Goal:}} \\ $ $ \\
+\uncover<2->{Why did this happen?} \\ $ $ \\
+\uncover<3->{Why had it never happened before? (previous longest: 76 games)} 
+}
+
+\frame{
+%\frametitle{Serving - Returning}
+Player who starts the point (\blue{serves}) has an advantage over player who \blue{returns}
+\begin{center}
+\includegraphics[width=0.5\textwidth]{../figs/probability/tennis/serve.jpg}
+\end{center}
+\vspace{0.4cm}
+\footnotesize
+Image credit: y.caradec (Wikipedia)
+}
+
+\frame{
+\frametitle{Our match}
+\begin{center}
+\includegraphics[width=0.8\textwidth]{../figs/probability/tennis/scoreboard.jpg}
+\end{center}
+%\vspace{0.2cm}
+\uncover<1->{Out of the 183 games, serving player won \blue{180}} %\vspace{0.2cm} \\
+%\uncover<3->{\blue{Hypothesis:}\vspace{0.1cm}\\ They served unusually well / returned unusually badly}
+}
+
+\frame{
+\frametitle{Why did this happen?}
+\uncover<2->{Because both players:} \\ $ $ 
+\begin{itemize}
+\item<3-> Served very well \\ $ $
+\item<4-> Returned very badly
+\end{itemize} $ $\\
+\uncover<5->{As a result, they \emph{took turns} winning their serves for many games}
+}
+
+%\frame{
+%\frametitle{Point win \%}
+%\vspace{-0.75cm}
+%\begin{center}
+%\begingroup
+%\renewcommand{\arraystretch}{2}
+%\begin{tabular}{ c|c|c|c|c|c|c| } 
+%& \multicolumn{2}{c}{Overall} & \uncover<2->{\multicolumn{2}{c}{Grass}} &\uncover<2->{ \multicolumn{2}{c|}{Our match}} \\ 
+%& Serve & Return & \uncover<2->{Serve} & \uncover<2->{Return} & \uncover<2->{Serve} & \uncover<2->{Return} \\ 
+% \hline
+% Alcaraz & 66 & 42 & 68 & 39 && \\ 
+% Djokovic & 68 & 42 & 70 & 40 &&\\ 
+% Khachanov & 66 & 37 & 67 & 34 &&\\ 
+% Paul & 64 & 39 & 66 & 37 &&\\ 
+% \blue{Isner} & \textbf{72} & \textbf{30} & \textbf{74} & \textbf{29} & \blue{76.2} &  \blue{21.3} \\ 
+% \blue{Mahut} & \textbf{64} & \textbf{34} &  \textbf{68} & \textbf{35} & \blue{78.7} &  \blue{23.8}\\
+% \hline
+%\end{tabular}
+%\endgroup
+%\end{center}
+%\vspace{0.25cm}
+%\footnotesize
+%Source: atptour.com
+%}
+
+\frame{
+\frametitle{How can we make this precise?}
+\uncover<2->{Estimate \vspace{-0.2cm}
+\begin{align*}
+\blue{\P \brac{\text{138 or more games in a set}}}
+\end{align*} 
+under reasonable assumptions}\\
+$ $ \\
+\uncover<3->{Probability quantifies how often such a long set should happen} \\ $ $\\
+\uncover<4->{\blue{Challenge:} \\ $ $ \\How to estimate this probability}\\ $ $ \\
+\uncover<5->{\blue{Strategy:} First estimate probability of winning a point}
+}
+
+\frame{
+\frametitle{Point win \%}
+\vspace{-0.75cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{2}
+\begin{tabular}{ c|c|c|c|c| } 
+&&% \multicolumn{2}{c}{Overall}
+ &\multicolumn{2}{c|}{\uncover<12->{ Our match} } \\ 
+& Serve & Return & \uncover<12->{Serve} & \uncover<12->{Return}  \\ 
+ \hline
+ \uncover<2->{ Djokovic} & \uncover<3->{ 68} & \uncover<4->{ 42}  &&\\ 
+ %\uncover<5->{ Alcaraz} & \uncover<5->{ 66} & \uncover<5->{ 42}  && \\ 
+ \uncover<5->{de Minaur} & \uncover<5->{ 64} & \uncover<5->{ 40}  &&\\ 
+\uncover<6->{Rune} & \uncover<6->{ 65} & \uncover<6->{ 37}  &&\\ 
+%\uncover<7->{  Ruud } & \uncover<7->{ 66} & \uncover<7->{ 37}  &&\\ 
+ \uncover<7->{  Munar } & \uncover<7->{ 61} & \uncover<7->{ 39}  &&\\ 
+ \uncover<8->{ \blue{Isner}} & \uncover<8->{ \textbf{72}} & \uncover<9->{ \textbf{30}} & \uncover<13->{ \blue{76.2}} &  \uncover<14->{ \blue{21.3}} \\ 
+ \uncover<10->{ \blue{Mahut}} & \uncover<10->{ \textbf{64}} & \uncover<11->{ \textbf{34}} &  \uncover<15->{ \blue{78.7}} & \uncover<16->{  \blue{23.8}}\\
+ \hline
+\end{tabular}
+\endgroup
+\end{center}
+\vspace{0.25cm}
+\footnotesize
+Source: atptour.com
+}
+
+
+\frame{
+\frametitle{Challenge}
+\uncover<2->{ We have estimated
+\begin{align*}
+&\P \brac{\text{Isner wins serve point}} = 0.762 \\ { } \\
+&\P \brac{\text{Mahut wins serve point}} = 0.787
+\end{align*}} $ $\\
+\uncover<3->{ How do we compute 
+\begin{align*}
+\P \brac{\text{138 or more games in a set}} \; ?
+\end{align*} }
+}
+
+
+\frame{
+\frametitle{Let's try}
+\uncover<2->{Assumptions: Points are \blue{independent} and \blue{identically distributed}} 
+\begin{align*}
+\uncover<3->{ \P \brac{\text{138 or more games}} & = \P \brac{\text{138 games}} + \P \brac{\text{139 games}} + \cdots }
+\end{align*} 
+{\scriptsize
+\begin{align*}
+&\uncover<4->{ \P \brac{\text{138 games}} \\
+& = \P \brac{\text{Isner wins 1st game}}\P \brac{\text{Mahut wins 2nd game}} \cdots \P \brac{\text{Mahut wins 138th game}}} \\
+& \uncover<5->{ + \P \brac{\text{Isner wins 1st game}}\P \brac{\text{Isner wins 2nd game}} \cdots \P \brac{\text{Mahut wins 138th game}}\\
+& + \cdots\\
+& + \P \brac{\text{Mahut wins 1st game}}\P \brac{\text{Isner wins 2nd game}} \cdots \P \brac{\text{Isner wins 138th game}}}\\ {} \\
+& \uncover<6->{ \P \brac{\text{Isner wins 1st game}} \\
+&= \P \brac{\text{Isner wins 1st point}}\P \brac{\text{Isner wins 2nd point}} \cdots \P \brac{\text{Isner wins 4th point}}} \\
+& \uncover<7->{ + \P \brac{\text{Isner wins 1st point}}\P \brac{\text{Mahut wins 2nd point}} \cdots \P \brac{\text{Isner wins 5th point}}\\
+& + \cdots}
+\end{align*} 
+}
+ \uncover<8->{Not impossible, but painful...}
+}
+
+\begin{frame}[fragile]
+\frametitle{However, simulating is easy!}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{However, simulating is easy!}
+\small
+\begin{verbatim}
+def simulate_game(win_prob_serve):
+    points_1 = 0
+    points_2 = 0
+    while (points_1 < 4 and points_2 < 4) 
+              or np.abs(points_1 - points_2) < 2:
+        if rng.random() < win_prob_serve:
+            points_1 += 1
+        else:
+            points_2 += 1
+   if points_1 > points_2:
+        # Player who serves wins
+        outcome = 1
+    else:
+        # Player who receives wins
+        outcome = 0
+    return outcome
+\end{verbatim}
+\end{frame}
+
+
+\begin{frame}[fragile]
+\frametitle{Simulating is easy!}
+\small
+\begin{verbatim}
+def simulate_set(win_prob_serve_1,win_prob_serve_2):
+  games_1 = 0
+  games_2 = 0
+  who_serves = 1
+  if rng.random() < 0.5:
+    who_serves = 2
+  while (games_1 < 6 and games_2 < 6) 
+              or np.abs(games_1 - games_2) < 2:
+    if who_serves == 1: 
+      if simulate_game(win_prob_serve_1)==1:
+        games_1 += 1
+      else:
+        games_2 += 1
+      who_serves = 2
+\end{verbatim}
+\end{frame}
+
+\begin{frame}[fragile]
+\frametitle{Simulating is easy!}
+\small
+\begin{verbatim}
+    else:
+      if simulate_game(win_prob_serve_2)==1:
+        games_2 += 1
+      else:
+        games_1 += 1
+      who_serves = 1
+  return [games_1,games_2]
+\end{verbatim}
+\end{frame}
+
+
+\frame{
+\frametitle{Intuitive definition of probability}
+ \uncover<1->{
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+\begin{enumerate}
+\item<2-> Generate $m$ simulations \\  $ $ \\
+\item<3-> Compute the fraction of simulation where event happens,
+\begin{align*}
+\P_{\text{MC}} \brac{\text{event}}&:= \frac{ \text{number of times event occurs} }{m}
+\end{align*}
+\end{enumerate} 
+ \uncover<4->{Converges to true probability as $m \rightarrow \infty$ by law of large numbers}
+}
+
+\frame{
+\frametitle{One million simulations}
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/tennis_hist}
+\end{center}
+}
+
+\frame{
+\frametitle{One million simulations}
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/tennis_hist_log}
+\end{center}
+}
+
+\frame{
+\frametitle{$\P \brac{\text{138 or more games}} = 0.872\%$}
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/tennis_hist_log_prob}
+\end{center}
+}
+
+\frame{
+\frametitle{Side note: Allows to predict match outcome!}
+ \uncover<2->{Based on the one million simulations
+\begin{align*}
+\P \brac{\text{Isner wins match}}&= 0.387
+\end{align*}
+}
+
+ \uncover<3->{\textbf{Challenge:} \\ $ $ \\ Requires estimating point win \% \blue{before} the match}
+}
+
+
+\frame{
+\frametitle{Estimated serve-point win \%}
+ \uncover<2->{Do we trust these estimates?
+\begin{align*}
+&\P \brac{\text{Isner wins serve point}} = 0.762 \\ { } \\
+&\P \brac{\text{Mahut wins serve point}} = 0.787
+\end{align*}}
+
+\uncover<3->{Depends on sample size}\\ $ $\\
+  \uncover<4->{We can use 0.95 confidence intervals to quantify uncertainty} \\ $ $\\
+  \uncover<5->{Assuming points are independent} \\ $ $\\
+\begin{itemize}
+\item<6-> Isner: \blue{[71.7, 80.6]} ($n = 491$) \\ $ $
+\item<7-> Mahut: \blue{[74.3, 83.2]} ($n = 489$) 
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{If both players have same serve-point win \%}
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.9\textwidth]{../figs/probability/tennis/probs_same_win_prob}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Different serve-point win \%}
+\uncover<2->{\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/probs_different_win_prob_1}
+\end{center}}
+}
+
+\frame{
+\frametitle{Different serve-point win \%}
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/probs_different_win_prob_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Different serve-point win \%}
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/tennis/probs_different_win_prob_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Why did this happen only once?}
+\uncover<2->{\blue{Strategy:}} \\  $ $ \\
+\uncover<3->{Determine how many \blue{similar match-ups} there were before 2010} \\  $ $ \\
+\uncover<4->{Compute probability of $\geq 138$ games happening \blue{exactly once}} 
+}
+
+\frame{
+\frametitle{Similar match-ups}
+\uncover<2->{We identify strong servers / weak returners (\emph{servebots})} \\ $ $ \\
+\uncover<3->{According to ChatGPT: \\ $ $ \\
+{\footnotesize
+\onehalfspacing
+John Newcombe (1967-1979), Stan Smith (1968-1978), Clark Graebner (1965-1975), Roscoe Tanner (1972-1985), Kevin Curren (1980-1993), Slobodan Zivojinovic (1981-1997), Goran Ivanisevic (1990-2004), Richard Krajicek (1989-2003), Greg Rusedski (1991-2007), Marc Rosset (1988-2005), Mark Philippoussis (1994-2008), Wayne Arthurs (1990-2007), Joachim Johansson (2000-2009), Ivo Karlovic (2000-2022), John Isner (2007-2023), Mario Ancic (2001-2011), Sam Querrey (2006-2022), Taylor Dent (1998-2010), Nicolas Mahut (2000-2023) } }
+}
+
+\frame{
+\frametitle{Tie breaks}
+\begin{itemize}
+%\item Match divided into \blue{sets}, divided into \blue{games}, divided into \blue{points} \\ $ $\\
+\item<2-> Played when set score is 6 - 6 \\ $ $\\
+\item<3-> Decisive game that ends the set \\ $ $\\
+\item<4-> Widespread since 1970s, except for final deciding set in some cases (e.g. Wimbledon)  
+\end{itemize} $ $\\
+\uncover<5->{Important reason why there haven't been more very long sets}
+}
+
+\frame{
+\frametitle{How many sets without tie-breaks between} 
+{\footnotesize
+\onehalfspacing
+John Newcombe (1967-1979), Stan Smith (1968-1978), Clark Graebner (1965-1975), Roscoe Tanner (1972-1985), Kevin Curren (1980-1993), Slobodan Zivojinovic (1981-1997), Goran Ivanisevic (1990-2004), Richard Krajicek (1989-2003), Greg Rusedski (1991-2007), Marc Rosset (1988-2005), Mark Philippoussis (1994-2008), Wayne Arthurs (1990-2007), Joachim Johansson (2000-2009), Ivo Karlovic (2000-2022), John Isner (2007-2023), Mario Ancic (2001-2011), Sam Querrey (2006-2022), Taylor Dent (1998-2010), Nicolas Mahut (2000-2023) }
+\\ $ $ \\
+\uncover<2->{According to ChatGPT: Only \blue{20}}
+%
+%Played each other 78 times
+% (1-0.00872)^78 = 0.505
+% 78*0.00872(1-0.00872)^77 0.347
+}
+
+\frame{
+\frametitle{$\P\brac{\text{$\geq 138$ games exactly once}}$} 
+\uncover<2->{If $\P \brac{\text{138 or more games}} := \theta$}   \\ 
+\begin{align*}
+\uncover<2->{\P\brac{\text{$\geq 138$ games once in 20 sets}} & =}\uncover<3->{ 20 \, \theta \, (1-\theta)^{19}} 
+% \uncover<4->{= 
+%\begin{cases}
+%\uncover<4->{2.8 \% \qquad  &\text{ if } \theta := 10^{-4} }\\ { } \\
+%\uncover<5->{21.8 \% \qquad  &\text{ if } \theta := 10^{-3}} \\ { } \\
+%\uncover<6->{15.7 \% \qquad  &\text{ if } \theta := 10^{-2} }\\ { } \\
+%\uncover<7->{1.4 \cdot 10^{-12} \qquad  &\text{ if } \theta := 10^{-1}}  
+%\end{cases} }
+\end{align*}% \vspace{0.2cm}
+\uncover<4->{
+\begin{center}
+\includegraphics[width=0.9\textwidth]{../figs/probability/tennis/probs_thetas}
+\end{center}
+}
+%
+%Played each other 78 times
+% (1-0.00872)^78 = 0.505
+% 78*0.00872(1-0.00872)^77 0.347
+}
+
+\frame{
+\frametitle{Isner: [71.7, 80.6] Mahut: [74.3, 83.2]}
+\begin{center}
+\includegraphics[width=0.65\textwidth]{../figs/probability/tennis/probs_different_win_prob_3} \vspace{0.2cm}\\
+\includegraphics[width=0.6\textwidth]{../figs/probability/tennis/probs_thetas}
+\end{center}
+}
+
+\frame{
+\frametitle{Conclusion}
+\uncover<2->{A match with 138 (or more) games occurs with \emph{non-negligible probability} if both players are \blue{strong servers} / \blue{weak returners}}  \\ $ $ \\
+\uncover<3->{Consequently, given number of sets \blue{without tie-breaks} between such players observing \emph{just one} such game is \blue{plausible}}
+  \\ $ $ \\
+\uncover<4->{Under the assumption that points are independent and identically distributed (e.g. ignoring fatigue)}
+%\uncover<3->{Limitations:} \\ $ $
+%\begin{itemize}
+%\item<4-> Independence assumption\\ $ $
+%\item<5-> Other factors: Surface (grass), fatigue (1st round)\\ $ $
+%\item<6-> Doubles
+%\end{itemize}
+}
+
+\end{document}

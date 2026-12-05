@@ -1,0 +1,267 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Marginal Distributions of \\ Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+In a model with many variables, how do we characterize behavior of \blue{individual} variables?
+}
+
+
+\frame{
+\frametitle{Triangle lake: Joint pdf}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xtick={0,0.5,1},
+       xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}]
+\addplot[fill, teal] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\end{axis}
+\end{tikzpicture}
+\end{center}
+%\hspace{0.7cm}
+%\begin{tikzpicture}
+%\begin{axis}[width=0.4\textwidth,
+%       height=0.4\textwidth,
+%       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+%xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+%   ]
+%% \pgfplotsset{major grid style={gray}}
+%%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+%\addplot[very thick] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+%\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+%\end{axis}
+%\end{tikzpicture} $ $ \\
+\uncover<2->{What if we only care about $\ra$?}
+}
+
+\frame{
+\frametitle{Marginal pdf}
+\begin{align*}
+F_{\ra}\brac{a} &= \uncover<2->{\P \brac{\ra \leq a} }\\
+\uncover<3->{&=   \int_{u = -\infty}^{a}  \int_{b=-\infty}^{\infty}  f_{\ra,\rb}(u,b) \diff{b}\diff{u}} \\ { } \\
+\uncover<4->{f_{\ra}\brac{a} & =}  \uncover<5->{ \int_{b=-\infty}^{\infty} f_{\ra,\rb}\brac{a,b} \diff{b} }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Marginal pdf}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.45\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+\uncover<1->{f_{\ra}\brac{a} & =}  \uncover<1->{ \int_{b=-\infty}^{\infty} f_{\ra,\rb}\brac{a,b} \diff{b} }\\
+\uncover<2->{&= \int_{b=0}^{1-a} 2 \diff{b}} \uncover<3->{= 2 (1-a)}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Marginal pdf}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[width=0.6\textwidth,
+        height=0.6\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$a$,
+ylabel=$f_{\ra}(a)$,
+xtick={0,0.5,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\end{axis}
+\node [anchor=south west,inner sep=0]  at (1,-2) {\phantom{a}};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pdf}
+Marginal pdf of $\ra$
+\begin{align*}
+f_{\ra}\brac{a} =  \int_{b=-\infty}^{\infty} f_{\ra,\rb}\brac{a,b} \diff{b}
+\end{align*}
+\uncover<2->{
+Marginal pdf of $\rx[i]$
+{\tiny
+\begin{align*}
+& f_{\rx[i]} (a) =\\
+& \int\limits_{x[1] } ...  \int\limits_{x[i-1]  }   \int\limits_{x[i+1] } ...  \int\limits_{x[d] } f_{\rx}\brac{x[1], \ldots,x[i-1],a,x[i+1],...,x[d] } \diff{x[1]} ... \diff{x[i-1]} \diff{x[i+1]} ... \diff{x[d]} 
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Marginal pdf}
+
+Marginal joint pdf of $\rx[1]$ and $\rx[4]$ \\ 
+\begin{align*}
+f_{\rx[1],\rx[4]} (a,d) & = \uncover<2->{ \int_{b = - \infty} \int_{c = - \infty} f_{\rx}\brac{a,b,c, d }\diff{b} \diff{c}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Temperature}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+\uncover<2->{ \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1}}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Marginal distributions}
+
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+ Joint pdf & \uncover<2->{Manhattan} & \uncover<3->{Versailles} \\
+ \includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1} &  
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan1}} &  
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_versailles1}}
+ \end{tabular}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Definition of marginal distribution} \\ $ $ \\ 
+\uncover<3->{How to compute it from the joint pdf} 
+}
+
+
+\end{document}

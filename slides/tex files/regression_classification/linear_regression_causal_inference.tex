@@ -1,0 +1,655 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Causal Inference via Linear Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+\uncover<2->{Linear relationship between unemployment and temperature?}
+}
+
+\frame{
+\frametitle{Linear coefficient: $- 0.01$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+\uncover<2->{Would an increase in temperature decrease unemployment?}
+}
+
+\frame{
+\frametitle{Causal inference}
+\blue{Key question:} Does a treatment $\rnd{t}$ \blue{cause} a certain outcome?\\ $ $ \\
+\uncover<2->{\blue{Potential outcome:} $\po_t$} \uncover<3->{(defined for observed \blue{and unobserved} $t$)} \\ $ $ \\
+  \uncover<4->{ Observed data:
+\begin{align*}
+\rnd{y} := \po_{t} \qquad \text{if } \qquad \rnd{t} = t
+\end{align*}
+} $ $\\
+\uncover<5->{Fundamental problem of causal inference: \blue{Incomplete} data} \\ $ $ \\
+\uncover<6->{If temperature is $40^{\circ}$, we only observe  $\rnd{y} := \po_{40}$} \\ $ $ \\
+\uncover<7->{$\po_{30}$, $\po_{45}$, $\po_{63}$, $\po_{75}$... are all counterfactuals}  
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Linear causal effect}
+For some constant $\beta \in \R$ \\ 
+\begin{align*}
+\E\sqbr{ \po_{t}} & = \beta t 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Are observed linear effects always causal?}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\arraybackslash}m{0.4\linewidth} 
+  }
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%\addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,legend pos=outer north east,font=\small,
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%\addlegendentry{Observed}
+ %\addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture} \\
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\uncover<2->{
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+\end{center}
+
+}
+
+%\frame{
+%\frametitle{Are observed linear effects always causal?}
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+%       %legend style={at={(0.5,1.1)},anchor=south},
+%       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+%       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+%       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+%        \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%      \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%      \addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+%%\addlegendentry{Observed outcome}
+% %\addlegendentry{Potential outcome}
+%\end{axis}
+%\end{tikzpicture} %\vspace{0.5cm}\\
+%%Cannot happen if $\po_{t}$ and $\rnd{t}$ are \blue{independent}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{No!}
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[width=0.55\textwidth,ticks=none,%legend pos=outer north,
+%       legend style={at={(0.5,1.1)},anchor=south},
+%       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+%       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+%       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+%      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%%\addlegendentry{Observed outcome}
+% %\addlegendentry{Potential outcome}
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Idealized model}
+Potential outcome $\po_{t}$ depends linearly on treatment $t$, but also \blue{on confounder $\rnd{c}$}\vspace{-0.2cm}\\
+ % Observed data:
+\begin{align*}
+ \uncover<2->{ \po_{t} & := \beta_{\op{treat}} t + \beta_{\op{conf}} \rnd{c} + \rnd{z}} \\ { } \\
+ \uncover<3->{ \ry & = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}}
+\end{align*} 
+ \uncover<4->{Assumptions:} \\ $ $ 
+\begin{itemize}
+\item<5->$\rnd{t}$ and $\rnd{c}$ are standardized \\ $ $ 
+\item<6->$\rnd{z}$ is independent from $ \rnd{t}$ and $\rnd{c}$
+\end{itemize}
+}
+
+\frame{
+\frametitle{Estimation of linear effect}
+Goal: Estimate $\blue{\beta_{\op{treat}}}$
+\begin{align*}
+ \ry & = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}
+\end{align*} $ $ \\
+ \uncover<2->{\blue{Idea:} Apply linear regression}  \\ $ $
+\begin{itemize}
+\item<3-> Response: $\ry$ \\ $ $\\
+\item<4-> Feature: $\rnd{t}$
+\end{itemize}
+}
+
+\frame{
+\frametitle{Simple linear regression}
+\begin{align*}
+& \ry = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z} 
+\end{align*} $ $\\
+Minimum mean-squared error estimator of $\ry$ given $\rnd{t}=t$
+\begin{align*}
+\ell_{\op{MMSE}}(t) & :=  \beta_{\op{MMSE}} t\\  { } \\
+ \uncover<2->{ \beta_{\op{MMSE}} & = \frac{ \cov\sqbr{ \rnd{y},\rnd{t} \, } }{\var\sqbr{\rnd{t}}}} \\
+  \uncover<3->{& = \cov\sqbr{ \rnd{y},\rnd{t} \, }} \\
+ \uncover<4->{ & = \beta_{\op{treat}} + \blue{\beta_{\op{conf}} \sigma_{\rnd{t},\rnd{c} }}}
+\end{align*} 
+ \uncover<5->{Coefficient distorted by confounder} 
+}
+
+\frame{
+\frametitle{Guinea-pig rescue}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+\blue{Goal:} Fatten the guinea pigs\\ $ $ \\
+\uncover<2->{\blue{Question:} Does a nutritional supplement increase weight?}
+}
+
+\frame{
+\frametitle{Guinea pigs}
+\uncover<1->{Potential outcome $\po_{t}$: Weight change }  
+\begin{align*}
+ \uncover<2->{ \po_{t} & :=  \rnd{c} + \rnd{z}} \\ { } \\
+ \uncover<3->{ \ry & =  \rnd{c} + \rnd{z}}
+\end{align*} $ $ \\
+\uncover<4->{Treatment $\rnd{t}$: Supplement intake, $\blue{\beta_{\op{treat}}:=0}$}\\ $ $ \\
+\uncover<5->{Confounder $\rnd{c}$: Food intake, $\blue{\beta_{\op{conf}}:=1}$} \\ 
+%\uncover<7->{Covariance between observed weight change and supplement?}
+\begin{align*}
+  \uncover<6->{\beta_{\op{MMSE}}  & = \beta_{\op{treat}} + \beta_{\op{conf}} \sigma_{\rnd{t},\rnd{c} }} \\ 
+\uncover<7->{& = \blue{\sigma_{\rnd{t},\rnd{c} }} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Week 1}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+Supplement mixed with food
+}
+
+\frame{
+\frametitle{Supplement mixed with food:  $\sigma_{\rnd{t},\rnd{c} }:= 0.8$}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_samples_0_tc} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement mixed with food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  0.8$}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.7\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_samples_0} 
+}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Supplement mixed with food}
+%\uncover<2->{Covariance = 0.8}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0_allblack} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{Supplement mixed with food:  $ \beta_{\op{MMSE}} =  0.8$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_yt_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Week 2}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+Supplement provided after food
+}
+
+\frame{
+\frametitle{Supplement after food:  $\sigma_{\rnd{t},\rnd{c} }:= -0.8$}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_samples_1_tc} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  -0.8$}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.7\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_samples_1} 
+}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Supplement after food}
+%\uncover<2->{Covariance = -0.8}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1_allblack} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{Supplement after food: $ \beta_{\op{MMSE}} =  -0.8$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_yt_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Short regression}
+\begin{align*}
+& \ry = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z} 
+\end{align*} $ $\\
+Linear coefficient distorted by confounder
+\begin{align*}
+ \beta_{\op{MMSE}}  & = \beta_{\op{treat}} + \blue{\beta_{\op{conf}} \sigma_{\rnd{t},\rnd{c} }}
+\end{align*}
+ \uncover<2->{\blue{Solution:}}  \uncover<3->{Randomization, so that $\sigma_{\rnd{t},\rnd{c} }=0$} \\ $ $ \\
+ \uncover<4->{Often costly, or infeasible...}\\ $ $ \\
+ \uncover<5->{\blue{Alternative:}}  \uncover<6->{\textbf{Adjust for confounder} including it in the model}
+}
+
+\frame{
+\frametitle{Long regression}
+\begin{align*}
+ \ry & = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}
+\end{align*} $ $ \\
+\begin{itemize}
+\item Response $\ry$ \\ $ $\\
+\item Feature vector  $ \rx := \MAT{\rnd{t} \\ \blue{\rnd{c}}}$
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{Long regression controls for confounders}
+\vspace{-0.3cm}
+\begin{align*}
+\ry & := \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}\\
+& = \rx^T \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}} + \rnd{z} \\ 
+\uncover<2->{\beta_{\op{MMSE}} &  =\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}}
+\uncover<8->{ = \blue{ \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}}  } \qquad \text{It works!}} \\
+\uncover<3->{\Sigma_{\rx\ry} & = \E\sqbr{\rx \ry}} \\
+\uncover<4->{& = \E\sqbr{\rx \brac{ \rx^T \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}} + \rnd{z}} }} \\
+\uncover<5->{& = \E\sqbr{\rx  \rx^T } \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}} + \E\sqbr{\rx\rnd{z}}} \\
+\uncover<6->{& = \Sigma_{\rx} \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}} +  \E\sqbr{\rx}\E\sqbr{ \rnd{z}}} \\
+\uncover<7->{& = \Sigma_{\rx}\MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Guinea pigs}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+}
+
+\frame{
+\frametitle{Guinea pigs}
+\begin{align*}
+ \uncover<1->{ \ry & =  \rnd{c} + \rnd{z}}
+\end{align*} $ $ \\
+\uncover<1->{Treatment $\rnd{t}$: Supplement intake, $\blue{\beta_{\op{treat}}:=0}$}\\ $ $ \\
+\uncover<1->{Confounder $\rnd{c}$: Food intake, $\blue{\beta_{\op{conf}}:=1}$} 
+}
+
+\frame{
+\frametitle{Week 1}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+Supplement mixed with food
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+Short regression coefficient: \blue{0.8} \vspace{0.2cm}\\ 
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_yt_0} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Incorporating the confounder}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_ytc_0_nocontours} 
+\end{center}
+}
+
+\frame{
+\frametitle{Incorporating the confounder}
+Long regression coefficient: \blue{0}\vspace{0.2cm}\\
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_ytc_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Week 2}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/guinea_pigs/guinea_pigs} 
+\end{center}
+Supplement provided after food
+}
+
+
+\frame{
+\frametitle{Supplement after food}
+Short regression coefficient: \blue{-0.8} \vspace{0.2cm}\\ 
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_yt_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Incorporating the confounder}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_ytc_1_nocontours} 
+\end{center}
+}
+
+\frame{
+\frametitle{Incorporating the confounder}
+Long regression coefficient: \blue{0}\vspace{0.2cm}\\
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs_slides/guineapigs_linear_estimator_ytc_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+}
+
+\frame{
+\frametitle{Short regression coefficient: $ -0.01$}
+%\frametitle{$ -9.8\cdot 10^{-3} x_{\text{temp}} +4.18$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+\uncover<2->{Confounder?}
+}
+
+\frame{
+\frametitle{Tourists!}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+\end{center}
+}
+
+\frame{
+\frametitle{Incorporating the confounder}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_nocontours}
+\end{center}
+}
+
+\frame{
+\frametitle{Long regression coefficient: $ 0.0003$}
+%\frametitle{$ 2.6\cdot 10^{-4} x_{\text{temp}} -3.8 \cdot 10^{-2}  x_{\text{tour}} +3.85$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_contours}
+\end{center}
+}
+
+\frame{
+\frametitle{Variance analysis}
+Fraction of variance explained by: \\ $ $ \\ 
+\begin{itemize}
+\item<2-> Only temperature: $R^2 = 0.042$ \\ $ $ \\
+\item<3-> Only tourism: $R^2 = 0.12024$ \\ $ $ \\
+\item<4-> Temperature and tourism: $R^2 = 0.12026$
+\end{itemize}
+}
+
+%\frame{
+%\frametitle{Randomized supplement}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_2} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Randomized supplement}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2}  
+%\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+%\end{center}
+%}
+
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Unobserved confounders distort linear coefficients in \blue{short} regression models}\\
+$ $ \\
+\uncover<3->{We can adjust for the confounders by including them as features in \blue{long} regression models} \\ $ $ \\
+\uncover<4->{This works (under linear assumptions) as long as there are no additional confounders} 
+}
+
+\end{document}

@@ -1,0 +1,365 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+\usetikzlibrary{arrows,automata,quotes,angles,decorations.pathreplacing,}
+
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{The Law of Large Numbers Can Fail: \\
+When Not To Trust An Average}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Law of large numbers}
+
+Let $\rx_1$, $\rx_2$, \ldots, be random variables with mean $\mu$ and variance $\sigma^2$ \\  $ $ \\
+Sample mean
+\begin{align*}
+ \frac{1}{n} \sum_{i=1}^{n} \rx_i 
+\end{align*}
+\uncover<1->{converges to $\mu$ in mean square and probability} 
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bet}
+We flip a fair coin until it lands on heads \\ $ $ \\
+We receive a prize of $2^{k}$ ($k$: number of flips) \\ $ $\\
+Mean of winnings? \\ $ $ \\
+\uncover<2->{Sample mean 
+\begin{center} 
+\includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/gamblers_paradox/gamblers_paradox_sample_mean_n} 
+\end{center} 
+}
+}
+
+\frame{
+\frametitle{Bet}
+Distribution of number of flips? \\ $ $ \\
+\uncover<2->{Geometric with parameter $\frac{1}{2}$} 
+\begin{align*} 
+\uncover<3->{\E \sqbr{ \rnd{w} } }&\uncover<4->{ = \E \sqbr{ 2^{\rnd{k}} }} \\
+\uncover<5->{& = \sum_{k=1}^{\infty} 2^k p_{\rnd{k}}\brac{k}} \\
+\uncover<6->{& = \sum_{k=1}^{\infty} 2^k \cdot \frac{1}{2^k}}\\
+\uncover<7->{& = \blue{\infty}}
+%\uncover<3->{\E \brac{\text{winnings}} & =} \uncover<4->{\sum_{k=1}^{\infty} 2^k \cdot \frac{1}{2^k} }\\
+%\uncover<5->{& = \infty}
+\end{align*}
+\uncover<6->{Should we invest our life savings on this?} \\ $ $ \\
+\uncover<7->{Half the time, \red{winnings = 1 dollar!}}
+}
+
+\frame{
+\frametitle{Infinite mean}
+Sample mean of i.i.d. random variables \\ $ $ \\
+\begin{center} 
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/gamblers_paradox/gamblers_paradox_sample_mean_n} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Physics experiment}
+\uncover<2->{$\rnd{u}$: Uniformly distributed in $\sqbr{-\frac{\pi}{2},\frac{\pi}{2}}$}\\ $ $ \\
+\uncover<3->{Mean of $\rnd{\ell}$?} \\ 
+\begin{center}
+\begin{tikzpicture}[scale=2]
+\coordinate (o) at (0,2);
+ \coordinate (p) at (0,0);
+ \coordinate (r) at (2,0);
+\draw[very thick,dashed] (p) -- (o);
+%\draw[very thick] (-2.5,0) -- (2.5,0);
+\draw[->,very thick] (o) -- (r);
+  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = p--o--r}; 
+  \draw[decoration={brace,raise=5pt,mirror},decorate]
+  (p) -- node[below=6pt] {} (r);
+  \draw[decoration={brace,raise=5pt},decorate]
+  (p) -- node[below=6pt] {} (o);
+  \node at (1,-0.5) {\large $  \rnd{\ell}  $};
+   \node at (0.25,1.35) {\large $  \rnd{u}  $};
+   \node at (-0.5,1) {\large $ 1 $};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=100$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/cauchy/cauchy_lln_100_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=$1,000}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/cauchy/cauchy_lln_1000_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=$10,000}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/cauchy/cauchy_lln_10000_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/cauchy/cauchy_sample_mean_n}
+\end{center}
+}
+
+\frame{
+\frametitle{Physics experiment}
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\coordinate (o) at (0,2);
+ \coordinate (p) at (0,0);
+ \coordinate (r) at (2,0);
+\draw[very thick,dashed] (p) -- (o);
+%\draw[very thick] (-2.5,0) -- (2.5,0);
+\draw[->,very thick] (o) -- (r);
+  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = p--o--r}; 
+  \draw[decoration={brace,raise=5pt,mirror},decorate]
+  (p) -- node[below=6pt] {} (r);
+  \draw[decoration={brace,raise=5pt},decorate]
+  (p) -- node[below=6pt] {} (o);
+  \node at (1,-0.5) {\large $  \rnd{\ell}  $};
+   \node at (0.25,1.35) {\large $  \rnd{u}  $};
+   \node at (-0.5,1) {\large $ 1 $};
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+F_{\rnd{\ell}}(\ell) & = \uncover<2->{\P( \rnd{\ell} \leq \ell )}\\
+\uncover<3->{& = \P( \tan \rnd{u} \leq \ell )}\\
+\uncover<4->{& =  \P( \rnd{u} \leq \arctan \ell) } \\
+\uncover<5->{& = \frac{1}{\pi}\int_{-\pi/2}^{\arctan \ell }\text{d}u}\uncover<6->{ = \frac{1}{2}+\frac{\arctan \ell }{\pi}} \\ { } \\
+\uncover<7->{f_{\rnd{\ell}}(\ell) & = \frac{1}{\pi (1+\ell^2)}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Cauchy random variable}
+\begin{tikzpicture}
+\begin{axis}[xlabel=$a$,width=0.4\textwidth, height=0.45\textwidth, ylabel=$f_{\ra}\brac{a}$,ymin=0,ymax=0.65,xmin=-5.5,xmax=5.5]
+\addplot[black,very thick, domain=-10:10, samples=401] {1/(3.142*(1+x^2))};
+\addplot[gray,very thick, domain=-10:10, samples=401] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\legend{Cauchy,Gaussian}
+\end{axis}
+\end{tikzpicture} \hspace{0.2cm}
+\uncover<2->{
+\begin{tikzpicture}
+\begin{semilogyaxis}[xlabel=$a$,width=0.4\textwidth, height=0.45\textwidth, ylabel=$f_{\ra}\brac{a}$,ymin=0.000001,ymax=1000,xmin=-5.5,xmax=5.5]
+\addplot[black,very thick, domain=-10:10, samples=401] {1/(3.142*(1+x^2))};
+\addplot[gray,very thick, domain=-10:10, samples=401] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\legend{Cauchy,Gaussian}
+\end{semilogyaxis}
+\end{tikzpicture}
+}
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[xlabel=$a$,width=0.8\textwidth, height=0.5\textwidth, ylabel=$f_{\ra}\brac{a}$,ymin=0,xmin=-10,xmax=10]
+%\addplot[black,very thick, domain=-10:10, samples=401] {1/(3.142*(1+x^2))};
+%%\legend{$\lambda=0.5$,$\lambda=1.0$,$\lambda =1.5$}
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+}
+
+
+
+\frame{
+\frametitle{Cauchy random variable}
+\begin{align*}
+f_{\ra}(a) & = \frac{1}{\pi (1+a^2)} \\ { } \\
+\E \ssqbr{\ra} & = \uncover<2->{ \int_{-\infty}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{x} }  \uncover<3->{= \int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} -\int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} } 
+\end{align*}
+\uncover<4->{By the change of variables $t=a^2$}
+\begin{align*}
+\uncover<4->{\int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} & =  \int_{0}^{\infty}\frac{1}{2\pi (1+t)}  \text{d}t } \uncover<5->{= \lim_{b \rightarrow \infty}\frac{\log (1 + b)}{2\pi} } \uncover<6->{= \infty}
+\end{align*}
+\uncover<6->{The mean does \blue{not} exist!}
+}
+
+\frame{
+\frametitle{Non-existent mean}
+Sounds like a mathematical curiosity\\ $ $\\
+\uncover<2->{Important consequence: Sample mean does \red{not} converge! }\\ $ $ \\
+\uncover<3->{
+\begin{center} 
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/cauchy/cauchy_sample_mean_n} 
+\end{center}
+} 
+}
+
+\frame{
+\frametitle{Local economic activity}
+\emph{Gross cell products} of small regions \\ $ $ \\
+\uncover<2->{ Population mean $\mu_{\op{pop}} =2$ million dollars} \\ $ $ \\
+\uncover<3->{ Total population $N:=$ 20,100} \\ $ $\\
+\uncover<4->{$10^4$ sample means of $n=100$ random samples} \vspace{0.2cm} \\
+\uncover<5->{
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/gcp/gcp_lln_100}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Height data}
+Population mean $\mu_{\op{pop}}:=175.6$ cm  \\ $ $\\
+$10^4$ sample means of $n=100$ random samples \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Population}
+Population mean $\mu_{\op{pop}} =2$ million dollars\\ $ $\\
+\uncover<3->{Extreme values shift the mean by $\frac{200}{n} = 2$ million}\\ $ $\\
+\uncover<4->{Population standard deviation $\sigma_{\op{op}} = 17.7$ million!}
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/gcp/gcp_histogram.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{What have we learned}
+
+\uncover<2->{Law of large numbers does not always hold} \\ $ $\\
+\uncover<3->{Extreme values distort the sample mean}
+}
+
+\end{document}

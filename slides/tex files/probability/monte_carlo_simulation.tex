@@ -1,0 +1,342 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Monte Carlo Simulation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+Life is not a homework problem!
+}
+
+\frame{
+\frametitle{2021 Tokyo Olympics}
+3x3 basketball tournament\\ $ $ \\
+Participants: Belgium, China, Japan, Latvia, the Netherlands, Poland, the Russian Olympic Committee (ROC), and Serbia\\  $ $ \\
+\blue{Goal:} Estimate probability that each team wins gold, silver or bronze
+}
+
+\frame{
+\frametitle{Tournament}
+Group stage followed by bracket \\ $ $\\
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+[ every text node part/.style={draw, align = left, inner sep = 0pt} ]
+
+% Setup for horizontal tree
+    % Grow tree to right with nodes placed clockwise(')
+    \tikzset{grow'=left}
+    % Use edges with 90° bends instead of default straight
+    \tikzset{edge from parent/.style = { draw,
+             edge from parent path = { (\tikzparentnode.west) 
+                                        -- +(-8pt, 0)
+                                        |- (\tikzchildnode.east) }}}
+    % Increase horizontal spacing (adjust if length of name is long)
+    \tikzset{level distance = 8em}
+    % Adjust the alignment of the nodes
+    \tikzset{every tree node/.style = {draw, anchor = base west}}
+
+\Tree[ .{Champion}
+        [     .{Finalist 2}  [.{Semi-finalist 2} {Seed 6} {Seed 5} ] {Seed 2} ]
+        [.{Finalist 1}   {Seed 1}  [.{Semi-finalist 1} {Seed 3} {Seed 4} ]] 
+        ]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/olympics_3x3_rankings}
+\end{center}
+}
+
+\frame{
+\frametitle{Assumption}
+
+Result of game only depends on total rating points of team members \\ $ $ \\
+\begin{align*}
+\P(\text{A beats B}) &= \frac{\text{Total points of A} }{ \text{Total points of A} + \text{Total points of B} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Points}
+%\begin{center}
+\hspace{1.7cm}
+\begin{tabular}{c|c}
+Country & Ranking points  \\ \hline
+Serbia & 2,997,304  \\
+Latvia & 2,959,152 \\
+ROC & 970,438  \\
+Netherlands & 768,134  \\
+Belgium & 664,381 \\
+Poland & 654,908  \\
+China & 356,522  \\
+Japan & 334,018 
+\end{tabular}
+%\end{center} 
+$ $ \vspace{0.2cm}\\ 
+\begin{align*}
+\uncover<2->{&\P(\text{Belgium beats Poland}) = 0.504}\\
+\uncover<3->{&\P(\text{China beats Serbia}) = 0.106}\\
+\uncover<4->{&\P(\text{Latvia beats Netherlands}) = 0.794}
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability that Belgium wins bronze?}
+
+\uncover<2->{Just compute the probability of all the ways that Belgium can win bronze and add them}\\ $ $ \\
+\uncover<3->{Is this easy to do?} \uncover<4->{Yes, just check all possible results}\\ $ $ \\
+\uncover<5->{Wait, how many results do we need to check? \uncover<6->{ \blue{$2^{40}> 10^{12} $! } } \\ 
+(Total games: 40)}
+
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+
+Stanislaw Ulam had the same problem trying to model a card game in 1946\\ $ $ \\
+\uncover<2->{\emph{After spending a lot of time trying to estimate them by pure combinatorial calculations, I wondered whether a more practical method than "abstract thinking" might not be to lay it out say one hundred times and simply observe and count the number of successful plays}}\\ $ $\\
+\uncover<3>{In our case: simulate tournament over and over, and compute the fraction of times Belgium wins bronze}
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+ \uncover<1->{
+\begin{align*}
+\P(A) = \frac{\text{number of times $A$ occurs}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+
+Probability space $\brac{\Omega,\ml{C}, \P}$  \\ $ $\\
+Assume we can generate outcomes from $\Omega$ according to  $\P$\\ $ $ \\  
+To approximate the probability of $A \in \ml{C}$, we\\ $ $ \\
+\begin{enumerate}
+\item<2-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n \in \Omega$ \\  $ $ \\
+\item<3-> Compute the fraction of the outcomes in $A$,
+\begin{align*}
+\P_{\text{MC}} \brac{A}&:= \frac{ \sum_{i=1}^{n} 1_{s_i \in A} }{n}
+\end{align*}
+where $1_{x_i \in S}$ is one if $s_i \in S$ and zero otherwise for any event $S \in \ml{C}$
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Estimated probabilities ($n=10^4$)}
+
+\begin{center}
+{
+\footnotesize
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{|c|c|c|c|c|c|}
+\hline
+Country & Ranking points & \multicolumn{4}{ c| }{Probability of winning (\%)} \\ %\cline{3-6}
+& & Gold & Silver & Bronze & Group  \\ \hline
+Serbia & 2,997,304 & \uncover<2->{43.2} & \uncover<3->{27.1} & \uncover<4->{19.6} & \uncover<5->{43.3} \\
+Latvia & 2,959,152 & \uncover<2->{42.0} & \uncover<3->{28.0}& \uncover<4->{18.9} & \uncover<5->{42.9}\\
+ROC & 970,438 & \uncover<2->{6.3} & \uncover<3->{14.9}& \uncover<4->{18.9} &  \uncover<5->{5.6} \\
+Netherlands & 768,134 & \uncover<2->{3.6} & \uncover<3->{10.3}& \uncover<4->{14.4} &  \uncover<5->{3.2} \\
+Belgium & 664,381 & \uncover<2->{2.2} &\uncover<3->{8.5} &\uncover<4->{11.4} &  \uncover<5->{2.4}\\
+Poland & 654,908 & \uncover<2->{2.2} &\uncover<3->{7.7} & \uncover<4->{11.3} &  \uncover<5->{2.1} \\
+China & 356,522 & \uncover<2->{0.3} &\uncover<3->{1.7 }& \uncover<4->{3.1} &  \uncover<5->{0.4} \\
+Japan & 334,018 & \uncover<2->{0.2} & \uncover<3->{1.7}& \uncover<4->{2.5} &  \uncover<5->{0.2}\\  \hline
+\end{tabular}
+\endgroup 
+}\\ $ $ \vspace{0.5cm}\\
+\uncover<6->{Actual result?}  \quad
+\uncover<7->{Gold: \emph{Latvia} \quad Silver: \emph{ROC}  \quad Bronze: \emph{Serbia} }
+\end{center}
+}
+
+\frame{
+\frametitle{What about conditional probabilities?}
+ \uncover<2->{Intuitively, \\ $ $ 
+\begin{align*}
+\P(B \cnd A) = \frac{\text{number of times $A$ and $B$ occurs}}{\text{number of times $A$ occurs}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional probabilities}
+
+To approximate the conditional probability of an event $B \in \ml{C}$ \blue{conditioned on $A$}, we\\ $ $\\
+\begin{enumerate}
+\item<2-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n \in \Omega$ \\ $ $ \\
+\item<3-> Compute fraction of outcomes in $A$ that are \blue{also in $B$}
+\begin{align*}
+\P_{\text{MC}} \brac{B \cnd A}&:= \frac{ \sum_{i=1}^{n} 1_{s_i \in A \cap B} }{ \sum_{i=1}^{n} 1_{s_i \in A} }
+\end{align*}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Back to 3x3 tournament}
+
+\blue{Goal:} Estimate probabilities of winning gold conditioned on Serbia being eliminated in group stage%\\ $ $ \\
+%\uncover<2->{We apply Monte Carlo estimation with $n=10^4$} %\\ $ $ \\
+%\uncover<3->{Anything to worry about?} \\ $ $ \\
+%\uncover<4->{Out of $10^4$ simulations, Serbia is eliminated in \blue{70}!} 
+}
+
+
+\frame{
+\frametitle{Estimated conditional probabilities}
+%\begin{center}
+{
+\scriptsize
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{ | >{\centering\arraybackslash}m{0.3\linewidth}| >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} | }%{|c|ccc|}
+%\begin{tabular}{|c|c|c|c|}
+%\hline
+\hline
+ &  \multicolumn{3}{ c| }{\multirow{2}{0.5\linewidth}{Probability of gold conditioned on the event \emph{Serbia does not reach bracket}  (\%)} } \\ 
+ Country & & & \\ %\cline{3-6}
+&  $10^4$ runs  $ $ { }  &  \uncover<3->{$10^6$ runs} & \uncover<5->{$10^7$ runs}  \\ \hline
+Latvia &  \uncover<1->{68.6} & \uncover<4->{63.5} & \uncover<6->{63.4}\\
+ROC &  \uncover<1->{10.0} & \uncover<4->{13.3} &\uncover<6->{13.2} \\
+Netherlands &  \uncover<1->{7.1}& \uncover<4->{8.5} & \uncover<6->{8.6} \\
+Belgium &  \uncover<1->{10.0} & \uncover<4->{6.5} & \uncover<6->{6.3}\\
+Poland & \uncover<1->{4.3} & \uncover<4->{6.2} & \uncover<6->{6.1} \\
+China & \uncover<1->{0 }& \uncover<4->{1.2} & \uncover<6->{1.3} \\
+Japan &  \uncover<1->{0} & \uncover<4->{0.8} & \uncover<6->{1.1}\\
+Serbia &  \uncover<1->{0} & \uncover<4->{0} & \uncover<6->{0} \\
+ \hline
+ Runs where event occurs &  \uncover<2->{70} & \uncover<3->{5,539} & \uncover<5->{55,719} \\
+ \hline
+ %\hline
+\end{tabular}
+\endgroup 
+}
+%\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+
+Life is not a homework problem\\ $ $\\ 
+Probabilities can often not be computed exactly\\ $ $ \\
+\uncover<2->{Solution: Monte Carlo simulation} \\ $ $ \\
+\uncover<3->{But be careful with rare events!} 
+}
+
+\end{document}

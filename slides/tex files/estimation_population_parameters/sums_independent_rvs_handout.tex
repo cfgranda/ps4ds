@@ -1,0 +1,536 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+\usetikzlibrary{arrows,automata,quotes,angles,decorations.pathreplacing,}
+
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{Sums and Averages of\\ Independent Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+Study the distribution of sums and averages of \blue{independent} quantities
+}
+
+\frame{
+\frametitle{Soccer league}
+\uncover<1->{Points $\rx_i$ in game $i$}\\ $ $ \\
+\uncover<2->{Games are independent} \\ $ $ \\
+\uncover<3->{Points won over $n$ games? $\rnd{s}_n:=\sum_{i=1}^{n}\rx_i$} % \\ $ $ \\
+\uncover<1->{\begin{center}
+\begin{tikzpicture}[scale=0.6]
+% 100s - 250K : -150 
+\begin{axis}[ xmin=-0.75,xmax=3.75,ymin=0,ymax=0.42,xlabel=$x$ (points), ylabel=$p_{\rx_i}(x)$,
+xtick={0,...,3},ytick={0,0.1,...,0.5},bar width=25pt]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (0,0.3) (1, 0.3)(3,0.4) };
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture} 
+$ $ \\ $ $ \\
+$\uncover<1->{p_{\rx_i}(0)=}\uncover<1->{0.3}$ \qquad $\uncover<1->{p_{\rx_i}(1)=}\uncover<1->{0.3}$ \qquad $\uncover<1->{p_{\rx_i}(3)=}\uncover<1->{0.4}$
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Two games}
+%$\uncover<1->{p_{\rx_i}(0)=}\uncover<1->{0.3}$ \qquad $\uncover<1->{p_{\rx_i}(1)=}\uncover<1->{0.3}$ \qquad $\uncover<1->{p_{\rx_i}(3)=}\uncover<1->{0.4}$
+\begin{align*}
+p_{\rx_i}(0)= 0.3 \qquad & p_{\rx_i}(1) = 0.3 \qquad  p_{\rx_i}(3)= 0.4 \\ { } \\
+p_{\rnd{s}_2}\brac{0} & = \uncover<2->{\P \brac{\rx_1+\rx_2 = 0}} \\
+\uncover<3->{& =  \P \brac{\rx_1=0,\rx_2 =0}} \\
+\uncover<4->{& =  \P \brac{\rx_1=0} \P \brac{\rx_2 =0}}\\
+\uncover<5->{& =  0.09}\\ { } \\
+\uncover<6->{p_{\rnd{s}_2}\brac{1} & =} \uncover<7->{\P \brac{\rx_1+\rx_2 = 1} }\\
+\uncover<8->{& =  \P \brac{\rx_1=0,\rx_2 =1}+\P \brac{\rx_1=1,\rx_2 =0} }\\
+\uncover<9->{& =  \P \brac{\rx_1=0} \P \brac{\rx_2 =1}+ \P \brac{\rx_1=1} \P \brac{\rx_2 =0}}\\
+\uncover<10->{& = 0.18}
+\end{align*}
+}
+
+\frame{
+\frametitle{Two independent discrete random variables}
+Independent discrete random variables $\ra$ and $\rb$ (range $A$ and $B$)\\ $ $ \\
+The pmf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+p_{\rnd{s}}\brac{s} & = \uncover<2->{\P \brac{\ra+\rb = s}} \\
+\uncover<3->{& =  \sum_{a \in A} \P \brac{\ra=a,\rb = s-a} }\\
+\uncover<4->{& =  \sum_{a \in A} \P \brac{\ra=a} \P \brac{\rb = s-a} }\\
+\uncover<5->{& =  \sum_{a \in A} p_{\ra}\brac{a} p_{\rb}\brac{s-a}}
+\end{align*}
+\uncover<6->{If $A$ and $B$ are subsets of the integers}
+\begin{align*}
+\uncover<6->{p_{\rnd{s}}\brac{s}  =  \sum_{a =-\infty}^{\infty}  p_{\ra}\brac{a} p_{\rb}\brac{s-a}}\uncover<7->{ = \blue{p_{\ra} \ast p_{\rb}} \brac{s}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of $n$ independent discrete random variables}
+Independent discrete random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ with integer values\\ $ $ \\
+The pmf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is
+\begin{align*}
+p_{\rnd{s}_n}\brac{s} = \uncover<2->{\blue{p_{\ra_1} \ast p_{\ra_2} \ast \cdots \ast p_{\ra_n}} \brac{s} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Soccer league: 1 game}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_8}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\begin{align*}
+\E\sqbr{\rnd{s}_n} & = \uncover<2->{\sum_{i=1}^{n} \E\sqbr{\rx_i} }\uncover<3->{ = 1.5n} \\ { } \\
+\var\sqbr{\rnd{s}_n}  &= \uncover<4->{\sum_{i=1}^{n} \var\sqbr{\rx_i}} \uncover<5->{ = 1.65n}
+\end{align*}
+}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_8}
+\end{center}
+}
+
+\frame{
+\frametitle{Coffee supply}
+\uncover<2->{$n$ independent suppliers}\\ $ $ \\
+\uncover<3->{Coffee from $i$th supplier: \blue{uniform} between 0 and 1 ton} \\ $ $ \\
+\uncover<4->{Total available coffee
+\begin{align*}
+\rnd{s}_n & := \sum_{i=1}^{n} \rnd{c}_i 
+\end{align*}}
+\uncover<5->{Purchased coffee
+\begin{align*}
+\rndm_n & := \frac{ \rnd{s}_n}{n}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Two suppliers}
+\begin{align*}
+\uncover<2->{F_{\rnd{s}_2}\brac{s} & = \P \brac{\rnd{c}_1+\rnd{c}_2 \leq s}} \\
+\uncover<3->{& = \int_{a = -\infty}^{\infty} \int_{b=-\infty}^{s-a}f_{\rnd{c}_1}(a)f_{\rnd{c}_2}\brac{b} \diff{a}\diff{b}} \\
+\uncover<4->{& = \int_{a = -\infty}^{\infty} f_{\rnd{c}_1}\brac{a}  F_{\rnd{c}_2}\brac{s-a} \diff{a}} \\ { } \\
+\uncover<5->{f_{\rnd{s}_2}\brac{s} & =}\uncover<6->{ \frac{\op{d}}{\diff{s}} \lim_{t \rightarrow \infty}  \int_{a = -t}^{t}  f_{\rnd{c}_1}\brac{a}  F_{\rnd{c}_2}\brac{s-a} \diff{a}} \\
+ \uncover<7->{& =  \lim_{t \rightarrow \infty} \frac{\op{d}}{\diff{s}}  \int_{a = -t}^{t} f_{\rnd{c}_1}\brac{a}  F_{\rnd{c}_2}\brac{s-a} \diff{a}} \\
+ \uncover<8->{& =  \lim_{t \rightarrow \infty} \int_{a = -t}^{t} \frac{\op{d}}{\diff{s}}  f_{\rnd{c}_1}\brac{a}  F_{\rnd{c}_2}\brac{s-a} \diff{a}}\\
+ \uncover<9->{& =   \int_{a = -\infty}^{\infty}  f_{\rnd{c}_1}\brac{a} f_{\rnd{c}_2}\brac{s-a} \diff{a} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of independent continuous random variables}
+Independent continuous random variables $\ra$ and $\rb$ \\ $ $ \\
+The pdf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+f_{\rnd{s}}\brac{s} & = \int_{a = -\infty}^{\infty} f_{\ra}\brac{a} f_{\rb}\brac{s-a} \diff{a} \\
+\uncover<2->{& =\blue{ f_{\ra}\ast f_{\rb}} (s)}
+\end{align*}
+\uncover<3->{Independent continuous random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ \\ $ $ \\
+The pdf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is}
+\begin{align*}
+\uncover<4->{f_{\rnd{s}_n}\brac{s} = f_{\ra_1} \ast f_{\ra_2} \ast \cdots \ast f_{\ra_n} \brac{s} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Two suppliers: Total supply}
+\vspace{-0.9cm}
+\begin{align*}
+f_{\rnd{s}_2}\brac{s} & =   \int_{a = -\infty}^{\infty}  f_{\rnd{c}_1}\brac{a} f_{\rnd{c}_2}\brac{s-a} \diff{a} \\ { } \\
+\uncover<2->{f_{\rnd{c}_1}\brac{a} & = 1 \qquad \text{if } 0 \leq a \leq 1} \\
+\uncover<3->{f_{\rnd{c}_2}\brac{s-a} & = 1 \qquad \text{if } 0 \leq s -a \leq 1}\uncover<4->{ \implies s-1 \leq a \leq s }
+\end{align*} $ $\\
+\uncover<5->{If $0 \leq s \leq 1$}%, $f_{\rnd{c}_2}\brac{s-c}$ is equal to 1 for $0 \leq s - c \leq 1$
+\begin{align*}
+\uncover<5->{f_{\rnd{s}_2}\brac{s} & =}\uncover<6->{  \int_{a = 0}^{s}  \diff{a}} \uncover<7->{= s}
+\end{align*}
+\uncover<8->{If $1 \leq s \leq 2$}%, $f_{\rnd{c}_2}\brac{s-c}$ is equal to 1 for $0 \leq s - c \leq 1$
+\begin{align*}
+\uncover<8->{f_{\rnd{s}_2}\brac{s} & =}\uncover<9->{  \int_{a = s-1}^{1}  \diff{a}}\uncover<10->{  = 2-s}
+\end{align*}
+\uncover<11->{If $s < 0$ or $ s > 2$} \hspace{0.4cm}  $\uncover<11->{f_{\rnd{s}_2}\brac{s} =}\uncover<12->{ 0}$
+}
+
+\frame{
+\frametitle{Two suppliers: Purchased coffee}
+\begin{align*}
+\uncover<2->{F_{\rnd{m}_2}(m) & = \P\brac{ \rnd{m}_2 \leq m}} \\
+\uncover<3->{& = \P\brac{ \frac{\rnd{s}_2}{2} \leq m}} \\
+\uncover<4->{& =  F_{\rnd{s}_2}\brac{2m}}
+\end{align*}
+\begin{align*}
+\uncover<5->{f_{\rnd{m}_2}(m) =}\uncover<6->{ 2 f_{\rnd{s}_2}\brac{2m} =
+\begin{cases}
+\uncover<7->{4m \quad & \text{for } 0 \leq s \leq \frac{1}{2} } \\
+\uncover<8->{4(1-m) \quad & \text{for } \frac{1}{2} \leq s \leq 1 }\\
+\uncover<9->{0 \quad & \text{otherwise} }
+\end{cases}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 1 supplier}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{$n$ suppliers}
+\begin{align*}
+f_{\rnd{s}_n}\brac{s} & = f_{\rnd{c}_1} \ast f_{\rnd{c}_2} \ast \cdots \ast f_{\rnd{c}_n} \brac{s} \\ { } \\
+\uncover<2->{ f_{\rndm_n}\brac{m} & = n  f_{\rnd{s}_n}\brac{n m} }\\
+\uncover<3->{ & =n  \brac{f_{\rnd{c}_1} \ast f_{\rnd{c}_2} \ast \cdots \ast f_{\rnd{c}_n} }\brac{n m}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 1 supplier}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\begin{align*}
+\E\sqbr{\rndm_n} & = \E\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} \uncover<2->{ =\frac{1}{n}\sum_{i=1}^{n} \E\sqbr{\rnd{c}_i}}\uncover<3->{   = 0.5} \\ { } \\
+\var\sqbr{\rndm_n} & = \var\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} \uncover<4->{ = \frac{1}{n^2}\sum_{i=1}^{n} \var\sqbr{\rnd{c}_i}}\uncover<5->{   = \frac{1}{12n}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Independent standard Gaussians $\ra$ and $\rb$}
+\vspace{-0.25cm}
+The pdf of $\rnd{s}=\ra+\rb$ is  \\
+\vspace{-0.15cm}
+\begin{align*}
+\hspace{-0.3cm} f_{\rnd{s}}\brac{s} & = \uncover<2->{ \int_{a = -\infty}^{\infty} f_{\ra}\brac{a} f_{\rb}\brac{s-a} \diff{a} }\\
+\uncover<3->{ & \int_{a = - \infty}^{\infty} \frac{1}{\sqrt{2 \pi} }\exp \brac{-\frac{a^2}{2 }}\frac{1}{\sqrt{2 \pi}} \exp \brac{-\frac{(s-a)^2}{2 }} \diff{a} }\\
+\uncover<4->{ & = \int_{a = - \infty}^{\infty} \frac{1}{2 \pi}\exp \brac{-\frac{1}{2} \brac{  a^2 + (s-a)^2  }} \diff{a} }\\
+\uncover<5->{ & = \int_{a = - \infty}^{\infty} \frac{1}{2 \pi}\exp \brac{-a^2-as+\frac{s^2}{2} } \diff{a}}\\
+\uncover<6->{ & = \int_{a = - \infty}^{\infty} \frac{1}{2 \pi}\exp \brac{- \brac{a-\frac{s}{2}}^2 - \frac{s^2}{4} } \diff{a}} \\
+\uncover<7->{ & = \frac{1}{\sqrt{2 \pi} \sigma } \exp \brac{ -\frac{s^2}{2\sigma^2} } \int_{a = - \infty}^{\infty} \frac{1}{\sqrt{2 \pi} \sigma^{-1}}\exp \brac{-\frac{  \brac{a-\frac{s}{2}}^2}{2 \sigma^{-2}} } \diff{a}} \\
+\uncover<8->{ & =\blue{ \frac{1}{\sqrt{2 \pi} \sigma } \exp \brac{ -\frac{s^2}{2\sigma^2} }}} \qquad \uncover<7->{ \blue{\sigma^2 := 2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Independent standard Gaussians $\ra$ and $\rb$}
+If $\ra_1$ and $\ra_2$ are Gaussian with means $\mu_{1}$ and $\mu_2$, and variances $\sigma_1^2$ and $\sigma_2^2$\\ $ $ \\
+ \uncover<2->{The pdf of $\rnd{s}=\ra_1+\ra_2$ is \blue{Gaussian} with mean \blue{$\mu_{1}+\mu_2$} and variance \blue{$\sigma_1^2+\sigma_2^2$} }
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Distribution of sums and averages of independent random variables}\\ $ $ \\
+\uncover<3->{Distribution tends to look Gaussian-like}\\ $ $ \\
+\uncover<4->{Sum of independent Gaussians is Gaussian}
+}
+
+\end{document}

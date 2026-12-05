@@ -1,0 +1,436 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{Correlation and Covariance}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Correlation coefficient}
+Quantifies \blue{linear dependence} between random variables with zero mean and unit variance \\ $ $ \\
+\uncover<2->{What about other random variables?} \\ $ $ \\
+\uncover<3->{How do we compute it from data?} 
+}
+
+\frame{
+\frametitle{Standardized variable}
+To \blue{standardize} a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+\begin{align*}
+\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \\ { } \\
+\uncover<2->{\E\sqbr{\op{s}(\ra)}  =}\uncover<3->{ \E\sqbr{\frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}}} } &\uncover<4->{ = \frac{ \E\sqbr{ \ra } -\mu_{\ra} }{ \sigma_{\ra}}} \uncover<5->{= 0}\\{ } \\
+\uncover<6->{\var\sqbr{ \op{s}(\ra)}  =} \uncover<7->{\E\sqbr{\op{s}(\ra)^2} }& \uncover<8->{= \E\sqbr{\frac{ (\ra -\mu_{\ra})^2 }{ \sigma_{\ra}^2}}} \\
+ \uncover<9->{& = \frac{ \E\sqbr{(\ra -\mu_{\ra})^2} }{ \sigma_{\ra}^2}}\uncover<10->{ = 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear dependence between random variables}
+The best linear approximation of $s(\rb)$ given $s(\ra)$ is $\blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} s(\ra)$ \\ $ $ \\
+\begin{align*}
+\uncover<2->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<3->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<4->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+\uncover<5->{This turns out to be optimal! }\\ $ $ \\
+\uncover<6->{$\rho_{ \op{s}(\ra),\op{s}(\rb)}$ quantifies affine dependence between $\ra$ and $\rb$ }
+}
+
+\frame{
+\frametitle{Correlation coefficient}
+\begin{align*}
+\rho_{\ra,\rb} & : =  \rho_{ s(\ra), s(\rb) } \\
+\uncover<3->{&= \E\sqbr{ s(\ra) s(\rb) }} \\
+\uncover<4->{& =  \E\sqbr{ \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \cdot \frac{ \rb - \mu_{\rb} }{ \sigma_{\rb}} } }\\
+\uncover<5->{&  =  \frac{   \blue{\E\sqbr{ \sbrac{ \ra -\mu_{\ra} } \sbrac{ \rb - \mu_{\rb} }}} }{ \sigma_{\ra} \, \sigma_{\rb} }}
+\end{align*} $ $ \\
+\uncover<2->{Invariant to scaling and shifts:} \\ $ $ \\
+\uncover<2->{For any $\linearconst_1 > 0$, $\linearconst_2>0$, $\addconst_1$, $\addconst_2$, correlation coefficient between $\linearconst_1 \ra + \addconst_1$ and $\linearconst_2 \rb + \addconst_2$ is the same}
+}
+
+
+\frame{
+\frametitle{Covariance}
+
+The covariance between $\ra$ and $\rb$ is \\ $ $ 
+\begin{align*}
+\cov \ssqbr{\ra,\rb} & := \E \sqbr{\brac{\ra- \mu_{\ra} }\sbrac{\rb-\mu_{\rb} }}\\
+&  \uncover<2->{ = \E \ssqbr{\ra\rb} -\E \ssqbr{\ra} \mu_{\rb} - \mu_{\ra} \E \ssqbr{\rb} + \mu_{\ra} \, \mu_{\rb} } \\ 
+&  \uncover<3->{ = \E \ssqbr{\ra\rb} - \mu_{\ra} \, \mu_{\rb} } \\ { } \\
+ \uncover<4->{\rho_{\ra,\rb} & : =  \frac{ \cov \ssqbr{\ra,\rb} }{\sigma_{\ra} \, \sigma_{\rb} }} 
+\end{align*}
+ } 
+ 
+ \frame{
+\frametitle{Correlation}
+
+If $\cov \ssqbr{\ra,\rb}\; \blue{  > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\uncover<2->{If $\cov \ssqbr{\ra,\rb}\; \blue{  = 0 }$, $\ra$ and $\rb$ are \blue{uncorrelated} } \\ $ $ \\
+\uncover<3->{If $\cov \ssqbr{\ra,\rb} \;\blue{ < 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated}
+ } 
+ 
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<3->{& \E\ssqbr{\rnd{c} \,\rnd{d}}  := \sum_{c=0}^{3}\sum_{d=0}^{2} c\,d\, p_{\rnd{c},\rnd{d}}(c,d)} \uncover<4->{= 1\cdot 0.05 + 2 (0.03+0.02) }\uncover<5->{ = 0.15}\\
+&\uncover<6->{ \E\ssqbr{\rnd{c}}  =} % \sum_{c=0}^{3}\sum_{d=0}^{2} c\, p_{\rnd{c},\rnd{d}}(c,d)} % 0.22 + 0.26+0.15 \\
+ \uncover<7->{ 0.63}\qquad
+\uncover<8->{\E\ssqbr{\rnd{d}}  =} % \sum_{c=0}^{3}\sum_{d=0}^{2} d\, p_{\rnd{c},\rnd{d}}(c,d)} % 0.28 + 0.14 \\
+ \uncover<9->{ 0.42}\\ { } \\
+ &\uncover<2->{ \cov\ssqbr{\rnd{c},\rnd{d}}  = \E\ssqbr{\rnd{c}\,\rnd{d}}  - \E\ssqbr{\rnd{c}}\E\ssqbr{\rnd{d}}} \uncover<10->{ = \blue{-0.115}}
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<2->{& \cov\ssqbr{\rnd{c},\rnd{d}}  =  -0.115} \\
+\uncover<3->{&  \var\ssqbr{\rnd{c}} =  0.793} \qquad \uncover<4->{\var\ssqbr{\rnd{d}} = 0.383} \\ { } \\
+\uncover<1->{& \rho_{\rnd{c},\rnd{d}}  := \frac{ \cov\ssqbr{\rnd{c},\rnd{d}}}{ \sqrt{ \var\ssqbr{\rnd{c}} \var\ssqbr{\rnd{d}} }}  }\uncover<5->{=  \blue{ -0.208}}
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Estimating covariance from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<2->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<3->{The \blue{sample covariance} equals
+ \begin{align*}
+c( X,Y)  &:= \frac{ \sum_{i=1}^{n} (x_i - m(X)) (y_i - m(Y))}{n-1},
+\end{align*}
+where $m(X)$ and $m(Y)$ are the sample means of $X$ and $Y$}
+ } 
+ 
+\frame{
+\frametitle{Sample correlation coefficient}
+ The \blue{sample correlation coefficient} equals
+\begin{align*}
+\rho_{X,Y}  &:= \frac{ c( X,Y)}{ \sqrt{v(X) v(Y)}},
+\end{align*}
+where $v(X)$ and $v(Y)$ are the sample variances of $X $ and $Y$ \\ $ $ \\
+ \uncover<2->{Correlation coefficient is optimal linear scaling between standardized random variables}
+ } 
+
+ \frame{
+\frametitle{Standardized data}
+Data: $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $ \\
+ \uncover<2->{Standardized data:}
+ \begin{align*}
+ \uncover<2->{s(x_i) & := \frac{x_i - m(X)}{\sqrt{v(X)}} \qquad 1 \leq i \leq n }\\ { } \\
+ \uncover<3->{\rho_{X,Y}  & = \frac{1}{n-1}\sum_{i=1}^{n}\frac{(x_i-m(X))(y_i-m(Y))}{ \sqrt{v(X) v(Y)}}} \uncover<4->{  = \frac{1}{n-1}\sum_{i=1}^{n}s(x_i)s(y_i)}
+\end{align*} 
+ \uncover<5->{For standardized data, sample mean = 0, sample variance = 1, so
+  \begin{align*}
+  \frac{1}{n-1}\sum_{i=1}^{n} s(x_i)^2 =1
+  \end{align*}
+ }
+ } 
+ 
+\frame{
+\frametitle{Residual sum of squares}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<2->{\blue{Goal:} Approximate $s(y_i)$ by scaling $s(x_i)$} \\ $ $ \\
+\begin{align*}
+ \uncover<3->{\op{RSS}(\beta )& := 
+\sum_{i=1}^{n} (s(y_i) - \linearconst s(x_i))^2}\\
+ \uncover<4->{ & = \sum_{i=1}^{n} s(y_i)^2 + \linearconst^2 \sum_{i=1}^{n} s(x_i)^2  -2 \linearconst \sum_{i=1}^{n} s(x_i)s(y_i) }\\
+ \uncover<5->{ & =(n-1)( 1 + \linearconst^2 - 2 \linearconst \rho_{X,Y})} \\ { } \\
+%  \uncover<5->{ \rho_{X,Y} & = \frac{ \sum_{i=1}^{n} (x_i - m(X)) (y_i - m(Y))}{(n-1) \sqrt{v(X) v(Y)}} }\uncover<6->{= \frac{1}{n-1}\sum_{i=1}^{n} s(x_i)s(y_i)  }
+\end{align*}
+ }  
+ 
+  \frame{
+\frametitle{Linear estimator}
+
+\begin{align*}
+\op{RSS}(\beta) & = (n-1)( 1 + \linearconst^2 - 2 \linearconst \rho_{X,Y}) \\ { } \\
+ \uncover<2->{\op{RSS}'(\beta) & =}  \uncover<3->{2 (n-1)( \linearconst - \rho_{X,Y}) } \\ { } \\
+ \uncover<4->{\op{RSS}''(\beta) & =}  \uncover<5->{ 2(n-1) } \\ { } \\
+ \uncover<6->{\beta_{\op{OLS}} & = \blue{ \rho_{X,Y}}} 
+ \end{align*}
+ }
+
+ \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+  \frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and rebounds}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_0}
+}
+\end{center}
+ } 
+ 
+   \frame{
+\frametitle{Height and rebounds}
+\uncover<2->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<3->{Linear estimate}  & \uncover<4->{Residual} \\
+ & \uncover<3->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized}   &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds_standardized_linear} }&
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized_diff} }
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{Height and assists}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and assists}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_0}
+}
+\end{center}
+ } 
+ 
+    \frame{
+\frametitle{Height and assists}
+\uncover<2->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<3->{Linear estimate}  & \uncover<4->{Residual} \\
+ & \uncover<3->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized}   &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists_standardized_linear} }&
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized_diff} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{Height and points}
+ \begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and points}
+ 
+ %\uncover<2->{$\rho_{\,\text{height},\text{points}}=-0.06 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_0}
+}
+\end{center}
+ } 
+ 
+     \frame{
+\frametitle{Height and points}
+\uncover<2->{$\rho_{\,\text{height},\text{points}} =-0.06 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<3->{Linear estimate}  & \uncover<4->{Residual} \\
+ & \uncover<3->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized}   &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points_standardized_linear} }&
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized_diff} }
+\end{tabular}
+ }
+ 
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{
+General definition of correlation coefficient} \\ $ $ \\
+\uncover<3->{
+Definition of covariance} \\ $ $ \\
+\uncover<4->{
+How to estimate correlation from data} 
+}
+
+\end{document}

@@ -1,0 +1,329 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+%\tikzexternalize%[shell escape=-enable-write18]
+%%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par% \vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Review}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Conceptual review}
+\begin{itemize}
+\item<2->Sample mean and variance\\ $ $ \\
+\item<3->Conditional mean\\ $ $ \\
+\item<4->Regression\\ $ $ \\
+\item<5->Average treatment effect
+\end{itemize}
+}
+
+\frame{
+\frametitle{Conceptual review}
+\begin{itemize}
+\item<1->Covariance and correlation coefficient\\ $ $ \\
+\item<2->Correlation vs causation\\ $ $ \\
+\item<3->Bias and standard error\\ $ $ \\
+\item<4->Confidence intervals\\ $ $ \\
+\item<5->The bootstrap
+\end{itemize}
+}
+
+\frame{
+\frametitle{Weight-loss supplement}
+In order to evaluate the effectiveness of a weight-loss supplement, we record the weight gain/loss in kilograms after one month of a treatment group that takes the supplement, and a control group that doesn't. \vspace{0.6cm}\\ 
+
+In bold, we highlight the participants who report that they exercise daily.
+}
+
+\frame{
+\frametitle{Observed average treatment effect?}
+Supplement: 0.5, \textbf{-4.6}, \textbf{-7.5}, 1.1, \textbf{-3.4}, \textbf{-1.4}, \textbf{3.2}, -1.9, \textbf{-3.6}, 2.4, 1.2, \textbf{4.2}, \textbf{-2.5}, \textbf{-3.5}, 4.7 \\ $ $ \\
+No supplement: 1.6, \textbf{-6.7}, 2.3, \textbf{-4.5}, \textbf{3.4}, -0.6, 2.3, 1.5, 1.7, 2.6, 0.5, 1.2, \textbf{-3.6}, 2.1, -1.2, 0.4 \\
+
+\uncover<2->{
+{ \scriptsize
+\begin{align*}
+& \text{unadjusted ATE} \notag\\
+ & = \frac{0.5 -4.6 -7.5+ 1.1 -3.4 -1.4 + 3.2 -1.9-3.6 + 2.4 + 1.2 + 4.2-2.5 -3.5+ 4.7}{15} \notag\\
+&  -  \frac{1.6-6.7 +2.3 -4.5 + 3.4 -0.6 + 2.3 + 1.5+ 1.7 + 2.6 + 0.5 + 1.2 -3.6 + 2.1 -1.2 + 0.4}{16} \notag \\
+& = -0.93
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Average treatment effect?}
+Supplement: 0.5, \textbf{-4.6}, \textbf{-7.5}, 1.1, \textbf{-3.4}, \textbf{-1.4}, \textbf{3.2}, -1.9, \textbf{-3.6}, 2.4, 1.2, \textbf{4.2}, \textbf{-2.5}, \textbf{-3.5}, 4.7 \\ $ $ \\
+No supplement: 1.6, \textbf{-6.7}, 2.3, \textbf{-4.5}, \textbf{3.4}, -0.6, 2.3, 1.5, 1.7, 2.6, 0.5, 1.2, \textbf{-3.6}, 2.1, -1.2, 0.4 \\
+
+\uncover<2->{
+{ \scriptsize
+\begin{align*}
+p_{\rnd{x}}(1) & = \frac{13}{31} = 0.42,\\
+%p_{\rnd{x} \cnd \rnd{t}} (1 \cnd 0) & = \frac{4}{16} = 0.25, \\
+% p_{\rnd{x} \cnd \rnd{t}} (1 \cnd 1) & = \frac{9}{15} = 0.6, \\
+\mu_{\rnd{w} \cnd \rnd{t},\rnd{x} } (0,0) &= \frac{1.6 + 2.3 -0.6 + 2.3 + 1.5 + 1.7 + 2.6 + 0.5 + 1.2 + 2.1 -1.2 + 0.4}{12}\\
+&  = 1.2, \\
+\mu_{\rnd{w} \cnd \rnd{t},\rnd{x} } (0,1) &= \frac{-6.7 -4.5 + 3.4-3.6}{4} = -2.85, \\
+\mu_{\rnd{w} \cnd \rnd{t},\rnd{x} } (1,0) &= \frac{0.5+ 1.1 -1.9 +2.4 +1.2+ 4.7}{6} = 1.33,\\
+\mu_{\rnd{w} \cnd \rnd{t},\rnd{x} } (1,1) &= \frac{ -4.6-7.5-3.4-1.4 + 3.2 - 3.6 + 4.2 -2.5-3.5}{9} = -2.12,
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Average treatment effect?}
+%Supplement: 0.5, \textbf{-4.6}, \textbf{-7.5}, 1.1, \textbf{-3.4}, \textbf{-1.4}, \textbf{3.2}, -1.9, \textbf{-3.6}, 2.4, 1.2, \textbf{4.2}, \textbf{-2.5}, \textbf{-3.5}, 4.7 \\ $ $ \\
+%No supplement: 1.6, \textbf{-6.7}, 2.3, \textbf{-4.5}, \textbf{3.4}, -0.6, 2.3, 1.5, 1.7, 2.6, 0.5, 1.2, \textbf{-3.6}, 2.1, -1.2, 0.4 \\
+\uncover<2->{
+{ %\scriptsize
+\begin{align*}
+\E\sqbr{ \po_{1}} & = \sum_{x=0}^{1} p_{\rnd{x}} (x) \mu_{\po_{1} \cnd \rnd{x} } (x) \\
+& = \sum_{x=0}^{1} p_{\rnd{x}} (x) \mu_{\po_{1} \cnd \rnd{x},\rnd{t} } (1,x) \\
+& = \sum_{x=0}^{1} p_{\rnd{x}} (x) \mu_{\rnd{w} \cnd \rnd{x},\rnd{t} } (1,x) \\
+& = 0.58 \cdot 1.33 - 0.42 \cdot 2.12 = -0.119, \\
+\E\sqbr{ \po_{0}} & = \sum_{x=0}^{1} p_{\rnd{x}} (x) \mu_{\rnd{w} \cnd \rnd{x},\rnd{t} } (0,x) \\
+& = 0.58 \cdot 1.2 - 0.42 \cdot 2.85= -0.501 \\
+\op{ATE} & = \E\sqbr{ \po_{1}} - \E\sqbr{ \po_{0}} = 0.382
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Three random variables}
+%\vspace{-4cm}
+If a random variable $\rnd{w}$ is positively correlated with another random variable $\rnd{y}$, and $\rnd{y}$ is positively correlated with a third random variable $\rnd{z}$, can $\rnd{w}$ and $\rnd{z}$ be negatively correlated? Provide an example of three such variables, or prove that it is impossible. \\ $ $\\
+
+\uncover<2->{Hint: For random variables $\ra$, $\rb$ and $\rnd{c}$ with zero mean and unit variance, which are pairwise uncorrelated: 
+\begin{align*}
+\rnd{w} & := \ra + \alpha \rb, \\
+\rnd{y} & := \rb + \beta \rnd{c}, \\
+\rnd{z} & := \gamma \ra + \rnd{c},
+\end{align*}
+}
+
+}
+
+\frame{
+\frametitle{Three random variables}
+\begin{align*}
+\rnd{w} & := \ra + \alpha \rb, \quad \rnd{y} := \rb + \beta \rnd{c}, \quad
+\rnd{z} := \gamma \ra + \rnd{c},
+\end{align*}
+\uncover<2->{
+\begin{align*}
+\E\sqbr{\rnd{w}} & = \E\sqbr{\ra} + \alpha \E\ssqbr{ \rb } = 0, \\
+\E\sqbr{\rnd{y}} & = \E\ssqbr{ \rb } + \beta\E\sqbr{ \rnd{c}} = 0,\\
+\E\sqbr{\rnd{z}} & = \gamma \E\sqbr{\ra} + \E\sqbr{\rnd{c}} = 0.
+\end{align*}
+Since $\ra$, $\rb$ and $\rnd{c}$ have zero mean and are pairwise uncorrelated,
+\begin{align*}
+\E\ssqbr{\ra\rb} =\E\sqbr{\ra\rnd{c}} =\E\ssqbr{\rb\rnd{c}}=0. 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Three random variables}
+\begin{align*}
+\rnd{w} & := \ra + \alpha \rb, \quad \rnd{y} := \rb + \beta \rnd{c}, \quad
+\rnd{z} := \gamma \ra + \rnd{c},
+\end{align*}
+\uncover<2->{
+By linearity of expectation,
+\begin{align*}
+\E\sqbr{\rnd{w} \ry} & = \E\ssqbr{\ra\rb} +\beta \E\sqbr{\ra\rnd{c}} + \alpha \E\ssqbr{ \rb ^2}+ \alpha\beta \E\ssqbr{ \rb \rnd{c}}\\
+& =  \alpha,\\
+\E\sqbr{\rnd{w} \rnd{z} } & =\gamma \E\sqbr{ \ra^2}+ \E\sqbr{\ra\rnd{c}}+ \gamma \alpha \E\ssqbr{\ra\rb}  +  \alpha\E\ssqbr{ \rb \rnd{c}}\\
+& = \gamma,\\
+\E\sqbr{ \ry \rnd{z} } & = \gamma \E\ssqbr{\ra\rb} +  \E\ssqbr{ \rb \rnd{c}} +\gamma\beta \E\sqbr{\ra\rnd{c}} + \beta \E\sqbr{ \rnd{c}^2}  \\
+& = \beta.
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{$1-\alpha$ confidence intervals for $\mu$}
+\begin{tabular}{>{\centering\arraybackslash}m{0.05\linewidth} >{\centering\arraybackslash}m{0.7\linewidth} }
+  A  &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_20}   \\
+  B &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_500} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{CLT or Chebyshev's inequality?}
+\begin{tabular}{>{\centering\arraybackslash}m{0.05\linewidth} >{\centering\arraybackslash}m{0.7\linewidth} }
+  A  &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_20}   \\
+  B &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_500} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{More data?}
+\begin{tabular}{>{\centering\arraybackslash}m{0.05\linewidth} >{\centering\arraybackslash}m{0.7\linewidth} }
+  A  &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_20}   \\
+  B &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_500} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Higher population variance?}
+\begin{tabular}{>{\centering\arraybackslash}m{0.05\linewidth} >{\centering\arraybackslash}m{0.7\linewidth} }
+  A  &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_20}   \\
+  B &
+  \includegraphics[width=0.9\linewidth]{../figs/estimation_population_parameters/exam/confidence_intervals_exam_500} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Cholesterol}
+$200$ men and $100$ women sampled independently at random with replacement from the population. We assume the population standard deviations of cholesterol are known: $\sigma_{\text{men}}$, $\sigma_{\text{women}}$. Standard error of the difference between the average cholesterol in men and women? \vspace{0.3cm}\\
+
+\uncover<2->{ By independence
+\begin{align*}
+\var\sqbr{ \frac{1}{200} \sum_{i=1}^{200} \rx_i -\frac{1}{100} \sum_{i=1}^{100} \ry_i } & = \var\sqbr{ \frac{1}{200} \sum_{i=1}^{200} \rx_i } +\var\sqbr{ -\frac{1}{100} \sum_{i=1}^{100} \ry_i  } \\
+ & = \var\sqbr{ \frac{1}{200} \sum_{i=1}^{200} \rx_i} +\var\sqbr{ \frac{1}{100} \sum_{i=1}^{100} \ry_i } \\
+& = \frac{\sigma_{\text{men}}^2}{200} + \frac{\sigma_{\text{women}}^2}{100}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Cholesterol}
+Average cholesterol: 200 for the men, 180 for the women \\ $ $\\
+$\sigma_{\text{men}} = \sigma_{\text{women}}=10$ \\ $ $\\
+95\% confidence interval for the difference between the mean cholesterol level of men and women? \\ $ $ \\
+\uncover<2->{ By CLT, each average is Gaussian, so difference is Gaussian with mean $\mu_{\text{men}} -\mu_{\text{women}}$ and variance $ \frac{\sigma_{\text{men}}^2}{200}+ \frac{\sigma_{\text{women}}^2}{100} = 1.5$. Consequently, a 0.95 confidence interval for $\mu_{\text{men}} -\mu_{\text{women}}$ is
+\begin{align*}
+\sqbr{20 - 1.96 \sqrt{1.5},20+1.96 \sqrt{1.5} } = [17.6,22.4].
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Modified Gaussian bootstrap confidence interval} 
+Bootstrap percentile confidence intervals work for estimators that are rendered approximately Gaussian by a strictly monotonic transformation, even if the transformation is not known to us. Propose an alternative approach, based on the bootstrap standard error, to build confidence intervals when the transformation is known (as in the case of Fisher's transformation)
+}
+
+\end{document}

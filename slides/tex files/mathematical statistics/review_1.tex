@@ -1,0 +1,507 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+%\tikzexternalize%[shell escape=-enable-write18]
+%%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par% \vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Review}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Advice}
+Do examples / homework problems / practice problems \textbf{without looking at the solutions} 
+}
+
+\frame{
+\frametitle{False positives}
+A company has developed a test for a new disease. They want to estimate the probability of a false positive $\theta$. They evaluate it on individuals selected from a population where the disease prevalence is 10\%, so the probability that each individual has the disease is 0.1. They assume that the probability of a false negative is zero.   
+}
+
+\frame{
+\frametitle{False positives}
+\vspace{-4cm}
+Let $\rnd{t}$ be a Bernoulli random variable that equals 1, if a test is positive, and 0, if it is negative. Derive the pmf of $\rnd{t}$ as a function of the probability of false positives $\theta$.
+}
+
+\frame{
+\frametitle{False positives}
+A test is negative only if the person does not have the disease and there is no false positive so
+\begin{align}
+p_{\rnd{t}}(0) & = \brac{\text{Test is negative}}\\
+& = \P\brac{\text{No disease},\text{No false positive}} \\
+& = \P\brac{\text{No disease}} \P\brac{\text{No false positive} \cnd \text{No disease}} \\
+& = 0.9 \brac{1-\theta}.
+\end{align}
+Since the pmf must add to one,
+\begin{align}
+p_{\rnd{t}}(1) & = 1-p_{\rnd{t}}(0) \\
+& = 0.1 + 0.9\theta.
+\end{align}
+}
+
+\frame{
+\frametitle{False positives}
+\vspace{-4cm}
+The company tests $n$ people from the population and counts the number of positive tests $n_{\op{pos}}$. Derive the maximum-likelihood estimator of $\theta$ as a function of the fraction of observed positive tests $\phi:=n_{\op{pos}}/n$. Interpret the data as i.i.d. samples from the random variable $\rnd{t}$. 
+}
+
+\frame{
+\frametitle{False positives}
+}
+
+\frame{
+\frametitle{False positives}
+Let $n_{\text{neg}}:=n-n_{\text{pos}}$. The log likelihood is
+\begin{align}
+\log \ml{L}\brac{ \theta} & = \sum_{i=1}^{n} \log p_{\rnd{t}}(x_i) \\
+& = n_{\text{neg}} \log 0.9 \brac{1-\theta} + n_{\text{pos}} \log \brac{0.1 + 0.9\theta} \\
+& = n_{\text{neg}} \log 0.9 +n_{\text{neg}} \log \brac{1-\theta}+ n_{\text{pos}} \log \brac{0.1 + 0.9\theta} .
+\end{align}
+The first derivative is
+\begin{align}
+\der{\theta}{\log \ml{L}\brac{\theta}} & = - \frac{n_{\text{neg}} }{1-\theta} + \frac{ 0.9 n_{\text{pos}} }{0.1 + 0.9\theta} 
+\end{align}
+and the second
+\begin{align}
+\derTwo{\theta}{\log \ml{L}\brac{\theta}} & = -\frac{n_{\text{neg}} }{(1-\theta)^2} -\frac{0.9^2 n_{\text{pos}} }{(0.1 + 0.9\theta )^2} <0,
+\end{align}
+so the function is concave. 
+}
+
+
+\frame{
+\frametitle{False positives}
+Setting the first derivative to zero yields,
+\begin{align}
+&0.1 n_{\text{neg}} + 0.9 \theta_{\op{max}} n_{\text{neg}}  = 0.9 n_{\text{pos}}  - 0.9 n_{\text{pos}}  \theta_{\op{max}},
+\end{align}
+which implies
+\begin{align}
+\theta_{\op{max}} & = \frac{ 0.9 n_{\text{pos}} - 0.1 n_{\text{neg}}}{  0.9 (n_{\text{pos}} + n_{\text{neg}} ) } \\
+& = \frac{n_{\text{pos}} }{ n} -  \frac{0.1 n_{\text{neg}} }{ 0.9n} \\
+& = \phi- \frac{1}{9} \brac{1-\phi} \\
+& = \frac{10 \phi - 1}{9}.
+\end{align}
+Notice that for $\phi < 0.1$ the maximum is negative ($\theta_{\op{max}} < 0$), and consequently out of the interval $[0,1]$. Since we know that the log-likelihood is monotone decreasing for values of $\theta$ larger than the maximum (as it is concave), in such cases the maximum within $[0,1]$ is at zero. 
+}
+
+\frame{
+\frametitle{False positives}
+We conclude that
+ \begin{align}
+\theta_{\op{ML}}  = \begin{cases} 0 \qquad & \text{if } \phi < 0.1, \\
+ \frac{10 \phi - 1}{9} \qquad & \text{if }\phi \geq 0.1.
+\end{cases}
+\end{align} 
+}
+
+\frame{
+\frametitle{Admissions}
+\vspace{-2cm}
+Estimate the conditional probability that an applicant is admitted if they are a man, and if they are a woman.
+\begingroup 
+\renewcommand{\arraystretch}{1.5}
+\begin{center}
+{
+\begin{tabular}{cc}
+Medical school & Art school \\
+\begin{tabular}{ |c|c|c|} 
+ \hline
+ %$p_{\rnd{s},\rnd{t} \cnd \rnd{c},\rnd{x} }(s,t \cnd c,x)$ 
+ &   Applicants & Admitted  \\
+\hline 
+Women & 500  & 25  \\
+\hline
+Men &  800  & 40 \\
+\hline 
+\end{tabular}
+&
+\begin{tabular}{ |c|c|c|} 
+ \hline
+ %$p_{\rnd{s},\rnd{t} \cnd \rnd{c},\rnd{x} }(s,t \cnd c,x)$ 
+ & Applicants & Admitted  \\
+\hline 
+Women &  500  & 50  \\
+\hline
+Men &  200  & 25 \\
+\hline 
+\end{tabular} \\ 
+\end{tabular}
+}
+\end{center}
+ \endgroup
+}
+
+\frame{
+\frametitle{Admissions}
+The empirical conditional probabilities are
+\begin{align}
+\P \brac{ \text{admitted} \cnd \text{men} } & = \frac{ 40+25}{500+500} \\
+& = 0.065,\\
+\P \brac{ \text{admitted} \cnd \text{women} } & = \frac{ 50+25}{800+200} \\
+& = 0.075.
+\end{align}
+}
+
+\frame{
+\frametitle{Admissions}
+Are men being discriminated against?
+\begingroup 
+\renewcommand{\arraystretch}{1.5}
+\begin{center}
+{
+\begin{tabular}{cc}
+Medical school & Art school \\
+\begin{tabular}{ |c|c|c|} 
+ \hline
+ %$p_{\rnd{s},\rnd{t} \cnd \rnd{c},\rnd{x} }(s,t \cnd c,x)$ 
+ &   Applicants & Admitted  \\
+\hline 
+Women & 500  & 25  \\
+\hline
+Men &  800  & 40 \\
+\hline 
+\end{tabular}
+&
+\begin{tabular}{ |c|c|c|} 
+ \hline
+ %$p_{\rnd{s},\rnd{t} \cnd \rnd{c},\rnd{x} }(s,t \cnd c,x)$ 
+ & Applicants & Admitted  \\
+\hline 
+Women &  500  & 50  \\
+\hline
+Men &  200  & 25 \\
+\hline 
+\end{tabular} \\ 
+\end{tabular}
+}
+\end{center}
+ \endgroup
+ Assume that the potential outcomes are conditionally independent from the sex of the applicant given the school they applied to.
+}
+
+\frame{
+\frametitle{Admissions}
+\begin{align}
+\P\brac{\widetilde{\op{po}}_{\op{man}}=1} & = \uncover<2->{\P\brac{\widetilde{\op{po}}_{\op{man}}=1, \rnd{x}=\text{Med}}\\
+& \quad + \P\brac{\widetilde{\op{po}}_{\op{man}}=1, \rnd{x}=\text{Art}} \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\widetilde{\op{po}}_{\op{man}}=1 \cnd \rnd{x}=\text{Med}} \\
+& \quad +\P\brac{\rnd{x}=\text{Art}} \P\brac{\widetilde{\op{po}}_{\op{man}}=1 \cnd \rnd{x}=\text{Art}} \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\widetilde{\op{po}}_{\op{man}}=1 \cnd \rnd{x}=\text{Med},\rnd{s}=\text{man}} \\
+& \quad+\P\brac{\rnd{x}=\text{Art}} \P\brac{\widetilde{\op{po}}_{\op{man}}=1 \cnd \rnd{x}=\text{Art},\rnd{s}=\text{man}} \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\ry=1 \cnd \rnd{x}=\text{Med},\rnd{s}=\text{man}} \\
+& \quad+\P\brac{\rnd{x}=\text{Art}} \P\brac{\ry=1 \cnd \rnd{x}=\text{Art},\rnd{s}=\text{man}} \\
+& = \frac{1300}{2000} \frac{40}{800} + \frac{700}{2000} \frac{25}{200} \\
+& =  0.076} \notag
+\end{align}
+}
+
+\frame{
+\frametitle{Admissions}
+\begin{align}
+\P\brac{\widetilde{\op{po}}_{\op{woman}}=1} & =\uncover<2->{ \P\brac{\widetilde{\op{po}}_{\op{man}}=1, \rnd{x}=\text{Med}}\\
+& \quad + \P\brac{\widetilde{\op{po}}_{\op{woman}}=1, \rnd{x}=\text{Art}} \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\widetilde{\op{po}}_{\op{woman}}=1 \cnd \rnd{x}=\text{Med}} \\
+& \quad +\P\brac{\rnd{x}=\text{Art}} \P\brac{\widetilde{\op{po}}_{\op{woman}}=1 \cnd \rnd{x}=\text{Art}} \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\widetilde{\op{po}}_{\op{woman}}=1 \cnd \rnd{x}=\text{Med},\rnd{s}=\text{woman}} \notag \\
+& \quad+\P\brac{\rnd{x}=\text{Art}} \P\brac{\widetilde{\op{po}}_{\op{woman}}=1 \cnd \rnd{x}=\text{Art},\rnd{s}=\text{woman}} \notag \\
+& = \P\brac{\rnd{x}=\text{Med}} \P\brac{\ry=1 \cnd \rnd{x}=\text{Med},\rnd{s}=\text{woman}} \\
+& \quad+\P\brac{\rnd{x}=\text{Art}} \P\brac{\ry=1 \cnd \rnd{x}=\text{Art},\rnd{s}=\text{woman}} \\
+& = \frac{1300}{2000} \frac{25}{500} +  \frac{700}{2000} \frac{50}{500} \\
+& =  0.068} \notag
+\end{align}
+}
+
+\frame{
+\frametitle{PT Cruiser}
+\vspace{-3cm}
+Idoia has an old PT Cruiser. She is interested in modeling the probability that it breaks down and cannot be used anymore. She takes a Bayesian perspective and models the probability that the car breaks down each time she uses it as a random variable $\rnd{\theta}$, which is uniformly distributed in the unit interval. More precisely, given $\rnd{\theta} = \theta$, the event that the car breaks down has probability $\theta$ and is conditionally independent of whatever happened before. If the car breaks down the $t$th time she uses it, compute the posterior pdf of $\rnd{\theta}$. How does the shape change as a function of $t$?
+}
+
+\frame{
+\frametitle{PT Cruiser}
+
+}
+
+\frame{
+\frametitle{PT Cruiser}
+Let $\rnd{t}$ denote the number of times the car is used. Under the assumptions, given $\rnd{\theta}=\theta$, the conditional distribution of $\rnd{t}$ is geometric with parameter $\theta$. The posterior distribution given $\rnd{t} = t$ is therefore
+\begin{align}
+f_{\rnd{\theta} \cnd  \rnd{t} }\brac{ \theta \cnd t } & = \frac{f_{\rnd{\theta}}\brac{\theta} p_{\rnd{t} \cnd \rnd{\theta} }\brac{t \cnd \theta} }{ p_{\rnd{t}}\brac{t}} \\
+ & = \frac{f_{\rnd{\theta}}\brac{\theta} p_{\rnd{t} \cnd \rnd{\theta} }\brac{t \cnd \theta} }{ \int_{u} f_{\rnd{\theta}}\brac{u} p_{\rnd{t} \cnd \rnd{\theta} }\brac{t \cnd u} \diff{u} }\\
+ & = \frac{ \theta\brac{1-\theta}^{t-1} }{ \int_{u=0}^{1} u \brac{1-u}^{t-1} \diff{u} },
+\end{align}
+which is a beta distribution with parameters $a=2$ and $b=t$.
+}
+
+\frame{
+\frametitle{PT Cruiser}
+\def \ymax{5.5}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.1\linewidth}  >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth}  }
+& $b = 2$ & $b = 5$ & $b = 10$ \\ \\
+% \end{tabular} \vspace{0.1cm}\\
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.07\linewidth}  >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth}  }
+%& $a = 3$ & $a = 6$ & $a = 10$ \\ 
+$a=2$ 
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101]  {beta(2.0,2.0,0.083333,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101]{beta(2.0,5.0,0.0238,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(2.0,10.0,0.00909,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+ \end{tabular}
+}
+
+\frame{
+\frametitle{Spam detector}
+\begin{center}
+{\footnotesize
+\begin{tabular}{ |c|c|c|c|c| } 
+ \hline
+ & Miracle  & Alternative & Medicine & Basketball \\
+\hline 
+Spam &  \tick  & \tick& \tick & \tick  \\
+\hline
+Not spam &  \xmark  & \xmark& \tick & \tick  \\
+\hline 
+Spam &  \tick  & \xmark& \xmark & \xmark  \\
+\hline
+Not spam &  \xmark  & \tick& \xmark & \xmark  \\
+\hline
+Spam &  \tick  & \xmark& \xmark & \xmark  \\
+\hline
+Not spam &  \xmark  & \tick& \xmark & \tick  \\
+\hline 
+Spam &  \tick  & \xmark& \xmark & \xmark  \\
+\hline
+Spam &  \xmark  & \tick& \tick & \xmark  \\
+\hline
+Not spam &  \tick  & \tick& \xmark & \tick  \\
+\hline
+Not spam &  \xmark  & \xmark& \tick & \tick  \\
+\hline 
+\end{tabular}
+}
+\end{center}
+We use a Bernoulli random variable $\ry$ to model whether the email is spam ($\ry=1$) or not ($\ry=0$), and a four-dimensional random vector $\rx$ to indicate whether the $j$th word is  ($\rx[j]=1$) or not ($\rx[j]=0$) in the email for $j \in \keys{1,2,3,4}$.
+}
+
+\frame{
+\frametitle{Spam detector}
+Your friend suggests that you just estimate the conditional pmf of $\ry$ given $\rx$ and then compute the resulting maximum-a-posteriori estimator. What is the problem with this approach?
+}
+
+\frame{
+\frametitle{Spam detector}
+\vspace{-4.5cm}
+Apply naive Bayes to classify an email that reads \emph{I hurt my foot playing basketball. Can you get me some medicine?} 
+}
+
+\frame{
+\frametitle{Spam detector}
+
+}
+
+\frame{
+\frametitle{Spam detector}
+\begin{align}
+&p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,0,1,1) \\
+& = p_{\ry}(1)p_{\rx[1] \cnd \ry } (0 \cnd 1)  p_{\rx[2] \cnd \ry } (0 \cnd 1) p_{\rx[3] \cnd \ry } (1 \cnd 1) p_{\rx[4] \cnd \ry } (1 \cnd 1) \notag \\
+& = \frac{5}{10} \frac{1}{5} \frac{3}{5} \frac{2}{5} \frac{1}{5},\\
+&p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(0,0,0,1,1)\\
+ & = p_{\ry}(0)p_{\rx[1] \cnd \ry } (0 \cnd 0)  p_{\rx[2] \cnd \ry } (0 \cnd 0) p_{\rx[3] \cnd \ry } (1 \cnd 0) p_{\rx[4] \cnd \ry } (1 \cnd 0) \notag \\
+& = \frac{5}{10} \frac{4}{5} \frac{2}{5} \frac{2}{5} \frac{4}{5}.
+\end{align}
+}
+
+\frame{
+\frametitle{Spam detector}
+\begin{align}
+&p_{\ry \cnd \rx[1],\rx[2],\rx[3],\rx[4]}(1\cnd 0,0,1,1)\\
+ & = \frac{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,0,1,1)}{p_{\rx[1],\rx[2],\rx[3],\rx[4]}(0,0,1,1)} \\
+& =  \frac{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,0,1,1)}{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,0,1,1) + p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(0,0,0,1,1)} \\
+& = \frac{3}{3 + 4\cdot 2 \cdot 4} \\
+& = \frac{3}{35},
+\end{align}
+so $p_{\ry \cnd \rx[1],\rx[2],\rx[3],\rx[4]}(0\cnd 0,0,1,1) =\frac{32}{35}$ and we classify the email as not spam.
+}
+
+\frame{
+\frametitle{Spam detector}
+\vspace{-4.5cm}
+Apply naive Bayes to classify an email that reads \emph{This alternative medicine is amazing, send us all your money!} Explain what shortcoming of the naive-Bayes classifier is illustrated by this example.
+}
+
+\frame{
+\frametitle{Spam detector}
+
+}
+
+\frame{
+\frametitle{Spam detector}
+\begin{align}
+&p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,1,1,0) \\
+& = p_{\ry}(1)p_{\rx[1] \cnd \ry } (0 \cnd 1)  p_{\rx[2] \cnd \ry } (1 \cnd 1) p_{\rx[3] \cnd \ry } (1 \cnd 1) p_{\rx[4] \cnd \ry } (0 \cnd 1) \notag \\
+& = \frac{5}{10} \frac{1}{5} \frac{2}{5} \frac{2}{5} \frac{4}{5},\\
+&p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(0,0,1,1,0) \\
+& = p_{\ry}(0)p_{\rx[1] \cnd \ry } (0 \cnd 0)  p_{\rx[2] \cnd \ry } (1 \cnd 0) p_{\rx[3] \cnd \ry } (1 \cnd 0) p_{\rx[4] \cnd \ry } (0 \cnd 0) \notag \\
+& = \frac{5}{10} \frac{4}{5} \frac{3}{5} \frac{2}{5} \frac{1}{5}.
+\end{align}
+}
+
+\frame{
+\frametitle{Spam detector}
+\begin{align}
+&p_{\ry \cnd \rx[1],\rx[2],\rx[3],\rx[4]}(1\cnd 0,1,1,0)\\
+ & = \frac{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,1,1,0)}{p_{\rx[1],\rx[2],\rx[3],\rx[4]}(0,1,1,0)} \\
+& =  \frac{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,1,1,0)}{p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(1,0,1,1,0) + p_{\ry,\rx[1],\rx[2],\rx[3],\rx[4]}(0,0,1,1,0)} \\
+& = \frac{2\cdot 2 \cdot 4}{4\cdot 3 \cdot 2 + 2\cdot 2 \cdot 4} \\
+& = \frac{2}{5},
+\end{align}
+so $p_{\ry \cnd \rx[1],\rx[2],\rx[3],\rx[4]}(0\cnd 0,1,1,0) =\frac{3}{5}$ and we classify the email as not spam.  
+
+In our data the words \emph{alternative} and \emph{medicine} only appear together in spam emails, but the naive Bayes classifier ignores these dependencies.
+}
+
+
+\end{document}

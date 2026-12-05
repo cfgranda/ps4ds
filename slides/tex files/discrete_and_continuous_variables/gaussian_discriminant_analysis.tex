@@ -1,0 +1,514 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Gaussian Discriminant Analysis}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}Carlos Fernandez-Granda \\ $ $ }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goals}
+Explain how to use Gaussian mixture models for classification\\ $ $ \\
+\uncover<2->{\blue{Motivation}: Diagnosis of Alzheimer's disease}
+}
+
+\frame{
+\frametitle{Diagnosis of Alzheimer's disease}
+Neurodegenerative disease causing $60-70\%$ cases of dementia\\ $ $ \\
+\uncover<2->{Diagnosis via positron-emission tomography is invasive and very costly} \\ $ $ \\ 
+\uncover<3->{Structural MRI is non-invasive and less costly}\\ $ $ \\
+\uncover<4->{\blue{Goal}: Diagnose Alzheimer's using MRI scans}
+}
+
+ \frame{
+\frametitle{Cognitively-normal patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/CN_example} 
+\end{center}
+}
+ 
+  \frame{
+\frametitle{Alzheimer's patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_example} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Classification}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+\uncover<2->{Each \blue{feature} $x_i$ is a $d$-dimensional vector (e.g. MRI scan)}\\ $ $ \\ 
+\uncover<3->{The label $y_i$ indicates the \blue{class} (e.g. \emph{Alzheimer's} or \emph{healthy})} \\ $ $ \\
+\uncover<4->{\blue{Goal:} Assign class to new data}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+
+Model features as random vector $\rx$ and class as\\ random variable $\ry$\\ $ $ \\
+\uncover<2->{For new data vector $x$:}
+\begin{align*}
+\uncover<3->{\hat{y} & := \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x)} %\\ 
+%& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{ p_{\rx,\ry}(x,y) }{ \sum_{w \in \keys{1,2,\ldots,c}} p_{\rx,\ry}(x,w) }}
+\end{align*} 
+$ $\\
+\uncover<4->{Is classification easy?}
+}
+
+\frame{
+\frametitle{Curse of dimensionality}
+Unless number of features (entries in $\rx$) is very small, it is \red{impossible} to estimate $\blue{p_{\ry \cnd \rx} (y \cnd x)}$! \\ $ $ \\
+\uncover<2->{For $m$ binary features we need to estimate \red{$2^m$} conditional pmfs!} \\ $ $ \\
+\uncover<3->{Possible solution: Assume conditional independence of features given class (Naive Bayes)} \\ $ $ \\
+\uncover<4->{Alternative: Use \blue{parametric} model} 
+}
+
+\frame{
+\frametitle{Parametric mixture model}
+\uncover<1->{\blue{Assumption}: Distribution of features given class $y$ is parametric, with parameters that \blue{depend on $y$}}
+}
+
+\frame{
+\frametitle{Classification according to height}
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ \uncover<1->{Women} & \uncover<1->{Men}   \\ 
+ \uncover<1->{  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_women_data}}
+&
+\uncover<1->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_men_data}
+}
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Classification according to height}
+\uncover<1->{\blue{Height}: Continuous random variable $\rnd{h}$} \\ $ $ \\
+\uncover<2->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<3->{\blue{Assumption}: Conditional distribution of $\rnd{h}$ given $\rnd{s}=s$ is Gaussian with parameters that depend on $s$}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+}
+
+\frame{
+\frametitle{Maximum likelihood estimates}
+\begin{align*}
+\mu_{\op{ML}} & = \frac{1}{n} \sum_{i=1}^{n} x_i  \\ { } \\
+\uncover<2->{\Sigma_{\op{ML} } & = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu_{\op{ML}})(x_i - \mu_{\op{ML}})^T } %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$}
+\uncover<2->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$}
+\uncover<2->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{s}$}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+$f_{\rnd{h}}(h) = p_{\rnd{s}}\brac{\text{woman}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{woman}} + p_{\rnd{s}}\brac{\text{man}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{man}} $ \vspace{0.5cm}\\
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{s}$ given $\rnd{h}$?}
+{\small
+\begin{align*}
+&p_{\rnd{s}\cnd \rnd{h}}\brac{ \text{woman} \cnd h} \\
+& = \uncover<2->{\frac{ p_{\rnd{s}}\brac{\text{woman}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{woman}} }{  f_{\rnd{h}}\brac{h}  } } \\
+&  \uncover<3->{= \frac{ p_{\rnd{s}}\brac{\text{woman}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd \text{woman}} }{ p_{\rnd{s}}\brac{\text{woman}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd \text{woman}} + p_{\rnd{s}}\brac{\text{man}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{man}}  } }\\
+& \uncover<4->{=  \frac{   \frac{ p_{\rnd{s}}\brac{\text{woman}} }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2}  }{  \frac{ p_{\rnd{s}}\brac{\text{woman}} }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} 
+ + \frac{ p_{\rnd{s}}\brac{\text{man}} }{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2}  }} \\
+&\uncover<5->{ = \frac{ 1  }{ 1 +\frac{ p_{\rnd{s}}\brac{\text{man}}}{p_{\rnd{s}}\brac{\text{woman}}} \frac{ \sigma_{\text{women}} }{\sigma_{\text{men}}}    \exp\brac{ \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{ \sigma_{\text{women}} }}^2 - \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{\sigma_{\text{men}} }}^2}   }} \\
+& \uncover<6->{= \frac{ 1  }{ 1 + 0.7  \exp\brac{ 0.0017 h^2 - 0.28 h }   } } 
+% exp( (x-163)^2/6.4^2/2 - (x-176)^2/6.9^2 / 2) 6.4 * 0.67 / 0.33 / 6.9 = 1.88318 e^(-0.981196 - 0.28279 x + 0.00170504 x^2)
+% 1.88318 exp(-0.981196) = 0.705934
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional pmf of $\rnd{s}$ given $\rnd{h}$}
+\begin{center}
+   \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_conditional_pmf} 
+  \end{center}
+}
+
+\frame{
+\frametitle{Gaussian discriminant analysis}
+
+\blue{Idea:} Use Gaussian mixture model for classification  \\ $ $ \\
+\begin{enumerate}
+\item <2-> \blue{$f_{\rx \cnd \ry}$}: \uncover<3->{For class $y$, fit Gaussian to training examples with label $y$ to obtain $\mu_y$ and $\Sigma_y$} \\ $ $ \\
+\item <4-> \blue{$p_{ \ry}$}: \uncover<5->{ Set $p_{\ry}(y)$ to fraction of examples in class $y$} \\ $ $ \\
+\item <6-> Classify test data based on \blue{$p_{\ry \cnd \rx}( \cdot \cnd x_{\op{test}})$}
+\end{enumerate} $ $ \\
+\uncover<7->{Number of parameters scales \blue{quadratically} with number of features}
+}
+
+\frame{
+\frametitle{Diagnosis of Alzheimer's disease}
+
+\uncover<1->{\blue{Goal}: Diagnose Alzheimer's using MRI scans}
+}
+
+ \frame{
+\frametitle{Cognitively-normal patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/CN_example} 
+\end{center}
+}
+ 
+  \frame{
+\frametitle{Alzheimer's patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_example} 
+\end{center}
+}
+ 
+\frame{
+\frametitle{Training data}
+
+Alzheimer's Disease Neuroimaging Initiative 
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_data} 
+\end{center}
+}
+
+\frame{
+\frametitle{$f_{\rx \cnd \ry}$}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_gaussians} 
+\end{center}
+}
+
+\frame{
+\frametitle{Classification}
+{\footnotesize
+ \begin{align*}
+ & \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x) \\
+ & \uncover<2->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{p_{\ry}(y)  f_{ \rx  \cnd \ry} (x  \cnd y) }{f_{ \rx} ( x)}} \\
+& \uncover<3->{= \arg \max_{y \in \keys{1,2,\ldots,c}}  \frac{p_{\ry}(y)  f_{ \rx  \cnd \ry} (x  \cnd y) }{ \sum_{k \in \keys{1,2,\ldots,c}}  p_{\ry}(k) f_{ \rx  \cnd \ry} (x  \cnd k)} } \\
+& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}}  \frac{  \frac{p_{\ry}(y)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_y} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_y}^T \Sigma_y^{-1} \brac{x - \mu_y} } }{ \sum_{k \in \keys{1,2,\ldots,c}}   \frac{p_{\ry}(k)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_k} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_k}^T \Sigma_k^{-1} \brac{x - \mu_k} }}}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{$p_{\ry \cnd \rx}$}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Training error}
+
+We diagnose Alzheimer's if $p_{\ry \cnd \rx}(1 \cnd x) > 0.5$ \\ $ $ \\
+\uncover<2->{Error rate on training data: 24.2\%} \\ $ $ \\
+\uncover<3->{Fraction of Alzheimer's patients: 27.1\%}\\ $ $ \\
+\uncover<4->{Is this what we care about?}
+}
+%
+%\frame{
+%\frametitle{National Alzheimer’s Coordinating Center}
+%
+%
+%\begin{center}
+%%\includegraphics[width=0.6\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability_NACC} 
+%\end{center}
+%}
+
+
+\frame{
+\frametitle{Training data}
+
+Alzheimer's Disease Neuroimaging Initiative
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Test data}
+
+National Alzheimer's Coordinating Center
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability_NACC} 
+\end{center}
+}
+
+\frame{
+\frametitle{Test error}
+
+
+We diagnose Alzheimer's if $p_{\ry \cnd \rx}(1 \cnd x_{\op{test}}) > 0.5$ \\ $ $ \\
+\uncover<2->{Error rate on test data: 18.5\%} \\ $ $ \\
+\uncover<3->{Fraction of Alzheimer's patients: 21.6\%}
+}
+
+\frame{
+\frametitle{Decision boundary?}
+
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Decision boundary}
+{\footnotesize
+\begin{align*}
+& p_{\ry \cnd \rx} (y\cnd x)  =  \frac{  \frac{p_{\ry}(y)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_y} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_y}^T \Sigma_y^{-1} \brac{x - \mu_y} } }{ \sum_{k \in \keys{1,2,\ldots,c}}   \frac{p_{\ry}(k)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_k} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_k}^T \Sigma_k^{-1} \brac{x - \mu_k} }} \\  { } \\
+\uncover<2->{& \text{Decision boundary: }1= \frac{p_{\ry \cnd \rx} (a \cnd x)}{ p_{\ry \cnd \rx} (b \cnd x)}} \\ { } \\
+\uncover<3->{ & 1 =\frac{p_{\ry}(a)\sqrt{\abs{\Sigma_b}}}{p_{\ry}(b)\sqrt{ \abs{\Sigma_a} } } \exp \brac{ \frac{1}{2} \brac{x - \mu_b}^T \Sigma_b^{-1} \brac{x - \mu_b}- \frac{1}{2} \brac{x - \mu_a}^T \Sigma_a^{-1} \brac{x - \mu_a} }} \\ { } \\
+\uncover<4->{& 0 =  \frac{1}{2} \brac{\blue{x} - \mu_b}^T \Sigma_b^{-1} \brac{\blue{x} - \mu_b}- \frac{1}{2} \brac{\blue{x}  - \mu_a}^T \Sigma_a^{-1} \brac{\blue{x}  - \mu_a}  +\log \frac{p_{\ry}(a)\sqrt{\abs{\Sigma_b}}}{p_{\ry}(b)\sqrt{ \abs{\Sigma_a} } } }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Quadratic discriminant analysis}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Decision boundary}
+How can we get a linear decision boundary?
+{\footnotesize
+\begin{align*}
+0 & =  \frac{1}{2} \brac{x - \mu_b}^T \Sigma_b^{-1} \brac{x - \mu_b}- \frac{1}{2} \brac{x - \mu_a}^T \Sigma_a^{-1} \brac{x - \mu_a}  +\log \frac{p_{\ry}(a)\sqrt{\abs{\Sigma_b}}}{p_{\ry}(b)\sqrt{ \abs{\Sigma_a} } } \\
+\uncover<2->{ &= \frac{1}{2} x^T \Sigma_b^{-1} x -  \frac{1}{2} x^T \Sigma_a^{-1} x + \text{affine function of $x$}}
+\end{align*}
+} \\ $ $ \\
+\uncover<3->{ Set \blue{$\Sigma_a = \Sigma_b = \Sigma$}}
+}
+
+\frame{
+\frametitle{Training data}
+
+Alzheimer's Disease Neuroimaging Initiative 
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_data} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic discriminant analysis}
+We fit $\Sigma_a$ and $\Sigma_b$ separately 
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_gaussians} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear discriminant analysis}
+We fit $\Sigma_a = \Sigma_b = \Sigma$
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_LDA_gaussians} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic discriminant analysis}
+
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear discriminant analysis}
+
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_LDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Evaluation}
+
+
+\uncover<1->{Training error rate: 24.1\% (QDA: 24.2\%)} \\ $ $ \\
+\uncover<1->{Fraction of Alzheimer's patients: 27.1\%}\\ $ $ \\
+\uncover<2->{Test error rate: 18.5\% (QDA: 18.5\%)} \\ $ $ \\
+\uncover<2->{Fraction of Alzheimer's patients: 21.6\%} \\  $ $ \\
+\uncover<3->{How would you improve the model?}
+}
+
+\frame{
+\frametitle{How would you improve the model?}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+
+How to use Gaussian mixture models to perform classification
+}
+
+\end{document}

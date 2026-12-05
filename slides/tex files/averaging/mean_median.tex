@@ -1,0 +1,286 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Sensitivity of the Mean to Extreme Values}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Discrete random variable}
+
+The mean of a discrete random variable $\ra$ with range $A$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \sum_{a \in A} a \,p_{\ra}\brac{a}
+\end{align*}
+if the sum converges
+}
+
+
+\frame{
+\frametitle{Continuous random variable}
+
+The mean of a continuous random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \int_{a =-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Sample mean}
+The sample mean of $X := \keys{x_1, x_2, \ldots, x_n}$ is 
+\begin{align*}
+m(X) &:= \frac{ \sum_{i=1}^{n}  x_i }{n}
+\end{align*}
+}
+
+\frame{
+\frametitle{Question}
+Is the mean a typical value?
+}
+
+
+\frame{
+\frametitle{NBA salaries}
+\uncover<2->{How many players earn more than mean?}\\ $ $ \\
+\uncover<3->{Less than 1/3 (32.1\%)}\\ $ $\\
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries_only_mean.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Extreme values}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1},xtick={0,100},xticklabels={0,$x$}]
+% \addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+% \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+% \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}\vspace{0.5cm}\\
+\end{center}
+Random variable $\ra$ with uniform density in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+Mean: 
+\begin{align*} 
+\E \sqbr{\ra} & = \int_{a=-4.5}^{4.5} a f_{\ra}\brac{a} \diff{a} + \int_{a=x-0.5}^{x + 0.5} a f_{\ra}\brac{a} \diff{a} \\
+&  \uncover<2->{= \frac{1}{10} \frac{(4.5)^2-(-4.5)^2}{2} + \frac{1}{10} \frac{(x+0.5)^2-(x-0.5)^2}{2} }\\
+&  \uncover<3->{= \frac{1}{10} \frac{x^2 + x + 0.25 - x^2 + x - 0.25}{2} }\\
+& \uncover<4->{= \frac{\red{x}}{10} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[%legend pos = outer north east, 
+ymin=0, ymax = 0.15,xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.9\textwidth, height=0.4\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ %\addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Alternative characterization of typical value?}
+\uncover<2->{
+The \blue{median} $q$ of a random variable $\ra$ satisfies 
+\begin{align*}
+\P\brac{\ra \leq q} = F_{\ra}\brac{q} = \frac{1}{2}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+\begin{align*} 
+F_{\ra}\brac{q} & = \int_{-4.5}^{q} f_{\ra}\brac{a} \diff{a} \\
+&  \uncover<2->{= \frac{q+4.5}{10}}  \uncover<3->{= \frac{1}{2}}
+\end{align*} $ $ \\
+ \uncover<4->{Median: $ \uncover<4->{q = \blue{0.5}}$ } \\ $ $ \\
+ \uncover<5->{No dependence on $x$}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[%legend pos = outer north east, 
+ymin=0, ymax = 0.17,xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.9\textwidth, height=0.5\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample median}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The sample median $\hat{q}$ satisfies
+\begin{align*}
+\P_{X}( \ra \leq \hat{q}) = \frac{1}{2}
+\end{align*} 
+where $\P_{X}$ is the empirical probability of the data
+}
+
+\frame{
+\frametitle{NBA salaries}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries.pdf}
+\end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Sensitivity of the mean to extreme values}
+}
+
+
+\end{document}

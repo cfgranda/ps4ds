@@ -1,0 +1,44 @@
+%\begin{figure}
+\def \zoomscale{0.5}
+\begin{tabular}{>{\centering\arraybackslash}m{0.32\linewidth} >{\centering\arraybackslash}m{0.32\linewidth}  >{\centering\arraybackslash}m{0.32\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-1.5,-1.5) rectangle (7.5,7.5);
+\node at (-0.5,5.5) { \large{$\Omega$} };
+\draw[very thick] (-1,-1) rectangle (7,7);
+\begin{scope}
+  \clip  (0,0) rectangle (4,4);
+  \fill[gray!30]  (4,2) circle (1);
+  \end{scope}
+\draw[very thick] (4,2) circle (1); % node {A};
+\draw[very thick]  (0,0) rectangle (4,4);
+\node at (1.75,3.1) { \normalsize{$\P(A \cap B)$} };
+\draw [-stealth,thick](2,2.7) -- (3.65,2);
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (4.5,2) { \normalsize{$B$} };
+\end{tikzpicture}  
+&
+\begin{tikzpicture}[scale=\zoomscale]
+ \clip (-0.5,-0.5) rectangle (8.5,8.5);
+ \begin{scope}
+  \clip  (0,0) rectangle (8,8);
+  \fill[gray!30]  (8,4) circle (2);
+  \draw[very thick] (8,4) circle (2);
+\end{scope}
+\draw[very thick]  (0,0) rectangle (8,8);
+\node at (4.5,5) { \normalsize{$\P(B \cnd A)$} };
+\draw [-stealth, thick](4.75,4.5) -- (7.25,4);
+\node at (1,1) { \normalsize{$A$} };
+\end{tikzpicture}  
+&
+\begin{tikzpicture}[scale=\zoomscale]
+ \clip (4,4) circle (4.75); 
+ \begin{scope}
+ \clip (4,4) circle (4.51); 
+   \fill[gray!30]  (-4,-4) rectangle (4,12);
+   \draw[very thick]  (-4,-4) rectangle (4,12);
+   \end{scope}
+\draw[very thick]  (4,4) circle (4.51); 
+\node at (2,4) { \normalsize{$\P(A \cnd B)$} };
+\node at (5.5,2) { \normalsize{$B$} };
+\end{tikzpicture}  
+\end{tabular}

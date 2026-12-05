@@ -1,0 +1,803 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usepackage{tikz-qtree}
+\usepackage{forest}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Regression Trees}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Regression}
+\textbf{Goal:} Estimate \blue{response} from \blue{features} \\ $ $ \\
+\uncover<2->{\textbf{Optimal estimator:}} \uncover<3->{Conditional mean} \\ $ $ \\ 
+\uncover<4->{\textbf{Problem:} Intractable to compute due to curse of dimensionality}  
+}
+
+\frame{
+\frametitle{Linear regression}
+Response $y$ is approximated as an \blue{linear} (affine) function of the features $x$
+\begin{align*}
+\uncover<2->{y \approx  \sum_{i=1}^{d} \blue{\beta[i]} x[i] + \blue{\alpha} }
+\end{align*} $ $ \\
+\uncover<3->{\textbf{Assumption:} Response increases \blue{or} decreases \blue{proportionally} to each feature (if we fix other features)}
+}
+
+\frame{
+\frametitle{Example}
+\blue{Response:} Temperature in Manhattan (Kansas) \\ $ $ \\
+\uncover<2->{\blue{Features:} \vspace{0.2cm}\\(1) Hour of the day (0-23)\vspace{0.2cm}\\ (2) Day of the year (1-365)} \\ $ $ \\
+\uncover<3->{\blue{Training data:} 2015} \\ $ $ \\
+\uncover<4->{\blue{Test data:} 2016}
+}
+
+\frame{
+\frametitle{Training data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Test data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2016} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Linear model: 0.25 hour + 0.03 day + 5.85}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_linear} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+\end{tabular} $ $\\
+\uncover<3->{Response \blue{increases or decreases proportionally} to each feature (if we fix other features)}
+}
+
+\frame{
+\frametitle{Linear model: 0.25 hour + 0.03 day + 5.85}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_linear} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular} $ $\\
+\begin{center}
+Training error: 10.8$^\circ$C \qquad Test error: 11.0$^\circ$C
+\end{center}
+}
+
+\frame{
+\frametitle{Challenge}
+How to learn \blue{nonlinear} model?
+}
+
+\frame{
+\frametitle{Idea}
+(1) Partition feature space into regions \\ $ $ 
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_11_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Idea}
+(2) Assign constant estimate to each region \\ $ $ 
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_11_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Idea}
+(2) Assign constant estimate to each region \\ $ $ 
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_11} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Works pretty well!}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_11} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular} 
+$ $\\
+\begin{center}
+Training error: 5.5$^\circ$C \qquad Test error: 6.2$^\circ$C
+\end{center}
+}
+
+\frame{
+\frametitle{Two key questions}
+ \uncover<2->{How to compute constant estimate?} \\ $ $ \\
+ \uncover<3->{How to choose the regions?} 
+}
+
+\frame{
+\frametitle{Constant estimate?}
+  Consider the $n_R$ feature-response pairs $(x_i,y_i)$ in region $R$ \\
+ \begin{align*}
+ \uncover<2->{\op{RSS}(\alpha) & := \sum_{ \set{i}{x_i \in R} } \brac{ y_i -\alpha }^2}\\% { } \\
+ \uncover<3->{\der{\alpha}{\op{RSS}(\alpha)} & = - \sum_{ \set{i}{x_i \in R} } \brac{ y_i -\alpha }}\\
+ \uncover<4->{& = n_R\alpha -  \sum_{ \set{i}{x_i \in R} } y_i} \\
+ \uncover<5->{\derTwo{\alpha}{\op{RSS}(\alpha)} & = n_R} \\ { } \\
+ \uncover<6->{\alpha_{\op{min}} & = \blue{\frac{1}{n_R} \sum_{ \set{i}{x_i \in R} } y_i} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Constant estimate?}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_11_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Just average!}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_11} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Regions?}
+ \uncover<2->{Possible regions explode exponentially with number of features!} \\ $ $ \\
+ \uncover<3->{\blue{Idea:} Use a binary tree to represent the regions}
+}
+
+\frame{ 
+\frametitle{Tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}   
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_1_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    ]
+    [,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_2_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+    ]
+    ]
+    [,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_3_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{Tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_4_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Region estimates}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\blue{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\blue{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\blue{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\blue{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\vspace{1cm}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}  \vspace{0.2cm} \\
+\begin{center}
+\uncover<2->{Interpretable!} \vspace{0.3cm} \\
+ \uncover<3->{Actual temperature (in 2023): \blue{$22^{\circ}$}}
+\end{center}
+}
+
+\frame{
+\frametitle{How do we build the tree?}
+ \uncover<2->{\blue{Idea:} Choose tree with smallest training error}\\ $ $\\
+ \uncover<3->{Tree with depth $h$ and $2^h$ leaves\\ $ $ \\
+Number of possible bifurcations?}  \uncover<4->{$b:=2^{h}-1$} \\ $ $\\ 
+ \uncover<5->{At each bifurcation (1) $d$ features and (2) $t$ thresholds \\ $ $ \\
+Number of possible trees?} \uncover<6->{ $(dt)^b$} \\ $ $\\ 
+ \uncover<7->{For $h:=4$, $d:=10$, $t:=100$: $10^{45}$ trees!}
+}
+
+\frame{
+\frametitle{Recursive binary splitting}
+Add one bifurcation at a time, being \blue{greedy}
+}
+
+\frame{ 
+\frametitle{Bifurcation 1}
+\begin{columns}
+\begin{column}{0.35\textwidth}
+\begin{center}
+{ \scriptsize
+ \uncover<2->{ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$-1.4^{\circ}$,edge={dashed,black,thick},edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [$16.6^{\circ}$,edge={dashed,black,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}   
+    ]
+    ]
+    ]
+\end{forest}}
+}
+\end{center}
+\end{column}
+\begin{column}{0.6\textwidth}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}   >{\centering\arraybackslash}m{0.14\linewidth} }
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_1_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_1}
+  \end{tabular}   
+  \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{Bifurcation 2}
+\begin{columns}
+\begin{column}{0.35\textwidth}
+\begin{center}
+{ \scriptsize
+  \uncover<2->{\begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$-1.4^{\circ}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [$19.6^{\circ}$,edge={dashed,black,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    ]
+    [$6.7^{\circ}$,edge={dashed,black,thick},edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}}
+}
+\end{center}
+\end{column}
+\begin{column}{0.6\textwidth}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}   >{\centering\arraybackslash}m{0.14\linewidth} }
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_2_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_2}
+  \end{tabular}   
+  \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{Bifurcation 3}
+\begin{columns}
+\begin{column}{0.35\textwidth}
+\begin{center}
+{ \scriptsize
+  \uncover<2->{\begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$-1.4^{\circ}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$13.7^{\circ}$,edge={dashed,black,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [$22.7^{\circ}$,edge={dashed,black,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+    ]
+    ]
+    [$19.6^{\circ}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}}
+}
+\end{center}
+\end{column}
+\begin{column}{0.6\textwidth}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}   >{\centering\arraybackslash}m{0.14\linewidth} }
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_3_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_3}
+  \end{tabular}   
+  \end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Residual Sum of Squares (RSS)}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ \\
+ \uncover<2->{Regions: $R_1$, \ldots, $R_m$ }\\ $ $ \\
+ \uncover<3->{Estimates at each region: $\alpha_1$, \ldots, $\alpha_m$}
+\begin{align*}
+ \uncover<4->{\text{Residual Sum of Squares}  := \sum_{r=1}^{m} \sum_{ \set{i}{x_i \in R_r} }  \brac{ y_i -\alpha_{r}}^2 } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Choosing a split}
+\vspace{-1cm}
+\begin{align*}
+\text{RSS}  := \sum_{r=1}^{m} \sum_{ \set{i}{x_i \in R_r} }  \brac{ y_i -\alpha_{r}}^2  
+\end{align*}
+ \uncover<2->{If we split region $R_r$ into subregions $A$ and $B$}
+\begin{align*} 
+ \uncover<3->{\triangle \op{RSS} :=& \sum_{ \set{i}{x_i \in R_r} }^{n}  \brac{ y_i -\alpha_{r}}^2  - \sum_{ \set{i}{x_i \in A} }^{n}  \brac{ y_i -\alpha_{A}}^2 \notag\\
+&  - \sum_{ \set{i}{x_i \in B} }^{n}  \brac{ y_i -\alpha_{B}}^2}
+\end{align*}
+ \uncover<4->{Depends on (1) region, (2) feature and (3) threshold}\\ $ $ \\
+ \uncover<5->{Choose split that \blue{maximizes} $\triangle \op{RSS}$}
+}
+
+\frame{
+\frametitle{Choosing a split}
+\vspace{-0.3cm}
+\begin{tabular}{   >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+  { \tiny
+\begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$-1.4^{\circ}$,edge label={node[midway,left,font=\tiny]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\tiny]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\tiny]{$d \leq 296$}}
+    [$13.7^{\circ}$,edge label={node[midway,left,font=\tiny]{$d \leq 144$}}] 
+    [$22.7^{\circ}$,edge label={node[midway,right,font=\tiny]{$d >144$}}]
+    ]
+    [$6.7^{\circ}$,edge label={node[midway,right,font=\tiny]{$d > 296$}}]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_3_numbers}  
+%  & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+   \end{tabular} \vspace{0.3cm} \\
+    \begin{tabular}{   >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+  \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_thresholds_hour} }
+ &  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_thresholds_day} }
+   \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Bifurcation 4}
+\begin{columns}
+\begin{column}{0.35\textwidth}
+\begin{center}
+{ \scriptsize
+ \uncover<2->{ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={dashed,black,thick},edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={dashed,black,thick},edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest} }
+}
+\end{center}
+\end{column}
+\begin{column}{0.6\textwidth}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}   >{\centering\arraybackslash}m{0.14\linewidth} }
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_4_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+    \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4}
+  \end{tabular}   
+  \end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{When to stop?}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+  11 leaves &  \uncover<2->{15 leaves} & \\ 
+   \end{tabular}  \vspace{-0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2015} 
+ & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2015}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }\\
+  \uncover<1->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} }
+&  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+  \end{tabular} 
+}
+
+\frame{
+\frametitle{Test data}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+  11 leaves & 15 leaves & \\ 
+   \end{tabular}  \vspace{-0.2cm}\\
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} 
+& \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2016} }
+ & \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2016}
+ & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  } 
+  \end{tabular} 
+}
+
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_errors} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+  \uncover<2->{How to build nonlinear regression models using trees}\\ $ $ \\
+ \uncover<3->{To be careful about overfitting!} 
+}
+
+\end{document}

@@ -1,0 +1,914 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+%\tikzexternalize%[shell escape=-enable-write18]
+%%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Averaging}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}%\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+In statistics we average all over the place
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<2-> The mean \\ $ $ \\
+\item<2-> The mean square and the variance \\ $ $ \\
+\item<2-> Conditional averaging
+\end{itemize}
+}
+
+\frame{
+\frametitle{Mean of a discrete random variable}
+
+The mean, first moment or expected value of a discrete random variable $\ra$ with range $A$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \sum_{a \in A} a \,p_{\ra}\brac{a}
+\end{align*}
+if the sum converges
+}
+
+\frame{
+\frametitle{Goal difference}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{\E \ssqbr{\rnd{g}} & =}   \uncover<2->{\sum_{ g = -2}^{2} g \,p_{\rnd{g}}\brac{g} }\\
+ \uncover<2->{& = -2 \cdot 0.1 - 1 \cdot 0.2 + 0 \cdot 0.3 + 1 \cdot 0.25 + 2 \cdot 0.1 + 3 \cdot 0.05}\\
+ \uncover<2->{& = 0.2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+The expected value of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \sum_{a \in A} h\brac{a} p_{\ra}\brac{a}
+\end{align*}
+if $\ra$ is discrete and the sum converges
+}
+
+%\frame{
+%\frametitle{Converting goal difference to points}
+%
+%Points: $\rx := h(\rnd{g})$, where
+%\begin{align*}
+%h(g) := \begin{cases} 
+%0 & \qquad \text{if } g < 0\\
+%1& \qquad \text{if } g = 0\\
+%3& \qquad \text{if } g > 0
+%\end{cases}
+%\end{align*}
+%}
+%
+%
+%\frame{
+%\frametitle{Goal difference}
+%\begin{center}
+%% \begin{comment}
+%\begin{tikzpicture}[scale=0.7]
+%\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+%xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%%ytick={0,0.1,...,0.5},
+%bar width=20pt,
+%yticklabel style={
+%        /pgf/number format/fixed,
+%        /pgf/number format/precision=3
+%}]
+%    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+%        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+%% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%\begin{align*}
+%\E\ssqbr{\rnd{x} } & =  \uncover<2->{\E\sqbr{ h(\rnd{g}) }}\\
+% \uncover<2->{& =  \sum_{ g = -2}^{2} h(g) p_{\rnd{g}}\brac{g} } \\
+% \uncover<2->{& = 0 \cdot 0.1 + 0 \cdot 0.2 + 1 \cdot 0.3 + 3 \cdot 0.25 + 3 \cdot 0.1 + 3 \cdot 0.05 } \\
+% \uncover<2->{& = 1.5}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Multiple discrete random variables}
+
+If $\ra$ (range: $A$) and $\rb$ (range: $B$) are discrete, the expected value of $h\sbrac{\ra,\rb}$ is
+\begin{align*}
+\E \ssqbr{h\sbrac{\ra,\rb}} & := \sum_{a \in A}\sum_{b \in B} h\brac{a,b} p_{\ra,\rb}\brac{a,b},
+\end{align*}
+if the sum converges
+}
+
+\frame{
+\frametitle{Function of discrete random vector}
+
+If $\rx$ is a $d$-dimensional discrete random vector the expected value of $h(\rx)$ of $\rx$ is
+\begin{align*}
+\E \sqbr{h(\rx)} & := \sum_{x[1] \in X_1 }\sum_{x[2] \in X_2 }\cdots \sum_{x[d] \in X_d} h\brac{x} p_{\rx}\brac{ x}
+\end{align*}
+if the sum converges
+}
+
+\frame{
+\frametitle{Continuous random variable}
+
+The mean, first moment or expected value of a continuous random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \int_{a =-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Uniform random variable in $[a,b]$}
+
+\begin{align*}
+\E\sqbr{\rnd{u}} & = \int_{u = -\infty}^{\infty} u f_{\ra}\brac{u} \diff{u}\\
+& \uncover<2->{ = \int_{u = a}^{b} \frac{u}{b-a}\diff{u} }\\
+&  \uncover<2->{ = \frac{b^2 - a^2}{2\brac{b-a}} } \\
+&  \uncover<2->{ = \frac{a+b}{2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Uniform random variable in $[0,1]$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, ymin=0,xmin= -0.5, xmax=1.5, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, scale=0.9]
+\addplot[blue,name path=f, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(1,0)(1,1)};
+%\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:0,0) -- (axis cs:1,0);
+% \addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0.211:0.789}];
+\addplot[red, very thick, samples=2] coordinates {(0.5,0)(0.5,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+
+The mean of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \int_{a = -\infty}^{\infty} h\brac{a} f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if $\ra$ is continuous and the integral converges
+}
+
+\frame{
+\frametitle{Multiple random variables}
+If $\ra$, and $\rb$ are continuous, the expected value of $h\sbrac{\ra,\rb}$ is
+\begin{align*}
+\E \ssqbr{h\sbrac{\ra,\rb}} & :=\int_{a = -\infty}^{\infty} \int_{b = -\infty}^{\infty} h\brac{a,b} f_{ \ra,\rb }\brac{a,b} \diff{a} \diff{b}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Function of random vector}
+If $\rx$ is a $d$-dimensional continuous random vector the expected value of $h(\rx)$ is
+\begin{align*}
+\E \sqbr{h(\rx)} & := \int_{x \in \R^d} h\brac{x} f_{\rx}\brac{ x} \diff{x}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Discrete and continuous quantities}
+
+If $\rnd{c}$ is continuous and $\rnd{d}$ is discrete with range $D$, the mean of $h\sbrac{\rnd{c},\rnd{d}}$  is
+\begin{align*}
+\E \sqbr{h\sbrac{\rnd{c},\rnd{d}}} & := \int_{c = -\infty}^{\infty}\sum_{d \in D} h\sbrac{c,d} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} \diff{c} \\
+& = \sum_{d \in D} \int_{c = -\infty}^{\infty} h\sbrac{c,d}  p_{\rnd{d}}\brac{d}f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} \diff{c},
+\end{align*} 
+if the sum and integral converge
+}
+
+\frame{
+\frametitle{Bayesian coin flip}
+
+We flip a coin but don't know the probability of heads $\rnd{\theta}$\\${}$\\ 
+We assume $\rnd{\theta}$ is uniform in [0,1]\\ $ $ \\
+Mean of the coin flip (heads = 1, tails = 0)?
+\begin{align*}
+\uncover<2->{\E\sqbr{\ra} & = \int_{c = -\infty}^{\infty} \sum_{a =0}^{1} a  f_{\rnd{\theta}}\brac{\theta} p_{\rnd{a} \cnd \rnd{\theta}} \brac{a  \cnd \theta} \diff{\theta} } \\
+\uncover<2->{& = \int_{0}^{1} \theta \diff{\theta}} \\
+\uncover<2->{& = \frac{1}{2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{How do we estimate the mean from data?}
+\uncover<2->{We average} \\ $ $ \\
+\uncover<2->{The \blue{sample mean} of $X := \keys{x_1, x_2, \ldots, x_n}$ is the arithmetic average
+\begin{align*}
+m(X) &:= \frac{ \sum_{i=1}^{n}  x_i }{n}
+\end{align*}
+} 
+\uncover<2->{\blue{Same} for discrete and continuous variables}
+% \\ $ $ \\
+%\uncover<2->{If data are i.i.d. samples from distribution with finite variance, sample mean converges to the mean as $n\rightarrow \infty$ (law of large numbers)} 
+}
+
+\frame{
+\frametitle{Temperature dataset}
+\begin{center}
+Hourly temperatures at 134 weather stations in the US \vspace{0.5cm}\\ 
+\uncover<2->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{NBA salaries}
+\uncover<1->{How many earn more than mean?}\\ $ $ \\
+\uncover<2->{Less than 1/3 of players (32.1\%)}\\ $ $\\
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries_only_mean.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Extreme values}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1},xtick={0,100},xticklabels={0,$x$}]
+% \addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+% \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+% \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}\vspace{0.5cm}\\
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$
+\end{center}
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+Mean: 
+\begin{align*} 
+\E \sqbr{\ra} & =\uncover<2->{\int_{a=-4.5}^{4.5} a f_{\ra}\brac{a} \diff{a} + \int_{a=x-0.5}^{x + 0.5} a f_{\ra}\brac{a} \diff{a}} \\
+&  \uncover<2->{= \frac{1}{10} \frac{(x+0.5)^2-(x-0.5)^2}{2} }\\
+&  \uncover<2->{= \frac{1}{10} \frac{x^2 + x + 0.25 - x^2 + x - 0.25}{2} }\\
+& \uncover<2->{= \frac{\red{x}}{10} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ %\addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Alternative characterization of typical value?}
+\uncover<2->{
+The \blue{median} $q$ of a random variable $\ra$ satisfies 
+\begin{align*}
+\P\brac{\ra \leq q} = F_{\ra}\brac{q} = \frac{1}{2}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+\begin{align*} 
+\uncover<2->{F_{\ra}\brac{q} & = \int_{-4.5}^{q} f_{\ra}\brac{a} \diff{a} \\
+&  = \frac{q+4.5}{10}}  \uncover<2->{= \frac{1}{2}}
+\end{align*} $ $ \\
+ \uncover<1->{Median: $ \uncover<2->{q = \blue{0.5}}$ } \\ $ $ \\
+ \uncover<2->{No dependence on $x$}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample median}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The sample median $\hat{q}$ satisfies
+\begin{align*}
+\P_{X}( \ra \leq \hat{q}) = \frac{1}{2}
+\end{align*} 
+where $\P_{X}$ is the empirical probability of the data
+}
+
+\frame{
+\frametitle{NBA salaries}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries.pdf}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Mean cost of a latte}
+%Price per kg of coffee: \\ $ $ \\
+%Random variable $\rnd{c}$ with mean 2.5\\ $ $ \\
+%\uncover<1->{Price per gallon of milk: \\$ $ \\
+%Random variable $\rnd{m}$ with mean 3.5}\\ $ $ \\
+% \uncover<1->{$\rnd{c}$ and $\rnd{m}$ are \emph{not} independent }\\ $ $ \\
+%\uncover<1->{ A latte has 0.02 kg of coffee and 0.1 gallons of milk}\\ $ $ \\
+%\uncover<1->{Mean cost of a latte?}
+%}
+%
+%\frame{
+%\frametitle{Mean cost of a latte}
+%\begin{align*}
+%\uncover<1->{\E\ssqbr{\rnd{\ell}}} & = \uncover<1->{\E\ssqbr{0.02\rnd{c} + 0.1 \rnd{m}}}\\
+%&  \uncover<2->{= \int_{c \in \R} \int_{m \in \R}  (0.02c + 0.1 m) f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+%\uncover<2->{& = 0.02 \int_{c \in \R} \int_{m \in \R}  c f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m}\\
+%& \quad +0.1 \int_{c \in \R} \int_{m \in \R}   m f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+%\uncover<2->{& = 0.02 \int_{c \in \R} c f_{\rnd{c} }(c ) \diff{c} +0.1  \int_{m \in \R}   m f_{ \rnd{m}}(m)  \diff{m} }\\
+%\uncover<2->{& = 0.02 \, \E\sqbr{\rnd{c} } + 0.1 \, \E \sqbr{ \rnd{m} } } \\
+%\uncover<2->{& = 0.4 \qquad \text{(40 cents)} }
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Linearity of expectation}
+For any constants $c_1,c_2 \in \R$, any functions $h_1,h_2: \R^n \rightarrow \R$ and any continuous or discrete random variables $\ra$ and $\rnd{b}$
+\begin{align*}
+\E \sqbr{c_1 \, h_1 \sbrac{\ra,\rb} + c_2 \, h_2 \sbrac{\ra,\rb} } & = c_1 \, \E \sqbr{h_1\sbrac{\ra,\rb}} + c_2 \, \E \sqbr{h_2\sbrac{\ra,\rb}}
+\end{align*}
+Follows from linearity of sums and integrals
+}
+
+
+\frame{
+\frametitle{Independent random variables}
+
+\begin{align*}
+\E \sqbr{g\brac{\ra}h\sbrac{\rb}} 
+\uncover<2->{& = \E \sqbr{g\brac{\ra}} \E \ssqbr{h\sbrac{\rb}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean square}
+The mean square $\E \sqbr{\ra^2}$ of $\ra$ quantifies its average squared magnitude
+}
+
+\frame{
+\frametitle{Mean squared error}
+The mean squared error (MSE) between an estimate $\rnd{e}$ and a random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \blue{(\ra- \rnd{e})^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\ra$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\ra)^2} \uncover<2->{ = \E \ssqbr{ \ra } } 
+\end{align*}
+\begin{align*}
+\uncover<2->{\text{MSE}(c) & := \E \sqbr{(c-\ra)^2} = c^2 - 2c \E\sqbr{\ra} + \E\sqbr{\ra^2} }\\ { } \\
+\uncover<2->{\text{MSE}'(c) & =} \uncover<2->{2 (c-\E\ssqbr{\ra}) }\\ { } \\
+\uncover<2->{\text{MSE}''(c)& =}\uncover<2->{ 2 }
+\end{align*} $ $ \\
+\uncover<2->{The \blue{mean} $\E\ssqbr{\ra}$ is the minimum MSE constant estimate}
+}
+
+\frame{
+\frametitle{Temperature dataset}
+\begin{center}
+Hourly temperatures at 134 weather stations in the US \vspace{0.5cm}\\ 
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Same mean}
+ \begin{tabular}{ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ \uncover<1->{$m(X)=12.7^{\circ}$C} & \uncover<1->{$m(X)=12.3^{\circ}$C} & \uncover<1->{$m(X)=12.7^{\circ}$C}\\  \\
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_bodega0}  } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_corvallis0} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_salem0} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Variance}
+
+Mean squared distance of a random variable to its mean \\ 
+\begin{align*}
+\Var \sqbr{\ra} & :=  \E \sqbr{ \brac{\blue{ \ra - \E \sqbr{\ra}}}^2} \\
+& \uncover<2->{ =  \E \sqbr{ \ra^2 - 2\ra\E \sqbr{\ra} + \E \sqbr{\ra}^2 } } \\
+& \uncover<2->{ =  \E \sqbr{ \ra^2} - 2\E \sqbr{\ra}\E \sqbr{\ra} + \E \sqbr{\ra}^2  } \\
+& \uncover<2->{ = \blue{\E \sqbr{\ra^2} - \E\sqbr{\ra}^2}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Standard deviation}
+The standard deviation $\sigma_{\ra}$ of $\ra$ is\\ $ $
+\begin{align*}
+\sigma_{\ra} := \sqrt{ \Var \sqbr{\ra} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample variance}
+
+Dataset: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $ \\
+The sample variance is the average squared deviation from the sample mean  \\ $ $ 
+\begin{align*}
+v(X) &:= \frac{ \sum_{i=1}^{n}  (x_i - m(X))^2}{n-1}
+\end{align*}$ $ \\
+ \uncover<2->{The sample standard deviation $\sigma_{X}$ is the square root of the sample variance}
+}
+
+\frame{
+\frametitle{Same mean}
+ \begin{tabular}{ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ \uncover<1->{$m(X)=12.7^{\circ}$C} & \uncover<1->{$m(X)=12.3^{\circ}$C} & \uncover<1->{$m(X)=12.7^{\circ}$C}\\ \\  \uncover<2->{$\sqrt{v(X)}=2.9^{\circ}$C} & \uncover<2->{$\sqrt{v(X)}=7.5^{\circ}$C} & \uncover<2->{$\sqrt{v(X)}=10.6^{\circ}$C} \\ 
+ \\
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_bodega0}  } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_corvallis0} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_salem0} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Means}
+\begin{center}
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Standard deviations}
+\begin{center}
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_std} 
+}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Scaled, shifted variable}
+%
+%We scale a random variable by $c_1$ and shift it by $c_2$\\ $ $ \\
+%Variance?  \\ $ $ 
+%\begin{align*}
+%\Var \sqbr{c_1 \, \ra+c_2} &  \uncover<2->{ = \E \sqbr{ \brac{ c_1 \, \ra + c_2 - \E \sqbr{c_1 \, \ra +c_2} }^2 } }\\
+%\uncover<2->{& = \E \sqbr{ \brac{ c_1 \, \ra + c_2 - c_1 \E \sqbr{\ra} - c_2 }^2 }} \\
+%\uncover<2->{& = c_1^2 \,\E \sqbr{ \brac{ \ra - \E \sqbr{\ra} }^2 } }\\
+%\uncover<2->{& =  \blue{c_1^2} \, \Var \sqbr{\ra} }
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Mean of $\rnd{b}$ when $\ra =a$? }
+\uncover<2->{The \blue{conditional mean function} of a discrete random variable $\rb$ given $\ra$ is
+\begin{align*}
+\mu_{\rb \cnd \ra} (a) &: = \sum_{b \in B} b\, p_{\rb \cnd \ra }\brac{b \cnd a} 
+\end{align*}}
+
+\uncover<3->{The conditional mean function of a continuous random variable $\rb$ given $\ra$ is
+\begin{align*}
+\mu_{\rb \cnd \ra} (a) &: = \int_{b=- \infty}^{\infty} b\, f_{\rb \cnd \ra }\brac{b \cnd a} \diff{b}% \\ { } \\
+%\uncover<2->{\mu_{\rb \cnd \ra} (a)  & = \frac{1-a}{2}}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Joint pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{Mean of $\rb$ if $\ra$ is known?}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_colors}
+\end{center}
+}
+
+\frame{
+\frametitle{Mean of $\rb$ if $\ra = 1$}
+%
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/averaging/joint_pmf_colors/conditional_pmf_norm_1}
+\begin{align*}
+%\uncover<2->{ \mu_{\rb \cnd \ra} (3) & =} 
+\uncover<2->{\mu_{\rb \cnd \ra} (1) & = \sum_{b \in B}b p_{\rb \cnd \ra} (b \cnd 1) } \\
+\uncover<3->{& = 1 \cdot \frac{1}{7} + 2 \cdot \frac{4}{7} +3 \cdot \frac{2}{7} }
+\uncover<3->{ =  \frac{15}{7} }
+ \end{align*}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional mean function}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_colors}
+\end{center}
+\begin{align*}
+\uncover<2->{\mu_{\rb \cnd \ra} (1) & =  \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 1)  = \frac{15}{7}} \\ 
+\uncover<3->{\mu_{\rb \cnd \ra} (2) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 2)   =  \frac{16}{7} }\\ 
+\uncover<4->{\mu_{\rb \cnd \ra} (3) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd a)  
+%& = 1 \cdot \frac{1}{6} + 2 \cdot \frac{1}{6} +3 \cdot \frac{2}{3} \\
+ =   2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample conditional mean}
+Dataset $\ml{D}$: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$, where $x_i \in A$ \\ $ $ \\
+Data interpreted as samples from random variables $\ra$ (range $A$) and $\rb$\\ $ $ \\
+Estimate of $\mu_{\rb \cnd \ra}$? \\ $ $ \\
+\uncover<2->{For any $a \in A$,   
+\begin{align*}
+Y_{a} := \set{y}{(a,y)\in \ml{D}} 
+\end{align*}
+}
+\uncover<3->{
+\begin{align*}
+\widehat{m}_{\rb \cnd \ra}(a) := \frac{1}{n_a} \sum_{y \in Y_a} y
+\end{align*}
+$n_a$ = number of elements of $Y_{a} $
+}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+      \hline
+    \textbf 2 & 3  & 12 &18& 11& 5 \\
+      \hline 
+     \textbf 3 &5 &14& 37 &41& 17 \\
+      \hline
+   \textbf   4 &6 &15 &20 &47 &19 \\
+      \hline
+   \textbf   5 &0 &0 &4& 12 &17 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Sample conditional mean function}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/movie_ratings_conditional_mean}
+   \end{center}
+}
+
+%\frame{
+%\frametitle{Sample conditional mean function}
+%Dataset $\ml{D}$: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ \\
+%Data interpreted as samples from random variables $\ra$ and $\rb$\\ $ $ \\
+%\uncover<2->{If $\ra$ is \blue{continuous}, estimate of $\mu_{\rb \cnd \ra}$?} \\ $ $ \\
+%\uncover<3->{2 options:} \\ $ $ \\
+%\begin{itemize}
+%\item<4-> Estimate $f_{\rb \cnd \ra}$ and use it to approximate $\mu_{\rb \cnd \ra}$\\ $ $\\
+%\item<5-> For small $\epsilon$, 
+%\begin{align*}
+%Y_{a,\epsilon} & := \set{y}{(x,y)\in \ml{D} \text{ for } \abs{x-a}\leq \epsilon} \\ { } \\
+%\uncover<6->{\widehat{m}_{\rb \cnd \ra}(a)  & := \frac{1}{n_{a}} \sum_{y \in Y_{a,\epsilon}} y}
+%\end{align*} 
+%\end{itemize}
+%}
+
+\frame{
+\frametitle{Temperature in Corvallis and Versailles}
+    \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles} &  \uncover<2->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_pdf_corvallis_versailles_1}} 
+ \end{tabular}
+ \end{center} 
+}
+
+\frame{
+\frametitle{Sample conditional mean function}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/averaging/conditional_mean_corvallis_versailles}
+   \end{center}
+}
+
+\frame{
+\frametitle{Iterated expectation}
+For any random variables $\ra$ and $\rb$ belonging to the same probability space
+\begin{align*}
+\E \sqbr{ \mu_{\rb \cnd \ra} (\ra) } = \E \ssqbr{ \rb } 
+\end{align*} $ $ \\
+\uncover<2->{For any function $h:\R^2\rightarrow \R$
+\begin{align*}
+\E \ssqbr{  \mu_{ h(\ra,\rb) \cnd \ra} (\ra) } = \E \sqbr{ h(\ra,\rb) }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Regression}
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+      \hline
+    \textbf 2 & 3  & 12 &18& 11& 5 \\
+      \hline 
+     \textbf 3 &5 &14& 37 &41& 17 \\
+      \hline
+   \textbf   4 &6 &15 &20 &47 &19 \\
+      \hline
+   \textbf   5 &0 &0 &4& 12 &17 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center} $ $ \vspace{0.5cm}\\
+Given rating for Mission Impossible, \blue{rating for Independence Day}?
+}
+
+
+\frame{
+\frametitle{Regression}
+    \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles} &  \uncover<1->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_pdf_corvallis_versailles_1}} 
+ \end{tabular}
+ \end{center}  $ $ \vspace{0.5cm} \\
+  Given temperature in Corvallis, \blue{temperature in Versailles}?
+}
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Find function $h$, such that $h(a)$ approximates $\rb$ when $\ra = a$ \\ $ $ \\ 
+\uncover<2->{How do we evaluate the estimator?} \\ $ $\\
+\uncover<3->{Mean squared error (MSE)}
+\begin{align*}
+\uncover<3->{\E \sqbr{ (\rb- h(\rnd{a}))^2}}  \uncover<4->{ = \int_{a=-\infty}^{\infty} \int_{b=-\infty}^{\infty} ( b- h(a))^2 f_{\ra,\rb}(a,b) \diff{b} \diff{a} } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\ra$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\ra)^2} \uncover<2->{ = \E \ssqbr{ \ra } } 
+\end{align*}
+%\begin{align*}
+%\uncover<2->{\text{MSE}(c) & := \E \sqbr{(c-\ra)^2} = c^2 - 2c \E\sqbr{\ra} + \E\sqbr{\ra^2} }\\ { } \\
+%\uncover<2->{\text{MSE}'(c) & =} \uncover<2->{2 (c-\E\ssqbr{\ra}) }\\ { } \\
+%\uncover<2->{\text{MSE}''(c)& =}\uncover<2->{ 2 }
+%\end{align*}
+ $ $ \\
+\uncover<2->{The \blue{mean} $\E\ssqbr{\ra}$ is the minimum MSE constant estimate} \\ $ $ \\
+\uncover<3->{\blue{Regression}: Given $\ra = a$ how should we estimate $\rb$?}\\$ $ \\
+ \uncover<4->{\blue{Conditional} mean function of $\rb$ given $\ra = a$}
+}
+
+\frame{
+\frametitle{MMSE estimator}
+
+The conditional mean is the minimum MSE estimator \\ $ $
+\begin{align*}
+\mu_{\rb \cnd \ra} (\ra) = \arg \min_{h(\ra)} \E\sqbr{ (\rb - h(\ra) )^2 }
+\end{align*}
+
+}
+
+
+\frame{
+\frametitle{Proof}
+Let $h$ be an arbitrary function, 
+ \begin{align*}
+& \E\sqbr{ (\rb - h(\ra) )^2} \\
+\uncover<2->{& = \E\sqbr{ \brac{\rb - \mu_{\rb\cnd\ra}(\ra) + \mu_{\rb\cnd\ra}(\ra) - h(\ra) }^2} }\\
+\uncover<2->{& = \E\sqbr{ (\rb - \mu_{\rb\cnd\ra}(\ra) )^2} + \E\sqbr{ ( \mu_{\rb\cnd\ra}(\ra) - h(\ra) )^2 } \\
+& \quad + \blue{2 \E\sqbr{ (\rb - \mu_{\rb\cnd\ra}(\ra) ) ( \mu_{\rb\cnd\ra}(\ra) - h(\ra) ) }} } \\
+\uncover<2->{& = \E\sqbr{ (\rb - \mu_{\rb\cnd\ra}(\ra) )^2} + \E\sqbr{ ( \mu_{\rb\cnd\ra}(\ra) - h(\ra) )^2 } } \\
+\uncover<2->{& \geq \red{\E\sqbr{ (\rb - \mu_{\rb\cnd\ra}(\ra) )^2}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/movie_ratings_conditional_mean}
+   \end{center}
+}
+
+
+\frame{
+\frametitle{Temperature in Corvallis and Versailles}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/averaging/conditional_mean_corvallis_versailles}
+   \end{center}
+}
+
+\frame{
+\frametitle{Wait a minute}
+Is regression easy? \\ $ $ \\
+\uncover<2->{Not if we want to use multiple features! \\ $ $ \\
+Computing conditional mean is often \red{intractable} due to the \red{curse of dimensionality}}
+}
+
+\end{document}

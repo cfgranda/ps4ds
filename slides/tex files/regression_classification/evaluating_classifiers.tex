@@ -1,0 +1,646 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepackage{diagbox}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Evaluation of Classification Models}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Classification}
+\blue{Goal:} Assign one of several predefined classes based on features\\$ $ \\
+\uncover<2->{\blue{Binary} classification: 2 classes (\emph{Positive} and \emph{Negative})} 
+}
+
+\frame{
+\frametitle{Diagnosis of Alzheimer's disease}
+Neurodegenerative disease causing $60-70\%$ cases of dementia\\ $ $ \\
+\uncover<2->{Diagnosis via positron-emission tomography is invasive and costly} \\ $ $ \\ 
+\uncover<3->{Structural MRI is non-invasive and less costly}\\ $ $ \\
+\uncover<4->{\blue{Goal}: Diagnose Alzheimer's using MRI scans}
+}
+
+ \frame{
+\frametitle{Cognitively-normal patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/CN_example} 
+\end{center}
+}
+ 
+  \frame{
+\frametitle{Alzheimer's patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_example} 
+\end{center}
+}
+
+\frame{
+\frametitle{Alzheimer's diagnosis}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+  
+     \frame{
+\frametitle{Logistic regression}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_logistic_reg_probability} 
+  \end{center}
+  }
+  
+  \begin{frame}
+\frametitle{Plan} 
+\tableofcontents
+\end{frame}
+
+\section{Evaluation metrics}
+  
+ \frame{
+\frametitle{How should we evaluate?}
+\begin{itemize}
+\item<2-> Predict Alzheimer's if estimated probability > 0.5 \\ $ $ 
+\item<3-> Compute accuracy (fraction of correct estimates) \\ $ $ 
+\end{itemize} 
+\uncover<4->{Accuracy is 81.0\%} \\ $ $ \\
+\uncover<5->{End of story?}
+}
+  
+  
+ \frame{
+\frametitle{Not really}
+\uncover<2->{Fraction of Alzheimer's patients diagnosed correctly?}\\ \uncover<3->{\blue{We don't know!}}\\ $ $ \\
+\uncover<4->{Consider classifier that classifies \emph{everyone as healthy}} \\ $ $ \\
+\uncover<5->{Accuracy is 78.4\%}\uncover<6->{, but \blue{Alzheimer's is never detected}}\\ $ $ \\
+\uncover<7->{We need more informative metrics}%\\ $ $ \\
+%\uncover<7->{We focus on \blue{binary} classification}
+}
+
+ \frame{
+\frametitle{Binary classification}
+\uncover<2->{$\op{P}$ examples with positive labels}\\ $ $ \\
+\uncover<3->{$\op{N}$ examples with negative labels}\\ $ $ \\
+{\small
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.75}
+{
+%Covariance matrix \vspace{0.2cm} \\ 
+\uncover<4->{
+\begin{tabular}{ |c|c|c| } 
+\hline \diagbox[width=4em]{\small Est.}{\small True} & Negative & Positive\\
+ \hline
+ Negative & \uncover<5->{\textbf{True Negatives} $(\op{TN})$} & \uncover<7->{\textbf{False Negatives} $(\op{FN})$}  \\ 
+ \hline
+ Positive & \uncover<8->{\textbf{False Positives} $(\op{FP})$} & \uncover<6->{\textbf{True Positives} $(\op{TP})$}   \\ 
+ \hline
+\end{tabular}
+}
+}
+\endgroup
+\end{center}
+}
+\begin{align*}
+\uncover<9->{\op{TP}+\op{FN}& =\op{P}} \\ 
+\uncover<10->{\op{TN}+\op{FP}& =\op{N}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{Accuracy}
+Fraction of examples that are \blue{correctly classified}\\ $ $ \\
+\begin{align*}
+\uncover<2->{\op{Accuracy} := \frac{\op{TN} + \op{TP}}{\op{N} + \op{P}}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{AD diagnostics}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+%Covariance matrix \vspace{0.2cm} \\ 
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=5em]{\small Est.}{\small True} & Healthy & AD\\
+ \hline
+ Healthy  & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\begin{align*}
+\uncover<2->{\op{Accuracy} := \frac{\op{TN} + \op{TP}}{\op{N} + \op{P}}}\uncover<3->{ = \blue{0.81}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{True positive rate (TPR), a.k.a. recall, sensitivity, hit rate}
+Fraction of \blue{positive} examples that are correctly classified\\ $ $ \\
+\begin{align*}
+\uncover<2->{\op{TPR} := \frac{\op{TP}}{\op{P}}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{AD diagnostics}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+%Covariance matrix \vspace{0.2cm} \\ 
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=5em]{\small Est.}{\small True} & Healthy & AD\\
+ \hline
+ Healthy  & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\begin{align*}
+\op{TPR} := \frac{\op{TP}}{\op{P}}\uncover<2->{=\blue{ 0.19}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{False positive rate (FPR)}
+Fraction of \blue{negative} examples that are incorrectly classified \\
+\begin{align*}
+\uncover<2->{\op{FPR} := \frac{\op{FP}}{\op{N}} }
+\end{align*}
+ $ $ \\
+\uncover<3->{$1-\op{FPR}$ is known as \blue{specificity}, a.k.a. true negative rate, selectivity}
+\begin{align*}
+\uncover<4->{\op{Specificity} := \frac{\op{TN}}{\op{N}}}
+\end{align*}
+
+}
+
+ \frame{
+\frametitle{AD diagnostics}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+%Covariance matrix \vspace{0.2cm} \\ 
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=5em]{\small Est.}{\small True} & Healthy & AD\\
+ \hline
+ Healthy  & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\begin{align*}
+\op{FPR} := \frac{\op{FP}}{\op{N}} \uncover<2->{= \blue{0.01}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{Precision, a.k.a. positive predictive value}
+Fraction of examples \blue{predicted as positive} that are correctly classified \\
+\begin{align*}
+\uncover<2->{\op{Precision} := \frac{\op{TP}}{\op{TP} + \op{FP}} }
+\end{align*}
+ }
+
+ \frame{
+\frametitle{AD diagnostics}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+%Covariance matrix \vspace{0.2cm} \\ 
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=5em]{\small Est.}{\small True} & Healthy & AD\\
+ \hline
+ Healthy  & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\begin{align*}
+\op{Precision} := \frac{\op{TP}}{\op{TP} + \op{FP}} \uncover<2->{= \blue{0.78}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{F1 score}
+\uncover<2->{TPR and precision are fractions with the same numerator (TP)}\\ $ $ \\
+\uncover<3->{We can combine them with a harmonic mean}\\
+\begin{align*}
+\uncover<4->{\text{F1 score} :=  \frac{2 \cdot \op{TPR}\cdot \op{Precision}}{\op{TPR} + \op{Precision}}} 
+\end{align*}
+\uncover<5->{Alzheimer's diagnostics
+\begin{align*}
+\text{F1 score} := 0.31
+\end{align*}}
+ }
+ 
+  \frame{
+\frametitle{Classifiers output estimated probabilities}
+\begin{itemize}
+\item<2-> Naive Bayes \\ $ $ \\
+\item<3-> Gaussian discriminant analysis \\ $ $\\
+\item<4-> Logistic regression \\ $ $\\
+\item<5-> Classification trees \\ $ $ \\
+\item<6-> Neural networks
+\end{itemize} $ $\\
+\uncover<7->{Metrics depend on \blue{threshold} used to determine positive / negative estimates}
+ }
+ 
+   \frame{
+\frametitle{Alzheimer's diagnostics}
+\begin{center}
+  \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/estimated_probabilities_nacc}
+  \end{center}
+ }
+ 
+    \frame{
+\frametitle{Alzheimer's diagnostics}    
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<4->{Threshold = 0.05} & \uncover<2->{Threshold = 0.2} & Threshold = 0.5   
+ \end{tabular} 
+    \vspace{-0.2cm}\\
+   {\footnotesize
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\uncover<4->{\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 774 & 31  \\ 
+ \hline
+ AD & 829 &  411  \\ 
+ \hline
+\end{tabular}}
+}
+\endgroup
+& 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\uncover<2->{\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 1399 & 173  \\ 
+ \hline
+ AD & 204 &  269  \\ 
+ \hline
+\end{tabular}}
+}
+\endgroup
+&
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+    \end{tabular}
+    } \vspace{-0.05cm}\\
+    {\small
+    \begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<5->{\parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.58 \\
+\text{TPR} &= 0.93 \\
+\text{FPR} &= 0.52 \\
+\text{Precision} & = 0.33\\
+\text{F1 score} & = 0.49
+\end{align*}
+}}
+ & 
+\uncover<3->{ \parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.82 \\
+\text{TPR} &= 0.61 \\
+\text{FPR} &= 0.13 \\
+\text{Precision} & = 0.57\\
+\text{F1 score} & = 0.59
+\end{align*}
+} }
+& 
+\uncover<1->{\parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.81 \\
+\text{TPR} &= 0.19 \\
+\text{FPR} &= 0.01 \\
+\text{Precision} & = 0.78\\
+\text{F1 score} & = 0.31
+\end{align*}
+}}
+ \end{tabular} 
+ }
+ }
+ 
+ \section{Discrimination}
+ 
+    \frame{
+\frametitle{Goal}
+Quantify \blue{discriminative} ability of probability estimates
+ }
+
+     \frame{
+\frametitle{TPR - FPR tradeoff}    
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+Threshold = 0.05 & Threshold = 0.2 & Threshold = 0.5   
+ \end{tabular} 
+    \vspace{-0.2cm}\\
+   {\footnotesize
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 774 & 31  \\ 
+ \hline
+ AD & 829 &  411  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+& 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 1399 & 173  \\ 
+ \hline
+ AD & 204 &  269  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+&
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\begin{tabular}{ |l|c|c| } 
+\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+ \hline
+ H & 1579 & 356  \\ 
+ \hline
+ AD & 24 &  86  \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+    \end{tabular}
+    } \vspace{-0.05cm}\\
+    {\small
+    \begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.58 \\
+\blue{\text{TPR}} &\blue{= 0.93} \\
+\blue{\text{FPR} } &\blue{= 0.52} \\
+\text{Precision} & = 0.33\\
+\text{F1 score} & = 0.49
+\end{align*}
+}
+ & 
+ \parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.82 \\
+\blue{\text{TPR} } &\blue{= 0.61 } \\
+\blue{\text{FPR} } &\blue{= 0.13} \\
+\text{Precision} & = 0.57\\
+\text{F1 score} & = 0.59
+\end{align*}
+} 
+& \parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.81 \\
+\blue{\text{TPR} } & \blue{ = 0.19} \\
+\blue{\text{FPR} } & \blue{ = 0.01} \\
+\text{Precision} & = 0.78\\
+\text{F1 score} & = 0.31
+\end{align*}
+}
+ \end{tabular} 
+ }
+ }
+ 
+\frame{
+\frametitle{Receiver operating characteristic (ROC) curve}
+ \begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/alzheimers_auc_curve_nacc}
+ \end{center}
+} 
+ 
+\frame{
+\frametitle{Area under ROC curve (AUROC or AUC) = 0.847}
+ \begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/alzheimers_auc_curve_nacc}
+ \end{center}
+} 
+
+\frame{
+\frametitle{Concordance or c-index}
+\uncover<2->{Threshold-free measure of discrimination performance}\\ $ $ \\
+\uncover<3->{Fraction of negative - positive examples such that estimated probability is \blue{higher for positive example}} \\ $ $ \\
+\uncover<4->{Equal to AUC}
+} 
+
+ \section{Calibration}
+
+\frame{
+\frametitle{Is discrimination all we care about?}
+\uncover<2->{Classifier that assigns: \\ $ $ \\
+\begin{itemize}
+\item 0.8 $\rightarrow$ healthy subjects \\ $ $ \\  
+\item 0.9 $\rightarrow$ AD patients
+\end{itemize}}$ $\\
+\uncover<3->{AUC?} \uncover<4->{1! Perfectly discriminative}\\ $ $\\
+\uncover<5->{Among examples assigned a probability estimate of 0.8, how many have AD?} \uncover<6->{\blue{0}}\\ $ $ \\
+\uncover<7->{Probability estimates are totally wrong, the model is \blue{uncalibrated}}
+}
+
+\frame{
+\frametitle{Estimated probabilities vs empirical probabilities}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/alzheimers/alzheimers_reliability_diagram_nacc_counts}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Reliability diagram}
+Evaluates model calibration
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/alzheimers_reliability_diagram_nacc}
+ \end{center}
+ }
+ 
+\frame{
+\frametitle{Is calibration enough?}
+\uncover<2->{For dataset with 21.6\% of AD patients}\\ $ $\\
+\uncover<3->{Calibration of model that assigns 0.216 to every data point?}\\ $ $\\
+\uncover<4->{Only one bin, empirical probability =} \uncover<5->{0.216}\\ $ $ \\
+\uncover<6->{Perfectly calibrated, is this a good classifier?}
+\\ $ $ \\
+\uncover<7->{It's terrible! Completely \blue{non-discriminative} (ignores the features) }
+} 
+
+\frame{
+\frametitle{Brier score}
+\uncover<2->{Given dataset $(x_1,y_1)$, $(x_2,y_2)$, ..., $(x_n,y_n)$} 
+\begin{align*}
+\uncover<3->{\op{Brier}\, \op{score} := \frac{1}{n} \sum_{i=1}^{n} \brac{y_i - p_{\op{est}}(x_i)}^2}
+\end{align*}
+\uncover<4->{Evaluates both discrimination and calibration}\\ $ $\\
+\uncover<5->{Perfectly discriminative, but uncalibrated model: 0.504}\\ $ $\\
+\uncover<6->{Perfectly calibrated, but undiscriminative model: 0.169}\\ $ $ \\
+\uncover<7->{Our model: 0.131}
+} 
+ 
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{How to evaluate binary classification models:} \\ $ $ \\
+ \begin{itemize}
+ \item<3-> Accuracy, TPR, FPR, Precision, F1 score \\$ $ \\
+  \item<4-> AUC / concordance \\$ $ \\
+ \item<5-> Calibration \\ $ $\\
+ \item<6-> Brier score
+ \end{itemize}
+} 
+
+\end{document}

@@ -1,0 +1,1167 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item Linear minimum mean-squared-error estimation \\ $ $ \\
+\item Ordinary least squares \\ $ $
+\item Explained variance \\ $ $ 
+\item Estimation of linear causal effects
+\end{itemize} 
+}
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features \\ $ $\\
+Response: Random variable \blue{$\ry$} \\ $ $ \\
+Features: Random vector \blue{$\rx$} 
+}
+
+\frame{
+\frametitle{Evaluation}
+Estimator $h(x)$ approximates $\ry$ when $\rx = x$ \\ $ $ \\ 
+\uncover<1->{How do we evaluate the approximation?} \\ $ $\\
+\uncover<2->{Mean squared error (MSE)}
+\begin{align*}
+\uncover<2->{\E \sqbr{ (\ry- h(\rnd{x}))^2}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Regression}
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+      \hline
+    \textbf 2 & 3  & 12 &18& 11& 5 \\
+      \hline 
+     \textbf 3 &5 &14& 37 &41& 17 \\
+      \hline
+   \textbf   4 &6 &15 &20 &47 &19 \\
+      \hline
+   \textbf   5 &0 &0 &4& 12 &17 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center} $ $ \vspace{0.5cm}\\
+Given rating for Mission Impossible, \blue{rating for Independence Day}?
+}
+
+\frame{
+\frametitle{Optimal estimator}
+Minimum MSE estimator? \uncover<2->{\blue{Conditional mean} of $\ry$ given $\rx$
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/movie_ratings_conditional_mean}
+   \end{center}
+   }
+}
+
+\frame{
+\frametitle{Are we done here? \uncover<2->{No!}}
+ \uncover<2->{Computing conditional mean is often \red{impossible} due to \blue{curse of dimensionality}} \\ $ $ \\
+ \uncover<2->{Prediction from 100 other movies, how many conditional averages do we need to estimate?} \\ $ $ \\
+  \uncover<3->{\blue{$5^{100} > 10^{68}$}!}
+}
+
+\frame{
+\frametitle{Linear regression}
+We approximate the response as an affine function of the features \\ 
+\begin{align*}
+\ry \approx \ell (\rx) & := \sum_{i=1}^{d} \beta[i] \rx[i] + \alpha \\
+& = \blue{\beta}^T\rx + \blue{\alpha}
+\end{align*}
+ \uncover<2->{Linear MMSE estimator
+\begin{align*}
+\brac{\beta_{\op{MMSE}},\alpha_{\op{MMSE}}} & =\arg \min_{\beta,\alpha} \E \sqbr{ \brac{  \ry - \beta^T\rx - \alpha  }^2} \\ { } \\
+\blue{\ell_{\op{MMSE}}(\rx)} &:= \blue{\beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+%\vspace{-0.1cm}
+\blue{Response:} Premature mortality (deaths < age 75 per $10^4$ people$^{\ast}$)\vspace{0.3cm}\\ 
+\blue{Features:} (1) Fraction of adult smokers$^{\ast}$ (2) Median household income \vspace{0.3cm}\\
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}\tiny{$^{\ast}$ Adjusted by age}
+\end{center}
+\vspace{-0.2cm}
+\footnotesize{Source: Country Health Rankings and Roadmaps program}
+}
+
+\frame{
+\frametitle{Linear model}
+\vspace{-0.5cm}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/US_counties/us_counties_3D}
+ \end{center}
+}
+
+\frame{
+\frametitle{Zero-mean features and response}
+Assume mean of features and response is zero \\ $ $ \\
+Best linear estimator?
+\begin{align*}
+\beta_{\op{MMSE}} & =\arg \min_{\beta} \E \sqbr{ \brac{  \ry - \beta^T\rx  }^2}% \\ { } \\
+%\blue{\ell_{\op{MMSE}}(\rx)} &:= \blue{\beta_{\op{MMSE}}^T \rx  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Geometric intuition}
+Zero-mean random variables can be interpreted as \blue{vectors}\\ $ $ \\
+\blue{Inner product}? \uncover<2->{Covariance}   \\ $ $\\
+\blue{Squared norm} / \blue{length}? \uncover<2->{Variance}  \\ $ $ \\
+Mean-squared error?  \uncover<2->{\blue{Squared distance}} 
+}
+
+\frame{
+\frametitle{Features}
+% \uncover<2->{$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$}
+ \vspace{-0.5cm}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_noplane} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear combinations of features}
+ \uncover<1->{$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$}
+ \vspace{-0.5cm}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_noplane} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear combinations of features}
+$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$\vspace{-0.5cm}
+ \uncover<1->{
+ \begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Response}
+$\beta^T\rx$ that is closest to $\ry$?
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_y} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+Orthogonal projection!
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+\end{center}
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{align*}
+0 & =\PROD{ \beta^T\rx}{ \ry -\ell_{\op{MMSE}}(\rx) } \\
+ \uncover<2->{& = \E\sqbr{ \beta^T \rx \brac{ \ry - \rx^T \beta_{\op{MMSE}} }} \\
+& = \beta^T \brac{ \E\sqbr{ \rx\ry} -  \E\ssqbr{\rx  \rx^T} \beta_{\op{MMSE}} } }
+\end{align*}
+\end{column}
+\begin{column}{0.6\textwidth}  %%<--- here
+   % \begin{center}
+   \hspace{-0.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Cross-covariance}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\Sigma_{\rx\ry} := \E \sqbr{ \cnt{\rx} \cnt{\ry}  } & = \MAT{\cov\sqbr{ \rx [1],\ry} \\\cov\sqbr{ \rx [2],\ry} \\ \cdots \\ \cov\sqbr{ \rx [d],\ry}  }
+%. \Sigma_{\rx\ry}[i] := \cov\sqbr{ \rx [i],\ry}, \quad 1 \leq i \leq d. 
+\end{align*} 
+\endgroup
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{align*}
+0 & =\PROD{ \beta^T\rx}{ \ry -\ell_{\op{MMSE}}(\rx) } \\
+& = \beta^T \brac{ \Sigma_{\rx\ry} -  \Sigma_{\rv{x}} \beta_{\op{MMSE}}}
+\end{align*}
+\begin{align*}
+ \uncover<2->{\Sigma_{\rx\ry} & =  \Sigma_{\rv{x}} \beta_{\op{MMSE}} \\ { } \\
+\beta_{\op{MMSE}} & = \blue{\Sigma_{\rv{x}}^{-1}  \Sigma_{\rx\ry}}}
+\end{align*}
+\end{column}
+\begin{column}{0.6\textwidth}  %%<--- here
+   % \begin{center}
+   \hspace{-0.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Are these the same planes? \uncover<2->{No!}}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/US_counties/us_counties_3D}
+\end{column}
+\begin{column}{0.5\textwidth}  %%<--- here
+   % \begin{center}
+   \hspace{-0.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{General case}
+Linear MMSE estimator \\ $ $
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \blue{\alpha_{\op{MMSE} }}\\ { } \\
+\brac{\beta_{\op{MMSE}},\alpha_{\op{MMSE}}} & =\arg \min_{\beta,\alpha} \E \sqbr{ \brac{  \ry - \beta^T\rx - \alpha  }^2} 
+\end{align*}
+}
+
+ \frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\rnd{a}$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\rnd{a})^2} \uncover<2->{ = \E \ssqbr{ \ra } } 
+\end{align*}
+}
+ 
+%\frame{
+%\frametitle{General case}
+%Linear MMSE estimator \\ $ $
+%\begin{align*}
+%\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \blue{\alpha_{\op{MMSE} }}\\ { } \\
+%\brac{\beta_{\op{MMSE}},\alpha_{\op{MMSE}}} & =\arg \min_{\beta,\alpha} \E \sqbr{ \brac{  \ry - \beta^T\rx - \alpha  }^2} 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Additive constant}
+\begin{align*}
+\addconst^{\ast}(\beta) &:= \arg \min_{\addconst}  \E \sqbr{ \sbrac{ \ry - \beta^T \rx - \blue{\alpha}}^2}\\
+\uncover<2->{& = \E \sqbr{ \ry - \beta^T \rx} } \\
+\uncover<2->{& = \E\sqbr{\ry} - \beta^T \E\sqbr{\rx}} \\
+\uncover<2->{& = \blue{\mu_{\ry} - \beta^T \mu_{\rx}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear coefficients}
+ For any $\beta$ and any $\alpha$, $\op{MSE}(\beta,\alpha) \geq \op{MSE}(\beta,\alpha^{\ast}(\beta))$
+\begin{align*}
+\beta_{\op{MMSE}} & =  \arg \min_{\beta }\op{MSE}(\beta,\alpha^{\ast}(\beta)) .
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+& \op{MSE}(\beta,\alpha^{\ast}(\beta))\\
+ & = \E \sqbr{ \sbrac{  \ry - \beta^T \rx - \alpha^{\ast} (\beta) }^2} \\
+\uncover<1->{ & = \E \sqbr{ \sbrac{  \cnt{\ry} - \beta^T \cnt{\rx} }^2} } \\
+\uncover<2->{& =\E \sqbr{ \cnt{\ry}^2 } +  \linearconst^T \E \sqbr{ \cnt{\rx}\cnt{\rx}^T}\linearconst -2 \linearconst^T \E \sqbr{ \cnt{\rx} \cnt{\ry} } } \\
+\uncover<2->{& =   \sigma_{\ry}^2 + \blue{ \linearconst}^T \Sigma_{\rx}\blue{\linearconst}  -2 \blue{\linearconst}^T\Sigma_{\rx\ry} }\uncover<2->{ = \blue{q(\beta)}} % \\
+% \uncover<5->{& = \blue{q(\beta)}} 
+\end{align*}
+} 
+
+\frame{
+\frametitle{Convex?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_pos.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Concave?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_neg.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Neither?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_np.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Gradient and Hessian}
+\begin{align*}
+q(\beta) & := \sigma_{\ry}^2 +  \linearconst^T \Sigma_{\rx} \linearconst  -2  \linearconst^T\Sigma_{\rx\ry} \\ { } \\
+\nabla q(\beta)  & = \uncover<2->{2\Sigma_{\rv{x}} \beta - 2  \Sigma_{\rx\ry} }\\ { } \\
+\nabla^2 q(\beta)  & = \uncover<2->{2\Sigma_{\rv{x}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrices are positive semidefinite}
+For any vector $a \in \R^{p}$
+\begin{align*}
+a^T \Sigma_{\rx}a & = \uncover<2->{\var\sqbr{ a^T \rx}} \uncover<2->{\geq 0}
+\end{align*}
+\uncover<2->{If $\Sigma_{\rx}$ is full rank, then positive definite}
+}
+
+\frame{
+\frametitle{Convex!}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_pos.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+\begin{align*}
+\nabla q(\beta_{\op{MMSE}})  & = 0 \\ { } \\
+ 2\Sigma_{\rv{x}} \beta - 2  \Sigma_{\rx\ry} & = 0 
+ \end{align*}
+ \begin{align*}
+\beta_{\op{MMSE}} &  = \uncover<2->{\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}} \\ { } \\
+\uncover<2->{\alpha_{\op{MMSE}}& =  \alpha^{\ast} (\beta_{\op{MMSE}}) \\
+&=\mu_{ \ry} - \beta_{\op{MMSE}}^T\mu_{ \rx}\\ { } \\
+\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} \\
+& =  \blue{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Uncorrelated features}
+Features and response are zero mean
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) & = \uncover<2->{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}  \rx \\
+& = \MAT{ \sigma_{\rx[1],\ry} \\ \sigma_{\rx[2],\ry} \\ \cdots \\ \sigma_{\rx[d],\ry} }^T 
+\MAT{ \sigma^{2}_{\rx[1]} & 0 & \cdots & 0 \\ 0 & \sigma^{2}_{\rx[2]} & \cdots & 0 \\
+\cdots& \cdots& \ddots &\cdots \\0 & 0 & \cdots & \sigma^{2}_{\rx[d]}  }^{-1} \rx \\ 
+& = \sum_{i=1}^{d} \frac{\sigma_{\rx[i],\ry}  }{\sigma^{2}_{\rx[i]} } \rx[i]  \\
+& =\sum_{i=1}^{d} \ell_{\op{MMSE}}(\rx[i]) }
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Noise cancellation}
+%For simplicity, features and response are zero mean
+%\begin{align*}
+%\rx[1] & = \ry + \alpha \rnd{z}\\ { } \\
+%\rx[2] & = \alpha \ry + \rnd{z}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Data}
+$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ 
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}
+Interpretation: Samples from $\rx$ and $\ry$ 
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+ \begin{align*}
+\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} \\
+& =  \blue{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix of a dataset}
+Response: $Y:= \keys{y_1,y_2,\ldots,y_n}$ \\ $ $ \\
+Features: $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $\\ 
+\uncover<2->{Sample means: $m(Y)$ and $m(X)$} \\ $ $ \\
+\uncover<2->{$j$th feature: $X[j] := \keys{x_1[j],\ldots,x_n[j]}$}\\ $ $ \\
+\uncover<2->{$v\sbrac{ X[j] } $: sample variance of $X[j]$} \\ $ $ \\
+\uncover<2->{$c\sbrac{X[j], X[k]}$: sample covariance of $X[j]$ and $X[k]$ }
+}
+
+\frame{
+\frametitle{Sample covariance matrix of the features}
+\begin{align*}
+ &\uncover<2->{\Sigma_{ X } : =
+{
+\renewcommand*{\arraystretch}{1.5}
+ \MAT{ v\sbrac{ X[1] } & c\sbrac{X[1], X[2]} & \cdots & c\sbrac{X[1], X[d]}\\ c\sbrac{X[1], X[2]} & v\sbrac{ X[2] }& \cdots  & c\sbrac{X[2], X[d]}\\ 
+  \vdots & \vdots & \ddots & \vdots  \\  c\sbrac{X[1], X[d]} & c\sbrac{X[2], X[d]} & \cdots &  v\sbrac{ X[d] } }
+  }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample cross-covariance}
+\begin{align*}
+ &\uncover<2->{
+ \Sigma_{ XY }  :=  {
+\renewcommand*{\arraystretch}{1.25}
+ \MAT{ c\sbrac{X[1], Y} \\  c\sbrac{X[2], Y}\\ \cdots   \\  c\sbrac{X[d], Y} } 
+  }
+  }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Ordinary least squares}
+ \begin{align*}
+\ell_{\op{MMSE}}(\rx) &=  \blue{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}} \\ { } \\
+&  \approx \\ { } \\
+\uncover<3->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } +  m(Y) } \\
+\uncover<3->{& =  \beta_{\op{OLS}}^T \,x_i + \alpha_{\op{OLS}} }
+\end{align*}
+ \begin{align*}
+ \uncover<4->{
+ \brac{  \beta_{\op{OLS}}, \alpha_{\op{OLS}}   } & = \arg \min_{ \linearconst,\addconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i - \addconst }^2
+ }
+\end{align*}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+%\vspace{-0.1cm}
+\blue{Response:} Premature mortality (deaths < age 75 per $10^4$ people$^{\ast}$)\vspace{0.3cm}\\ 
+\blue{Features:} (1) Fraction of adult smokers$^{\ast}$ (2) Median household income \vspace{0.3cm}\\
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}\tiny{$^{\ast}$ Adjusted by age}
+\end{center}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+\begin{align*}
+m(X) & = \MAT{18 \\ 50.9} \\ 
+\Sigma_{ X } & = \MAT{13.6  &  -30.6\\ -30.6 & 190} \\ 
+\Sigma_{XY} & = \MAT{ 306 \\
+-1057}
+\end{align*} \\
+\begin{align*}
+& \beta_{\op{OLS}}  =\uncover<2->{\Sigma_{X}^{-1} \Sigma_{XY}  =  \MAT{15.7 \\   -3.04} } \\
+& \alpha_{\op{OLS}}  = \uncover<2->{m(Y) - \Sigma_{XY}^T \Sigma_{X}^{-1}m(X) = 281 } \\ { } \\
+& \ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  = \uncover<2->{\blue{15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281}}
+\end{align*}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+%  $\ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$
+ \vspace{-0.5cm}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/US_counties/us_counties_3D}
+ \end{center}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+}
+
+\frame{
+\frametitle{Interpreting the coefficients}
+\begin{align*}
+& \beta_{\op{OLS}}  = \MAT{15.7 \\   -3.04}\\
+\end{align*}
+\uncover<2->{Rate of change with respect to the feature \blue{if other features are fixed} \\ $ $ \\
+If median income is the same:\\ $ $\\
++1\% adult smokers $\implies$ +15.7 premature deaths (per $10^4$ people) \\ $ $ \\
+If tobacco use is the same: \\ $ $\\
++\$1,000 in income $\implies$ -3.04 premature deaths (per $10^4$ people)}
+}
+
+\frame{
+\frametitle{Orthogonal residual}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+   \begin{align*}
+   \PROD{ \ell_{\op{MMSE}}(\rx) }{ \ry -\ell_{\op{MMSE}}(\rx) } &  = \uncover<2->{0} 
+\end{align*}
+\end{column}
+\begin{column}{0.6\textwidth}  %%<--- here
+   % \begin{center}
+   \hspace{-0.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Decomposition of variance}
+$\ell_{\op{MMSE}}(\rx)$ is uncorrelated with $\ry - \ell_{\op{MMSE}}(\rx)$ \\ $ $ \\
+\begin{align*}
+\var \sqbr{\ry} & = \uncover<2->{\var \sqbr{\ell_{\op{MMSE}}(\rx) + \ry - \ell_{\op{MMSE}}(\rx)} \\
+& =  \var \sqbr{\ell_{\op{MMSE}}(\rx)} +\var\sqbr{ \ry - \ell_{\op{MMSE}}(\rx)}  \\
+& = \blue{\var \sqbr{\ell_{\op{MMSE}}(\rx)} + \op{MSE} }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Pythagoras' theorem}
+\begin{center}
+    \includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   \end{center}
+}
+
+\frame{
+\frametitle{Coefficient of determination}
+\begin{align*}
+\var \sqbr{\ry} & = \var \sqbr{\ell_{\op{MMSE}}(\rx)} + \op{MSE} \\ { } \\
+R^2 & :=  \blue{ \frac{\var \sqbr{\ell_{\op{MMSE}}(\rx)} }{\var \sqbr{\ry}} }\\
+\uncover<2->{& = \frac{\var \sqbr{\ry} - \op{MSE}}{\var \sqbr{\ry}} \\ 
+& = 1 - \frac{\op{MSE}  }{\var \sqbr{\ry}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+%\vspace{-0.1cm}
+\blue{Response:} Premature mortality (deaths < age 75 per $10^4$ people$^{\ast}$)\vspace{0.3cm}\\ 
+\blue{Features:} (1) Fraction of adult smokers$^{\ast}$ (2) Median household income \vspace{0.3cm}\\
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}\tiny{$^{\ast}$ Adjusted by age}
+\end{center}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+\begin{align*}
+ \ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  & = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281 \\ { } \\
+ \ell_{\op{OLS}}\brac{ x_{\op{tobacco}}} & = 22.52 \, x_{\op{tobacco}}  + 2 \\ { } \\
+\ell_{\op{OLS}}\brac{ x_{\op{income}}} & = - 5.57 \, x_{\op{income}} + 692
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Variance of the response: $1.35\cdot 10^{4}$}
+\begin{center}
+ \begin{tikzpicture}[scale=0.8]
+\begin{axis}[xbar stacked,bar width=15,ytick={0,1,  2},
+yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+xtick={0,5*1e3,1e4},
+xticklabels={$0$,$5\cdot 10^{3}$,$10^4$},
+%title = Variance of the response ($1.35\cdot 10^{4}$),
+ymin=-0.6,   ymax=2.6,
+xmin=0,xmax = 13500,
+scaled x ticks=false,
+width=0.9\linewidth,height=0.7\linewidth,
+legend style={at={(0.5,-0.20)},
+      anchor=north},
+      legend cell align={left}
+]% ,symbolic y coords={a,b,c}]
+\addplot[fill=gray!10,draw=black] coordinates
+{(13456*0.595,0) (13456*0.437,1) (13456*0.511,2) };
+\addplot[fill=black,draw=black] coordinates
+{(13456*(1-0.595),0) (13456*(1-0.437),1) (13456*(1-0.511),2) };
+\legend {Explained variance,Mean squared error};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Normalized variance}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[xbar stacked, bar width=15, ytick=\empty,ytick={0,1,  2},
+yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+%title = Normalized variance,
+ymin=-0.6,   ymax=2.6,
+xmin=0,   xmax=1,
+width=0.9\linewidth,height=0.7\linewidth,
+legend style={at={(0.5,-0.20)},
+      anchor=north},
+      legend cell align={left}
+]% ,symbolic y coords={a,b,c}]
+\addplot[fill=gray!10,draw=black] coordinates
+{(0.595,0) (0.437,1) (0.511,2) };
+\addplot[fill=black,draw=black] coordinates
+{(1-0.595,0) (1-0.437,1) (1-0.511,2) };
+\legend {Explained variance,Unexplained variance};
+\end{axis}
+\node at (1.6,1.33) {{\footnotesize$R^2 = 0.59$}};
+\node at (1.6,3.45) {{\footnotesize$R^2 = 0.44$}};
+\node at (1.6,5.6) {{\footnotesize$R^2 = 0.51$}};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+}
+
+\frame{
+\frametitle{Interpreting the coefficients}
+\begin{align*}
+& \beta_{\op{OLS}}  = \MAT{15.7 \\   -3.04}\\
+\end{align*}
+%\uncover<1->{Rate of change with respect to the feature \blue{if other features are fixed} \\ $ $ \\
+If median income is the same:\\ $ $\\
++1\% adult smokers \blue{$\implies$} +15.7 premature deaths (per $10^4$ people) \\ $ $ \\
+If tobacco use is the same: \\ $ $\\
++\$1,000 in income \blue{$\implies$} -3.04 premature deaths (per $10^4$ people) \\ $ $ \\
+\uncover<2->{What does this \blue{mean}?} 
+}
+
+\frame{
+\frametitle{Causal inference}
+What would happen if we \blue{modified} a feature? \\ $ $ \\
+\uncover<2->{Observed outcome: $\rnd{y}$ \\ $ $ \\
+Treatment: $\rnd{t}$ \\ $ $ \\
+\blue{Goal:} Characterize average causal effect of treatment on outcome}%\\ $ $\\
+%First idea: Fit a linear model
+}
+
+\frame{
+\frametitle{Potential outcomes}
+ \begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+\addlegendentry{Observed}
+ \addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Does linear model estimate correct causal effect? 
+%\vspace{-0.2cm}
+% Spurious correlation \\ $ $\\
+%Cannot happen if $\po_{t}$ and $\rnd{t}$ are \blue{independent}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+}
+
+\frame{
+\frametitle{$ -9.8\cdot 10^{-3} x_{\text{temp}} +4.18$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+}
+
+\frame{
+\frametitle{Tourism}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+\end{center}
+}
+
+\frame{
+\frametitle{Guinea-pig rescue}
+\blue{Goal:} Fatten the guinea pigs\\ $ $ \\
+\uncover<1->{\blue{Question:} Does a nutritional supplement help?}
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ 0.8 \, \rnd{t} $}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+%\uncover<2->{Covariance = -0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ -0.8 \, \rnd{t} $}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_1} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{Randomized supplement}
+%%\uncover<2->{Covariance = 0}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2_allblack} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$ 0 $}
+%%\uncover<2->{Covariance = 0.8}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_2} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{What's going on?}
+Weight change depends on food intake
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0} 
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1}  
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+\end{center}
+}
+
+
+%\frame{
+%\frametitle{Potential outcome $\po_{t,c}}
+%Outcome if we modify features to have a certain value\\ $ $ \\
+%  \uncover<2->{ Observed data:
+%\begin{align*}
+%\rnd{y} := \po_{t,c} \qquad \text{if } \qquad \rnd{t} = t, \rnd{c}=c
+%\end{align*} $ $ \\
+%When we observe $\rnd{t}=t$ and $\rnd{c}=c$ 
+%}
+%\uncover<3->{For some constants $\beta,\gamma \in \R$ 
+%\begin{align*}
+%\E\sqbr{ \po_{t,c}} & = \beta t + \gamma c
+%\end{align*}} $ $ \\
+%\uncover<4->{Can we still estimate \blue{$\beta$} from covariance between $\rnd{t}$ and $\rnd{y}$?}
+%}
+
+%\frame{
+%\frametitle{Spurious correlation}
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+%       %legend style={at={(0.5,1.1)},anchor=south},
+%       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+%       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+%       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+%        \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%      \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%      \addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+%%\addlegendentry{Observed outcome}
+% %\addlegendentry{Potential outcome}
+%\end{axis}
+%\end{tikzpicture} %\vspace{0.5cm}\\
+%%Cannot happen if $\po_{t}$ and $\rnd{t}$ are \blue{independent}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Assumptions}
+Potential outcome and treatment are only dependent due to confounder \vspace{0.2cm}\\ 
+\begin{center}
+Distribution of $ \po_{t,c}$ \\ =  \\Distribution of $ \po_{t,c}$ conditioned on $\keys{\rnd{t}=t} \cap \keys{\rnd{c}=c}$  \end{center} $ $ \\
+Average causal effect is \blue{linear}
+\begin{align*}
+\E\sqbr{ \po_{t,c}} & = \beta^{\ast} t + \gamma c
+\end{align*}
+\uncover<2->{\blue{Idea:} Fit linear model that \blue{includes confounder}}
+}
+
+\frame{
+\frametitle{Features}
+We assume features (and response) are centered
+\begin{align*}
+\rx & := \MAT{\rnd{t} \\ \rnd{c}} \\ { } \\
+\Sigma_{\rx} & = \MAT{ \sigma_{\rnd{t}}^2 & \sigma_{\rnd{t},\rnd{c}} \\  \sigma_{\rnd{t},\rnd{c}} & \sigma_{\rnd{c}}^2 }
+\end{align*}
+Cross-covariance $\Sigma_{\rx\ry} $?
+}
+
+\frame{
+\frametitle{Covariance}
+\begin{align*}
+\mu_{\ry \rnd{t} \cnd \rnd{t}, \rnd{c} } (t,c) & =\uncover<2->{ \int_{y = - \infty}^{\infty} y t  \, f_{ \rnd{y} \cnd \rnd{t}, \rnd{c} } (y \cnd t,c ) \diff{y} \\
+& = \int_{y = - \infty}^{\infty} y t  \, f_{ \po_{t,c} \cnd \rnd{t}, \rnd{c} } (y \cnd t,c ) \diff{y} \\
+& = t \int_{y = - \infty}^{\infty} y  \, f_{ \po_{t,c} }(y)\diff{y} \\
+& = t \E\sqbr{ \po_{t,c}} \\
+& =\beta t^2 + \gamma ct } \\ { } \\
+ \cov\sqbr{ \rnd{y},\rnd{t} \, } = \E\sqbr{ \rnd{y}\rnd{t}\,  } & = \E\sqbr{ \mu_{\ry \rnd{t} \cnd \rnd{t}, \rnd{c} } (\rnd{t}, \rnd{c}) } \\
+ \uncover<2->{& = \E\sqbr{\beta^{\ast} \rnd{t}^{\, 2}+ \gamma \rnd{t} \rnd{c}} \\
+ & =\blue{ \beta^{\ast} \E\sqbr{ \rnd{t}^{\, 2}} + \gamma \E\sqbr{ \rnd{t} \rnd{c} } } }
+\end{align*}
+}
+
+\frame{
+\frametitle{Cross-covariance}
+\begin{align*}
+ \cov\sqbr{ \rnd{y},\rnd{t} \, }   & = \beta^{\ast} \E\sqbr{ \rnd{t}^{\, 2}} + \gamma \E\sqbr{ \rnd{t} \rnd{c} } \\ { } \\
+ \cov\sqbr{ \rnd{y},\rnd{c}  } & = \gamma \E\sqbr{ \rnd{c}^{\, 2}} + \beta^{\ast} \E\sqbr{ \rnd{t} \rnd{c} } \\ { } \\
+\Sigma_{\rx\ry} & = 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\MAT{ \beta^{\ast} \sigma_{\rnd{t}}^2 + \gamma \sigma_{\rnd{t},\rnd{c}} \\ \gamma \sigma_{\rnd{c}}^2 + \beta^{\ast} \sigma_{\rnd{t},\rnd{c}} }
+\endgroup
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear MMSE coefficients}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\beta_{\op{MMSE}} &  = \uncover<2->{\Sigma_{\rx}^{-1}\Sigma_{\rx\ry}  \\
+& = 
+ \MAT{ \sigma_{\rnd{t}}^2 & \sigma_{\rnd{t},\rnd{c}} \\  \sigma_{\rnd{t},\rnd{c}} & \sigma_{\rnd{c}}^2 }^{-1}
+\MAT{ \beta^{\ast} \sigma_{\rnd{t}}^2 + \gamma \sigma_{\rnd{t},\rnd{c}} \\ \gamma \sigma_{\rnd{c}}^2 + \beta^{\ast} \sigma_{\rnd{t},\rnd{c}} } \\
+& = \frac{1}{\sigma_{\rnd{t}}^2\sigma_{\rnd{c}}^2 -  \sigma_{\rnd{t},\rnd{c}}^2 }  \MAT{ \sigma_{\rnd{c}}^2 & -\sigma_{\rnd{t},\rnd{c}} \\  -\sigma_{\rnd{t},\rnd{c}} & \sigma_{\rnd{t}}^2 }\MAT{ \beta^{\ast} \sigma_{\rnd{t}}^2 + \gamma \sigma_{\rnd{t},\rnd{c}} \\ \gamma \sigma_{\rnd{c}}^2 + \beta^{\ast} \sigma_{\rnd{t},\rnd{c}} } \\
+& = \frac{1}{\sigma_{\rnd{t}}^2\sigma_{\rnd{c}}^2 -  \sigma_{\rnd{t},\rnd{c}}^2 }  \MAT{ \beta^{\ast} \sigma_{\rnd{t}}^2\sigma_{\rnd{c}}^2 - \beta^{\ast} \sigma_{\rnd{t},\rnd{c}}^2 \\ \gamma \sigma_{\rnd{t}}^2 \sigma_{\rnd{c}}^2 - \gamma \sigma_{\rnd{t},\rnd{c}}^2 } \\
+& = \blue{\MAT{\beta^{\ast} \\ \gamma}} }
+\end{align*}
+\endgroup
+}
+
+\frame{
+\frametitle{Guinea pigs}
+Treatment $\rnd{t}$: Supplement intake\\ $ $ \\
+\uncover<1->{Confounder $\rnd{c}$: Food intake} \\ $ $ \\
+\uncover<1->{Potential outcome $\po_{t,c}$: Weight change }
+\begin{align*}
+\uncover<1->{\E\sqbr{ \po_{t,c}} & = c}
+\end{align*} 
+%$ $ \\
+%\uncover<5->{Covariance between observed weight change and supplement?}
+%\begin{align*}
+%\uncover<6->{ \cov\sqbr{ \rnd{y},\rnd{t} \, } = \rho_{\rnd{t},\rnd{c}} }
+%\end{align*}
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_0} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Supplement mixed with food}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_ytc_0_nocontours} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \rnd{c}$}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_ytc_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_ytc_1_nocountours} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \rnd{c}$}
+%\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_ytc_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+}
+
+\frame{
+\frametitle{$\blue{ -9.8\cdot 10^{-3}} x_{\text{temp}} +4.18$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment, temperature and tourism}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_nocontours}
+\end{center}
+}
+
+\frame{
+\frametitle{$ \blue{2.6\cdot 10^{-4}} x_{\text{temp}} -3.8 \cdot 10^{-2}  x_{\text{tour}} +3.85$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_contours}
+\end{center}
+}
+
+\frame{
+\frametitle{Coefficient of determination}
+Only temperature: $R^2 = 0.042$ \\ $ $ \\
+Only tourism: $R^2 = 0.12024$ \\ $ $ \\
+Temperature and tourism: $R^2 = 0.12026$
+}
+
+%\frame{
+%\frametitle{Randomized supplement}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_linear_estimator_yt_2} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Randomized supplement}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2}  
+%\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+%\end{center}
+%}
+
+%
+%\frame{
+%\frametitle{What have we learned}
+%%\uncover<2->{} \\ $ $ \\
+%%\uncover<3->{ }\\ $ $\\
+%%\uncover<4->{ }\\ $ $ \\
+%%\uncover<5->{ }
+%}
+
+\end{document}

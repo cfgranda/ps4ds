@@ -1,0 +1,369 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow,pifont}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\newcommand{\tick}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Conditional Independence}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+Define conditional independence \\ $ $ \\
+\uncover<2->{Show that conditioning can \blue{completely change} dependence between events}
+}
+
+\frame{
+\frametitle{Independence}
+Two events $A,B$ are independent if
+\begin{align*}
+\P \brac{A \cnd B} = \P \brac{A}
+\end{align*}
+\uncover<2->{or equivalently
+\begin{align*}
+\P\brac{A \cap B} = \P \brac{A} \P \brac{B}
+\end{align*}} 
+}
+
+\frame{
+\frametitle{Conditional independence}
+$A,B$ are \blue{conditionally} independent \blue{given $C$} if
+\begin{align*}
+\P\brac{A \cnd B, C} = \P \brac{A \cnd C}
+\end{align*}
+or equivalently
+\begin{align*}
+\P\brac{A \cap B \cnd C} = \P \brac{A \cnd C} \P \brac{B \cnd C}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Conditional independence}
+
+$A_1, A_2, \ldots, A_n \in \mathcal{F}$ are mutually conditionally independent given $C$ if and only if for any $\keys{i_1,i_2,\ldots,i_m} \subseteq \keys{1,2,\ldots,n}$,  
+\begin{align*}
+\P\brac{ \cap_{j=1}^{m} A_{i_j} \cnd C} = \prod_{j=1}^{m} \P \brac{A_{i_j} \cnd C}
+\end{align*}
+}
+
+\frame{
+\frametitle{Important questions}
+
+Does conditional independence imply independence? \\ $ $ \\
+\uncover<2->{Does independence imply conditional independence?}
+}
+
+\frame{
+\frametitle{Flight delay, rain and taxis}
+Probabilistic model for flight delay ($L$), rain ($R$) and taxi availability ($T$)
+\begin{align*}
+& \P \brac{R} = 0.2 \\
+&  \P\brac{L \cnd R } = 0.75\quad
+   \P\brac{L \cnd R^c } =  0.125 \\
+\uncover<2->{  &  \P\brac{T \cnd R } = 0.1\quad
+ \P\brac{T \cnd R^c } = 0.6 }
+\end{align*}
+\uncover<3->{\blue{Assumption:} $L$ and $T$ are conditionally independent given $R$\\ and also given $R^c$ }\\ ${}$\\
+\uncover<4->{\emph{Are they also independent?} $\P\brac{T} = \P\brac{T \cnd L }$?}
+}
+
+\frame{
+\frametitle{Flight delay, rain and taxis}
+\begin{align*}
+\uncover<1->{\P\brac{T} & = } \uncover<2->{\P\brac{T , R } + \P\brac{T, R^c } }\\
+&  \uncover<3->{=\P\brac{T \cnd R } \P \brac{R} + \P\brac{T \cnd R^c } \P \brac{R^c} }\\
+& \uncover<4->{=0.1 \cdot 0.2 + 0.6 \cdot 0.8 = 0.5}
+\end{align*}
+\let\thefootnote\relax\footnotetext{
+%{\footnotesize
+\begin{align*}
+ &\P \brac{R} = 0.2 \quad  \P\brac{L \cnd R } = 0.75 \quad  \P\brac{L \cnd R^c } =  0.125 \quad \\
+  &  \P\brac{T \cnd R } = 0.1\quad \P\brac{T \cnd R^c } = 0.6
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Flight delay, rain and taxis}
+\begin{align*}
+&\uncover<1->{\P\brac{T \cnd L } } \\
+& \uncover<2->{= \frac{ \P\brac{T , L }  }{ \P\brac{L } } } \\
+& \uncover<3->{= \frac{ \P\brac{T , L, R } + \P\brac{T , L, R^c } }{ \P\brac{L } } } \\
+&\uncover<4->{ =  \frac{ \P\brac{T \cnd L, R } \P\brac{L \cnd R } \P\brac{R}+\P\brac{T \cnd L, R^c } \P\brac{L \cnd R^c } \P\brac{R^c} }{ \P\brac{L } }} \\
+&\uncover<5->{ =  \frac{ \P\brac{T \cnd R } \P\brac{L \cnd R } \P\brac{R}+\P\brac{T \cnd R^c } \P\brac{L \cnd R^c } \P\brac{R^c} }{ \P\brac{L } }} \\
+&\uncover<6->{  = \frac{ 0.1 \cdot 0.75 \cdot 0.2 + 0.6 \cdot 0.125 \cdot 0.8 }{ 0.25} = 0.3} \uncover<7->{ \red{ \quad \neq \quad } \P\brac{T} = 0.5}
+\end{align*}
+\vspace{0.2cm}
+\let\thefootnote\relax\footnotetext{
+%{\footnotesize
+\begin{align*}
+ &\P \brac{R} = 0.2 \quad  \P\brac{L \cnd R } = 0.75 \quad  \P\brac{L \cnd R^c } =  0.125 \quad \\
+  &  \P\brac{T \cnd R } = 0.1\quad \P\brac{T \cnd R^c } = 0.6
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Important questions}
+
+Does conditional independence imply independence? \uncover<2->{No!} \\ $ $ \\
+\uncover<3->{Does independence imply conditional independence?}
+}
+
+\frame{
+\frametitle{Flight delay, rain and mechanical problem}
+
+Probabilistic model for flight delay ($L$), rain ($R$) and mechanical problem ($M$)
+\begin{align*}
+& \P \brac{R} = 0.2 \ \\
+& \P\brac{L \cnd R } = 0.75\quad   \P\brac{L \cnd R^c } =  0.125 \\
+\uncover<2->{&  \P\brac{M } = 0.1 \\
+& \P \brac{ L \cnd M } = 0.7 \quad
+ \P \brac{ L \cnd M^c } = 0.2} \\
+\uncover<3->{& \P \brac{ L \cnd R^c , M } = 0.5 }
+\end{align*}
+\uncover<4->{\blue{Assumption:} $M$ and $R^c$ are independent }\\ ${}$\\
+\uncover<5->{\emph{Are they conditionally independent given $L$?} \\ $ $ \\$\P\brac{M \cnd L} = \P\brac{M \cnd L, R^c }$?}
+}
+
+\frame{
+\frametitle{Flight delay, rain and mechanical problem}
+\begin{align*}
+\P\brac{M \cnd L} & \uncover<2->{ =\frac{ \P \brac{ L, M } }{\P \brac{ L }} }\\
+&\uncover<3->{  =\frac{ \P \brac{ L \cnd M } \P \brac{ M} }{ \P \brac{ L \cnd M } \P \brac{ M} + \P \brac{ L \cnd M^c } \P \brac{ M^c} } }\\
+&\uncover<4->{  = \frac{ 0.7  \cdot 0.1 }{ 0.7  \cdot 0.1 + 0.2  \cdot 0.9 } =  0.28}
+\end{align*}
+\let\thefootnote\relax\footnotetext{
+%{\footnotesize
+\begin{align*}
+& \P \brac{R} = 0.2 \quad \P\brac{L \cnd R } = 0.75\quad   \P\brac{L \cnd R^c } =  0.125 \quad \P\brac{M } = 0.1  \\
+ & \P \brac{ L \cnd M } = 0.7 \quad  \P \brac{ L \cnd M^c } = 0.2 \quad
+ \P \brac{ L \cnd R^c , M } = 0.5
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Flight delay, rain and mechanical problem}
+\begin{align*}
+\P\brac{M \cnd L, R^c} &= \uncover<2->{ \frac{ \P \brac{ L, R^c, M } }{\P \brac{ L, R^c}} }\\
+&\uncover<3->{  =\frac{ \P \brac{ L \cnd R^c , M }  \P \brac{ R^c  \cnd M} \P \brac{ M} }{ \P \brac{ L \cnd R^c} \P \brac{ R^c} } }\\
+&\uncover<4->{  =\frac{ \P \brac{ L \cnd R^c , M }  \P \brac{ R^c } \P \brac{ M} }{ \P \brac{ L \cnd R^c} \P \brac{ R^c} } }\\
+&\uncover<5->{  = \frac{ 0.5  \cdot 0.1 }{ 0.125 } =  0.4} \uncover<6->{ \red{ \quad \neq \quad } \P\brac{M \cnd L} = 0.28}
+\end{align*}
+\let\thefootnote\relax\footnotetext{
+%{\footnotesize
+\begin{align*}
+& \P \brac{R} = 0.2 \quad \P\brac{L \cnd R } = 0.75\quad   \P\brac{L \cnd R^c } =  0.125 \quad \P\brac{M } = 0.1  \\
+ & \P \brac{ L \cnd M } = 0.7 \quad  \P \brac{ L \cnd M^c } = 0.2 \quad
+ \P \brac{ L \cnd R^c , M } = 0.5
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Important questions}
+
+Does conditional independence imply independence? \uncover<1->{No!} \\ $ $ \\
+\uncover<1->{Does independence imply conditional independence?} \uncover<2->{No!} 
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center}
+\begin{align*}
+\P(D) & = \uncover<2->{\frac{172}{400} = 0.43}\\
+\P(D \cnd B)  & =\uncover<3->{ \frac{151}{239} = 0.632}
+\end{align*}
+\begin{center}
+\uncover<4->{\emph{Is dependence due to political affiliation?}}
+\end{center}
+}
+
+
+\frame{
+\frametitle{House of Representatives 1984}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+\cline{3-4}
+\multicolumn{2}{ c| }{\multirow{2}{*}{Republicans}} & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 7 & 15      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 7 & 126  \\ \cline{1-4}
+\end{tabular}
+\endgroup
+\end{center}
+\begin{align*}
+&  \P(B,D \cnd R)  = \uncover<2->{\frac{7}{155}=0.045} \quad \uncover<5->{\blue{\neq} \quad \P(B \cnd R) \P(D \cnd R) = 0.013} \\
+& \P(B \cnd R)  = \uncover<3->{\frac{22}{155}=0.142}  \qquad
+  \P(D \cnd R)  = \uncover<4->{\frac{14}{155}=0.090}   \\
+ &\uncover<6->{ \P(B \cnd R,D)  = }\uncover<7->{\frac{7}{14} = 0.5}
+\end{align*}
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\vspace{2cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+\cline{3-4}
+\multicolumn{2}{ c| }{\multirow{2}{*}{Democrats}} & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 144 & 73      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 14 & 14  \\ \cline{1-4}
+\end{tabular}
+\endgroup
+\end{center}
+\begin{align*}
+ & \P(B, D \cnd R^{\,c})  = \uncover<2->{\frac{144}{245}=0.588} \quad \uncover<5->{\blue{\approx} \quad \P(B \cnd R^c) \P(D \cnd R^c) =  0.571} \\
+ &  \P(B \cnd R^{\,c})  = \uncover<3->{ \frac{217}{245}=0.886} \qquad
+ \P(D\cnd R^{\,c})  = \uncover<4->{\frac{158}{245}=0.645 } \\
+ & \uncover<6->{ \P(B \cnd R^{\,c},D)  =} \uncover<7->{ \frac{144}{158}  = 0.911}
+\end{align*}
+}
+
+\frame{
+\frametitle{What have we learned?}
+Definition of conditional independence \\ $ $ \\
+\uncover<2->{Conditioning can completely change dependence between events}
+}
+
+\end{document}

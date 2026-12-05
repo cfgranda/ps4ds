@@ -1,0 +1,326 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pifont,wasysym}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Causal Inference:\\
+Confounders and How To Adjust For Them}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivating example}
+Observational study to evaluate new drug\\ $ $ \\
+\uncover<2->{Treatment $\rnd{t}$: if patient received drug $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<3->{Recovery $\rnd{y}$: if patient recovered $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<4->{From observed data
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*}} 
+}
+
+\frame{
+\frametitle{What this means}
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*} $ $ \\
+\uncover<2->{68\% of treated patients recover} \\ $ $ \\
+\uncover<3->{38\% of untreated patients recover} 
+}
+
+\frame{
+\frametitle{What this does \red{not} mean}
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*} $ $ \\
+\uncover<2->{If we had given the drug to the untreated patients, 68\% instead of 38\% would have recovered} \\ $ $ \\
+\uncover<3->{Untreated and treated patients can be \blue{very different}!} 
+}
+
+\frame{
+\frametitle{Potential outcomes}
+ \uncover<2->{\blue{$\po_0$}: Outcome if \blue{untreated}} \\ $ $ \\
+ \uncover<2->{$\po_0 = 1$ patient recovers, $\po_0 = 0$ they don't} \\ $ $ \\
+ \uncover<3->{\blue{$\po_1$}: Outcome if \blue{treated} } \\ $ $ \\
+ \uncover<3->{$\po_1 = 1$ patient recovers, $\po_1 = 0$ they don't}\\ $ $ \\
+  \uncover<4->{ What we actually observe:
+\begin{align*}
+\rnd{y} := 
+\begin{cases}
+\po_0 \quad \text{if } \quad \rnd{t}= 0 \\ { }\\
+\po_1 \quad \text{if } \quad \rnd{t} = 1
+\end{cases}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Causal effect}
+\begin{align*}
+\P\brac{\po_0 = 1} \neq \P\brac{\po_1 = 1}
+\end{align*} $ $ \\
+\uncover<2->{\blue{Challenge:} We cannot observe them simultaneously!}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} |  }
+Treatment & Observed outcome & Outcome if not treated & Outcome if treated \\
+$\rnd{t}$ & $\rnd{y}$ & $\po_{0}$ & $\po_{1}$  \\
+\hline
+\uncover<1->{\xmark} & \vspace{0.1cm}\huge \uncover<1->{\frownie{}} &\vspace{0.1cm}  \huge\uncover<1->{ \frownie{} }&  \uncover<1->{\large \textbf{?}}  \\
+\uncover<1->{\xmark}  & \uncover<1->{\huge \smiley{}} & \uncover<1->{\huge \smiley{}} &\uncover<1->{\large \textbf{?}}   \\
+\uncover<1->{\tick} & \uncover<1->{\huge \smiley{}} & \uncover<1->{\large \textbf{?}} &   \uncover<1->{\huge \smiley{}}  \\
+\uncover<1->{\tick} &\huge \uncover<1->{\frownie{}} & \uncover<1->{\large \textbf{?}}  &  \huge \uncover<1->{\frownie{}} \\
+\uncover<1->{\tick} & \uncover<1->{\huge \smiley{}}  &  \uncover<1->{\large \textbf{?}}  & \uncover<1->{\huge \smiley{}}   \\
+\end{tabular}\\ $ $ \\  $ $ \\
+\uncover<2->{? are \blue{counterfactuals}}
+\end{center}
+}
+
+\frame{
+\frametitle{Back to our example}
+Ground truth efficacy depends on patient age $\rnd{a}$ \\ $ $ \\
+\uncover<2->{$p_{\rnd{a}}(\text{young}) = p_{\rnd{a}}(\text{old}) = 0.5$}\\ $ $ \\
+\uncover<3->{For young patients, the drug is useless 
+\begin{align*}
+p_{\po_0 \cnd \rnd{a} }(1 \cnd \text{young} ) = p_{\po_1 \cnd \rnd{a} }(1 \cnd \text{young} )  := 0.8
+\end{align*}
+}
+\uncover<4->{For old patients, the drug is quite effective 
+\begin{align*}
+p_{\po_0 \cnd \rnd{a} }(1 \cnd \text{old} ) := 0.2 \qquad \qquad
+p_{\po_1 \cnd \rnd{a} }(1 \cnd \text{old} ) := 0.4  
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Treatment}
+Old patients are less likely to be treated \\ $ $ 
+\begin{align*}
+p_{\rnd{t} \cnd \rnd{a} }(1 \cnd \text{young} ) := 0.7 \qquad \qquad p_{\rnd{t} \cnd \rnd{a} }(1 \cnd \text{old} ) := 0.3
+\end{align*}
+}
+
+\frame{
+\frametitle{True efficacy}
+\begin{align*}
+p_{\po_{0} }(1) & = \uncover<2->{\sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_0 \cnd \rnd{a}}(1 \cnd a )}  \\
+& \uncover<3->{= 0.5 \cdot 0.8 + 0.5 \cdot 0.2}  \uncover<4->{= \blue{0.5} } \\ { } \\
+p_{\po_{1} }(1) & = \uncover<5->{\sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_1 \cnd \rnd{a}}(1 \cnd a ) }  \\
+& \uncover<6->{= 0.5 \cdot 0.8 + 0.5 \cdot 0.4 }  \uncover<7->{= \blue{0.6}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Confounding}
+Assumption: $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{a}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 ) & =}\uncover<3->{ p_{\po_0 \cnd \rnd{t} }(1 \cnd 0 ) }\\
+& \uncover<4->{= \frac{ p_{\po_0 , \rnd{t} }(1 , 0 ) }{ p_{\rnd{t}} (0 )}} \\
+&\uncover<5->{ =   \frac{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a},\po_0 , \rnd{t} }(a, 1 , 0 ) }{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a}, \rnd{t} }(a, 0 )} }\\
+& \uncover<6->{=   \frac{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_0 \cnd \rnd{a}}(1 \cnd a ) \red{p_{\rnd{t} \cnd \rnd{a} }(0 \cnd a ) }}{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a )  p_{\rnd{t} \cnd \rnd{a} }(0 \cnd a ) }} \\
+&\uncover<7->{ =  \frac{ 0.5 \cdot 0.8 \cdot 0.3 + 0.5 \cdot 0.2 \cdot 0.7 }{ 0.5 \cdot 0.3 + 0.5 \cdot 0.7 } }\\
+&\uncover<8->{ =   0.8 \cdot  \red{0.3}  +  0.2 \cdot \red{0.7} }\\
+&\uncover<9->{ = \blue{0.38} } \\
+ &\uncover<10->{\mathbf{ \neq  p_{\po_{0} }(1) = 0.5}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Confounding}
+Assumption: $\po_1$ and $\rnd{t}$ are conditionally independent given $\rnd{a}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 ) & =}\uncover<3->{ p_{\po_1 \cnd \rnd{t} }(1 \cnd 1 ) }\\
+& \uncover<4->{= \frac{ p_{\po_1 , \rnd{t} }(1 , 1 ) }{ p_{\rnd{t}} (1 )}} \\
+&\uncover<5->{ =   \frac{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a},\po_1 , \rnd{t} }(a, 1 , 1 ) }{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a}, \rnd{t} }(a, 1 )} }\\
+& \uncover<6->{=   \frac{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_1 \cnd \rnd{a}}(1 \cnd a ) \red{p_{\rnd{t} \cnd \rnd{a} }(1 \cnd a )} }{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a )  p_{\rnd{t} \cnd \rnd{a} }(1 \cnd a ) }} \\
+&\uncover<7->{ =  \frac{ 0.5 \cdot 0.8 \cdot  0.7  + 0.5 \cdot 0.4 \cdot 0.3 }{ 0.5 \cdot 0.7  + 0.5 \cdot 0.3  } }\\
+&\uncover<8->{ =   0.8 \cdot  \red{0.7}  +  0.4 \cdot \red{0.3} }\\
+&\uncover<9->{ = \blue{0.68} } \\
+ &\uncover<10->{\mathbf{ \neq  p_{\po_{1} }(1) = 0.6}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{How can we correct for the confounding factor?}
+%\uncover<2->{We record the age of the patients}\\ 
+\uncover<2->{
+\begin{align*}
+p_{ \po_0}(1) = \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_0 \cnd \rnd{a}}(1 \cnd a )  
+\end{align*} 
+} $ $ \\
+\uncover<3->{Do we know $p_{\rnd{a} }$?}  \\ $ $ \\
+\uncover<4->{Do we know $p_{\po_0 \cnd \rnd{a} }$ and $p_{\po_1 \cnd \rnd{a} }$?}  
+}
+
+\frame{
+\frametitle{$p_{\po_0 \cnd \rnd{a} }$}
+Assumption:  $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{a}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{a} ,\rnd{t} }(1 \cnd \text{young},0) &=} \uncover<3->{p_{\po_0 \cnd \rnd{a} ,\rnd{t}}(1 \cnd \text{young},0)}\\
+\uncover<4->{&=p_{ \po_0 \cnd \rnd{a}}(1 \cnd \text{young} )}\uncover<5->{=0.8}\\ { } \\
+\uncover<6->{p_{\rnd{y} \cnd \rnd{a} ,\rnd{t} }(1 \cnd  \text{old},0) &=} \uncover<7->{p_{\po_0 \cnd \rnd{a} ,\rnd{t}}(1 \cnd \text{old},0)}\\
+\uncover<8->{&=p_{ \po_0 \cnd \rnd{a}}(1 \cnd \text{old} )}\uncover<9->{=0.2}
+\end{align*} 
+}
+
+\frame{
+\frametitle{$p_{\po_1 \cnd \rnd{a} }$}
+Assumption:  $\po_1$ and $\rnd{t}$ are conditionally independent given $\rnd{a}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{a} ,\rnd{t} }(1 \cnd \text{young},1) &=} \uncover<3->{p_{\po_1 \cnd \rnd{a} ,\rnd{t}}(1 \cnd \text{young},1)}\\
+\uncover<4->{&=p_{ \po_1 \cnd \rnd{a}}(1 \cnd \text{young} )}\uncover<5->{=0.8}\\ { } \\
+\uncover<6->{p_{\rnd{y} \cnd \rnd{a} ,\rnd{t} }(1 \cnd \text{old},1) &=} \uncover<7->{p_{\po_1 \cnd \rnd{a} ,\rnd{t}}(1 \cnd \text{old},1)}\\
+\uncover<8->{&=p_{ \po_1 \cnd \rnd{a}}(1 \cnd \text{old} )}\uncover<9->{=0.4}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Correcting for a confounding factor}
+\begin{align*}
+p_{\po_{0} }(1) 
+& = \uncover<1->{\sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_0 \cnd \rnd{a}}(1 \cnd a ) } \\
+& \uncover<2->{= \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{\rnd{y} \cnd \rnd{a} ,\rnd{t}}(1 \cnd g,0)}  \\
+&\uncover<3->{ = 0.5 \cdot 0.8 + 0.5 \cdot 0.2 = 0.5}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Correcting for a confounding factor}
+\begin{align*}
+\uncover<1->{p_{\po_{1} }(1) }
+& =  \uncover<1->{ \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{ \po_1 \cnd \rnd{a}}(1 \cnd a ) }  \\
+&  \uncover<2->{= \sum_{a \in \keys{\text{young},\text{old}}} p_{\rnd{a} }( a ) p_{\rnd{y} \cnd \rnd{a} ,\rnd{t} }(1 \cnd g,1) }  \\
+& \uncover<3->{ = 0.5 \cdot 0.8 + 0.5 \cdot 0.4 = 0.6 }
+\end{align*}  
+}
+
+
+\frame{
+\frametitle{Problem}
+Impossible to identify all confounders\\ $ $\\
+\uncover<2->{What can we do?} \\ $ $ \\
+\uncover<3->{Randomized experiments} 
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Causal inference from observational studies is very challenging}\\ $ $ \\
+\uncover<3->{How to adjust for known confounders}
+}
+
+\end{document}

@@ -1,0 +1,113 @@
+\def \ymax{5.5}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.07\linewidth}  >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth}  }
+& $a = 3$ & $a = 6$ & $a = 10$ \\ 
+ \end{tabular} \vspace{0.1cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.07\linewidth}  >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth} >{\centering\arraybackslash}m{0.24\linewidth}  }
+%& $a = 3$ & $a = 6$ & $a = 10$ \\ 
+$b=2$ 
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101]  {beta(3.0,2.0,0.083333,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101]{beta(6.0,2.0,0.0238,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,2.0,0.00909,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+ \\
+$b = 5$
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(3.0,5.0,0.00952,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(6.0,5.0,0.000794,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,5.0,0.0001,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+ \\
+$b = 15$ 
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(3.0,15.0,0.00049,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(6.0,15.0,0.00000423,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,15.0,0.00000005099,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+ \end{tabular}

@@ -1,0 +1,432 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Confidence Intervals For\\ Proportions And Probabilities}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{How to build confidence intervals for proportions and probabilities }\\ $ $ \\
+\uncover<3->{Confidence intervals for Monte Carlo simulations }\\ $ $ \\
+\uncover<4->{Limitations of the confidence-interval framework}
+}
+
+
+\frame{
+\frametitle{Estimating a population proportion}
+COVID-19 prevalence in New York %$a_1$, $a_2$, \ldots, $a_N$
+\\ $ $ \\ $ $ \\
+%%$a_i=1$ if $i$th person has COVID-19\\ $ $ \\
+\uncover<2->{\blue{Population proportion}:} 
+\begin{align*}
+\uncover<2->{ \theta_{\op{pop}}} %:= \frac{1}{N} \sum_{i =1}^{N}  a_i }
+\uncover<2->{ = 0.05}
+\end{align*}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<2->{Sample proportion =  0.055 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<1->{Sample proportion =  0.049 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<1->{Sample proportion =  0.052 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample proportions of 10,000 subsets of size 1,000}
+\uncover<3->{
+\blue{Goal:} Characterize probabilistic behavior of sample proportion \\ $ $ 
+}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_sample_means.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Confidence interval}
+\blue{Main idea:} Report a \red{range} of values that contain parameter with high probability (e.g. 95\%)
+}
+
+
+\frame{
+\frametitle{Sample proportion}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<2->{$a_i=1$ if $i$th data point satisfies a certain condition\\ (e.g. person has COVID-19)}\\ $ $ \\
+\uncover<3->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<4->{Sample proportion is just sample mean: }
+\uncover<5->{ 
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Confidence interval for the mean}
+If $\rx_1$, $\rx_2$, $\rx_3$, ... are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m} & := \frac{1}{n} \sum_{i=1}^{n} \rx_i 
+\end{align*}
+\begin{align*}
+\uncover<2->{ \E \sqbr{\rnd{m}} & =  \mu } \\ { } \\
+\uncover<3->{ \Var \sqbr{\rnd{m}}  & = \frac{ \sigma^2 }{n}} 
+\end{align*}
+%\\ { } \\
+\begin{align*}
+\uncover<4->{\widetilde{\ml{I}}_{1-\alpha} &:= \sqbr{\rnd{m} - \frac{c_{\alpha} \sigma}{\sqrt{n}}, \rnd{m} + \frac{ c_{\alpha} \sigma}{\sqrt{n}}} \qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ { } \\
+\uncover<5->{\widetilde{\ml{I}}_{\blue{0.95}} & := \sqbr{\rnd{a} -\frac{ 1.96 \sigma}{\sqrt{n}}, \rnd{a} + \frac{ 1.96 \sigma}{\sqrt{n}} }} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Confidence interval for a probability}
+If $\rb_1$, $\rb_2$, $\rb_3$, ... are Bernoulli random variables with parameter $\theta$
+\begin{align*}
+\rnd{m} & := \frac{1}{n} \sum_{i=1}^{n} \rb_i 
+\end{align*}
+\begin{align*}
+\uncover<2->{ \E \sqbr{\rnd{m}} & =  \theta } \\ { } \\
+\uncover<3->{ \Var \sqbr{\rnd{m}}  & = \frac{ \theta (1-\theta) }{n}} 
+\end{align*}
+%\\ { } \\
+\begin{align*}
+\uncover<4->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha}\sqrt{\frac{ \theta (1-\theta)}{n}}, \rnd{m} + c_{\alpha}\sqrt{\frac{ \theta (1-\theta)}{n}} } }\\ { } \\
+%\uncover<5->{\widetilde{\ml{I}}_{\blue{0.95}} & \subset \sqbr{\rnd{a} -\frac{ 0.98}{\sqrt{n}}, \rnd{a} + \frac{ 0.98}{\sqrt{n}} }}  %\qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Confidence interval for a probability}
+\begin{align*}
+\uncover<1->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha}\sqrt{\frac{ \theta (1-\theta)}{n}}, \rnd{m} + c_{\alpha}\sqrt{\frac{ \theta (1-\theta)}{n}} } }\\ { } \\
+\uncover<2->{h(\theta) & := \theta (1-\theta)} \; \uncover<5->{\blue{ \leq 0.25}} \\ { } \\
+\uncover<3->{\der{\theta}{h(\theta)} & = 1-2\theta} \qquad 
+\uncover<4->{\derTwo{\theta}{h(\theta)}  = -2 }\\ { } \\
+\uncover<6->{\widetilde{\ml{I}}_{1-\alpha} & \subset \sqbr{\rnd{m} - \frac{ 0.5 c_{\alpha}}{\sqrt{n}}, \rnd{m} + \frac{ 0.5 c_{\alpha}}{\sqrt{n}}} }\\ { } \\
+\uncover<7->{\widetilde{\ml{I}}_{\blue{0.95}} & \subset \sqbr{\rnd{m} -\frac{ 0.98}{\sqrt{n}}, \rnd{m} + \frac{ 0.98}{\sqrt{n}} }}  %\qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Confidence interval for population proportion $\theta_{\op{pop}}$}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<2->{$a_i=1$ if $i$th data point satisfies a certain condition\\ (e.g. person has COVID-19)}\\ $ $ \\
+\uncover<3->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<4->{Bernoulli random variables with parameter $\theta_{\op{pop}}$ } \\
+\begin{align*}
+\uncover<5->{\widetilde{\ml{I}}_{1-\alpha} & \subset \sqbr{\rnd{m} - \frac{ 0.5 c_{\alpha}}{\sqrt{n}}, \rnd{m} + \frac{ 0.5 c_{\alpha}}{\sqrt{n}}} }\\ { } \\
+\uncover<6->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -\frac{ 0.98}{\sqrt{n}}, \rnd{m} + \frac{ 0.98}{\sqrt{n}} }}  
+\end{align*}
+}
+
+\frame{
+\frametitle{Prevalence of COVID-19}
+\blue{Goal:} Estimate prevalence $\theta_{\op{pop}}$ of COVID-19 in New York City\\ $ $\\
+\uncover<2->{How many tests so \blue{error $\leq 1\%$} with probability at least \blue{0.95}?} \\ $ $ 
+\begin{align*}
+\uncover<3->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -\frac{ 0.98}{\sqrt{n}}, \rnd{m} + \frac{ 0.98}{\sqrt{n}} }}  
+\\ { } \\
+\uncover<4->{ & \frac{ 0.98 }{\sqrt{n}}  < 0.01} \uncover<5->{ \implies n \geq \blue{9604}}
+\end{align*}
+}
+
+\frame{
+\frametitle{The Monte Carlo method}
+\uncover<2->{\blue{Idea:} Estimate $P(A)$ by simulating outcomes and checking how many are in $A$}\\ $ $\\
+\uncover<3->{\blue{Key question:} Have we done enough simulations?}\\ $ $ \\
+\uncover<4->{Use confidence intervals!}
+}
+
+\frame{
+\frametitle{2021 Tokyo Olympics}
+3x3 basketball tournament\\ $ $ \\
+Participants: Belgium, China, Japan, Latvia, the Netherlands, Poland, the Russian Olympic Committee (ROC), and Serbia\\  $ $ \\
+\blue{Goal:} Estimate probability that each team wins 
+}
+
+\frame{
+\frametitle{Tournament}
+Group stage followed by bracket \\ $ $\\
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+[ every text node part/.style={draw, align = left, inner sep = 0pt} ]
+
+% Setup for horizontal tree
+    % Grow tree to right with nodes placed clockwise(')
+    \tikzset{grow'=left}
+    % Use edges with 90° bends instead of default straight
+    \tikzset{edge from parent/.style = { draw,
+             edge from parent path = { (\tikzparentnode.west) 
+                                        -- +(-8pt, 0)
+                                        |- (\tikzchildnode.east) }}}
+    % Increase horizontal spacing (adjust if length of name is long)
+    \tikzset{level distance = 8em}
+    % Adjust the alignment of the nodes
+    \tikzset{every tree node/.style = {draw, anchor = base west}}
+
+\Tree[ .{Champion}
+        [     .{Finalist 2}  [.{Semi-finalist 2} {Seed 6} {Seed 5} ] {Seed 2} ]
+        [.{Finalist 1}   {Seed 1}  [.{Semi-finalist 1} {Seed 3} {Seed 4} ]] 
+        ]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+To estimate probability $\theta$ that a team wins: \\ $ $
+\begin{enumerate}
+\item<2-> We simulate the tournament $n$ times independently \\  $ $ \\
+\item<3-> In each simulation, $\P(\text{team wins})=\theta$ \\ $ $\\
+\item<4-> Compute the fraction of simulations $\widetilde{\P}_{\text{MC}}$ in which team wins
+\end{enumerate} $ $ \\
+\uncover<5->{Sample mean of $n$ Bernoulli random variables with parameter $\theta$} \\ 
+\begin{align*}
+\uncover<6->{\widetilde{\ml{I}}_{1-\alpha} & \subset \sqbr{ \widetilde{\P}_{\text{MC}} - \frac{ 0.5 c_{\alpha}}{\sqrt{n}}, \widetilde{\P}_{\text{MC}} + \frac{ 0.5 c_{\alpha}}{\sqrt{n}}} }\\ { } \\
+\uncover<7->{\widetilde{\ml{I}}_{\blue{0.95}} & \subset \sqbr{\widetilde{\P}_{\text{MC}} -\frac{ 0.98}{\sqrt{n}}, \widetilde{\P}_{\text{MC}} + \frac{ 0.98}{\sqrt{n}} }}  %\qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}}
+\end{align*}
+
+}
+
+%\frame{
+%\frametitle{Key question}
+%Have we done enough simulations? \\ $ $ \\
+%\uncover<2->{$\P_{\text{MC}} \brac{A}$ is the sample mean of i.i.d. Bernoulli random variables with parameter $\theta := \P(A)$} \\ 
+%\begin{align*}
+%\uncover<3->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}, \rnd{m} + c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}  }} \\ { } \\
+%\uncover<4->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -  \frac{ 0.5 \cdot 1.96 }{\sqrt{n}}, \rnd{m} + \frac{ 0.5 \cdot 1.96 }{\sqrt{n}} }} 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Results}
+1,000 simulations: Latvia wins more often\\ $ $ \\
+\uncover<2->{Have we done enough simulations?} \uncover<3->{\blue{No}}\\ 
+\uncover<3->{\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/confidence_intervals_olympics/olympics_confidence_intervals_1000.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{2021 Tokyo Olympics}
+100,000 simulations: Serbia wins more often\\ $ $ \\
+\uncover<2->{Have we done enough simulations?}\uncover<3->{ \blue{Yes}} \\ 
+\uncover<3->{\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/confidence_intervals_olympics/olympics_confidence_intervals_100000.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Real poll (Pennsylvania)}
+
+\blue{Data}: 281 people intend to vote for Trump, 300 for Biden\\ $ $ \\
+\uncover<2->{Parameter: Fraction of Trump voters in population $\theta$}\\ 
+\begin{align*}
+%\uncover<3->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha} \sqrt{\frac{ \theta \brac{1-\theta } }{n}}, \rnd{m} + c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}  }} \\ { } \\
+\uncover<3->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -\frac{ 0.98}{\sqrt{n}}, \rnd{m} + \frac{ 0.98}{\sqrt{n}} }}\\
+\uncover<4->{& = \sqbr{0.484 -  \frac{ 0.98 }{\sqrt{581}}, 0.484 + \frac{ 0.98 }{\sqrt{581}} }} \uncover<5->{= \blue{[ 0.444,0.524 ]}}
+\end{align*} $ $\\
+ \uncover<6->{Probability that Trump wins, $\blue{\P\brac{ \theta \geq 0.5 }}$?} \\  $ $ \vspace{0.1cm}\\
+ \uncover<7->{ \begin{center}\begin{tikzpicture}[scale=3,baseline,x=0.8\ht\strutbox,y=0.8\ht\strutbox,line width=0.5ex]
+\def\arm{(-2.5,0.95) to (-2,0.95) (-1.9,1) to (-1.5,0) (-1.35,0) to (-0.8,0)};
+\draw \arm;
+\draw[xscale=-1] \arm;
+\def\headpart{(0.6,0) arc[start angle=-40, end angle=40,x radius=0.6,y radius=0.8]};
+\draw \headpart;
+\draw[xscale=-1] \headpart;
+\def\eye{(-0.075,0.15) .. controls (0.02,0) .. (0.075,-0.15)};
+\draw[shift={(-0.3,0.8)}] \eye;
+\draw[shift={(0,0.85)}] \eye;
+% draw mouth
+\draw (-0.1,0.2) to [out=15,in=-100] (0.4,0.95); 
+\end{tikzpicture} 
+\end{center}
+}
+  }
+
+ \frame{
+\frametitle{Bayesian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a4}
+\end{center}
+ }
+ 
+  \frame{
+\frametitle{Bayesian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a60}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Precipitation}
+\blue{Goal:} Estimate fraction of time that it rains in Coos Bay\\ $ $ \\
+\uncover<2->{\blue{Ground truth:} 11.3\%} \\ $ $ \\
+\uncover<3->{\blue{Data:} 500 hourly measurements} \\ $ $ \\
+\uncover<4->{0.95 confidence interval} \\ 
+\begin{align*}
+\uncover<4->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -\frac{ 0.98}{\sqrt{n}}, \rnd{m} + \frac{ 0.98}{\sqrt{n}} }}
+\end{align*}
+
+}
+
+\frame{
+\frametitle{Sequential measurements}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_precipitation/precipitation_confidence_intervals_contiguous.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Randomized measurements}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_precipitation/precipitation_confidence_intervals_random.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{How to build confidence intervals for proportions and probabilities }\\ $ $ \\
+\uncover<3->{Confidence intervals for Monte Carlo simulations }\\ $ $ \\
+\uncover<4->{Limitations of the confidence-interval framework}
+}
+
+\end{document}

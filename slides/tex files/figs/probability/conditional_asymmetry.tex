@@ -1,0 +1,16 @@
+\centering 
+\begin{tikzpicture}
+\node[inner sep=0pt] (venn) at (0,0)
+    {\includegraphics[width=0.7\textwidth]{figs/probability/conditional_asymmetry}};
+ \node [anchor=south west,inner sep=0]  at (-1.75,5) { $\Omega$};
+\node [anchor=south west,inner sep=0]  at (-4.6,3.7) { $A$};
+\node [anchor=south west,inner sep=0]  at (-2.15,3.4) {  $B$};
+\node [anchor=south west,inner sep=0]  at (-1.7,-3.15) {  $B$};
+\node [anchor=south west,inner sep=0]  at (-4.7,2.5) { $\P(A\cap B)$};
+\draw (-3.7,3) -- (-2.5,3.5);
+\node [anchor=south west,inner sep=0]  at (-4.9,-3.2) { $\P(A \cnd B)$};
+\node [anchor=south west,inner sep=0]  at (1.5,4.7) { $A$};
+\node [anchor=south west,inner sep=0]  at (2.4,3.2) { $\P(B \cnd A)$};
+\draw (3.4,3.75) -- (4.9,4.25);
+%\put(10,10){hello}
+\end{tikzpicture}

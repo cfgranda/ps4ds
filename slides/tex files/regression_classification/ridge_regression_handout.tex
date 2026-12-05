@@ -1,0 +1,590 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Ridge Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features %\\ $ $\\
+%\uncover<2->{For example, temperature in Versailles (Kentucky) from temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<2->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } + m(Y) } 
+\end{align*} $ $ \\
+\uncover<3->{For simplicity, from now on everything centered to have zero mean}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_test_error} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression}
+\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+\begin{align*}
+ \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+ \end{align*} 
+\uncover<2->{\textbf{Solution:} \blue{Regularization}, penalize the norm of the coefficients
+\begin{align*}
+   \beta_{\op{RR}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{\lambda \sum_{j=1}^{d} \beta_j^2}
+\end{align*} 
+}
+\uncover<3->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<4->{When $\lambda \rightarrow 0$?} \uncover<5->{\blue{$\beta_{\op{RR}} \rightarrow \beta_{\op{OLS}}$} }\\ $ $ \\
+\uncover<6->{When $\lambda \rightarrow \infty$?} \uncover<7->{\blue{$\beta_{\op{RR}} \rightarrow 0$}}
+}
+
+\frame{
+\frametitle{Temperature prediction via ridge regression ($n=200$)}
+\centering 
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{How should we choose $\lambda$?}
+\uncover<2->{
+\centering 
+%\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/weather/ridge_alpha} \vspace{0.6cm} \\ 
+}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ OLS & \uncover<2->{Ridge regression}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/OLS_coefficients}
+&
+\uncover<2->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_training_test_error}
+   \end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Understand why ridge regression works\\ $ $ \\
+ \uncover<2->{
+ \blue{Plan:} %Derive relationship between OLS and ridge-regression coefficients
+ } \\ $ $ 
+ \begin{enumerate}
+ \item<3-> Relationship between OLS and ridge-regression coefficients \\ $ $ 
+ \item<4-> Simple example: linear response with additive noise \\ $ $ 
+ \item<5-> Bias-variance comparison with OLS 
+ \end{enumerate}
+}
+
+\frame{
+%\begin{center}
+\large{\blue{1. Relationship between OLS and ridge-regression coeffs}}
+ %\end{center}
+}
+
+\frame{
+\frametitle{OLS cost function in matrix vector form}
+ \begin{align*}
+\sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 &= \normTwo{ y_{\op{train}} -X_{\op{train}} \beta}^2 
+   \end{align*}
+  \begingroup
+\renewcommand*{\arraystretch}{1.25}
+ \begin{align*}
+ \uncover<2->{
+   y_{\op{train}} & = \MAT{y_1 \\ y_2 \\ \cdots \\ y_n }
+}  \qquad
+ \uncover<3->{
+ X_{\op{train}}  := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } 
+ } 
+\end{align*}
+\endgroup
+}
+
+\frame{
+\frametitle{Ridge regression cost function}
+  \begingroup
+\renewcommand*{\arraystretch}{1.25}
+ \begin{align*}
+  & \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \lambda \sum_{j=1}^{d} \beta_i^2 \\
+  \uncover<2->{&= \normTwo{ y_{\op{train}} -X_{\op{train}} \beta}^2 +  \normTwo{ 0 -\sqrt{\lambda} I \beta}^2} \\
+\uncover<3->{& =  \normTwo{ \MAT{y_{\op{train}} \\ 0 } - \MAT{X_{\op{train}} \\ \sqrt{\lambda} I } \beta}^2}\\
+\uncover<4->{   & = \normTwo{ y_{\op{RR}}  -X_{\op{RR}}\beta}^2 }
+   \end{align*}
+\endgroup $ $ \\
+ \uncover<5->{
+Equivalent to OLS cost function with
+ \begin{align*}
+   X_{\op{RR}} & := \MAT{X_{\op{train}} \\ \sqrt{\lambda} I } \qquad y_{\op{RR}}  := \MAT{y_{\op{train}} \\ 0 } 
+  \end{align*}
+}
+}
+
+\frame{
+\frametitle{OLS estimator in matrix-vector form}
+\begin{align*}
+ \beta_{\op{OLS}} 
+ & = \arg \min_{\beta } \normTwo{X_{\op{train}} \beta - y_{\op{train}}}^2 \\
+ & = \Sigma_{X}^{-1}\Sigma_{XY}  \\
+  \uncover<4->{& = \brac{X_{\op{train}}^TX_{\op{train}}}^{-1}X_{\op{train}}^Ty_{\op{train}} }\\ { } \\
+ \uncover<2->{\Sigma_{X} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_ix_i^T  =  \frac{1}{n-1} X_{\op{train}}^TX_{\op{train}}} \\ 
+ \uncover<3->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_iy_i = \frac{1}{n-1}X_{\op{train}}^Ty_{\op{train}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Ridge-regression estimator}
+ \begin{align*}
+ \beta_{\op{RR}} & =  \arg \min_{\beta}  \normTwo{ y_{\op{RR}}  -X_{\op{RR}} \beta}^2  \\ 
+  \uncover<2->{ & = \brac{X_{\op{RR}}^TX_{\op{RR}}}^{-1}X_{\op{RR}}^Ty_{\op{RR}}}  \\
+ \uncover<3->{ &= \brac{\MAT{X_{\op{train}}^T & \sqrt{\lambda} I}\MAT{X_{\op{train}} \\ \sqrt{\lambda} I} }^{-1} \MAT{X_{\op{train}}^T & \sqrt{\lambda} I}\MAT{y_{\op{train}} \\ 0 } }\\
+& \uncover<4->{ =\brac{ X_{\op{train}}^TX_{\op{train}} + \lambda I }^{-1} X_{\op{train}}^T y_{\op{train}} } \\
+& \uncover<5->{ =\brac{ \Sigma_{X} \blue{+ \frac{\lambda}{n-1} I} }^{-1}  \Sigma_{XY} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{PCA perspective: OLS coefficients}
+\begin{align*}
+ \Sigma_{X}  & = U\Lambda U^T \\
+\uncover<2->{ & = 
+ {\footnotesize
+ \MAT{u_1 & u_2 & \cdots & u_d} 
+ \MAT{ \xi_{1} & 0 & \cdots & 0 \\ 0 & \xi_2 & \cdots & 0 \\ \cdots & \cdots & \ddots & \cdots \\
+  0 & 0 & \cdots & \xi_d } \MAT{u_1 & u_2 & \cdots & u_d}^T} }
+  \end{align*} 
+  \begin{align*}
+\uncover<3->{\beta_{\op{OLS}} & =  \Sigma_{X}^{-1}\Sigma_{XY}} \\
+\uncover<4->{& = \sum_{j=1}^{d} \frac{1}{\xi_j} u_ju_j^T\Sigma_{XY} }\\
+\uncover<5->{& = \sum_{j=1}^{d}  \blue{c_{\op{OLS}}[\,j]} u_j }\qquad
+\uncover<6->{ c_{\op{OLS}}[\,j] = \frac{u_j^T\Sigma_{XY}}{\blue{\xi_j}}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{PCA perspective: Ridge-regression coefficients}
+$\lambda_n := \lambda / (n-1)$
+ \begin{align*}
+\uncover<2->{ \Sigma_{X} + \lambda_n I} & \uncover<3->{=U\Lambda U^T + \lambda_n UU^T}  \\
+\uncover<4->{& =U\brac{ \Lambda + \lambda_n I }U^T}\\
+\uncover<5->{\brac{\Sigma_{X} + \lambda_n I}^{-1} }\uncover<6->{& =U\brac{ \Lambda + \lambda_n I }^{-1}U^T} \\ 
+\uncover<7->{& = \sum_{j=1}^{d} \frac{1}{\xi_j + \lambda_n} u_ju_j^T }\\
+\uncover<8->{\beta_{\op{RR}} & = \brac{ \Sigma_{X} + \lambda_n I }^{-1}  \Sigma_{XY} }\\
+\uncover<9->{& = \sum_{j=1}^{d} \frac{1}{\xi_j + \lambda_n} u_ju_j^T\Sigma_{XY} } \\
+\uncover<10->{& = \sum_{j=1}^{d} c_{\op{RR}}[\,j] u_j } \qquad
+\uncover<11->{ c_{\op{RR}}[\,j] = \frac{u_j^T\Sigma_{XY}}{\blue{\xi_j + \lambda_n}}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{PCA perspective: OLS vs ridge regression}
+\vspace{-0.5cm}
+ \begin{align*}
+c_{\op{OLS}}[\,j] = \frac{u_j^T\Sigma_{XY}}{\blue{\xi_j}} \qquad
+\uncover<2->{c_{\op{RR}}[\,j] & = \frac{u_j^T\Sigma_{XY}}{\blue{\xi_j + \lambda_n}}} \\
+\uncover<3->{& = \frac{\xi_j}{\xi_j + \lambda_n} \frac{u_j^T\Sigma_{XY}}{\xi_j }} \\
+\uncover<4->{& = \frac{c_{\op{OLS}}[\,j]}{\blue{1 + \lambda_n / \xi_j}}}
+\end{align*} $ $ \\
+\uncover<5->{Ridge regression \blue{shrinks} the OLS coefficients \emph{in the \blue{principal directions} of the features}} \vspace{0.5cm} \\
+\uncover<6->{\emph{Key insight:} The shrinkage is \blue{selective}}
+}
+
+\frame{
+\frametitle{Selective shrinkage}
+ \begin{align*}
+%c_{\op{OLS}}[\,j]& = \frac{u_j^T\Sigma_{XY}}{\blue{\xi_j}} \\ 
+c_{\op{RR}}[\,j] & = \frac{c_{\op{OLS}}[\,j]}{\blue{1 + \lambda_n / \xi_j}}
+\end{align*} 
+Example: $\xi_1$ is large and $\xi_2$ is small \\
+$ $ \\
+\uncover<4->{Consider $\lambda_n$ such that \blue{$\lambda_n/\xi_1 \ll 1$} and \blue{$\lambda_n/\xi_2 \gg 1$} }\\ 
+\begin{align*}
+\uncover<2->{c_{\op{RR}}[1] & =  \frac{c_{\op{OLS}}[1] }{1+ \lambda_n / \xi_1  }} \uncover<5->{\blue{ \approx c_{\op{OLS}}[1]} } \\ { } \\
+\uncover<3->{c_{\op{RR}}[2] & =  \frac{c_{\op{OLS}}[2] }{1+ \lambda_n / \xi_2  }} \uncover<6->{\blue{\approx 0}}
+\end{align*}
+}
+
+\frame{
+%\begin{center}
+\large{\blue{2. Simple example: linear response with additive noise}}
+ %\end{center}
+}
+
+\frame{
+\frametitle{Linear response with additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+y_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + z_{\op{train}} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+%\uncover<2->{Noise $\rnd{z}$ with variance $\sigma^2$ independent from the features} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<3->{For simplicity, everything is centered to have zero mean} \\ 
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+ \begin{align*}
+\uncover<4->{ \beta_{\op{OLS}} & =  \blue{ \beta_{\op{true}}+ \Sigma_{X}^{-1} \Sigma_{XZ}} \qquad \Sigma_{XZ}:=\frac{1}{n-1} \sum_{i=1}^{n}x_i z_{\op{train}}[i]} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Example with independent noise samples}
+\begin{align*}
+\uncover<3->{\underbrace{\MAT{0.33 \\ 0.91 \\-1.51\\ -0.10}}_{y_{\op{train}}}  :=} \underbrace{\MAT{ 0.46 &0.44 \\  0.97 &1.03 \\-1.52 &-1.51 \\ 0.09& 0.04 }}_{ X_{\op{train}} }  \underbrace{\MAT{0.75 \\ 0.25 }}_{ \beta_{\op{true}} }  \uncover<2->{+ \underbrace{\MAT{-0.13\\ -0.08 \\ 0.01 \\-0.18}}_{ z_{\op{train}}}}
+\end{align*}
+\begin{align*}
+\uncover<4->{\beta_{\op{true}}  &:= \MAT{0.75 \\ 0.25 }} \uncover<5->{= c_{\op{true}} [1] u_1 + c_{\op{true}} [2] u_2}\\ { } \\
+ \uncover<5->{c_{\op{true}} & = \MAT{u_1 & u_2}^T\beta_{\op{true}}} \uncover<6->{ = \MAT{ 0.71 \\ -0.36}}
+\end{align*}
+}
+
+\frame{
+\frametitle{PCA perspective: OLS coefficients}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+ \uncover<2->{\beta_{\op{OLS}} & = \beta_{\op{true}} + \Sigma_{X}^{-1} \Sigma_{XZ}} \\
+ \uncover<3->{& = \sum_{j=1}^{2}c_{\op{true}}[\,j] u_j +  \sum_{j=1}^{2} \frac{1}{\xi_j} u_ju_j^T\Sigma_{XZ} }\\
+ \uncover<4->{& = \sum_{j=1}^{2} \brac{c_{\op{true}}[\,j]  +  \frac{u_j^T\Sigma_{XZ}}{\xi_j}} u_j }\\
+ \uncover<5->{c_{\op{OLS}} & = c_{\op{true}} +\MAT{ \frac{u_1^T\Sigma_{XZ}}{\xi_1} \\ \frac{u_2^T\Sigma_{XZ}}{\xi_2} }}  \uncover<8->{= c_{\op{true}} +\MAT{ -0.03 \\ \blue{2.03} }}
+\end{align*}
+\endgroup 
+\begin{alignat*}{2}
+ \uncover<6->{u_1^T\Sigma_{XZ} &:= -0.076} \qquad  \uncover<7->{&\xi_1 &:= 2.33} \\
+ \uncover<6->{u_2^T\Sigma_{XZ} &:=  0.002} \qquad  \uncover<7->{& \xi_2 &:= 9.68 \cdot 10^{-4}}
+\end{alignat*} 
+}
+
+\frame{
+\frametitle{PCA perspective: Ridge-regression coefficients}
+\begin{align*}
+ c_{\op{RR}}[1] &= \uncover<2->{\frac{c_{\op{OLS}}[1] }{1+ \lambda_n / \xi_1  }}\\
+  \uncover<3->{&= \frac{c_{\op{true}}[1] - 0.03}{1+ 0.43\lambda_n }}\\ { } \\
+ c_{\op{RR}}[2] &= \uncover<2->{\frac{c_{\op{OLS}}[2] }{1+ \lambda_n / \xi_2  }}\\
+ \uncover<4->{&=  \frac{c_{\op{true}}[2] + 2.03}{1+1033\lambda_n}}
+\end{align*}
+}
+
+\frame{
+\frametitle{PCA perspective: Ridge-regression coefficients}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/small_example/ridge_regression_2_features_c}
+   \end{center}
+}
+
+\frame{
+\frametitle{Ridge-regression coefficients}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/small_example/ridge_regression_2_features_beta}
+   \end{center}   
+}
+
+\frame{
+\frametitle{OLS cost function}
+ \begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/small_example/OLS_landscape_multicollinearity}
+   \end{center}   
+}
+
+\frame{
+\frametitle{Regularization term ($\lambda_n := 0.1$)}
+ \begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/small_example/regularization_landscape_multicollinearity}
+   \end{center}   
+}
+
+\frame{
+\frametitle{Ridge-regression cost function ($\lambda_n := 0.1$)}
+ \begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/small_example/ridge_landscape_multicollinearity}
+   \end{center}   
+}
+
+\frame{
+\frametitle{Selective shrinkage}
+ \begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/small_example/ridge_eigenvectors}
+   \end{center}   
+}
+
+\frame{
+%\begin{center}
+\large{\blue{3. Bias-variance comparison with OLS}}
+ %\end{center}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \blue{\rz} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<3->{Noise $\rnd{z}$ is \blue{i.i.d. with variance $\sigma^2$}} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<4->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 0.1)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 2)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 10)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical observations}
+\begin{itemize}
+\item<2-> Unlike OLS, ridge-regression estimates are \blue{not centered} at true coefficients \\ $ $ 
+\item<3-> As $\lambda$ increases, variance \blue{decreases faster} in directions of \blue{low feature variance}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Bias in $j$th principal direction of features}
+\vspace{-0.5cm}
+ \begin{align*}
+ \uncover<2->{c_{\op{true}}[\,j] & := u_j^T\beta_{\op{true}}} \\ { } \\
+\uncover<3->{ \rnd{c}_{\op{OLS}}[\,j] & :=  u_j^T\rnd{ \beta}_{\op{OLS}}} \\ { } \\
+\uncover<4->{ \E\sqbr{ \rnd{c}_{\op{OLS}}[\,j] } & =  u_j^T \E\sqbr{ \rnd{ \beta}_{\op{OLS}} } }\uncover<5->{= u_j^T\beta_{\op{true}}}\uncover<6->{ =  \blue{c_{\op{true}}[\,j] }}  \\ { } \\
+\uncover<7->{ \E\sqbr{  \rnd{c}_{\op{RR}}[\,j] }& := u_j^T \E\sqbr{ \rnd{\beta}_{\op{RR}}} } \\
+ \uncover<8->{& =  \frac{u_j^T \E\sqbr{\rnd{ \beta}_{\op{OLS}}}}{1+ \lambda_n / \xi_j} }\\
+\uncover<9->{& =  \frac{u_j^T \beta_{\op{true}}}{1+ \lambda_n / \xi_j } } \uncover<10->{=  \frac{ c_{\op{true}}[\,j]   }{\blue{1+ \lambda_n / \xi_j}  } }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Variance in $j$th principal direction of features}
+%%\vspace{-0.5cm}
+ \begin{align*}
+ \uncover<2->{  \var\sqbr{ \rnd{c}_{\op{OLS}}[\,j] } & = \frac{\sigma^2}{(n-1) \, \blue{\xi_j} }} \\ { } \\
+ \uncover<3->{ \var\sqbr{ \rnd{c}_{\op{RR}}[\,j]  } & =  \var\sqbr{ \frac{ \rnd{c}_{\op{OLS}}[\,j]  }{1+ \lambda_n / \xi_j }  } }\uncover<4->{ =  \frac{ \var\sqbr{  \rnd{c}_{\op{OLS}}[\,j]   }  }{ \blue{ \brac{1+ \lambda_n / \xi_j}^2  }}}  % \\
+%&= \blue{ \frac{ 1  }{\brac{1+ \lambda_n / \xi_j}^2  }} \frac{\sigma^2}{(n-1)\xi_j}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Bias-variance tradeoff}
+\uncover<4->{Example: $\xi_1$ is large and $\xi_2$ is small} \\
+$ $ \\
+\uncover<9->{Consider $\lambda_n$ such that \blue{$\lambda_n/\xi_1 \ll 1$} and \blue{$\lambda_n/\xi_2 \gg 1$} }
+ \begin{alignat*}{2}
+ \uncover<2->{\E\sqbr{ \rnd{c}_{\op{OLS}}[1] } & = c_{\op{true}}[1]} \qquad \uncover<3->{\var\sqbr{ \rnd{c}_{\op{OLS}}[1] } && = \frac{\sigma^2}{(n-1) \, \xi_1 }} \quad  \uncover<5->{\text{\blue{Small}}}\\
+\uncover<2->{ \E\sqbr{ \rnd{c}_{\op{OLS}}[2] } & = c_{\op{true}}[2]} \qquad \uncover<3->{ \var\sqbr{ \rnd{c}_{\op{OLS}}[2] } && = \frac{\sigma^2}{(n-1) \, \xi_2 }} \quad  \uncover<6->{\text{\blue{Large}} }\\ { } \\ 
+\uncover<7->{ \E\sqbr{ \rnd{c}_{\op{RR}}[1] } & =  \frac{ c_{\op{true}}[1]   }{1+ \lambda_n / \xi_1}}  \qquad \uncover<8->{\var\sqbr{ \rnd{c}_{\op{RR}}[1]  } &&=  \frac{  \var\sqbr{ \rnd{c}_{\op{OLS}}[1] }  }{\brac{1+ \lambda_n / \xi_1}^2  }} \quad \uncover<12->{\text{\blue{Small}}} \\
+\uncover<10->{ & \approx \blue{c_{\op{true}}[1]}} \\
+ \uncover<7->{ \E\sqbr{ \rnd{c}_{\op{RR}}[2] } & =  \frac{ c_{\op{true}}[2]   }{1+ \lambda_n / \xi_2} } \qquad \uncover<8->{\var\sqbr{ \rnd{c}_{\op{RR}}[2]  } &&=  \frac{  \var\sqbr{ \rnd{c}_{\op{OLS}}[2] }  }{\brac{1+ \lambda_n / \xi_2}^2  }} \quad \uncover<13->{\text{\blue{Small}}} \\
+ & \uncover<11->{\approx \blue{0}  }
+% \var\sqbr{ \rnd{c}_{\op{RR}}[2]  } &=  \frac{  \var\sqbr{ \rnd{c}_{\op{OLS}}[1] }  }{\brac{1+ \lambda_n / \xi_1}^2  } 
+\end{alignat*} 
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 2)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{Regularization prevents overfitting} \\ $ $ \\
+ \uncover<3->{Ridge regression performs \blue{selective shrinkage} of OLS coefficients}\\ $ $ \\
+ \uncover<4->{\blue{Variance} in directions of low feature variance is reduced,\\ but \blue{bias} increases} 
+}
+
+\end{document}

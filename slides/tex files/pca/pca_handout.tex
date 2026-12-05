@@ -1,0 +1,629 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Principal Component Analysis}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Motivation}
+Describe data with multiple features\\ $ $\\
+\uncover<2->{Model: $d$-dimensional random vector
+\renewcommand{\arraystretch}{1.25}
+\begin{align*}
+\rx := \MAT{ \rx[1] \\ \rx[2] \\ \cdots \\ \rx[d]}
+\end{align*}
+}
+\uncover<3->{\blue{Idea:} Identify directions in which $\rx$ has more variance}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<1->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+\end{tabular}
+%\begin{align*}
+%\uncover<1->{ \Sigma_{\rx} := \MAT{0.5 & -0.3 \\ -0.3 & 0.5}}
+%\end{align*}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+After centering by subtracting the mean, if $\normTwo{b}=1$ \\ $ $
+\begin{align*}
+\rx = \underbrace{(b^T \rx) b}_{\text{collinear with $b$}} \quad + \quad\underbrace{ \rx -(b^T \rx) b }_{\text{orthogonal to $b$}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Variance of a linear combination}
+\begin{align*}
+\Var \sqbr{ a^T\rx } & = a^T \blue{\Sigma_{ \rv{x} } }a
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<1->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+\end{tabular}
+\begin{align*}
+\uncover<1->{ \Sigma_{\rx} := \MAT{0.5 & -0.3 \\ -0.3 & 0.5}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Variance in a certain direction}
+\vspace{-0.7cm}
+\begin{align*}
+\uncover<1->{\Var \ssqbr{ b^T\rx } & =}\uncover<2->{ b^T \Sigma_{\rx}b}\uncover<3->{ =0.5}
+\end{align*} 
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a = \var\ssqbr{a^T\rx}$}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{$a^T\Sigma_{\rx}a$ on the unit circle}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d}  \\ $ $ \\
+ Maximum is direction of maximum variance
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Spectral theorem}
+If $M \in \R^{d\times d}$ is symmetric, then it has an eigendecomposition 
+\begin{align*}
+M= \MAT{ u_1 &  u_2 & \cdots &  u_d} \MAT{\lambda_1 & 0 & \cdots & 0 \\ 0 & \lambda_2 & \cdots & 0 \\  &  & \cdots &  \\0 & 0 & \cdots & \lambda_d } \MAT{ u_1 &  u_2 & \cdots &  u_d}^T
+\end{align*}
+Eigenvalues $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_d$ are real\\ $ $ \\
+Eigenvectors $u_1$, $u_2$, \ldots, $u_n$ are real and orthogonal 
+}
+
+\frame{
+\frametitle{Spectral theorem}
+\begin{align*}
+\lambda_1 & = \max_{\normTwo{a}=1} a^T M a\\ 
+\uncover<2->{u_1 & = \arg \max_{\normTwo{a}=1}  a^T M a} \\ { } \\
+\uncover<3->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  a^T M a, \quad 2 \leq k \leq d-1} \\ 
+\uncover<4->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  a^T M a, \quad 2 \leq k \leq d-1}\\ { }\\
+\uncover<5->{\lambda_d & = \min_{\normTwo{a}=1 }  a^T M a} \\ 
+\uncover<6->{u_d & = \arg \min_{\normTwo{a}=1  }  a^T M a }
+\end{align*}
+}
+
+\frame{
+\frametitle{Is the covariance matrix symmetric?}
+\begin{align*}
+\uncover<2->{\Sigma_{\rx}^T & = \brac{\E\sqbr{\rx\rx^T}}^T}\\
+\uncover<3->{& =\E\sqbr{ \brac{\rx\rx^T}^T}}\\
+\uncover<4->{& =\E\sqbr{ \rx\rx^T}} \uncover<5->{= \Sigma_{\rx}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Principal directions}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors and $\lambda_1> \ldots > \lambda_d$ the eigenvalues of $\Sigma_{\rx}$ \\ $ $ 
+\begin{align*}
+\lambda_1 & =\max_{\normTwo{a}=1} a^T \Sigma_{\rx} a \uncover<2->{= \max_{\normTwo{a}=1} \var\ssqbr{ a^T\rx } } \\ 
+\uncover<3->{u_1 & = \arg \max_{\normTwo{a}=1}  \var\ssqbr{ a^T\rx }}\\ { } \\
+\uncover<4->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  \var\ssqbr{ a^T\rx }, \quad 2 \leq k \leq d} \\ 
+\uncover<5->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  \var\ssqbr{ a^T\rx }, \quad 2 \leq k \leq d } \\ { } \\
+\uncover<6->{ \lambda_d & = \min_{\normTwo{a}=1 }  \var\ssqbr{ a^T\rx } } \\ 
+\uncover<7->{u_d & = \arg \min_{\normTwo{a}=1 }  \var\ssqbr{ a^T\rx } }
+\end{align*} 
+}
+
+\frame{
+\frametitle{First principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a= \var\ssqbr{a^T\rx}$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Joint pdf of $\rx$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a= \var\ssqbr{a^T\rx}$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Joint pdf of $\rx$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Principal components}
+Let $\cnt{\rx} :=\rx-\E\sqbr{\rx}$
+\begin{align*}
+\rpc_i & := u_i^T\cnt{\rx} \qquad 1\leq i \leq d
+\end{align*}
+is the $i$th \blue{principal component}
+}
+
+\frame{
+\frametitle{Variance of principal components}
+\begin{align*}
+\var\sqbr{\rpc_i} & =  \uncover<2->{ u_i^T \Sigma_{\rx} u_i } \\
+ \uncover<3->{& = \lambda_i u_i^Tu_i } \\
+ \uncover<4->{& = \lambda_i }
+\end{align*}
+\uncover<5->{Spectral theorem: }
+\begin{align*}
+\uncover<6->{\lambda_1 & = \max_{\normTwo{a}=1} \var\ssqbr{ a^T\rx } } \\ { } \\
+\uncover<7->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  \var\ssqbr{ a^T\rx }, \quad 2 \leq k \leq d} \\ { } \\
+\uncover<8->{ \lambda_d & = \min_{\normTwo{a}=1 }  \var\ssqbr{ a^T\rx } } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{First principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{First principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Original joint pdf}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_contours_original} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Joint pdf of principal components}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_contours_pcs} 
+\end{center}
+}
+
+\frame{
+\frametitle{Correlation}
+\begin{align*}
+\E\ssqbr{\rpc_i \rpc_j } & =  \uncover<2->{\E \sqbr{u_i^T\cnt{\rx}\cnt{\rx}^Tu_j } }\\ 
+ \uncover<3->{& = u_i^T\E\ssqbr{ \cnt{\rx}\cnt{\rx}^T }u_j } \\
+ \uncover<4->{& = u_i^T \Sigma_{\rx} u_j }\\
+ \uncover<5->{& = \lambda_j u_i^Tu_j }\\
+ \uncover<6->{& = 0 }
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_contours_original} 
+\end{center}
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u1} \includegraphics[width=0.45\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{PCA of data}
+Dataset $X = \keys{ x_1,  x_2, \ldots,  x_n }$ with $d$ features \\ $ $
+\begin{enumerate}
+\item<2-> Compute sample covariance matrix $\Sigma_{X}$ \\ $ $ 
+\item<3-> Eigendecomposition of $\Sigma_{X}$ yields principal directions\\ $u_1$, \ldots, $u_d$ \\ $ $
+\item<4-> Center the data and compute principal components
+\begin{align*}
+\pc_{j}[i]  := u_j^T\cnt{x_i}, \quad 1 \leq i \leq n,\; 1 \leq j \leq d
+\end{align*}
+where $\cnt{x_i}:=x_i-m(X)$
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Cities in Canada}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/pca/canada/canada}
+\end{center}   
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_0}
+ \end{center}
+ }
+
+
+\frame{
+\frametitle{Sample variance of linear combination}
+Dataset: $X = \keys{x_1, \ldots, x_n}$ \\ $ $ \\
+\begin{align*}
+&X_{a}  := \keys{ a^Tx_1, \ldots, a^Tx_n}  \\ { } \\
+&\uncover<2->{v\brac{X_{a}} %& = \frac{1}{n} \sum_{i=1}^{n} \brac{a^{T}x_i - \mu_{X_{a} } }^2 \\
+ =  a^{T} \Sigma_{X} a}
+\end{align*}
+}
+
+\frame{
+\frametitle{Cities in Canada}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/pca/canada/canada}
+\end{center}   
+ \uncover<1->{Sample covariance matrix:
+\begin{align*}
+\Sigma_{X} & = \MAT{ 524.9 & -59.8 \\ -59.8 & 53.7 }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_0}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Variance in a certain direction}
+\vspace{-0.5cm}
+\begin{align*}
+\uncover<2->{v(X_{b})   & = b^T \Sigma_{X} b   = 229}
+\end{align*} 
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/pca/canada/scatterplot_proj_kde_0}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a = v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform}
+\end{center}
+}
+
+\frame{
+\frametitle{$a^{T} \Sigma_{X} a$ on the unit circle}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d}
+\end{center}
+}
+
+\frame{
+\frametitle{Spectral theorem}
+If $M \in \R^{d\times d}$ is symmetric, then it has an eigendecomposition 
+\begin{align*}
+M= \MAT{ u_1 &  u_2 & \cdots &  u_d} \MAT{\lambda_1 & 0 & \cdots & 0 \\ 0 & \lambda_2 & \cdots & 0 \\  &  & \cdots &  \\0 & 0 & \cdots & \lambda_d } \MAT{ u_1 &  u_2 & \cdots &  u_d}^T,
+\end{align*}
+Eigenvalues $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_d$ are real\\ $ $ \\
+Eigenvectors $u_1$, $u_2$, \ldots, $u_n$ are real and orthogonal 
+}
+
+\frame{
+\frametitle{Spectral theorem}
+\begin{align*}
+\lambda_1 & = \max_{\normTwo{a}=1} a^T M a\\ 
+\uncover<1->{u_1 & = \arg \max_{\normTwo{a}=1}  a^T M a} \\ { } \\
+\uncover<1->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  a^T M a, \quad 2 \leq k \leq d-1} \\ 
+\uncover<1->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  a^T M a, \quad 2 \leq k \leq d-1}\\ { }\\
+\uncover<1->{\lambda_d & = \min_{\normTwo{a}=1 }  a^T M a} \\ 
+\uncover<1->{u_d & = \arg \min_{\normTwo{a}=1  }  a^T M a }
+\end{align*}
+}
+
+\frame{
+\frametitle{Principal directions}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors, and $\lambda_1> \ldots > \lambda_d$ the eigenvalues of $\Sigma_{X}$
+\begin{align*}
+\uncover<2->{\lambda_1 & =  \max_{\normTwo{a}=1} a^{T} \Sigma_{X} a}\uncover<3->{  =  \max_{\normTwo{a}=1} v(X_a) }\\ 
+\uncover<4->{u_1 & = \arg \max_{\normTwo{a}=1}  v(X_a) }\\ { } \\
+\uncover<5->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}} v(X_a), \quad 2 \leq k \leq d }\\ 
+\uncover<6->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  v(X_a), \quad 2 \leq k \leq d} \\ { } \\
+\uncover<7->{\lambda_d & = \min_{\normTwo{a}=1 } v(X_a) }\\ 
+\uncover<8->{u_d & = \arg \min_{\normTwo{a}=1  }  v(X_a) }
+\end{align*} 
+}
+
+\frame{
+\frametitle{First principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a = v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_u1}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{First principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_kde_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a = v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_u2}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_kde_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/canada_data} 
+\end{center}
+}
+
+\frame{
+\frametitle{Principal components}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/canada_pcs} 
+\end{center}
+}
+
+\frame{
+\frametitle{Faces}
+$64 \times 64$ images from 40 subjects \\ $ $ \\
+Vectorized images interpreted as \blue{4096-dimensional} vectors \\ $ $
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_22.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_28.pdf}  \\ 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_8.pdf}   &  \uncover<1->{\includegraphics[width=.4\linewidth]{../figs/pca/faces/pca/mean_face.pdf}}\\
+& \uncover<1->{Sample mean} 
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_1$ & $u_2$ & $u_3$ & $u_4$ & $u_5$ \\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_1.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_2.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_3.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_4.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_5.pdf}  \\
+  18.8 &  11.1 &  6.30 & 3.95 & 2.86
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_{10}$  & $u_{20}$ & $u_{30}$ & $u_{40}$ & $u_{50}$\\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_10.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_20.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_30.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_40.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_50.pdf}  \\
+1.32 &  0.591 &  0.349 & 0.217 & 0.162
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_{100}$ & $u_{200}$ & $u_{250}$ & $u_{300}$ & $u_{350}$\\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_100.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_200.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_250.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_300.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_350.pdf}  \\
+0.061 &   0.019 &  0.011 & 0.008 & 0.004
+\end{tabular} 
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{How to find the directions of maximum variance of a random vector or a dataset}  
+}
+
+\end{document}

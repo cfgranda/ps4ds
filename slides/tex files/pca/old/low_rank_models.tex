@@ -1,0 +1,923 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+\usepackage{blkarray}
+
+\usepackage{tikz-qtree}
+\usetikzlibrary{arrows,automata}
+\usetikzlibrary{decorations.pathreplacing}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Low-Rank Models}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Motivation}
+Datasets where each data point is associated to \blue{2} entities \\ $ $ \\
+%Analysis of matrix-valued data $D[i,j]$\\ $ $ \\
+\begin{enumerate}
+\item<2-> \emph{Recommender systems}: Rating given to movie $i$ by user $j$  \\ $ $ \\ 
+\item<3-> \emph{Computational genomics}: Expression level of gene $i$ in cell $j$ \\ $ $ \\ 
+\item<4-> \emph{Weather forecasting}: Temperature in location $i$ at time $j$ 
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{align*}
+D := \quad &
+\begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  1  & 1 & 5 & 4 & \hspace{0.2cm} \text{The Dark Knight} \\
+  2 & 1 & 4 & 5 & \hspace{0.2cm} \text{Spiderman 3} \\
+  4 &  5 & 2 & 1 & \hspace{0.2cm} \text{Love Actually} \\
+  5 & 4 & 2 & 1 & \hspace{0.2cm} \text{Bridget Jones's Diary} \\
+  4 & 5 & 1 & 2 & \hspace{0.2cm} \text{Pretty Woman} \\
+  1 & 2 & 5 & 5 & \hspace{0.2cm} \text{Superman 2} \\
+\end{block}
+\end{blockarray}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Low-rank model}
+%\blue{Assumption:} Data depends on a small number of \emph{factors}\\ 
+%\begin{align*}
+%\uncover<2->{D[i,j] \approx L[i,j] := \sum_{l=1}^{r} \blue{a_{l}[i]} \red{b_{l}[j]} }
+%\end{align*} \\ $ $ \\
+%\uncover<3->{
+%\blue{$a_{l}[i]$} governs association of movie $i$ to factor $l$} \\ $ $ \\
+%%\uncover<4->{positive ($>0$), negative ($<0$) or negligible ($\approx 0$)} \\ $ $ \\
+%\uncover<4->{\red{$b_{l}[j]$} governs association of user $j$ to factor $l$} % \\ $ $ \\
+%%\uncover<6->{ positive ($>0$), negative ($<0$) or negligible ($\approx 0$)
+%%}
+%}
+
+\frame{
+\frametitle{Low-rank model}
+\blue{Assumption:} Data depends on a small number of \emph{factors}
+\begin{align*}
+\uncover<2->{D[i,j] \approx L[i,j] := \sum_{l=1}^{r} \blue{a_{l}[i]} \red{b_{l}[j]} }
+\end{align*}
+\uncover<2->{
+\vspace{-0.3cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw [thick] (1.5,2) rectangle (1.75,2.25);
+\node [anchor=south west,inner sep=0]  at (1.25,1.25) {\Large $D[i,j]$};
+\draw [dashed](7,1.75) rectangle (11,3);
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw [dashed] (5.5,0) rectangle (6.75,3);
+\draw [dashed] (7,1.75) rectangle (11,3);
+\draw [thick,blue] (5.5,2) rectangle (6.75,2.25);
+\draw [thick,red] (8.5,1.75) rectangle (8.75,3);
+\node [anchor=south west,inner sep=0]  at (5.2,2) {\Large $i$};
+\node [anchor=south west,inner sep=0]  at (8.5,1.25) {\Large $j$};
+%\node [anchor=south west,inner sep=0]  at (7.75,0.45) {\Large $\sum_{l=1}^{r} a_{l}[i] b_{l}[j] $};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+{ \LARGE $L$};
+\end{tikzpicture}
+\end{center}
+}
+\vspace{-0.3cm}
+\uncover<3->{
+\blue{$a_{l}[i]$} governs association of movie $i$ to factor $l$} \\ $ $ \\
+%\uncover<4->{positive ($>0$), negative ($<0$) or negligible ($\approx 0$)} \\ $ $ \\
+\uncover<4->{\red{$b_{l}[j]$} governs association of user $j$ to factor $l$} % \\ $ $ \\
+}
+
+\frame{
+\frametitle{Rank of $L$? \uncover<3->{$r$}}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.75,1.25) {\huge $D$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw [dashed] (6,0) -- (6,3);
+\draw [dashed] (6.25,0) -- (6.25,3);
+\node [anchor=south west,inner sep=0]  at (6,3.1) {\large $a_{l}$};
+\draw (7,1.75) rectangle (11,3);
+\draw [dashed] (7,2.25) -- (11,2.25);
+\draw [dashed] (7,2.5) -- (11,2.5);
+\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+%(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+%{ \LARGE $L$};
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{How do we fit the model?}
+\blue{Idea:} Interpret \emph{columns} as set of vectors\\ $ $
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw (2,0) rectangle (2.25,3);
+\node [anchor=south west,inner sep=0]  at (0.5,1.25) {\large $D[:,j]$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw (5.75,0) -- (5.75,3);
+\draw (6,0) -- (6,3);
+\draw (6.5,0) -- (6.5,3);
+\node [anchor=south west,inner sep=0]  at (6.1,1.4) {\large $...$};
+%\node [anchor=south west,inner sep=0]  at (6,3.1) {\large $a_{l}$};
+\draw [dashed] (7,1.75) rectangle (11,3);
+\draw (9,1.75) rectangle (9.25,3);
+\draw (9,2.75) -- (9.25,2.75);
+\draw (9,2.5) -- (9.25,2.5);
+\node [anchor=south west,inner sep=0]  at (9.07,2.1) { $\vdots$};
+\draw (9,2) -- (9.25,2);
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+%(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+%{ \LARGE $L$};
+\end{tikzpicture} 
+\end{center}
+} $ $ \\
+\uncover<3->{Best $r$-dimensional approximation of each column?} 
+}
+
+\frame{
+\frametitle{PCA}
+\uncover<2->{Eigendecomposition of sample covariance matrix of columns } \\ $ $\\
+%\begin{align*}
+%\uncover<2->{\Sigma_{ \op{cols}} & := \frac{1}{n_2} \sum_{j=1}^{n_2} D[:,j] D[:,j]^T} \\
+%\uncover<3->{& =  \frac{1}{n_2} DD^T}
+%\end{align*}
+\uncover<3->{Principal directions are eigenvectors corresponding to $r$ largest eigenvalues: $u_1$, $u_2$, ..., $u_r$ } 
+\\ $ $ \\
+\uncover<4->{Principal components: $w_l[j] := u_l^TD[:,j]$} \\ $ $ \\
+\uncover<5->{Approximation $D[:,j] \approx \sum_{l=1}^{r} \blue{u_l} \red{w_l[j]} $}
+%\begin{align*}
+%w_l[j] := u_l^TD[:,j]  \\ { } \\
+%L_{\op{PCA-cols}}[i,j] := \sum_{l=1}^{r} \blue{u_l[i]} \red{w_l[j]} 
+% \end{align*}
+}
+
+\frame{
+\frametitle{$L_{\op{PCA-cols}}[i,j] := \sum_{l=1}^{r} \blue{u_l[i]} \red{w_l[j]} $}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw (2,0) rectangle (2.25,3);
+\node [anchor=south west,inner sep=0]  at (0.9,1.25) {$D[:,j]$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw (5.75,0) -- (5.75,3);
+\draw (6,0) -- (6,3);
+\draw (6.5,0) -- (6.5,3);
+\node [anchor=south west,inner sep=0]  at (5.45,3.1) {\footnotesize $u_{1}$};
+\node [anchor=south west,inner sep=0]  at (5.77,3.1) {\footnotesize $u_{2}$};
+\node [anchor=south west,inner sep=0]  at (6.5,3.1) {\footnotesize $u_{r}$};
+\node [anchor=south west,inner sep=0]  at (6.06,1.4) {\large $...$};
+%\node [anchor=south west,inner sep=0]  at (6,3.1) {\large $a_{l}$};
+\draw [dashed] (7,1.75) rectangle (11,3);
+\draw (9,1.75) rectangle (9.25,3);
+\draw (9,2.75) -- (9.25,2.75);
+\draw (9,2.5) -- (9.25,2.5);
+\node [anchor=south west,inner sep=0]  at (9.07,2.1) { $\vdots$};
+\draw (9,2) -- (9.25,2);
+\node [anchor=south west,inner sep=0]  at (9.26,2.75) {\tiny $w_1[j]$};
+\node [anchor=south west,inner sep=0]  at (9.26,2.5) {\tiny $w_2[j]$};
+\node [anchor=south west,inner sep=0]  at (9.26,1.77) {\tiny $w_r[j]$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $L_{\op{PCA-cols}}$};
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Wait a minute}
+Why rows and not columns? \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw (0,1.5) rectangle (4,1.75);
+\node [anchor=south west,inner sep=0]  at (1.35,0.9) {$D[i,:]$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw [dashed] (5.5,0) rectangle (6.75,3);
+\draw (5.5,1.75) -- (6.75,1.75);
+\draw (5.5,1.5) -- (6.75,1.5);
+\draw (5.75,1.5) -- (5.75,1.75);
+\draw (6,1.5) -- (6,1.75);
+\draw (6.5,1.5) -- (6.5,1.75);
+\node [anchor=south west,inner sep=0]  at (6.1,1.6) {\large $...$};
+%\node [anchor=south west,inner sep=0]  at (6,3.1) {\large $a_{l}$};
+\draw (7,1.75) rectangle (11,3);
+\draw (7,2.75) -- (11,2.75);
+\draw (7,2.5) -- (11,2.5);
+\draw (7,2) -- (11,2);
+\node [anchor=south west,inner sep=0]  at (9,2.08) { $\vdots$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+%(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+%{ \Large $L_{\op{PCA-rows}}$};
+\end{tikzpicture} 
+\end{center}}$ $ \\
+\uncover<3->{Best $r$-dimensional approximation of each row?} 
+}
+
+\frame{
+\frametitle{PCA}
+\uncover<2->{Eigendecomposition of sample covariance matrix of \blue{rows} } \\ $ $\\
+%\begin{align*}
+%\uncover<2->{\Sigma_{ \op{cols}} & := \frac{1}{n_2} \sum_{j=1}^{n_2} D[:,j] D[:,j]^T} \\
+%\uncover<3->{& =  \frac{1}{n_2} DD^T}
+%\end{align*}
+%\uncover<3->{Principal directions are eigenvectors corresponding to $r$ largest eigenvalues: $v_1$, $u_2$, ..., $u_r$ } 
+%\\ $ $ \\
+%\uncover<4->{Principal components: $w_l[j] := u_l^TD[:,j]$} \\ $ $ \\
+%\uncover<5->{Approximation $D[:,j] \approx \sum_{l=1}^{r} \blue{u_l} \red{w_l[j]} $}
+%\begin{align*}
+%w_l[j] := u_l^TD[:,j]  \\ { } \\
+%L_{\op{PCA-cols}}[i,j] := \sum_{l=1}^{r} \blue{u_l[i]} \red{w_l[j]} 
+% \end{align*}
+%}
+%
+%\frame{
+%\frametitle{PCA}
+%\uncover<2->{Sample covariance matrix}
+%\begin{align*}
+%\uncover<2->{\Sigma_{ \op{rows} } & := \frac{1}{n_1} \sum_{i=1}^{n_1} D[i,:]^T D[i,:] }\\
+%\uncover<3->{& =  \frac{1}{n_1} D^TD}
+%\end{align*}
+\uncover<3->{Principal directions are eigenvectors corresponding to $r$ largest eigenvalues: $v_1$, $v_2$, ..., $v_r$} \\ $ $ \\
+\uncover<4->{Principal components: $z_l[i] := D[i,:]v_l$} \\ $ $ \\
+\uncover<5->{Approximation $D[i,:] \approx \sum_{l=1}^{r} \blue{z_l[i]} \red{v_l} $}
+}
+
+
+\frame{
+\frametitle{$L_{\op{PCA-rows}}[i,j] := \sum_{l=1}^{r} \blue{z_l[i]} \red{v_l[j]} $}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.92]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw (0,1.5) rectangle (4,1.75);
+\node [anchor=south west,inner sep=0]  at (1.35,0.9) {$D[i,:]$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw [dashed] (5.5,0) rectangle (6.75,3);
+\draw (5.5,1.75) -- (6.75,1.75);
+\draw (5.5,1.5) -- (6.75,1.5);
+\draw (5.75,1.5) -- (5.75,1.75);
+\draw (6,1.5) -- (6,1.75);
+\draw (6.5,1.5) -- (6.5,1.75);
+\node [anchor=south west,inner sep=0]  at (5.24,1.8) {\tiny $z_{1}[i]$};
+\node [anchor=south west,inner sep=0]  at (5.72,1.8) {\tiny $z_{2}[i]$};
+\node [anchor=south west,inner sep=0]  at (6.37,1.8) {\tiny $z_{r}[i]$};
+\node [anchor=south west,inner sep=0]  at (6.1,1.6) {\large $...$};
+%\node [anchor=south west,inner sep=0]  at (6,3.1) {\large $a_{l}$};
+\draw (7,1.75) rectangle (11,3);
+\draw (7,2.75) -- (11,2.75);
+\draw (7,2.5) -- (11,2.5);
+\draw (7,2) -- (11,2);
+\node [anchor=south west,inner sep=0]  at (11.1,2.8) {\footnotesize $v_1$};
+\node [anchor=south west,inner sep=0]  at (11.1,2.52) {\footnotesize $v_2$};
+\node [anchor=south west,inner sep=0]  at (11.1,1.77) {\footnotesize $v_r$};
+\node [anchor=south west,inner sep=0]  at (9,2.08) { $\vdots$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $L_{\op{PCA-rows}}$};
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Which one is better?}
+
+\uncover<2->{They are identical!}
+}
+
+\frame{
+\frametitle{Singular value decomposition}
+All matrices have an SVD ($n_1 \leq n_2$) 
+\begin{align*}
+D %& = U S V^{T}\\
+& = \underbrace{\MAT{u_1 & u_2 & \cdots & u_{n_1}} }_{U}
+% [ u_1 \; u_2 \; \cdots \; u_r  \; u_{r+1} \; \cdots \; u_n ]
+\underbrace{\MAT{s_1 & 0 & \cdots & 0    \\ 0 & s_2 & \cdots & 0   \\ \cdots &\cdots  &\ddots  &\cdots   \\0 & 0 & \cdots & s_{n_1} } }_{S}
+\underbrace{\MAT{v_1 & v_2 &  \cdots & v_{n_1}}^T}_{V^T} \notag
+%[\underbrace{v_1 \; v_2 \; \cdots \; v_r}_{\text{Basis of } \op{row}\brac{M}} \; \underbrace{v_{r+1} \; \cdots \; v_n}_{\text{Basis of } \op{null}\brac{M} } ]^T,
+\end{align*}
+\begin{itemize}
+\item<2->Singular values $s_1 \geq s_2 \geq \cdots \geq s_r \geq 0$ \\ $ $ \\
+\item<3->Left singular vectors $u_1$, $u_2$, ..., $u_{n_1} \in \R^{n_1}$ are orthonormal\\ $ $ \\
+\item<4->Right singular vectors $v_1$, $v_2$, ..., $v_{n_1} \in \R^{ n_2}$ are orthonormal
+\end{itemize}
+}
+
+\frame{
+\frametitle{Singular value decomposition}
+\begin{center}
+\begin{tikzpicture}[scale=0.87]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.75,1.3) {\Large $D$};
+\node [anchor=south west,inner sep=0]  at (4.4,0.8) {\huge $= \; \sum\limits_{l=1}^{n_1}$};
+\draw (6.5,2.75) rectangle (6.75,3);
+\draw (7,0) rectangle (7.25,3);
+\draw (7.5,2.75) rectangle (11.5,3);
+\node [anchor=south west,inner sep=0]  at (6.5,3.1) {$s_{l}$};
+\node [anchor=south west,inner sep=0]  at (7,3.1) {$u_{l}$};
+\node [anchor=south west,inner sep=0]  at (9.25,3.1) {$v_{l}$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(7,0) -- (11.5,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $K_l$};
+\end{tikzpicture} 
+\end{center}
+\uncover<2->{$K_1$, \ldots, $K_{n_1}$ are} \uncover<3->{ rank 1,} \uncover<4->{orthogonal,} \uncover<5->{unit norm}\\ $ $ \\
+\uncover<6->{Norm of $D$ $=\sqrt{ \sum_{l=1}^{l} s_l^2}$}\\ $ $ \\
+\uncover<7->{Rank-$r$ approximation?}
+}
+
+\frame{
+\frametitle{Truncated SVD}
+\begin{center}
+\begin{tikzpicture}[scale=0.87]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.5,1.3) {\Large $L_{\op{SVD}}$};
+\node [anchor=south west,inner sep=0]  at (4.4,0.8) {\huge $:=  \sum\limits_{l=1}^{r}$};
+\draw (6.5,1.65) rectangle (6.75,1.9);
+\draw (7,0) rectangle (11,3);
+%\draw (7,0) rectangle (7.25,3);
+%\draw (7.5,2.75) rectangle (11.5,3);
+\node [anchor=south west,inner sep=0]  at (6.5,2) {$s_{l}$};
+\node [anchor=south west,inner sep=0]  at (8.75,1.4) {\Large $K_{l}$};
+%\node [anchor=south west,inner sep=0]  at (7,3.1) {$u_{l}$};
+%\node [anchor=south west,inner sep=0]  at (9.25,3.1) {$v_{l}$};
+\end{tikzpicture} $ $ \\
+\begin{align*}
+ \uncover<2->{L_{\op{SVD}} & = \arg \min_{  \op{rank}\brac{L}=r} \normF{D-L}} 
+ %\\ { } \\
+ %\uncover<4->{L_{\op{SVD}} & = L_{\op{PCA-rows}} = L_{\op{PCA-cols}}}
+\end{align*}
+\end{center}
+}
+
+\frame{
+\frametitle{$L_{\op{SVD}}:=\sum_{l=1}^{r}s_lu_lv_l^T$}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=0.83]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.75,1.3) {\Large $D$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw (5.75,0) -- (5.75,3);
+\draw (6,0) -- (6,3);
+\draw (6.5,0) -- (6.5,3);
+\node [anchor=south west,inner sep=0]  at (5.45,3.1) {\footnotesize $u_{1}$};
+\node [anchor=south west,inner sep=0]  at (5.77,3.1) {\footnotesize $u_{2}$};
+\node [anchor=south west,inner sep=0]  at (6.5,3.1) {\footnotesize $u_{r}$};
+\node [anchor=south west,inner sep=0]  at (6.06,1.4) {\large $...$};
+\draw [dashed] (7,1.75) rectangle (8.25,3);
+\draw (7,2.75) rectangle (7.25,3);
+\draw (7.25,2.5) rectangle (7.5,2.75);
+\node [anchor=south west,inner sep=0]  at (7.5,2.07) {\large $\ddots$};
+\draw (8,1.75) rectangle (8.25,2);
+\node [anchor=south west,inner sep=0]  at (7,2.8) {\tiny $s_1$};
+\node [anchor=south west,inner sep=0]  at (7.25,2.55) {\tiny $s_2$};
+\node [anchor=south west,inner sep=0]  at (8.02,1.8) {\tiny $s_r$};
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,2.75) -- (12.5,2.75);
+\draw (8.5,2.5) -- (12.5,2.5);
+\draw (8.5,2) -- (12.5,2);
+\node [anchor=south west,inner sep=0]  at (12.6,2.8) {\footnotesize $v_1$};
+\node [anchor=south west,inner sep=0]  at (12.6,2.52) {\footnotesize $v_2$};
+\node [anchor=south west,inner sep=0]  at (12.6,1.77) {\footnotesize $v_r$};
+\node [anchor=south west,inner sep=0]  at (10.5,2.08) { $\vdots$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (12.5,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $L_{\op{SVD}}$};
+\end{tikzpicture} 
+\begin{align*}
+% \uncover<3->{L_{\op{SVD}} & = \arg \min_{  \op{rank}\brac{L}=r} \normF{D-L}} \\ { } \\
+ \uncover<3->{L_{\op{SVD}} & = L_{\op{PCA-rows}} = L_{\op{PCA-cols}}}
+\end{align*}
+\end{center}
+}
+}
+
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{align*}
+D := \quad &
+\begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  1  & 1 & 5 & 4 & \hspace{0.2cm} \text{The Dark Knight} \\
+  2 & 1 & 4 & 5 & \hspace{0.2cm} \text{Spiderman 3} \\
+  4 &  5 & 2 & 1 & \hspace{0.2cm} \text{Love Actually} \\
+  5 & 4 & 2 & 1 & \hspace{0.2cm} \text{Bridget Jones's Diary} \\
+  4 & 5 & 1 & 2 & \hspace{0.2cm} \text{Pretty Woman} \\
+  1 & 2 & 5 & 5 & \hspace{0.2cm} \text{Superman 2} \\
+\end{block}
+\end{blockarray} \\ { }  \\
+\uncover<2->{m(D) & := \frac{1}{24} \sum_{i=1}^{6}\sum_{j=1}^{4}D[i,j] }
+\end{align*}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{align*}
+\cnt{D}& := D - m(D)  \uncover<2->{= USV^T} \\
+\uncover<3->{&  = U \MAT{ 7.79    &     0     &   0  & 0     \\
+         0  &  1.62     &    0  &       0     \\
+         0     &    0  &  1.55    &     0  \\ 
+         0    &     0     &    0  &  0.62 } V^T } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{align*}
+&L_{\op{SVD}}  = m(D) 11^T + s_1 u_1 v_1^{\, T} \\ { } \\
+&\uncover<2->{= 
+\begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  1.34 \, (1) & 1.19 \, (1) & 4.66 \, (5) & 4.81 \, (4) & \hspace{0.2cm} \text{The Dark Knight} \\
+  1.55 \, (2) & 1.42 \, (1) & 4.45 \, (4) & 4.58 \, (5) & \hspace{0.2cm} \text{Spiderman 3} \\
+  4.45 \, (4) & 4.58 \, (5) & 1.55 \, (2) & 1.42 \, (1) & \hspace{0.2cm} \text{Love Actually} \\
+  4.43\, (5) & 4.56\, (4) & 1.57 \, (2) & 1.44 \, (1) & \hspace{0.2cm} \text{B. Jones's Diary} \\
+  4.43\, (4) & 4.56\, (5) & 1.57 \, (1) & 1.44 \, (2) & \hspace{0.2cm} \text{Pretty Woman} \\
+  1.34 \, (1) & 1.19 \, (2) & 4.66 \, (5) & 4.81 \, (5) & \hspace{0.2cm} \text{Superman 2} \\
+\end{block}
+\end{blockarray} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$u_1 $}
+$D[i,j] \approx m(D) + s_1 \blue{u_1[i]} v_1 [j]$ \vspace{1.25cm}\\
+{\small
+\begin{align*}
+ \uncover<2->{
+\begin{blockarray}{cccccc}
+\text{D. Knight} & \text{Spid. 3}  &  \text{Love Act.}  & \text{B.J.'s Diary} & \text{P. Woman} &  \text{Sup. 2} \\
+\begin{block}{(cccccc)}
+   -0.45 &  -0.39  & 0.39 & 0.39 &  0.39  & -0.45\\
+\end{block}
+\end{blockarray}
+}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{$v_1$}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]}$ \vspace{1.25cm}\\
+\begin{align*}
+ \uncover<2->{
+\begin{blockarray}{cccccc}
+\text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} \\
+\begin{block}{(cccccc)}
+   0.48 &  0.52  & -0.48 & -0.52 \\
+\end{block}
+\end{blockarray} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Temperatures}
+
+Dataset of hourly temperatures at 134 weather stations in the United States over one year %\\ $ $ \\
+%\uncover<2->{We remove the mean and compute the SVD}
+}
+
+\frame{
+\frametitle{Mean at each station}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+\end{center}
+}
+
+\frame{
+\frametitle{Standard deviation}
+\begin{center}
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_std} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Singular values of centered data}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/pca/temperatures/temperatures_svd_s}
+\end{center}
+}
+
+
+\frame{
+\frametitle{$v_1$}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i] v_2 [j]$ \vspace{0.2cm}\\
+\begin{center}
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/pca/temperatures/temperature_v1} 
+}\\ $ $ \\
+\uncover<3->{
+Annual seasonal component
+}
+\end{center}
+
+}
+
+%\frame{
+%\frametitle{If we zoom in?}
+%
+%\uncover<2->{
+%\begin{center}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_1}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_2}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_3}
+%\end{center}
+%}
+%}
+
+\frame{
+\frametitle{If we zoom in? \uncover<3->{Daily pattern}}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i] v_2 [j]$\vspace{0.2cm}\\
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.7\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_1}
+}
+\end{center}
+
+}
+
+\frame{
+\frametitle{Daily pattern}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i] v_2 [j]$\vspace{0.2cm}\\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_2}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Daily pattern}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i] v_2 [j]$\vspace{0.2cm}\\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/pca/temperatures/temperature_v1_zoom_3}
+\end{center}
+}
+}
+
+
+\frame{
+\frametitle{$u_1$}
+$D[i,j] \approx m(D) + s_1 \blue{u_1[i]} v_1 [j] + s_2 u_2[i] v_2 [j]$\vspace{0.2cm}\\
+\begin{center}
+\uncover<2->{
+Seasonal / daily pattern component for each station
+} \\ $ $ \\
+\uncover<3->{
+\includegraphics[width=\linewidth]{../figs/pca/temperatures/temperatures_map_u1}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{$v_2$}
+$D[i,j] \approx m(D) + s_1 u_1[i] v_1 [j] + s_2 u_2[i]  \red{v_2 [j]}$ \vspace{0.2cm} \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/pca/temperatures/temperature_v2}
+\end{center}
+}
+}
+
+%\frame{
+%\frametitle{If we zoom in?}
+%
+%\uncover<2->{
+%\begin{center}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_1}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_2}
+%\includegraphics[width=0.3\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_3}
+%\end{center}
+%}
+%}
+
+\frame{
+\frametitle{If we zoom in?}
+$D[i,j] \approx m(D) + s_1 u_1[i] v_1 [j] + s_2 u_2[i]  \red{v_2 [j]}$ \vspace{0.2cm} \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_1}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{If we zoom in?}
+$D[i,j] \approx m(D) + s_1 u_1[i] v_1 [j] + s_2 u_2[i]  \red{v_2 [j]}$ \vspace{0.2cm} \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_2}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{If we zoom in?}
+$D[i,j] \approx m(D) + s_1 u_1[i] v_1 [j] + s_2 u_2[i]  \red{v_2 [j]}$\vspace{0.2cm} \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_3}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Linear combination of $v_1$ and $v_2$}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i]  \red{v_2 [j]}$\vspace{0.2cm} \\
+\vspace{-0.1cm}
+\begin{center}
+\uncover<3->{Correction to daily pattern!} \\
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_analysis_1}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Correction to daily pattern}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i]  \red{v_2 [j]}$\vspace{0.2cm} \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_analysis_2}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Correction to daily pattern}
+$D[i,j] \approx m(D) + s_1 u_1[i] \red{v_1 [j]} + s_2 u_2[i]  \red{v_2 [j]}$\vspace{0.2cm} \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/temperatures/temperature_v2_zoom_analysis_3}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{$u_2$}
+$D[i,j] \approx m(D) + s_1 u_1[i] v_1 [j] + s_2 \blue{u_2[i]}  v_2 [j]$\vspace{0.2cm} \\
+\begin{center}
+\uncover<2->{
+Daily-pattern correction component for each station
+} \\ $ $ \\
+\uncover<3->{
+\includegraphics[width=\linewidth]{../figs/pca/temperatures/temperatures_map_u2}
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to fit and interpret low-rank models} \\ $ $ \\
+\uncover<3->{Truncating the SVD = PCA of columns and rows} %\\ $ $ \\
+%\uncover<4->{But we didn't prove a lot of stuff!}
+}
+
+\frame{
+\frametitle{Wait a minute}
+We haven't proved a lot of stuff!\\ $ $ \\ 
+\begin{enumerate}
+\item<2-> All matrices have an SVD \\ $ $ \\
+\item<3-> SVD rank-1 components are orthogonal and unit norm \\ $ $ \\
+\item<4-> Norm of a matrix is sum of squared singular values\\ $ $ \\
+\item<5-> Equivalence between truncated SVD and PCA \\ $ $ \\
+\item<6-> Optimality of SVD truncation
+\end{enumerate}
+}
+
+%\frame{
+%\frametitle{Stuff we didn't prove}
+%\blue{All matrices have an SVD} ($n_1 \leq n_2$) 
+%\begin{align*}
+%D %& = U S V^{T}\\
+%& = \underbrace{\MAT{u_1 & u_2 & \cdots & u_{n_1}} }_{U}
+%% [ u_1 \; u_2 \; \cdots \; u_r  \; u_{r+1} \; \cdots \; u_n ]
+%\underbrace{\MAT{s_1 & 0 & \cdots & 0    \\ 0 & s_2 & \cdots & 0   \\ \cdots &\cdots  &\ddots  &\cdots   \\0 & 0 & \cdots & s_{n_1} } }_{S}
+%\underbrace{\MAT{v_1 & v_2 &  \cdots & v_{n_1}}^T}_{V^T} \notag
+%%[\underbrace{v_1 \; v_2 \; \cdots \; v_r}_{\text{Basis of } \op{row}\brac{M}} \; \underbrace{v_{r+1} \; \cdots \; v_n}_{\text{Basis of } \op{null}\brac{M} } ]^T,
+%\end{align*}
+%\begin{itemize}
+%\item<1->Singular values $s_1 \geq s_2 \geq \cdots \geq s_r \geq 0$ \\ $ $ \\
+%\item<1->Left singular vectors $u_1$, $u_2$, \ldots $u_{n_1} \in \R^{n_1}$ are orthonormal\\ $ $ \\
+%\item<1->Right singular vectors $v_1$, $v_2$, \ldots $v_{n_1} \in \R^{ n_2}$ are orthonormal
+%\end{itemize}
+%}
+%
+%\frame{
+%\frametitle{Stuff we didn't prove}
+%\begin{center}
+%\begin{tikzpicture}[scale=0.92]
+%\draw (0,0) rectangle (4,3);
+%\node [anchor=south west,inner sep=0]  at (1.75,1.3) {\Large $D$};
+%\node [anchor=south west,inner sep=0]  at (4.4,0.8) {\huge $= \; \sum\limits_{l=1}^{n_1}$};
+%\draw (6.5,2.75) rectangle (6.75,3);
+%\draw (7,0) rectangle (7.25,3);
+%\draw (7.5,2.75) rectangle (11.5,3);
+%\node [anchor=south west,inner sep=0]  at (6.5,3.1) {$s_{l}$};
+%\node [anchor=south west,inner sep=0]  at (7,3.1) {$u_{l}$};
+%\node [anchor=south west,inner sep=0]  at (9.25,3.1) {$v_{l}$};
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+%(7,0) -- (11.5,0) node [black,midway,yshift=-0.6cm] 
+%{ \Large $K_l$};
+%\end{tikzpicture} 
+%\end{center}
+%\uncover<1->{$K_1$, \ldots, $K_{n_1}$ are} \blue{\uncover<1->{ rank 1,} \uncover<1->{orthogonal,} \uncover<1->{unit norm}} \\ $ $ \\
+%\uncover<2->{\blue{Norm of $D$ $=\sqrt{ \sum_{l=1}^{l} s_l^2}$}} \\ $ $ \\
+%\uncover<3->{$\blue{ L_{\op{SVD}}} } \uncover<3->{\blue{ \; = \arg \min_{  \op{rank}\brac{L}=r} \normF{D-L}}$ }
+%}
+%
+%
+%\frame{
+%\frametitle{Stuff we didn't prove}
+%\begin{center}
+%\begin{tikzpicture}[scale=0.82]
+%\draw (0,0) rectangle (4,3);
+%\node [anchor=south west,inner sep=0]  at (1.75,1.3) {\Large $D$};
+%\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+%\draw (5.5,0) rectangle (6.75,3);
+%\draw (5.75,0) -- (5.75,3);
+%\draw (6,0) -- (6,3);
+%\draw (6.5,0) -- (6.5,3);
+%\node [anchor=south west,inner sep=0]  at (5.45,3.1) {\footnotesize $u_{1}$};
+%\node [anchor=south west,inner sep=0]  at (5.77,3.1) {\footnotesize $u_{2}$};
+%\node [anchor=south west,inner sep=0]  at (6.5,3.1) {\footnotesize $u_{r}$};
+%\node [anchor=south west,inner sep=0]  at (6.06,1.4) {\large $...$};
+%\draw [dashed] (7,1.75) rectangle (8.25,3);
+%\draw (7,2.75) rectangle (7.25,3);
+%\draw (7.25,2.5) rectangle (7.5,2.75);
+%\node [anchor=south west,inner sep=0]  at (7.5,2.07) {\large $\ddots$};
+%\draw (8,1.75) rectangle (8.25,2);
+%\node [anchor=south west,inner sep=0]  at (7,2.8) {\tiny $s_1$};
+%\node [anchor=south west,inner sep=0]  at (7.25,2.55) {\tiny $s_2$};
+%\node [anchor=south west,inner sep=0]  at (8.02,1.8) {\tiny $s_r$};
+%\draw (8.5,1.75) rectangle (12.5,3);
+%\draw (8.5,1.75) rectangle (12.5,3);
+%\draw (8.5,2.75) -- (12.5,2.75);
+%\draw (8.5,2.5) -- (12.5,2.5);
+%\draw (8.5,2) -- (12.5,2);
+%\node [anchor=south west,inner sep=0]  at (12.6,2.8) {\footnotesize $v_1$};
+%\node [anchor=south west,inner sep=0]  at (12.6,2.52) {\footnotesize $v_2$};
+%\node [anchor=south west,inner sep=0]  at (12.6,1.77) {\footnotesize $v_r$};
+%\node [anchor=south west,inner sep=0]  at (10.5,2.08) { $\vdots$};
+%%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+%\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+%(5.5,0) -- (12.5,0) node [black,midway,yshift=-0.6cm] 
+%{ \Large $L_{\op{SVD}}$};
+%\end{tikzpicture} 
+%\begin{align*}
+%%\blue{ L_{\op{SVD}}} &\blue{ \; = \arg \min_{  \op{rank}\brac{L}=r} \normF{D-L}} \\ { } \\
+% \uncover<1->{ \blue{L_{\op{SVD}}} &  \blue{\; = L_{\op{PCA-rows}} = L_{\op{PCA-cols}}}}
+%\end{align*}
+%\end{center}
+%}
+
+\end{document}

@@ -1,0 +1,393 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Exponential Distribution}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Motivation}
+%
+%Nonparametric density estimation can be noisy\\ $ $\\
+%%To incorporate assumptions we build \blue{parametric} models\\ $ $ \\
+%\uncover<2->{\blue{Possible solution:} Design pdf depending on small number of parameters}
+%}
+
+
+\frame{
+\frametitle{Earthquake}
+\blue{Goal:} Model time until next earthquake $\rnd{t}$\\ $ $ \\
+\uncover<2->{\blue{Assumption:} Probability of earthquake in period of length $\epsilon$ is $\blue{\lambda} \epsilon$}, \uncover<3->{no matter what happened before}
+\begin{align*}
+\uncover<4->{
+\P\brac{t \leq \rnd{t} \leq t + \epsilon \cnd \rnd{t} > t} \approx \lambda \epsilon
+}
+\end{align*} 
+\\ $ $ \\
+\uncover<5->{ Distribution of $\rnd{t}$?}
+}
+
+\frame{
+\frametitle{Earthquake}
+
+\uncover<5->{$S(t):=1-F_{\rnd{t}}(t)$}
+\begin{align*}
+\P\brac{t < \rnd{t} \leq t + \epsilon \cnd \rnd{t} > t} & = \uncover<2->{\frac{\P\brac{t < \rnd{t} \leq t + \epsilon , \rnd{t} > t} }{ \P\brac{ \rnd{t} > t} } }\\ 
+&  \uncover<3->{=\frac{\P\brac{t < \rnd{t} \leq t + \epsilon } }{ \P\brac{ \rnd{t} > t} } }\\
+& \uncover<4->{=  \frac{ F_{\rnd{t}}(t+\epsilon) - F_{\rnd{t}}(t)}{1 - F_{\rnd{t}}(t)}}\\
+& \uncover<6->{=  \frac{S(t) - S(t+\epsilon)}{S(t)}}\uncover<7->{ \approx \lambda \epsilon} 
+\end{align*} 
+\begin{align*}
+\uncover<8->{- \lambda & = \frac{1}{S(t)} \lim_{\epsilon \rightarrow 0} \frac{  S(t+\epsilon) -  S(t) }{\epsilon}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Earthquake}
+\begin{align*}
+- \lambda & = \frac{1}{S(t)} \lim_{\epsilon \rightarrow 0} \frac{  S(t+\epsilon) -  S(t) }{\epsilon} \qquad \qquad \qquad \qquad \qquad \qquad { } \\
+\uncover<2->{& = \frac{1}{S(t)} \frac{\diff S(t)}{ \diff{t}} }\\
+\uncover<3->{& = \frac{\diff{ \log S(t) }}{\diff{t}}} \\ { } \\
+\uncover<4->{-\lambda t + c & = \log S(t)} \\ { } \\
+\uncover<5->{c' \exp (-\lambda t) & =  S(t)}  \uncover<5->{ = 1 - \blue{F_{\rnd{t}}(t)}}\\ { } \\
+ \uncover<6->{F_{\rnd{t}}(t)  & = 1 - c'\exp (-\lambda t) }  \uncover<6->{= 1 - \exp (-\lambda t)}\\
+ \uncover<7->{f_{\rnd{t}}(t)  & =  \frac{\diff{ F_{\rnd{t}}(t) }}{\diff{t}} =  \blue{\lambda \exp (-\lambda t) }}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Exponential distribution}
+The pdf of an exponential random variable $\rnd{t}$ with parameter $\lambda$ is 
+\begin{align*}
+f_{\rnd{t}}\brac{t} = 
+\begin{cases} 
+\lambda e^{- \lambda t} \qquad & \text{if } t \geq 0\\
+0 \qquad & \text{otherwise}
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{$\lambda = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {0.5*exp(-0.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black, very thick, domain=0:10, samples=101] {1.5 *exp(-1.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model time between calls (6 am-7 am on weekdays) \\ $ $ \\
+\uncover<2->{\blue{Training set:} Calls from January-June 1999} \\ $ $ \\
+\uncover<3->{\blue{Test set:} Calls from July-December 1999} 
+}
+
+\frame{
+\frametitle{KDE estimate}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{Exponential model}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_test}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional probabilities}
+If $\rnd{t} > t_0$ how does the distribution change? \\ $ $ \\
+We look at calls between 9 and 10 am on weekdays
+}
+
+\frame{
+\frametitle{Histogram $t_0=0$}
+\begin{center}
+
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional0}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0=0$}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional0}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 25 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional1}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 25 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional1}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 50 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional2}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 50 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional2}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 75 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional3}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 75 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional3}
+\end{center}
+}
+
+\frame{
+\frametitle{Densities are similar}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_all}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional pdf given $\rnd{t} > t_0$}
+\begin{align*}
+F_{\rnd{t} \cnd \rnd{t}  > t_0 } \brac{t} & = \P\brac{ \rnd{t} \leq t \cnd \rnd{t}  > t_0 } \qquad \qquad \qquad \qquad \qquad\\
+\uncover<2->{& = \frac{\P\brac{ t_0 < \rnd{t} \leq t }}{\P\brac{  \rnd{t}  > t_0 }} } \\
+\uncover<3->{& = \frac{F_{\rnd{t}}(t) - F_{\rnd{t}}(t_0) }{ 1- F_{\rnd{t}}(t_0)} } \\
+\uncover<4->{& = \frac{e^{-\lambda t_0} - e^{-\lambda t} }{ e^{-\lambda t_0}} } \\
+\uncover<5->{& = 1 - e^{-\lambda \brac{t-t_0}} } \\ 
+\uncover<6->{f_{\rnd{t}|\rnd{t} > t_0 } \brac{t} &= \lambda e^{-\lambda \brac{t-t_0}}}
+\end{align*} $ $\\
+\uncover<7->{\blue{Exponential} starting at $t_0$!} \uncover<8->{Exponential distribution is \blue{memoryless}}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$ truncated at 2,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=2:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,0.1353)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(2,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t \cnd t > 2}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=2:10, samples=401] {exp(-(x-2))};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(2,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+Derivation of the exponential distribution\\ $ $ \\
+\uncover<2->{The exponential distribution is memoryless}
+}
+
+\end{document}

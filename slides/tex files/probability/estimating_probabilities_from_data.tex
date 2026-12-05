@@ -1,0 +1,292 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Estimating Probabilities from Data}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+Explain how to estimate probabilities from data
+}
+
+\frame{
+\frametitle{Probability Theory and Statistics}
+\blue{Probability theory} provides a mathematical framework to describe uncertainty, but does \red{not} care about connection to reality\\ $ $ \\
+\uncover<2->{\blue{Statistics} aims to extract information from data} 
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Six-sided die}
+ \blue{Data collection:} We roll the die 60 times and observe 8 twos \\ $ $ \\
+\uncover<2->{Probability of event \emph{Rolling a two}?}
+}
+
+
+\frame{
+\frametitle{Empirical probability}
+Let $A$ be an event in a sample space $ \Omega$\\ $ $ \\ 
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be a set of data with values in $\Omega$ \\ $ $ \\
+The empirical probability of $A$ is the \blue{statistical estimator}
+\begin{align*}
+\P_X(A) &:= \uncover<2->{ \frac{ \sum_{i=1}^{n} 1_{x_i \in A} }{n} }
+\end{align*}
+ \uncover<2->{where $1_{x_i \in A}$ is one if $x_i \in A$ and zero otherwise}
+}
+
+\frame{
+\frametitle{Six-sided die}
+$\Omega := \keys{1,2,3,4,5,6}$\\ $ $ \\
+Collection: Power set of $\Omega$ \\ $ $ \\
+Probability measure: $P(\keys{i})=\theta_i$ for $1\leq i \leq 6$\\ $ $\\ 
+ \uncover<2->{
+ \blue{Data collection:} We roll the die 60 times and obtain
+\begin{align*}
+x_1 := 10 , \quad x_2 := 8, \quad x_3 := 18, \quad x_4 := 7, \quad x_5 := 7, \quad x_6 := 10
+\end{align*}
+}
+ \uncover<3->{
+Empirical probability estimates
+\begin{alignat}{3}
+\P_X(\keys{1}) & = \frac{10}{60} &\qquad \P_X(\keys{2}) &= \frac{8}{60} & \qquad \P_X(\keys{3}) &= \frac{18}{60}  \notag\\[10pt]
+ \P_X(\keys{4}) & = \frac{7}{60} &\qquad \P_X(\keys{5}) & = \frac{7}{60} &\qquad \P_X(\keys{6}) & = \frac{10}{60} \notag % blue
+\end{alignat}
+}
+}
+
+\frame{
+\frametitle{Coin flip}
+We simulate a fair coin flip twenty times \\ $ $ \\
+\begin{center}
+{\scriptsize
+\begin{tabular}{  |>{\arraybackslash}m{0.215\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} |  >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | }
+\hline
+ \uncover<2->{Heads (out of 20) & 15 & 13 & 10 & 9 & 9 & 8 & 9 & 9 & 12 & 8 }\\ 
+\uncover<3->{Empirical prob. & 0.75 & 0.65 & 0.5 & 0.45 & 0.45 & 0.4 & 0.45 & 0.45 & 0.6 & 0.4}\\
+\hline
+\end{tabular}
+}
+\end{center} $ $ \\
+\uncover<4->{If we flip 21 times, no estimate can be exact!} 
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+%Votes from U.S. House of Representatives in 1984\\ $ $ \\
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center} $ $ \\
+%$ $  \\
+\uncover<2->{\blue{Goal:} Understand relationship between two issues\\ $ $ \\
+\emph{If representative votes Yes on Budget, are they more likely to vote Yes on Duty-free exports?}}  
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+Interpret voting as a repeatable experiment and build a probability space\\ $ $ \\
+\uncover<2->{Outcomes?} \uncover<3->{\emph{Yes-Yes}, \emph{Yes-No}, \emph{No-Yes}, \emph{No-No}}  \\ $ $ \\
+\uncover<4->{Events of interest: \blue{$B$} (Yes on Budget), \blue{$D$} (Yes on Duty-free)}
+}
+
+\frame{
+\frametitle{Empirical probabilities}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center}
+\begin{align*}
+\P(B) & = \uncover<2->{\frac{239}{400} = 0.598} \\[10pt] 
+\P(D) & = \uncover<3->{\frac{172}{400} = 0.43}
+\end{align*}\vspace{0.2cm} \\
+\begin{center}
+\uncover<4->{What about $\P(D \cnd B)$?}
+\end{center}
+}
+
+\frame{
+\frametitle{Intuitive definition of conditional probability}
+\begin{align*}
+\P(\text{event $B$} \cnd \text{event $A$} ) = \frac{\text{number of times $A$ and $B$ occur}}{\text{number of times $A$ occurs}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Conditional probabilities}
+
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center} 
+\begin{align*}
+\P(D \cnd B)  & = \uncover<2->{\frac{151}{239} = 0.632} \\[10pt] 
+\uncover<3->{\P(D \cnd B^c) & =} \uncover<4->{\frac{21}{161} = 0.130}
+\end{align*}
+}
+
+\frame{
+\frametitle{Empirical conditional probability}
+Let $A$ and $B$ be events in a sample space $ \Omega$\\ $ $ \\ 
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be a set of data with values in $\Omega$ \\ $ $ \\
+The empirical conditional probability of $B$ given $A$ is 
+\begin{align*}
+\P_X(B \cnd A) &:=  \uncover<2->{\frac{ \sum_{i=1}^{n} 1_{x_i \in A \cap B} }{\sum_{i=1}^{n} 1_{x_i \in A}}}
+\end{align*}
+ \uncover<2->{where $1_{x_i \in S}$ is one if $x_i \in S$ and zero otherwise}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+
+How to estimate probabilities from data
+}
+
+\end{document}

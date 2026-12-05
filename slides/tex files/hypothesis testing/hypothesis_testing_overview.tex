@@ -1,0 +1,692 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Overview of Hypothesis Testing}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\blue{Goal:} Determine whether data supports a conjecture\\ $ $ \\ 
+\uncover<2->{Play devil's advocate: \emph{Maybe it's just chance}}
+\\ $ $ \\
+\uncover<3->{If this is \blue{very unlikely} $\implies$ Data supports conjecture} %\\ $ $ \\
+%\uncover<4->{\blue{Priority:} Control probability of false positives}
+}
+
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<1-> Hypothesis-testing framework\\ $ $ \\
+\item<2-> Statistical significance \\ $ $\\
+\item<3-> Multiple testing\\ $ $ \\
+\item<4-> Hypothesis testing and causal inference\\ $ $ \\
+\item<5-> Practical significance\\ $ $ \\
+\item<6-> The power\\ $ $\\
+\item<7-> Nonparametric testing: The permutation test\\ $ $ \\
+\end{itemize}
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<2->{\blue{Conjecture:}} \uncover<2->{Free throw percentage is higher at home than away}
+}
+
+\frame{
+\frametitle{Null hypothesis}
+Contradicts conjecture\\ $ $\\
+\uncover<2->{\emph{Free throw percentage is the \blue{same} at home and away}} \\ $ $\\
+\uncover<3->{Original conjecture is the \blue{alternative hypothesis}}
+}
+
+\frame{
+\frametitle{Test statistic}
+Function of the data\\ $ $ \\
+\uncover<2->{Large value is evidence against null hypothesis}\\ 
+\begin{align*}
+\uncover<3->{t_{\op{data}} & := \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*} $ $ \\
+\uncover<4->{2021 NBA finals} 
+\begin{align*}
+ \uncover<4->{ t_{\op{data}} & = \frac{\text{34}}{\text{44}} - \frac{\text{22}}{\text{41}}} \uncover<4->{  =\blue{0.236}}
+ \end{align*} $ $ \\
+\uncover<5->{Evidence against null hypothesis?}
+}
+
+\frame{
+\frametitle{P value}
+Probability of observing \blue{larger or equal} test statistic under null hypothesis
+}
+
+\frame{
+\frametitle{Parametric testing}
+\uncover<2->{Distribution of test statistic depends on a small number of parameters $\theta$}\\ $ $ \\
+%We define null hypothesis in terms of parameters\\ $ $ \\
+\uncover<3->{\blue{Simple} null hypothesis: Parameters equal single value $\theta = \theta_{\op{null}}$} \\ $ $ \\
+\uncover<4->{\blue{Composite} null hypothesis: Parameters belong to a set $\theta \in \Theta_{\op{null}}$}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+Data: $\rnd{x}_1$, \ldots, $\rnd{x}_n$\\ $ $ \\
+\uncover<2->{Two groups: $A$ and $B$}\\ $ $ \\
+\uncover<3->{One-tailed test statistic
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}}
+\uncover<4->{\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$}\\ $ $ \\
+\uncover<5->{$\approx$ Gaussian with mean $0$ and variance 
+\begin{align*}
+\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}} 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i \\ { } \\
+\uncover<2->{\rnd{t}_{\op{2-tails}}  &= \abs{\rnd{t}_{\op{1-tail}}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Statistical significance}
+How do we decide whether p value is \blue{enough} evidence against null hypothesis?\\ $ $ \\
+\uncover<2->{Fix significance level $\alpha$ beforehand} \\ $ $ \\
+\uncover<3->{\blue{Reject} null hypothesis if p value $\leq \blue{\alpha}$}
+}
+
+\frame{
+\frametitle{What can go wrong?}
+\uncover<2->{Type 1 error: \blue{False positive}} \\ $ $\\
+\uncover<3->{Null hypothesis holds, but we reject it}\\ $ $ \\
+\uncover<4->{Type 2 error: \blue{False negative}} \\ $ $\\
+\uncover<5->{Null hypothesis does not hold, but we do not reject it }
+}
+
+\frame{
+\frametitle{False positive}
+A false positive happens if \\ $ $\\
+\begin{enumerate}
+\item<2-> Null hypothesis holds \\ $ $ \\
+\item<3-> P value $\leq$ $\alpha$
+\end{enumerate} $ $ \\
+\uncover<5->{P value under null hypothesis?} \uncover<6->{Uniformly distributed in $[0,1]$!} \\ $ $ 
+\begin{align*}
+\uncover<4->{\P\brac{ \text{False positive} } & = \P\brac{ \text{P value $\leq \alpha$ under null hypothesis} }}\\ 
+\uncover<7->{&= \blue{\P\brac{ \rnd{u} \leq \alpha}} = \alpha} %\\
+%&= F_{\rnd{u}}\brac{ \alpha}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{P value function $\pval(t ) := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t }$}
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value} 
+%\end{center} 
+%}
+
+%\frame{
+%\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/hypothesis_testing/giannis/giannis_empirical_cdf_p_values} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{Small detour} 
+Distribution of p value under simple null hypothesis for continuous test statistics \\ $ $ \\
+\uncover<1->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=-0.1, ymax=1.1, xlabel=P values,
+ylabel=Probability density function,%extra x ticks={0.5, 2.5},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3] {1};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{P-value distribution}
+Probability of a single false positive? \uncover<3->{$\alpha$}\\ $ $ \\
+\uncover<2->{\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{P-value distribution}
+Under null hypothesis, fraction of false positives among many tests? \uncover<2->{\blue{$\alpha$}!}\\ $ $ \\
+\uncover<1->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Pizza and COVID-19}
+100 studies to determine whether pizza cures COVID-19\\ $ $ \\
+\uncover<2->{$\approx 95$ true negatives} \\ $ $ \\
+\uncover<3->{$\approx 5$ false positives} \\ $ $ \\
+\uncover<4->{If \blue{all} results are published no problem}\\ $  $\\
+\uncover<5->{Unfortunately, \blue{much easier} to publish if result is statistically significant!} \\  $ $ \\
+\uncover<6->{\blue{Publication bias:} You only hear about the false positives!}
+}
+
+
+\frame{
+\frametitle{Multiple testing}
+\uncover<2->{$k$ independent hypothesis tests with significance level $\alpha$ } \\ $ $ \\
+\uncover<3->{Probability of false positive in each test = $\alpha$} 
+\begin{align*}
+\uncover<3->{\P\brac{\text{$\geq$ 1 false positive}} & =} \uncover<4->{1-\P\brac{\text{No false positives}} }\\
+\uncover<5->{&  = 1- (1-\alpha)^k}
+\end{align*} 
+\uncover<6->{For $\alpha :=0.05$ and $k:=100$,} \uncover<6->{the probability is \blue{0.99}!} \\ $ $\\
+\uncover<7->{Solution?} \uncover<9->{Decrease $\alpha$}
+}
+
+
+\frame{
+\frametitle{Bonferroni's correction}
+%Adjusted \blue{p-value threshold} $\tau$ so that $\P\brac{ \text{False positive} } \leq \alpha $\\ 
+\uncover<2->{We reject null hypothesis if p value $\leq \tau := \blue{\alpha / k}$} \\ $ $ \\
+\uncover<3->{Guarantees \blue{$\P\brac{ \text{False positive} } \leq \alpha $}} \\ $ $ \\
+\uncover<4->{But increases false negatives!}% \\ $ $ \\
+% \uncover<5->{More sophisticated approaches order by p value and \blue{accept a certain fraction of false positives}}
+}
+
+\frame{
+\frametitle{Back to the free throws}
+\uncover<1->{$\alpha := 0.05} \uncover<1->{\geq 0.011$ (or $0.022$)} \\ $ $ \\
+\uncover<2->{We \blue{reject} the null hypothesis!}\\ $ $\\ 
+\uncover<3->{Does this mean taunts \blue{cause} worse percentage?} \uncover<4->{\red{No!}}\\ $ $ \\
+\uncover<5->{Could be due to confounding factors}
+}
+
+\frame{
+\frametitle{Causal inference}
+\uncover<2->{To identify causal effect, outcome and treatment must be \blue{independent}}\\ $ $ \\
+\uncover<3->{How can we achieve this?} \uncover<4->{Randomizing the treatment}
+}
+
+\frame{
+\frametitle{COVID-19 vaccine}
+\uncover<2->{43,448 patients randomly divided into} \\ $ $ \\
+\begin{itemize}
+\item<3-> Treatment group of 21,720 patients: \uncover<5->{8 cases (\blue{0.037}\%) } \\ $ $ \\
+\item<4-> Control group of 21,728 patients: \uncover<6->{162 (\red{0.746}\%) }
+\end{itemize} $ $ \\
+\uncover<7->{P value $<10^{-23}$} 
+}
+
+\frame{
+\frametitle{Causal inference vs hypothesis testing}
+\uncover<2->{Causal inference and hypothesis testing have \blue{complementary} roles}\\ $ $\\
+\uncover<3->{\emph{Is there a difference between control and treatment groups?}} \\ $ $ \\
+\uncover<4->{Yes, it is statistically significant by the hypothesis test}\\ $ $ \\
+\uncover<5->{\emph{Is the difference due to a causal effect?}} \\ $ $ \\
+\uncover<6->{Yes, because the trial is randomized} %so treatment and outcome are independent 
+}
+
+\frame{
+\frametitle{Statistical vs practical significance}
+In large-scale trials, tiny differences can be statistically significant 
+}
+
+\frame{
+\frametitle{Fictitious vaccine trial}
+\uncover<2->{43,448 patients randomly divided into} \\ $ $ \\
+\begin{itemize}
+\item<3-> Treatment group of 21,720 patients: \uncover<5->{120 cases (\blue{0.552}\%) } \\ $ $ \\
+\item<4-> Control group of 21,728 patients: \uncover<6->{162 (\red{0.746}\%) }
+\end{itemize}
+\begin{align*}
+&\uncover<7->{\pval(t_{\op{data}} ) =  \blue{0.006}}
+\end{align*}
+\uncover<8->{Ratio of positive cases is 3/4, \blue{not practically significant}!\\ (Real data: 1/20)}
+}
+
+\frame{
+\frametitle{Actual vaccine trial}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/statistical_vs_practical_significance/practical_significance_covid19}
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Is it enough to control false positives?}
+\uncover<2->{No, we also want to find \blue{true positives}!} \\ $ $\\
+\uncover<3->{The \blue{power} is the probability of a true positive}
+}
+
+\frame{
+\frametitle{Parametric testing}
+\uncover<2->{Distribution of test statistic depends on parameters $\theta$}\\ $ $ \\
+\uncover<3->{Power function:}
+\begin{align*}
+\uncover<3->{\op{pow}(\theta) & := \P\brac{ \text{Rejecting the null hypothesis}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Power function}
+Null hypothesis: $\theta \in \Theta_{\op{null}}$\\ $ $ \\
+\begin{align*}
+\uncover<2->{\op{pow}(\theta) = \P\brac{\text{False positive}}} \uncover<2->{\blue{\leq \alpha}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Power function}
+Alternative hypothesis: $\theta \in \Theta_{\op{alt}}$\\ $ $ \\
+%Parameters associated to \blue{alternative hypothesis}: $\Theta_{\op{alt}}$\\ 
+%\uncover<2->{For $\theta \in \Theta_{\op{alt}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta)= \P\brac{\text{True positive}}} % (Power) 
+\end{align*}
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Power function}
+Parametric model: \\ $ $ \\
+Home free-throw \%: $\theta_{\op{home}}$ \\ $ $ \\
+Away free-throw \%: $\theta_{\op{away}}$ \\ $ $ \\
+\uncover<2->{We fix $\theta_{\op{home}}:= 0.685$ (season \%)}\\ $ $\\
+\uncover<3->{Power function as a function of $\theta_{\op{away}}$}
+}
+
+\frame{
+\frametitle{Power function for fixed $\theta_{\op{home}}$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_power} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Nonparametric testing}
+What if we don't have a model for the test statistic under the null hypothesis?
+}
+
+\frame{
+\frametitle{Price of burgers}
+ \uncover<1->{\blue{Conjecture:}} \uncover<1->{Burgers in NY are more expensive than in Madrid}\\ $ $ \\
+\uncover<2->{\blue{Null hypothesis:}} \uncover<2->{Same distribution in both cities}\\ $ $ \\
+\uncover<3->{\blue{Test statistic:}} \uncover<3->{Average in NY - Average in Madrid} 
+}
+
+\frame{
+\frametitle{Data}
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | } % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ New York & New York & Madrid & Madrid\\
+  \hline			
+16 & 18 & 13 & 12 \\
+  \hline  
+ \end{tabular}
+\end{center}
+\begin{align*}
+ \uncover<2->{t_{\op{data}} &= m(\op{NY}) - m(\op{Madrid})}\\
+ \uncover<3->{& = \frac{16+18}{2} - \frac{13+12}{2} = \blue{4.5}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Key idea}
+ \uncover<1->{If distribution is the same, \blue{label} is meaningless} \\ $ $\\
+ \uncover<1->{ \begin{center}
+\begin{tabular}{ | c | c | c | c | } 
+  \hline			
+  New York &  New York &  Madrid &  Madrid\\
+  \hline			
+\blue{16} & \blue{18} & \blue{13}  & \blue{12} \\
+  \hline  
+ \end{tabular}
+\end{center}
+} $ $ \\ $ $ \\
+ \uncover<2->{Any permutation would be equally likely}\\ $ $\\
+ \uncover<3->{ \begin{center}
+\begin{tabular}{ | c | c | c | c | } 
+  \hline			
+  New York &  New York &  Madrid &  Madrid\\
+  \hline			
+\blue{13} & \blue{18} & \blue{12}  & \blue{16} \\
+  \hline  
+ \end{tabular}
+\end{center}}
+}
+
+\frame{
+\frametitle{Permutations}
+{\small
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | c |} 
+ \hline			
+ NY & NY & M & M & t\\
+ \hline			
+12 & 13 & 16  & 18 & \uncover<2->{-4.5}\\
+  \hline  
+12& 13 & 18  & 16 & \uncover<3->{-4.5} \\
+ \hline  
+12& 16 & 13 & 18 & \uncover<4->{-1.5}\\
+  \hline  
+12& 16 & 18  & 13 & \uncover<4->{-1.5}\\
+  \hline  
+12 & 18 & 13 & 16 & \uncover<4->{0.5}\\
+  \hline  
+12 & 18 & 16 &  13 & \uncover<4->{0.5}\\
+  \hline  
+ 13 & 12 & 16  & 18 & \uncover<4->{-4.5}\\
+  \hline  
+13& 12 & 18  & 16 & \uncover<4->{-4.5}\\
+ \hline  
+13& 16 & 12 & 18 & \uncover<4->{-0.5}\\
+  \hline  
+13& 16 & 18  & 12 & \uncover<4->{-0.5}\\
+  \hline  
+13 & 18 & 12 & 16 & \uncover<4->{1.5}\\
+  \hline  
+13 & 18 & 16 &  12 & \uncover<4->{1.5}\\
+  \hline  
+ \end{tabular}  \hspace{0.5cm}
+ \begin{tabular}{ | c | c | c | c | c |} 
+  \hline			
+ NY & NY & M & M & t\\
+  \hline			
+16 & 12 & 13  & 18 & \uncover<4->{-1.5}\\
+  \hline  
+16& 12 & 18  & 13 & \uncover<4->{-1.5} \\
+ \hline  
+16& 13 & 12 & 18 & \uncover<4->{-0.5}\\
+  \hline  
+16& 13 & 18  & 12 & \uncover<4->{-0.5}\\
+  \hline  
+16 & 18 & 12 & 13 &  \uncover<4->{4.5} \\
+  \hline  
+16 & 18 & 13 & 12 &  \uncover<4->{4.5} \\
+  \hline  
+ 18 & 12 & 16  & 13  & \uncover<4->{0.5}\\
+  \hline  
+18& 12 & 13  & 16  & \uncover<4->{0.5}\\
+ \hline  
+18& 16 & 12 & 13 &  \uncover<4->{4.5} \\
+  \hline  
+18& 16 & 13  & 12 &  \uncover<4->{4.5} \\
+  \hline  
+18 & 13 & 12 & 16& \uncover<4->{1.5} \\
+  \hline  
+18 & 13 & 16 &  12 & \uncover<4->{1.5}\\
+  \hline  
+ \end{tabular}
+\end{center}
+} $ $ \\ $ $ \\
+\uncover<5->{How many are larger or equal to $t_{\op{data}}= 4.5$?}% \uncover<3->{$\frac{4}{24} = 16.7\%$}
+}
+
+\frame{
+\frametitle{\uncover<3->{This is a p value!}}
+{\small
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & t\\
+  \hline			
+12 & 13 & 16  & 18 & -4.5\\
+  \hline  
+12& 13 & 18  & 16 & -4.5 \\
+ \hline  
+12& 16 & 13 & 18 & -1.5\\
+  \hline  
+12& 16 & 18  & 13 & -1.5\\
+  \hline  
+12 & 18 & 13 & 16 & 0.5\\
+  \hline  
+12 & 18 & 16 &  13 & 0.5\\
+  \hline  
+ 13 & 12 & 16  & 18 & -4.5\\
+  \hline  
+13& 12 & 18  & 16 & -4.5\\
+ \hline  
+13& 16 & 12 & 18 & -0.5\\
+  \hline  
+13& 16 & 18  & 12 & -0.5\\
+  \hline  
+13 & 18 & 12 & 16 & 1.5\\
+  \hline  
+13 & 18 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular} \hspace{0.5cm}
+ \begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & t\\
+  \hline			
+16 & 12 & 13  & 18 & -1.5\\
+  \hline  
+16& 12& 18  & 13 & -1.5 \\
+ \hline  
+16& 13 & 12 & 18 & -0.5\\
+  \hline  
+16& 13 & 18  & 12 & -0.5\\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{13} &  \textbf{12} & \textbf{4.5} \\
+  \hline  
+ 18 & 12 & 16  & 13  & 0.5\\
+  \hline  
+18& 12 & 13  & 16  & 0.5\\
+ \hline  
+\textbf{18}& \textbf{16} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{18}& \textbf{16} & \textbf{13}  & \textbf{12} & \textbf{4.5} \\
+  \hline  
+18 & 13 & 12 & 16& 1.5 \\
+  \hline  
+18 & 13 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular}
+\end{center}
+} $ $ \\ $ $ \\
+\uncover<1->{How many are larger or equal to $t_{\op{data}}= 4.5$?} \uncover<2->{$ 4 /24 = \blue{16.7\%}$}
+}
+
+\frame{
+\frametitle{Problem}
+For Antetokounmpo's free throws, we have $n! = \blue{85! > 10^{128}}$ \\ $ $ \\
+\uncover<2->{Solution: Sample many permutations (Monte Carlo estimation)} 
+}
+
+\frame{
+\frametitle{P-value}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_permutation_test}
+\end{center}
+}
+
+\frame{
+\frametitle{P-value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_permutation_test_p_value}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\begin{itemize}
+\item<2-> Hypothesis-testing framework\\ $ $ \\
+\item<3-> Statistical significance \\ $ $\\
+\item<4-> Multiple testing\\ $ $ \\
+\item<5-> Hypothesis testing and causal inference\\ $ $ \\
+\item<6-> Practical significance\\ $ $ \\
+\item<7-> The power\\ $ $\\
+\item<8-> Nonparametric testing: The permutation test\\ $ $ \\
+\end{itemize}
+}
+
+\end{document}

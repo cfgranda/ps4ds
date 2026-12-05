@@ -1,0 +1,1052 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+% \tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+% \tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Modeling Continuous Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}%\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+Physical quantities such as length, mass, or time are usually interpreted as \blue{continuous}\\ $ $ \\
+\uncover<2->{We use \blue{continuous} random variables to model uncertain continuous quantities}
+}
+
+\frame{
+\frametitle{How do we describe continuous random variables?}
+\uncover<2->{Using the probability that they belong to \blue{intervals}}\\ $ $ \\
+\uncover<3->{How do we encode those probabilities?}
+}
+
+
+\frame{
+\frametitle{Plan}
+ \begin{itemize}
+ \item<2-> The cumulative distribution function \\ $ $ \\
+ \item<3-> Probability density \\ $ $ \\
+ \item<4-> Nonparametric modeling \\ $ $ \\
+ \item<5-> Parametric modeling
+ \end{itemize}
+ }
+
+\frame{
+\frametitle{Cumulative distribution function}
+The cumulative distribution function (cdf) of a random variable $\ra$ at $a$ is the probability that $\ra$ is less than or equal to $a$ \\ 
+\begin{align*}
+F_{\ra}\brac{a} & := \P( \rnd{a} \leq a ) %\P \brac{ X \leq x }.
+\end{align*} 
+}
+
+\frame{
+\frametitle{Cumulative distribution function}
+
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -1, xmax=4.9, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.85\textwidth,
+        height=0.5\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Probability of an interval?}
+\begin{align*} 
+\P(a < \ra \leq b) & = \uncover<2->{\blue{F_{\ra}\brac{b} - F_{\ra}\brac{a}}}
+\end{align*}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -1, xmax=4.9, ymin=-0.1, ymax=1.2, xlabel=$x$,
+ylabel=$F_{\ra}(x)$,extra x ticks={0.5, 2.5},width=0.85\textwidth,
+        height=0.5\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.5,0.25)};
+\addplot[ only marks, purple, very thick] coordinates  {(2.5,0.625)};
+\addplot[dashed,red, thick, samples=2] coordinates {(0.5,0.25)(2.75,0.25)};
+\addplot[dashed,red, thick, samples=2] coordinates {(2.5,0.625)(2.75,0.625)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2.6,0.25) --
+    node[right=7pt] { {{\footnotesize $P$($\ra$ $\in$ $(0.5,2.5]$)}}} 
+  (axis cs:2.6,0.625);
+\end{axis}
+\end{tikzpicture} 
+\end{center} 
+}
+}
+
+\frame{
+\frametitle{Quantiles}
+
+\begin{center} 
+\begin{tikzpicture}[scale=1]% [font=\footnotesize]
+\begin{axis}[xmin= -0.05, xmax=3.05, ymin=-0.05, ymax=1.05, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,
+xticklabels={0,$q_1$,$q_2$,$q_3$,3}, xtick={0,0.5,1.5,2.707,3},
+yticklabels={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1}
+,width=0.9\textwidth,
+        height=0.5\textwidth]
+\addplot[black, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[black, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[black, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ black, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.5)(1.5,0.5)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(1.5,-0.05)(1.5,0.5)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.25)(0.5,0.25)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(0.5,-0.05)(0.5,0.25)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.75)(2.707,0.75)};
+\addplot[black, dashed, very thick, samples=2] coordinates {(2.707,-0.05)(2.707,0.75)};
+\end{axis}
+\end{tikzpicture} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Quantiles}
+
+%Let $n$ be an integer and $\ra$ a random variable\\ $ $ \\ 
+The $n$-quantiles of $\ra$ are $n-1$ points $q_1$, $q_2$, \ldots, $q_n$ such that
+\begin{align*}
+\P(\ra \leq q_{1}) = \P(q_1 \leq \ra \leq q_{2}) = \cdots = \P( \ra \geq q_{n-1})
+\end{align*} 
+ \uncover<2->{or equivalently
+\begin{align*}
+F_{\ra}(q_{i}) & = \P(\ra \leq q_{i}) = \frac{i}{n} \qquad i = 1,2,\ldots,n -1
+\end{align*} 
+}
+ \uncover<3->{4-quantiles are called \blue{quartiles}: $q_1$, $q_2$, $q_3$}
+}
+
+\frame{
+\frametitle{Median}
+
+The median $q_2$ of a continuous random variable $\ra$ satisfies 
+\begin{align*}
+\P(\ra \leq q_2) = \P(\ra > q_2) = \frac{1}{2}
+\end{align*} 
+ \uncover<2->{or equivalently
+\begin{align*}
+F_{\ra}(q_2) &= \frac{1}{2}
+\end{align*}
+}
+}
+
+%\frame{
+%\frametitle{Quantiles}
+%
+%\begin{center} 
+%\begin{tikzpicture}[scale=1]% [font=\footnotesize]
+%\begin{axis}[xmin= -0.05, xmax=3.05, ymin=-0.05, ymax=1.05, xlabel=$a$,
+%ylabel=$F_{\ra}(a)$,
+%xticklabels={0,$q_1$,$q_2$,$q_3$,3}, xtick={0,0.5,1.5,2.707,3},
+%yticklabels={0,0.25,0.5,0.75,1}, ytick={0,0.25,0.5,0.75,1}
+%,width=0.9\textwidth,
+%        height=0.5\textwidth]
+%\addplot[black, very thick, samples=2] coordinates {(-1,0)(0,0)};
+%\addplot[black, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+%\addplot[black, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+%\addplot[black, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+%\addplot[ black, very thick, samples=2] coordinates  {(3,1)(5,1)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.5)(1.5,0.5)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(1.5,-0.05)(1.5,0.5)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.25)(0.5,0.25)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(0.5,-0.05)(0.5,0.25)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(-0.05,0.75)(2.707,0.75)};
+%\addplot[black, dashed, very thick, samples=2] coordinates {(2.707,-0.05)(2.707,0.75)};
+%\end{axis}
+%\end{tikzpicture} 
+%\end{center} 
+%}
+
+\frame{
+\frametitle{How can we estimate $F_{\ra}\brac{a}  := \P( \rnd{a} \leq a )$ from data?}
+\uncover<2->{Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The \blue{empirical} cumulative distribution function $F_{X}: \R \rightarrow [0,1]$ equals
+\begin{align*}
+F_X\brac{a} := \frac{1}{n}\sum_{i=1}^{n} \mathrm{1}_{x_i \leq a}
+\end{align*}
+where $1_{x_i \leq a}$ equals one if $x_i \leq a$ and zero otherwise }
+}
+
+\frame{
+\frametitle{Empirical cdf}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/continuous_variables/gdp/empirical_cdf_gdp_zoom}
+\end{center}
+}
+
+\frame{
+\frametitle{What about the quantiles?}
+\uncover<2->{Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The $n$-quantiles of the data are $n-1$ points $\hat{q}_1$, $\hat{q}_2$, \ldots, $\hat{q}_n$ such that
+\begin{align*}
+\P_{X}( \ra \leq \hat{q}_{1}) = \P_{X}(\hat{q}_1 \leq \ra \leq \hat{q}_{2}) = \cdots = \P_{X}( \ra \geq \hat{q}_{n-1})
+\end{align*} 
+where $\P_{X}$ is the empirical probability of the data}
+}
+
+\frame{
+\frametitle{Height in US army}
+
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/continuous_variables/stature/empirical_cdf_stature}
+\end{center}
+}
+
+\frame{
+\frametitle{The cdf is a global quantity }
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.9\textwidth,
+        height=0.4\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\uncover<1->{How can we characterize \blue{local} behavior?}\\ $ $ \\
+\uncover<2->{Use probability density!}
+}
+
+\frame{
+\frametitle{Probability density function}
+\begin{align*}
+f_{\ra}(a) & = \lim_{\epsilon \rightarrow 0} \frac{\P(a-\epsilon \leq \ra \leq a )}{\epsilon}  \uncover<2->{ = \frac{ \text{d} F_{\ra}\brac{a} }{ \diff{a} }} 
+\end{align*}
+
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -1.2, xmax=0.8, ymin=-3, ymax=1.5, 
+legend entries={{\footnotesize $P\brac{\ra \in [a-\epsilon,a] }\approx \epsilon f_{\ra}(a)$}},
+    legend pos=south west,
+    legend style={draw=none},
+    xtick style={draw=none},
+   xticklabels={$a$,\footnotesize $-$,$\epsilon$,$a$}, xtick={-0.2,-0.15,-0.1,0},
+yticklabels={0,$f_{\ra}(a)$}, ytick={-3,1},
+xticklabel style={yshift=-2pt},width=\textwidth,
+        height=0.55\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal,very thick, domain=-1.2:0.8, samples=201,name path=pdf] {(1 - x^2 + x^3};
+\path[name path=axispdf] (axis cs:-0.2,-3) -- (axis cs:0.2,-3);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=-0.2:0}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Pdf?}
+
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.9\textwidth,
+        height=0.4\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture} \vspace{0.2cm}\\
+ \uncover<2->{ 
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$f_{\ra}(a)$,width=0.9\textwidth, height=0.4\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[blue, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(1,0)(2,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(3,0)(5,0)};
+\addplot[blue, very thick, samples=2,name path=constant] coordinates {(0,0.5)(1,0.5)};
+\addplot[blue, very thick, samples=2,name path=linear] coordinates {(2,0)(3,1)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:5,0);
+\addplot[dashed,blue, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[dashed,blue, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\addplot[dashed, blue, very thick, samples=2] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Properties?}
+\uncover<2->{Nonnegative} 
+\begin{align*}
+\uncover<2->{ \int_{\R}f_{\ra}(a)\diff{a} = 1}
+\end{align*}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$x$,
+ylabel=$f_{\ra}(x)$,width=0.95\textwidth, height=0.5\textwidth, legend entries={{$P\brac{\ra \in(0.5,2.5]}$}},
+    legend pos=north west,
+    legend style={draw=none}
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[blue, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(1,0)(2,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(3,0)(5,0)};
+\addplot[blue, very thick, samples=2,name path=constant] coordinates {(0,0.5)(1,0.5)};
+\addplot[blue, very thick, samples=2,name path=linear] coordinates {(2,0)(3,1)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:5,0);
+\addplot [thick, color=violet, fill=violet,opacity = 0.7] fill between[ of=constant and axis, soft clip={domain=0.5:1}];
+\addplot [thick, color=violet, fill=violet,opacity = 0.7] fill between[ of=linear and axis, soft clip={domain=2:2.5}];
+\addplot[dashed,blue, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[dashed,blue, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\addplot[dashed, blue, very thick, samples=2] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{How to estimate a pdf from data?}
+Can we just differentiate the empirical cdf?
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/continuous_variables/gdp/empirical_cdf_gdp_zoom}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{How to estimate a pdf from data?}
+We need it to be nonnegative and integrate to one\\ $ $ \\
+\uncover<2->{We cannot use empirical probabilities, probability of each data point is zero!}\\ $ $ \\
+\uncover<3->{We need to make assumptions about the density} 
+%\\ $ $ \\
+%\begin{itemize}
+%\item Nonparametric \\ $ $ \\
+%\item Parametric
+%\end{itemize}
+}
+
+\frame{
+\frametitle{Histogram}
+\blue{Nonparametric} model \\ $ $ \\
+Since $\P(a-\epsilon < \ra \leq a) \approx \epsilon f_{\ra}(a)$ \\ $ $ \\
+\begin{enumerate}
+\item<2-> Divide possible values into \blue{bins} \\ $ $
+\item<3-> Approximate the probability of each bin using empirical probability \\ $ $ 
+\item<4-> Assume \blue{constant} density in each bin (divide probability by bin width)
+\end{enumerate} 
+}
+
+
+\frame{
+\frametitle{Height in US army}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50}
+\end{center}
+}
+
+\frame{
+\frametitle{Normalized histogram}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50_norm}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Histogram}
+%Let $X:=\keys{x_1, x_2, \ldots, x_n}$ be data in an interval of length $\ell$ \\ $ $ \\
+%\begin{enumerate}
+%\item<2-> Divide interval into $b$ bins of length $\ell / b$\\ $ $\\
+%\item<3-> Count fraction of data in each bin
+%\begin{align*}
+%c_i := \sum_{j=1}^{n} 1_{  x_j \in \ml{B}_i  }, \quad 1 \leq i \leq b
+%\end{align*}
+%where $1_{ x_j \in \ml{B}_i }$ equals one if $x_j $ is in $\ml{B}_i$ and zero otherwise\\ $ $ \\
+%\item<4-> Normalize to obtain density estimate for $t \in \ml{B}_i$ 
+%\begin{align*}
+%f_{\op{hist}}(t) &:= \frac{b c_i}{ \ell n} 
+%\end{align*}
+%\end{enumerate}
+%}
+
+
+\frame{
+\frametitle{Is $f_{\op{hist}}$ a valid pdf?}
+%\begin{align*}
+%f_{\op{hist}}(t) &= \sum_{j=1}^{n} \Pi_j(t)
+%\end{align*}
+%$\Pi_j$: rectangle of length $\frac{\ell}{b}$ in bin $\ml{B}_j$ where $x_j$ is located 
+%\begin{align*}
+% \Pi_j(t)  = \begin{cases}
+% \frac{b}{n \ell} \qquad &\text{for } t \in \ml{B}_j\\ 
+% 0 \qquad &\text{otherwise}
+% \end{cases}
+%\end{align*}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: 50 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature50_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: 20 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature20_norm}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: 10 bins}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/histogram_stature10_norm}
+\end{center}
+}
+
+%\frame{
+%\frametitle{GDP per capita: 40 bins}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp40_norm}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{GDP per capita: 20 bins}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp20_norm}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{GDP per capita: 10 bins}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/histogram_gdp10_norm}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Wait a minute}
+\begin{align*}
+f_{\op{hist}}(t) &= \sum_{j=1}^{n} \Pi_j(t)
+\end{align*}
+$\Pi_j$: rectangle of length $\frac{\ell}{b}$ in bin $\ml{B}_j$ where $x_j$ is located 
+\begin{align*}
+ \Pi_j(t)  = \begin{cases}
+ \frac{b}{n \ell} \qquad &\text{for } t \in \ml{B}_j\\ 
+ 0 \qquad &\text{otherwise}
+ \end{cases}
+\end{align*}
+\uncover<2->{Shouldn't $\Pi_j$ be centered at data point $x_j$?} % \\ $ $ \\
+% \uncover<3->{Does $\Pi_j$ need to be rectangular?} 
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={},ytick={},
+ xticklabels={\footnotesize $\phantom{+ \frac{h}{2}}x_1\phantom{+ \frac{h}{2}}$ ,\footnotesize $\phantom{+ \frac{h}{2}} x_2 \phantom{+ \frac{h}{2}} $,\footnotesize $\phantom{+ \frac{h}{2}} x_3 \phantom{+ \frac{h}{2}}$}, xtick={0.5,2,2.5}, xlabel=$a$,tick label style={font=\footnotesize},
+ legend pos = north west]
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+{ }
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_1-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_1 \phantom{+ \frac{h}{2}}$, \footnotesize $x_1+\frac{h}{2}$}, xtick={0,0.5,1},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$\frac{K_{h}(a-x_1)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(1,0)(4.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} :=\frac{1}{3h}K\brac{\frac{a - x_1 }{h}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_2-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_2 \phantom{+ \frac{h}{2}}$, \footnotesize $x_2+\frac{h}{2}$}, xtick={1.5,2,2.5},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+ \addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(1.5,0)};
+\legend{$\frac{K_{h}(a-x_2)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(2.5,0)(4.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(1.5,0.333)(2.5,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(2.5,0)(2.5,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \blue{\frac{1}{3h}K\brac{\frac{a - x_2 }{h}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_3-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_3 \phantom{+ \frac{h}{2}}$, \footnotesize $x_3+\frac{h}{2}$}, xtick={2,2.5,3},
+  xlabel=$a$,tick label style={font=\footnotesize}]
+\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(2,0)};
+\legend{$\frac{K_{h}(a-x_3)}{3}$}
+\addplot[teal, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[teal, very thick, samples=2] coordinates {(2,0.333)(3,0.333)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(2,0)(2,0.333)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \blue{ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=\textwidth,
+        height=0.4\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$,$\frac{2}{3h}$},ytick={0.333,0.666},
+ xticklabels={\footnotesize $\phantom{+ \frac{h}{2}}x_1\phantom{+ \frac{h}{2}}$ ,\footnotesize $\phantom{+ \frac{h}{2}} x_2 \phantom{+ \frac{h}{2}} $,\footnotesize $\phantom{+ \frac{h}{2}} x_3 \phantom{+ \frac{h}{2}}$}, xtick={0.5,2,2.5}, xlabel=$a$,tick label style={font=\footnotesize},
+ legend pos = north west]
+\addplot[violet, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$f_{X,h}(a)$}
+\addplot[violet, very thick,  samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[violet, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot[violet, very thick, samples=2] coordinates {(1.5,0.333)(2,0.333)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(2.5,0.333)(2.5,0.666)};
+\addplot[violet, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[violet, very thick, samples=2] coordinates {(2,0.666)(2.5,0.666)};
+\addplot[dashed,violet, very thick, samples=2] coordinates {(2,0.333)(2,0.666)};
+\addplot[dashed, violet, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot[violet, very thick, samples=2] coordinates {(2.5,0.333)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\begin{align*}
+ f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Do we need to use rectangles?}
+\uncover<2->{
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -1.5, xmax=5, ymin=-0.1, ymax=0.7, xlabel=$x$,width=\textwidth,
+        height=0.5\textwidth, xticklabels={$x_1$,$x_2$,$x_3$},xtick={0.5,2,2.5},xlabel=$a$,ytick=\empty]
+% xticklabels={a,b}, xtick={0,1},
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[gray,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[brown,very thick, domain=-1.5:5, samples=201] {exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[olive,very thick, domain=-1.5:5, samples=201] {exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[violet,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3 +exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3+ exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\legend{$\frac{K_{h}(a-x_1)}{3}$,$\frac{K_{h}(a-x_2)}{3}$,$\frac{K_{h}(a-x_3)}{3}$,$f_{X,h}(a)$}
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} \end{center}
+\vspace{-0.3cm}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Kernel density estimation}
+%Assumption: density is \blue{smooth}\\ $ $ \\
+%Density at point $a$ is a \blue{local weighted average} of points close to $a$\\ $ $ \\
+Data $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $\\ 
+Kernel density estimate with bandwidth $h$ is
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{n \, h}\sum_{i=1}^{n} K\brac{\frac{a - x_i }{h}}
+\end{align*}
+where $K$ is a \blue{kernel} that satisfies
+\begin{align*}
+& K\brac{a}  \geq 0 \quad \text{for all } a \in \R, \\
+ \int_{\R} &  K\brac{a} \diff{x}  = 1
+\end{align*}
+\uncover<2->{Estimate is composed of copies of the kernel \blue{centered at each data point}} \\ $ $ \\
+\uncover<3->{Is estimate a valid pdf?} 
+}
+
+
+\frame{
+\frametitle{Height in US army: $h=0.25$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature0}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: $h=1.5$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature1}
+\end{center}
+}
+
+\frame{
+\frametitle{Height in US army: $h=5$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/stature/kde_stature2}
+\end{center}
+}
+
+%\frame{
+%\frametitle{GDP per capita: $h=1.5$}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp0}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{GDP per capita: $h=3$}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp1}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{GDP per capita: $h=6$}
+%
+%\begin{center}
+%\includegraphics[width=0.57\linewidth]{../figs/continuous_variables/gdp/kde_gdp2}
+%\end{center}
+%}
+
+
+\frame{
+\frametitle{Parametric models}
+Histogram and KDE are \blue{nonparametric} \\ $ $\\ 
+\uncover<2->{\blue{Parametric} models: Predefined density dependent on a small number of parameters}
+}
+
+\frame{
+\frametitle{Exponential distribution}
+The pdf of an exponential random variable $\rnd{t}$ with parameter $\lambda$ is 
+\begin{align*}
+f_{\rnd{t}}\brac{t} = 
+\begin{cases} 
+\lambda e^{- \lambda t} \qquad & \text{if } t \geq 0\\
+0 \qquad & \text{otherwise}
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{$\lambda = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {0.5*exp(-0.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black, very thick, domain=0:10, samples=101] {1.5 *exp(-1.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Gaussian distribution}
+%\uncover<1->{The Gaussian or normal parametric pdf with mean $\mu$ and standard deviation $\sigma$ is
+%\begin{align*}
+%f_{\ra}\brac{a} = 
+%\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}
+%\end{align*}}
+%}
+%
+%\frame{
+%\frametitle{$\mu = 3$, $\sigma=1$}
+%
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+%ylabel=$f_{\ra}\brac{a}$,width=0.7\textwidth,
+%        height=0.5\textwidth]
+%\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x-3)^2/1^2))/sqrt(2 * pi ) / 1};
+%%\legend{$\mu = 2 \; \sigma=1$}
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\mu = -2$, $\sigma=2$}
+%
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,width=0.7\textwidth,
+%        height=0.5\textwidth]
+%\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x+2)^2/2^2))/sqrt(2 * pi ) / 2};
+%%\legend{$\mu = 2 \; \sigma=1$}
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\mu = 0$, $\sigma=4$}
+%
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+%,width=0.7\textwidth,
+%        height=0.5\textwidth]
+%\addplot[black,very thick, domain=-10:10, samples=201] {exp(-(x^2/4^2))/sqrt(2 * pi ) / 4};
+%%\legend{$\mu = 2 \; \sigma=1$}
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model time between calls (6 am-7 am on weekdays) \\ $ $ \\
+\uncover<1->{\blue{Training set:} Calls from January-June 1999} \\ $ $ \\
+\uncover<1->{\blue{Test set:} Calls from July-December 1999} 
+}
+
+\frame{
+\frametitle{KDE estimate}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{Exponential model}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_test}
+\end{center}
+}
+
+\frame{
+\frametitle{Fittting parametric models to data}
+Given a data point $a$ and a parametric pdf $f_{\theta}$, how should we choose $\theta$?\\ $  $\\
+ \uncover<2->{Change of perspective: Interpret $f_{\theta}(a)$ as \blue{a function of $\theta$}}\\ $ $ \\
+ \uncover<3->{Assign the \emph{highest possible density} to $a$}\\ $ $ \\
+\uncover<4->{What if we have more data?}
+}
+
+\frame{
+\frametitle{Assumptions}
+Let $\ra_1$, $\ra_2$, \ldots, $\ra_n$ be continuous random variables defined on the same probability space\\ $ $ \\
+\uncover<2->{They are \blue{identically distributed} if they have the \blue{same pdf}} \\$ $ \\
+\uncover<3->{They are \blue{independent}, if events involving $\ra_1$, $\ra_2$, \ldots, $\ra_n$ are mutually independent} \\ $ $ \\
+\uncover<4->{We often model data as \blue{i.i.d.}}
+}
+\frame{
+\frametitle{Likelihood}
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $\\
+Under i.i.d. assumptions the \emph{joint density} of the data under the parametric model is $\prod_{i=1}^{n} f_{\theta}\brac{x_i}$\\ $ $\\ 
+\uncover<2->{The likelihood of a model $f_{\theta}$ given a dataset $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+\mathcal{L}_{X}(\theta) := \prod_{i=1}^{n} f_{\theta}\brac{x_i}
+\end{align*}
+} $ $ \\
+\uncover<2->{The log-likelihood is 
+\begin{align*}
+\log \mathcal{L}_{X}(\theta) = \sum_{i=1}^{n} \log f_{\theta}\brac{x_i}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+Given $f_{\theta}: A \rightarrow \R^{+}$ and a dataset $X := \keys{x_1, x_2, \ldots, x_n}$, the ML estimate of $\theta$ is 
+\begin{align*}
+\theta_{\op{ML}} & := \arg \max_{\theta} \mathcal{L}_{X}(\theta)\\
+& =  \arg \max_{\theta} \log \mathcal{L}_{X}(\theta)
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood of exponential model}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\uncover<2->{\log \ml{L}_{X}(\lambda) & = \sum_{i=1}^{n} \log f_{\lambda}(x_i)}\\
+\uncover<2->{& = \sum_{i=1}^{n}  \log \lambda \exp(-\lambda x_i)}\\
+\uncover<2->{& = n \log \lambda - \lambda \sum_{i=1}^{n} x_i} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  4 \cdot 10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate of exponential}
+\begin{align*}
+\uncover<1->{\log \ml{L}_{X}(\lambda) & = n \log \lambda - \lambda \sum_{i=1}^{n} x_i}\\ { } \\
+ \uncover<2->{\der{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}} & =\frac{n}{\lambda} - \sum_{i=1}^{n} x_i}\\
+\uncover<2->{\derTwo{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}}  &=} \uncover<2->{ - \frac{n}{\lambda^2}<0 \quad \text{for all $\lambda >0$}} \\ { } \\
+\uncover<2->{\lambda_{\op{ML}}& =} \uncover<2->{ \blue{\frac{1}{\frac{1}{n}\sum_{i=1}^{n}x_i}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimate}
+$ \lambda_{\op{ML}}: =  2.5 \, 10^{-3} $
+\vspace{1.25cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric} 
+\end{center}
+}
+
+
+\end{document}

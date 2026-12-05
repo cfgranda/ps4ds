@@ -1,0 +1,608 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Overview of Probability}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+Describing uncertain phenomena \\ $ $ \\
+\uncover<2->{\emph{Who will win the next presidential election?} } \\ $ $ \\
+\uncover<3->{\emph{How much will a certain stock cost tomorrow?} } \\ $ $ \\
+\uncover<4->{\emph{Will the New York Knicks win the next NBA championship?} } 
+}
+
+\frame{
+\frametitle{Strategy}
+Interpret uncertain phenomenon as an \blue{experiment} that can be \blue{repeated over and over}
+\uncover<2->{
+\begin{align*}
+\P\brac{ \text{Knicks win}} = \frac{\text{times Knicks win}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<1-> Probability spaces \\ $ $ \\
+\item<2-> Conditional probability \\ $ $ \\
+\item<3-> Estimating probabilities from data \\ $ $ \\
+\item<4-> Independence \\ $ $ \\
+\item<5-> Conditional independence \\ $ $ \\
+\item<6-> The Monte Carlo method
+\end{itemize}
+}
+
+\frame{
+\frametitle{Probability space}
+\begin{enumerate}
+\item<1-> Model phenomenon of interest as experiment with mutually exclusive \blue{outcomes}\\ $ $ \\
+%\item<2-> Set of all outcomes is the \blue{sample space}\\ $ $\\
+\item<2-> Group outcomes in sets called \blue{events}\\ $ $ \\
+\item<3-> Assign a \blue{probability} to each event %quantifies how likely it is to occur
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Six-sided die}
+Set of outcomes (sample space) \uncover<2->{$\Omega = \keys{1,2,3,4,5,6}$} \\ $ $ \\
+\uncover<3->{Examples of events:}\\ $ $ \\
+\uncover<4->{$A := \keys{1,3,5}$}\\ $ $ \\
+\uncover<5->{$B := \keys{4}$}\\ $ $ \\
+\uncover<6->{$C := \keys{1,2,3,4,5,6}$} 
+}
+
+\frame{
+\frametitle{Probability measure}
+Assigns probability to each event\\ $ $ \\
+\uncover<2->{\blue{Intuitive definition:} If we repeat the experiment many times}  % \\
+\uncover<3->{
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Rule 1}
+We must assign a probability to the whole sample space \blue{$\Omega$} \vspace{0.2cm}\\
+ \centering
+\begin{tikzpicture}[scale=0.6]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\end{tikzpicture}  \\
+\uncover<2->{
+\begin{align*}
+\P(\text{sample space}) =1
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Rule 2}
+If we assign a probability to $A$ then we need to assign a probability to \blue{$A^c$} \vspace{0.2cm} \\
+ \centering
+\begin{tikzpicture}[scale=0.6]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\node at (1.5,1.5) { \normalsize{$A$} };
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+\node at (3,4.5) { \normalsize{$A^c$} };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\end{tikzpicture}  
+\\
+\uncover<2->{
+\begin{align*}
+\P(A^c) =1 - \P(A)
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Rule 3}
+If we assign a probability to $A$ and $B$ we need to assign a probability to \blue{$A \cup B$} \uncover<2->{and \blue{$A \cap B$}} \vspace{0.2cm} \\
+ \centering
+\begin{tikzpicture}[scale=0.6]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\fill[gray!30] (2.75,3.25) circle (2.2);
+\fill[gray!30] (0,0) rectangle (3.5,3.5);
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+% node at (2,2.8) { \normalsize{$\P(A \cup B)$} };
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+\uncover<2->{
+\begin{tikzpicture}[scale=0.6]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\begin{scope}
+  \clip  (0,0) rectangle (3.5,3.5);
+  \fill[gray!30]  (2.75,3.25) circle (2.2);
+  \end{scope}
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+% \node at (2,2.8) { \normalsize{$\P(A \cap B)$} };
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+}\\
+\uncover<3->{If $A$ and $B$ are \blue{disjoint} $\P\brac{A \cup B} = \P(A) + \P\brac{B}$}
+}
+
+\frame{
+\frametitle{Important}
+Probability spaces might look very abstract, but they just implement our intuitive definition of probability
+}
+
+\frame{
+\frametitle{Conditional probability}
+Imagine that Knicks are first seed in playoffs\\ $ $ \\
+We need to \blue{update} the probability that they win \\ $ $ 
+\uncover<2->{
+\footnotesize
+\begin{align*}
+&\P\brac{ \text{Knicks win} \cnd \text{Knicks are 1st seed}} = \frac{\text{times Knicks are 1st seed and win}}{\text{times Knicks are 1st seed}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional probability}
+The \blue{conditional probability} of an event $B $ \blue{given} $A$ is
+\uncover<2->{
+\begin{align*}
+\P \brac{ B \cnd A} &:= \frac{ \P \brac{ B \cap A} }{ \P\brac{A} } 
+\end{align*} 
+}
+\centering
+\uncover<3->{
+\begin{tikzpicture}[scale=0.55]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+%\begin{scope}
+%  \clip  (0,0) rectangle (3.5,3.5);
+%  \fill[gray!30]  (2.75,3.25) circle (2.2);
+%  \end{scope}
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+%\node at (2,2.8) { \normalsize{$\P(A \cap B)$} };
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+}
+\uncover<4->{
+\begin{tikzpicture}[scale=0.55]
+ \clip (-0.5,-0.5) rectangle (7.5,7.5);
+ \begin{scope}
+  \clip  (0,0) rectangle (7,7);
+  \fill[gray!30]  (5.5,6.5) circle (4.4);
+  \draw[very thick] (5.5,6.5) circle (4.4);
+\end{scope}
+\draw[very thick]  (0,0) rectangle (7,7);
+\node at (5,5) { \normalsize{$\P(B \cnd A)$} };
+\node at (1,1) { \normalsize{$A$} };
+\end{tikzpicture}  
+}
+}
+
+\frame{
+\frametitle{Chain rule}
+From definition of conditional probability $\P \brac{ B \cnd A}:= \frac{ \P \brac{ B \cap A} }{ \P\brac{A} }$ 
+\begin{align*}
+\uncover<2->{\P \brac{A \cap B} = \P \brac{A}\P \brac{B | A}} % \uncover<3->{= \P \brac{B}\P \brac{A | B}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Law of Total Probability}
+\def \zoomscale{0.5}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3,3);
+\draw[very thick] (0,3) rectangle (3,6);
+\draw[very thick] (3,0) rectangle (6,6);
+\node at (1.5,1.5) { $A_2$ };
+\node at (1.5,4.5) { $A_1$ };
+\node at (4.5,3) { $A_3$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\draw[very thick] (2.75,3.25) circle (2);
+\draw[very thick, dotted] (0,3) -- (3,3);
+\draw[very thick, dotted] (3,0) -- (3,6);
+\node at (3.75,3.5) { $B$ };
+\end{tikzpicture}}
+\end{tabular}\\
+\uncover<3->{
+\small
+\begin{tabular}{>{\centering\arraybackslash}m{0.14\linewidth} >{\centering\arraybackslash}m{0.01\linewidth} >{\centering\arraybackslash}m{0.14\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}  >{\centering\arraybackslash}m{0.19\linewidth}   }
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (0,3) rectangle (3,6);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture} 
+& + &
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (0,0.9) rectangle (3,3);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}
+& + &
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (3,0) rectangle (4.75,6);
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}
+& = &
+ \begin{tikzpicture}[scale=\zoomscale]
+\fill[gray!30]  (2.75,3.25) circle (2);
+\end{tikzpicture}\\
+$\P(A_1 \cap B)$
+& + &
+$\P(A_2 \cap B)$
+& + &
+$\P(A_3 \cap B)$
+& = &
+ $\P( B)$
+\end{tabular}
+}
+}
+
+\frame{
+\frametitle{$\P \brac{A | B} \neq \P \brac{B | A}$}
+\def \zoomscale{0.3}
+\begin{center}
+\begin{tikzpicture}[scale=0.4]
+\clip (-1.5,-1.5) rectangle (7.5,7.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (7,7);
+\begin{scope}
+  \clip  (0,0) rectangle (4,4);
+  \fill[gray!30]  (4,2) circle (1);
+  \end{scope}
+\draw[very thick] (4,2) circle (1); % node {A};
+\draw[very thick]  (0,0) rectangle (4,4);
+\node at (1.75,3.1) { \footnotesize{$\P(A \cap B)$} };
+\draw [-stealth,thick](2,2.7) -- (3.65,2);
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (4.5,2) { \normalsize{$B$} };
+\end{tikzpicture}  
+\end{center}
+\begin{center}
+\uncover<2->{
+\begin{tikzpicture}[scale=0.4]
+ \clip (-0.5,-0.5) rectangle (8.5,8.5);
+ \begin{scope}
+  \clip  (0,0) rectangle (8,8);
+  \fill[gray!30]  (8,4) circle (2);
+  \draw[very thick] (8,4) circle (2);
+\end{scope}
+\draw[very thick]  (0,0) rectangle (8,8);
+\node at (4.25,5) { \normalsize{$\P(B \cnd A)$} };
+\draw [-stealth, thick](4.75,4.5) -- (7.25,4);
+\node at (1,1) { \normalsize{$A$} };
+\end{tikzpicture}  
+}
+\uncover<3->{
+\begin{tikzpicture}[scale=0.4]
+ \clip (4,4) circle (4.75); 
+ \begin{scope}
+ \clip (4,4) circle (4.51); 
+   \fill[gray!30]  (-4,-4) rectangle (4,12);
+   \draw[very thick]  (-4,-4) rectangle (4,12);
+   \end{scope}
+\draw[very thick]  (4,4) circle (4.51); 
+\node at (2,4) { \normalsize{$\P(A \cnd B)$} };
+\node at (5.5,2) { \normalsize{$B$} };
+\end{tikzpicture}  
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bayes' Rule}
+For any events $A$ and $B$ 
+\begin{align*}
+\P \brac{A \cnd B} = \frac{\P \brac{ A}\P \brac{B \cnd A}}{\P \brac{B }}
+\end{align*}
+as long as $\P \brac{B } > 0$
+}
+
+\frame{
+\frametitle{Great, but in practice}
+How do we estimate estimate probabilities from data?
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Six-sided die}
+ \blue{Data collection:} We roll the die 60 times and observe 8 twos \\ $ $ \\
+\uncover<2->{Probability of event \emph{Rolling a two}?}
+}
+
+\frame{
+\frametitle{Empirical probability}
+Let $A$ be an event and $X := \keys{x_1, x_2, \ldots, x_n}$ a dataset \\ $ $ \\
+The empirical probability of $A$ is 
+\begin{align*}
+\P_X(A) &:= \uncover<2->{ \frac{ \sum_{i=1}^{n} 1_{x_i \in A} }{n} }
+\end{align*}
+ \uncover<2->{where $1_{x_i \in A}$ is one if $x_i \in A$ and zero otherwise}
+}
+
+\frame{
+\frametitle{Conditional probability}
+ \blue{Data collection:} We roll the die 60 times and observe 8 twos, 6 fours and 10 sixes \\ $ $ \\
+\uncover<2->{Conditional probability of event \emph{Rolling a two} given \emph{Roll is even}?}
+}
+
+\frame{
+\frametitle{Empirical conditional probability}
+Let $A$ and $B$ be events, and $X := \keys{x_1, x_2, \ldots, x_n}$ a dataset \\ $ $ \\
+The empirical conditional probability of $B$ given $A$ is 
+\begin{align*}
+\P_X(B \cnd A) &:=  \uncover<1->{\frac{ \sum_{i=1}^{n} 1_{x_i \in A \cap B} }{\sum_{i=1}^{n} 1_{x_i \in A}}}
+\end{align*}
+ \uncover<1->{where $1_{x_i \in S}$ is one if $x_i \in S$ and zero otherwise}
+}
+
+
+\frame{
+\frametitle{Independence of two events}
+Two events $A,B$ are independent if
+\begin{align*}
+\P \brac{B \cnd A} = \P \brac{B}
+\end{align*}
+\uncover<2->{or equivalently
+\begin{align*}
+\P\brac{A \cap B} = \P \brac{A} \P \brac{B \cnd A} = \P \brac{A} \P \brac{B}
+\end{align*}}  % $ $ \\
+%\uncover<3->{What about multiple events?}
+%A collection of sets $S_1, S_2, \ldots \in \mathcal{F}$ is independent if
+%\begin{align*}
+%\P\brac{\cap_i S_i} = \prod_i \P \brac{S_i}
+%\end{align*}
+}
+
+\frame{
+\frametitle{Multiple events}
+If $A$, $B$ and $C$ are pairwise independent, then
+\begin{align*}
+\P\brac{C \cnd A \cap B} = \P\brac{C } \text{?}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Independence of multiple events}
+The events $A_1, A_2, \ldots, A_n \in \mathcal{F}$ are \blue{mutually independent}\\ if and only if for any %\emph{possible subset} %$A_{i_1}$, $A_{i_2}$, \ldots, $A_{i_m}$ where 
+$\keys{i_1,i_2,\ldots,i_m} \subseteq \keys{1,2,\ldots,n}$
+\begin{align*}
+\P\brac{ \cap_{j=1}^{m} A_{i_j}} = \prod_{j=1}^{m} \P \brac{A_{i_j}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Conditional independence}
+$A,B$ are \blue{conditionally} independent \blue{given $C$} if
+\begin{align*}
+\P\brac{A \cnd B, C} = \P \brac{A \cnd C}
+\end{align*}
+or equivalently
+\begin{align*}
+\P\brac{A \cap B \cnd C} = \P \brac{A \cnd C} \P \brac{B \cnd C}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Independence and conditional independence}
+Does independence imply conditional independence? \uncover<2->{\blue{No!}} \\ $ $ \\
+\uncover<3->{Does conditional independence imply independence?} \uncover<4->{\blue{No!}}
+}
+
+\frame{
+\frametitle{Life is not a homework problem}
+\uncover<2->{
+In practice, we often cannot compute probabilities exactly, even when we have all the necessary information!
+}
+}
+
+\frame{
+\frametitle{Tournament}
+Group stage followed by bracket \\ $ $\\
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+[ every text node part/.style={draw, align = left, inner sep = 0pt} ]
+
+% Setup for horizontal tree
+    % Grow tree to right with nodes placed clockwise(')
+    \tikzset{grow'=left}
+    % Use edges with 90° bends instead of default straight
+    \tikzset{edge from parent/.style = { draw,
+             edge from parent path = { (\tikzparentnode.west) 
+                                        -- +(-8pt, 0)
+                                        |- (\tikzchildnode.east) }}}
+    % Increase horizontal spacing (adjust if length of name is long)
+    \tikzset{level distance = 8em}
+    % Adjust the alignment of the nodes
+    \tikzset{every tree node/.style = {draw, anchor = base west}}
+
+\Tree[ .{Champion}
+        [     .{Finalist 2}  [.{Semi-finalist 2} {Seed 6} {Seed 5} ] {Seed 2} ]
+        [.{Finalist 1}   {Seed 1}  [.{Semi-finalist 1} {Seed 3} {Seed 4} ]] 
+        ]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+
+To approximate the probability of an event $A$, we\\ $ $ \\
+\begin{enumerate}
+\item<2-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n $ \\  $ $ \\
+\item<3-> Compute the fraction of the outcomes in $A$,
+\begin{align*}
+\P_{\text{MC}} \brac{A}&:= \frac{ \sum_{i=1}^{n} 1_{s_i \in A} }{n}
+\end{align*}
+where $1_{x_i \in A}$ is one if $s_i \in A$ and zero otherwise
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Summary}
+\begin{itemize}
+\item<1-> Probability spaces \\ $ $ \\
+\item<2-> Conditional probability \\ $ $ \\
+\item<3-> Estimating probabilities from data \\ $ $ \\
+\item<4-> Independence \\ $ $ \\
+\item<5-> Conditional independence \\ $ $ \\
+\item<6-> The Monte Carlo method
+\end{itemize}
+}
+
+\end{document}

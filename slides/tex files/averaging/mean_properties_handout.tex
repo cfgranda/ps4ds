@@ -1,0 +1,263 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Properties of the Mean}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+\frame{
+\frametitle{Goals}
+Describe two important properties of the mean
+}
+
+\frame{
+\frametitle{Discrete random variable}
+
+The mean of a discrete random variable $\ra$ with range $A$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \sum_{a \in A} a \,p_{\ra}\brac{a}
+\end{align*}
+if the sum converges
+}
+
+
+\frame{
+\frametitle{Continuous random variable}
+
+The mean of a continuous random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \int_{a =-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Mean cost of a latte}
+Price per kg of coffee: \\ $ $ \\
+Random variable $\rnd{c}$ with mean 2.5\\ $ $ \\
+\uncover<2->{Price per gallon of milk: \\$ $ \\
+Random variable $\rnd{m}$ with mean 3.5}\\ $ $ \\
+ \uncover<3->{$\rnd{c}$ and $\rnd{m}$ are \emph{not} independent }\\ $ $ \\
+\uncover<4->{ A latte has 0.02 kg of coffee and 0.1 gallons of milk}\\ $ $ \\
+\uncover<5->{Mean cost of a latte?}
+}
+
+\frame{
+\frametitle{Mean cost of a latte}
+\begin{align*}
+\uncover<1->{\E\ssqbr{\rnd{\ell}}} & = \uncover<1->{\E(0.02\rnd{c} + 0.1 \rnd{m})}\\
+&  \uncover<2->{= \int_{c \in \R} \int_{m \in \R}  (0.02c + 0.1 m) f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+\uncover<3->{& = 0.02 \int_{c \in \R} \int_{m \in \R}  c f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m}\\
+& \quad +0.1 \int_{c \in \R} \int_{m \in \R}   m f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+\uncover<4->{& = 0.02 \int_{c \in \R} c f_{\rnd{c} }(c ) \diff{c} +0.1  \int_{m \in \R}   m f_{ \rnd{m}}(m)  \diff{m} }\\
+\uncover<5->{& = 0.02 \, \E\sqbr{\rnd{c} } + 0.1 \, \E \sqbr{ \rnd{m} } } \\
+\uncover<6->{& = 0.4 \qquad \text{(40 cents)} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linearity of expectation}
+For any constants $c_1,c_2 \in \R$, any functions $h_1,h_2: \R^n \rightarrow \R$ and any continuous or discrete random variables $\ra$ and $\rnd{b}$
+\begin{align*}
+\E \sqbr{c_1 \, h_1 \sbrac{\ra,\rb} + c_2 \, h_2 \sbrac{\ra,\rb} } & = c_1 \, \E \sqbr{h_1\sbrac{\ra,\rb}} + c_2 \, \E \sqbr{h_2\sbrac{\ra,\rb}}
+\end{align*}
+Follows from linearity of sums and integrals
+}
+
+\frame{
+\frametitle{Binomial random variable}
+
+Mean of binomial random variable $\ra$ with parameters $n$ and $\theta$? \\ $ $ \\
+\uncover<2->{Sum of $n$ independent Bernoulli random variables with parameter $\theta$} \\ $ $ 
+  \begin{align*}
+\uncover<3->{\E\sqbr{\ra} & =} \uncover<4->{ \E\sqbr{ \sum_{k=1}^{n} \rb_k } }\\
+\uncover<5->{ & =  \sum_{k=1}^{n}  \E\sbrac{ \rb_k } } \\
+\uncover<6->{ & = n \theta}
+\end{align*}
+\uncover<7->{Do we need independence?}
+}
+
+\frame{
+\frametitle{Binomial, $n:=20$ $\theta:=0.5$}
+  
+  \begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.2,
+    xlabel=$k$,ylabel=$p_{\ra}(k)$,
+    bar width=5
+]
+\addplot [fill=red, samples at={10}, fill opacity=1,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={8,9}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={11,12}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={0,...,7}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\addplot [fill=blue, samples at={13,...,20}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Independent random variables}
+
+\begin{align*}
+\E \sqbr{g\brac{\ra}h\sbrac{\rb}} & = \uncover<2->{\int_{a = -\infty}^{\infty}\int_{b = -\infty}^{\infty} g\brac{a}h\brac{b} f_{\ra, \rb}\brac{a,b} \diff{a} \diff{b} } \\
+\uncover<3->{& = \int_{a = -\infty}^{\infty}\int_{b = -\infty}^{\infty} g\brac{a}h\brac{b} f_{\ra}\brac{a} f_{\rb}\brac{b} \diff{a} \diff{b} }\\
+\uncover<4->{& = \int_{a = -\infty}^{\infty}g\brac{a}  f_{\ra}\brac{a}   \diff{a} \int_{b = -\infty}^{\infty} h\brac{b} f_{\rb}\brac{b} \diff{b} }\\
+\uncover<5->{& = \E \sqbr{g\brac{\ra}} \E \ssqbr{h\sbrac{\rb}} }
+\end{align*}
+\uncover<6->{Same for discrete random variables}
+}
+
+\frame{
+\frametitle{Restaurant}
+Goal: Estimate expected revenue\\ $ $ \\
+Mean number of customers: 50 \\ $ $ \\
+Mean amount spent per customer: 40 dollars\\  $ $ \\
+\uncover<2->{Is mean revenue necessarily 2000?} \uncover<2->{\blue{No}!}
+}
+
+\frame{
+\frametitle{Restaurant}
+
+Each night is busy or calm with probability $\frac{1}{2}$\\ $ $ \\
+Busy nights: 80 customers who spend 60 dollars each \\ $ $ \\
+Calm nights: 20 customers who spend 20 dollars each \\ $ $ \\
+\uncover<2->{Mean number of customers:} \uncover<3->{\blue{50}} \\ $ $ \\
+\uncover<4->{Mean amount spent per customer:} \uncover<5->{\blue{40} dollars}
+\begin{align*}
+\uncover<6->{\E(\rnd{c} \rnd{a}) & =} \uncover<7->{\frac{80 \cdot 60}{2} + \frac{20 \cdot 20 }{2} }\\
+&\uncover<8->{=\red{2600} \neq 2000 }
+\end{align*} 
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+
+ The mean is linear\\ $ $ \\
+ \uncover<2->{The mean of the product of independent random variables is the product of their means}
+}
+
+
+\end{document}

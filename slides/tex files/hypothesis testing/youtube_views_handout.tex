@@ -1,0 +1,294 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue,menucolor=black,
+       linkcolor=black,    % Set the default hyperlink color to black
+       citecolor=black }
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+%\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Do UPPER CASE YouTube videos\\ get more (or less) views?}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+\frame{
+%\frametitle{Effect of title capitalization?}
+%\blue{Goal:} Determine whether UPPER CASE titles YouTube videos get more (or less) views\\ $ $ \\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/wombats}
+\end{center}
+}
+
+\begin{frame}
+\frametitle{Plan} 
+\tableofcontents
+\end{frame}
+
+\section{Data acquisition}
+
+\frame{
+\frametitle{\uncover<2->{Causal inference}}
+\uncover<1->{\blue{Key question}: Do upper case titles \blue{cause} more (or less) views}\\ $ $ \\
+%\uncover<3->{\blue{Treatment}: Whether title is upper case or not} \\ $ $ \\
+\uncover<3->{If upper case titles have more (or less) views, does that imply a causal effect?}
+}
+
+\frame{
+\frametitle{No!}
+\uncover<2->{There could be \blue{confounders}}\\ $ $ \\
+\uncover<3->{Upper case titles could correspond to: \\ $ $ \\
+\begin{itemize}
+\item<4-> Older videos\\ $ $ \\
+\item<5-> More exciting topics\\ $ $ \\
+\item<6-> Prettier thumbnails} \\ $ $
+\end{itemize}
+\uncover<7->{How can we avoid this?} \\ $ $ \\
+\uncover<8->{\blue{Randomizing} capitalization} \uncover<8->{neutralizes confounders \emph{even if they are \textbf{unknown} to us}!}
+}
+
+\frame{
+\frametitle{Randomization}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/coinflip_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Randomization}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/coinflip_2}
+\end{center}
+}
+
+\section{Selection of statistical metric}
+
+\frame{
+\frametitle{What metric should we use?}
+\uncover<2->{Average treatment effect = Difference of means} \\ $ $ \\
+\uncover<3->{Possible concern?} \uncover<4->{Mean is distorted by \blue{outliers}} \\ $ $ \\
+\uncover<5->{Some videos have a lot of views} \\ $ $ \\
+\uncover<6->{\blue{Difference of medians} is more robust to outliers} 
+}
+
+\frame{
+\frametitle{Views}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\small
+\uncover<2->{
+\begin{tabular}{ c | c | c | c | c }
+  & Mean & \uncover<4->{Mean}  & \uncover<7->{Median} & \uncover<10->{Median} \\
+  &  &  \uncover<4->{w/o max} &  & \uncover<10->{w/o max} \\
+  \hline 
+Upper case & 349.5 & \uncover<5->{316.3} & \uncover<8->{229} & \uncover<11->{214} \\  
+Mixed case & 359.8 & \uncover<5->{305.3} & \uncover<8->{281} & \uncover<11->{268.5}\\
+\uncover<3->{Difference}   &  \uncover<3->{\textbf{-10.3}} & \uncover<6->{\textbf{11}} &  \uncover<9->{\blue{\textbf{-52}}} & \uncover<12->{\textbf{-54.5}}
+\end{tabular}
+}
+\endgroup
+\end{center}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/youtube_views}
+\end{center}
+}
+
+\frame{
+\frametitle{So mixed-case titles cause more views?}
+\uncover<2->{Not necessarily!} \\ $ $ \\
+\uncover<3->{Maybe this is just \blue{random noise}}
+}
+
+\section{Hypothesis testing}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Choose a conjecture: \uncover<3->{\emph{Capitalization makes a difference}} \\ $ $ \\
+\item<4-> Choose null hypothesis:\uncover<5->{ \emph{Capitalization makes \blue{no} difference}}\\ $ $ \\
+\item<6-> Choose test statistic: \uncover<7->{\textbf{Absolute difference of medians}} \\ $ $ \\
+% \item  
+\item<8-> Decide significance level $\alpha$: \uncover<9->{\textbf{0.05}} \\ $ $ \\
+\item<10-> Gather data and compute test statistic: \uncover<11->{\textbf{52}} \\ $ $ \\
+\item<12-> Compute p value \\ $ $ \\
+\item<13-> Reject the null hypothesis if p value $\leq \alpha$ $:=0.05$ % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+
+\frame{
+\frametitle{Computing the p value}
+\uncover<2->{\blue{Parametric testing} requires modeling test statistic under null hypothesis} \\ $ $ \\
+\uncover<3->{Distribution of absolute difference of medians?} \\ $ $ \\$ $ \\
+\uncover<4->{\begin{center}\begin{tikzpicture}[scale=3,baseline,x=0.8\ht\strutbox,y=0.8\ht\strutbox,line width=0.5ex]
+\def\arm{(-2.5,0.95) to (-2,0.95) (-1.9,1) to (-1.5,0) (-1.35,0) to (-0.8,0)};
+\draw \arm;
+\draw[xscale=-1] \arm;
+\def\headpart{(0.6,0) arc[start angle=-40, end angle=40,x radius=0.6,y radius=0.8]};
+\draw \headpart;
+\draw[xscale=-1] \headpart;
+\def\eye{(-0.075,0.15) .. controls (0.02,0) .. (0.075,-0.15)};
+\draw[shift={(-0.3,0.8)}] \eye;
+\draw[shift={(0,0.85)}] \eye;
+% draw mouth
+\draw (-0.1,0.2) to [out=15,in=-100] (0.4,0.95); 
+\end{tikzpicture} 
+\end{center}
+} $ $ \\ 
+\uncover<5->{Solution: \blue{Nonparametric} testing}
+}
+
+\frame{
+\frametitle{Permutation test}
+\uncover<2->{\blue{Assumption:} Under null hypothesis, treatment is \textbf{irrelevant} to the views}\\ $ $\\
+\uncover<3->{Switching treatment labels should make \textbf{no} difference} \\ $ $\\
+\uncover<4->{We permute the treatment labels and recompute test statistic many times} \\ $ $ \\
+\uncover<5->{P value is fraction of permutations for which \\$ $
+\begin{center}
+test statistic $\geq$ observed test statistic
+\end{center}
+}
+}
+
+\frame{
+\frametitle{One million permutations}
+\begin{center} 
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/youtube_views_permutation_statistics} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value}
+\begin{center} 
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/youtube_views/youtube_views_pvalue} 
+\end{center} 
+\uncover<2->{$0.422 \geq 0.05$: Not statistically significant}
+}
+
+\frame{
+\frametitle{Conclusion}
+\uncover<2->{Data are not inconsistent with null hypothesis}\\ $ $\\
+\uncover<3->{We don't have enough evidence that capitalization has an effect}
+}
+
+
+\frame{
+\frametitle{Recap}
+\uncover<2->{Treatment \blue{randomization} enables \textbf{causal inference}\\ $ $ }\\
+\uncover<3->{Statistic based on the \blue{median} ensures \textbf{robustness to outliers} }\\ $ $ \\
+\uncover<4->{\blue{Permutation testing} determines \textbf{statistical significance}}
+}
+
+\end{document}

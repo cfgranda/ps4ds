@@ -1,0 +1,68 @@
+% Preamble: \pgfplotsset{width=7cm,compat=1.12}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+ \hspace{1cm} Joint pdf $f_{\ra,\rb}(a,b)$ & Marginal pdf $f_{\ra}(a)$\\ \\
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,0.75,1}, xlabel=$a$,ylabel=$b$,width=0.4\textwidth,
+        height=0.4\textwidth,ylabel style={rotate=-90}]
+% \pgfplotsset{major grid style={gray}}
+\addplot[black, very thick, samples=2,dashed] coordinates {(0.75,-1.25)(0.75,1.25)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\footnotesize $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:0.65,1.25) [anchor=north east] {\footnotesize $f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,
+        height=0.35\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.3, ymax=4.25, xlabel=$a$,
+% title=$f_{\ra}(a)$,
+xtick={0,0.5,0.75,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[ only marks, black, very thick] coordinates  {(0.75,0.5)};
+\end{axis}
+%\node [anchor=south west,inner sep=0]  at (1,-2) {\phantom{a}};
+\end{tikzpicture} \\
+\hspace{1cm}
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,
+        height=0.35\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.3, ymax=4.25, xlabel=$b$,
+title={$f_{\ra,\rb}(0.75,b)$},
+xtick={0,0.25,0.5,1},
+ytick={0,2,4} ]
+% \pgfplotsset{major grid style={gray}}
+\addplot[black,very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[black,very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[black,very thick,  samples=2] coordinates {(0,2)(0.25,2)};
+\addplot[black,very thick,dashed, samples=2] coordinates {(0.25,0)(0.25,2)};
+\addplot[black,very thick, samples=2] coordinates {(0.25,0)(1.5,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,
+        height=0.35\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.3, ymax=4.25, xlabel=$a$,
+title={$f_{\rb\cnd \ra }( b \cnd 0.75 )$},
+xtick={0,0.25,0.5,1},
+ytick={0,2,4} ]
+% \pgfplotsset{major grid style={gray}}
+\addplot[black,very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[black,very thick,dashed, samples=2] coordinates {(0,0)(0,4)};
+\addplot[black,very thick,  samples=2] coordinates {(0,4)(0.25,4)};
+\addplot[black,very thick,dashed, samples=2] coordinates {(0.25,0)(0.25,4)};
+\addplot[black,very thick, samples=2] coordinates {(0.25,0)(1.5,0)};
+\end{axis}
+\end{tikzpicture}
+\end{tabular}
+\end{center}

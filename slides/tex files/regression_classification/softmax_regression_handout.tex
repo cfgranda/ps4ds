@@ -1,0 +1,553 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow,multicol}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Softmax Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+
+\frame{
+\frametitle{Binary classification}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+
+\frame{
+\frametitle{Multiclass classification}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+  }
+
+
+\frame{
+\frametitle{Classification}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+\uncover<2->{Each \blue{feature} $x_i$ is a $d$-dimensional vector}\\ $ $ \\ 
+\uncover<3->{The label $y_i$ indicates the \blue{class} (e.g. \emph{Canadian}, \emph{Kama}, or \emph{Rosa})} \\ $ $ \\
+\uncover<4->{\blue{Goal:} Assign class to new data}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+Model features as random vector $\rx$ and label as\\ random variable $\ry$\\ $ $ \\
+\uncover<2->{For new data vector $x$:}
+\begin{align*}
+\uncover<3->{\hat{y} & := \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x)} %\\ 
+%& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{ p_{\rx,\ry}(x,y) }{ \sum_{w \in \keys{1,2,\ldots,c}} p_{\rx,\ry}(x,w) }}
+\end{align*} 
+$ $\\
+\uncover<4->{Is classification easy?} \uncover<5->{No, due to curse of dimensionality!}
+}
+
+%\frame{
+%\frametitle{Curse of dimensionality}
+%Unless number of features (entries in $\rx$) is very small, it is \red{impossible} to estimate $\blue{p_{\ry \cnd \rx} (y \cnd x)}$! \\ $ $ \\
+%\uncover<2->{For $m$ binary features we need to estimate \red{$2^m$} conditional pmfs!} \\ $ $ \\
+%\uncover<3->{We need assumptions!} 
+%}
+
+%\frame{
+%\frametitle{Generative vs discriminative approaches}
+%\uncover<2->{Naive Bayes and Gaussian discriminant analysis are \blue{generative} approaches}\\ $ $ \\
+%\uncover<3->{First estimate $p_{\rx \cnd \ry} $ and $p_{\rx}$, then apply Bayes' rule} \\ $ $ \\
+%\uncover<4->{\blue{Discriminative} approaches estimate $p_{\ry \cnd \rx} $ directly} 
+%}
+
+\frame{
+\frametitle{Discriminative classification}
+%\uncover<1->{Discriminative method for multiclass classification ($c \geq 2$ classes)} \\ $ $ \\ 
+\uncover<2->{\blue{Goal:} Use linear model to approximate $p_{\ry \cnd \rx} (k \cnd x)$ for $1 \leq k \leq c$  ($c \geq 2$ classes) } \\ $ $ \\ 
+\uncover<3->{First idea:
+\begin{align*}
+\ell_k :=\beta_k^Tx + \alpha_{k}, \qquad 1 \leq k \leq c
+\end{align*} 
+} $ $ \\
+\uncover<4->{\blue{Problem:} For most values of $x$ \emph{not a valid probability}}% \\ $ $ \\
+% \uncover<5->{\blue{Solution:}\\ Map linear function of features to [0,1] using \blue{link function} }  
+}
+
+\frame{
+\frametitle{Second idea}
+\uncover<1->{Use maximum \\ 
+\begin{align*}
+p_{\ry \cnd \rx} (y \cnd x) = \begin{cases}
+1 & \quad \text{if } \ell_y > \ell_{k} \qquad  \text{ for }1 \leq k \leq c \\
+0 & \text{otherwise}
+\end{cases}
+\end{align*} 
+} $ $ \\
+\uncover<2->{\blue{Problem 1:} Does not encode uncertainty} \\ $ $ \\
+\uncover<3->{\blue{Problem 2:} Is not differentiable, impossible to estimate parameters!}  
+}
+
+\frame{
+\frametitle{Softmax}
+\uncover<1->{Generalized linear model } \\ 
+\begin{align*}
+\P\brac{\ry = k \cnd \rx = x} & = \frac{ \exp\brac{\ell_k}}{ \sum_{l=1}^{c} \exp\brac{\ell_l} } \\
+\uncover<2->{& =  \frac{ \exp\brac{\beta_k^Tx + \alpha_{k}}}{ \sum_{l=1}^{c} \exp\brac{\beta_l^Tx + \alpha_l} } \qquad 1 \leq k \leq c}
+\end{align*} $ $ \\
+%\uncover<3->{Maps linear functions of features to probability vector} \\ $ $ \\
+\uncover<3->{Differentiable} \\ $ $ \\
+\uncover<4->{For $c:=2$ equivalent to logistic regression} \\ $ $ \\
+\uncover<5->{Acts like a \blue{soft maximum}}
+}
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+}
+
+\frame{
+\frametitle{$x_{\op{area}}:= -1$, $x_{\op{asym}}:= 2$}
+\uncover<2->{Logits:}
+\begin{align*}
+\uncover<3->{
+\MAT{
+\uncover<3->{\text{Canadian} }\\ 
+\uncover<5->{\text{Kama} }\\
+\uncover<7->{\text{Rosa} }
+} 
+\uncover<3->{=} 
+\MAT{
+\uncover<3->{-7.7 \, x_{\op{area}} +0.9 \, x_{\op{asym}} -2.9 } \\
+\uncover<5->{0.4 \, x_{\op{area}} - 1.2\, x_{\op{asym}} +2.7} \\
+\uncover<7->{7.3 \, x_{\op{area}} +0.4 \, x_{\op{asym}} +0.2 }} 
+\uncover<3->{=} \MAT{
+\uncover<4->{6.6} \\ \uncover<6->{-0.1} \\ \uncover<8->{-6.3}
+}
+}
+\end{align*} 
+\begin{align*}
+\uncover<9->{ \exp\brac{6.6}=735} \quad \uncover<10->{\exp\brac{-0.1}= 0.905} \quad \uncover<11->{\exp\brac{-6.3}= 0.002}
+ \end{align*}  
+\uncover<12->{After softmax:}
+\begin{align*}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\uncover<13->{
+\MAT{
+\uncover<13->{\P \brac{\text{Canadian} \cnd x_{\op{area}} , x_{\op{asym}}} }\\ 
+\uncover<15->{\P \brac{\text{Kama} \cnd x_{\op{area}} , x_{\op{asym}}}} \\
+\uncover<17->{\P \brac{\text{Rosa} \cnd x_{\op{area}} , x_{\op{asym}}}}
+} = 
+\MAT{
+\uncover<13->{\frac{735}{735 +0.905 + 0.002 }}\\
+\uncover<15->{\frac{0.905}{735 +0.905 + 0.002 }}\\
+\uncover<17->{\frac{0.002}{735 +0.905 + 0.002 }}
+}
+= \MAT{
+\uncover<14->{\blue{0.999}} \\ \uncover<16->{\blue{0.001}} \\ \uncover<18->{\blue{0.000}}
+}
+}
+}
+\endgroup
+\end{align*}  
+}
+
+\frame{
+\frametitle{Parameter estimation}
+\uncover<1->{Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}\\ $ $ \\
+\uncover<2->{How do we estimate the softmax-regression parameters? \vspace{0.2cm}\\ 
+\begin{align*}
+p_{\Theta}\brac{x}_k &:= \frac{ \exp\brac{\blue{\beta_k}^Tx + \blue{\alpha_{k}}}}{ \sum_{l=1}^{c} \exp\brac{\blue{\beta_l}^Tx + \blue{\alpha_l}} }, \qquad 1 \leq k \leq c%\\
+%\Theta  & := \keys{\beta_1,...,\beta_c,\alpha_1,...,\alpha_c},
+\end{align*}} $ $ \\ $ $\\
+%\uncover<3->{Model the $i$th feature and label as the random variables $\rx_i$ and $\ry_i$}  \\ $ $ \\
+\uncover<3->{Maximize the \blue{conditional} likelihood of the labels given the features}
+}
+
+\frame{
+\frametitle{Likelihood}
+We model $i$th feature and label as random variables $\rx_i$ and $\ry_i$ \vspace{0.2cm}\\ 
+\uncover<2->{\blue{Assumption 1:}\\
+ Labels are conditionally independent given the features} \vspace{0.2cm}\\ 
+\uncover<4->{\blue{Assumption 2:}\\
+ $\ry_i$ is conditionally independent from $\keys{\rx_m}_{m \neq i }$ given $\rx_i$} 
+\begin{align*}
+\ml{L}_{XY}(\Theta) & :=  \P\brac{\ry_1=y_1,...,\ry_n=y_n \cnd \rx_1=x_1,...,\rx_n=x_n} \\
+\uncover<3->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_1=x_1,...,\rx_n=x_n}} \\
+\uncover<5->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_i=x_i}} \\
+\uncover<6->{&=  \prod_{k=1}^{c} \prod_{\set{i}{\blue{y_i=k}}}  p_{\Theta}\brac{x_i}_k, \qquad \Theta  := \keys{\beta_1,...,\beta_c,\alpha_1,...,\alpha_c}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood and log-likelihood}
+\begin{align*}
+\ml{L}_{XY}(\Theta) &=  \prod_{k=1}^{c} \prod_{\set{i}{y_i=k}}  p_{\Theta}\brac{x_i}_k \\ { } \\
+\uncover<2->{ \log  \ml{L}_{XY}(\Theta) &= \sum_{k=1}^{c} \sum_{\set{i}{y_i=k}}  \log p_{\Theta}\brac{x_i}_k}
+ \end{align*}$ $ \\
+% \uncover<5->{No closed-form solution, but concave} \\ $ $ \\
+ \uncover<3->{Maximized via iterative optimization methods, exploiting softmax differentiability}
+}
+
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+ &
+      \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Canadian: $ -7.7 \, x_{\op{area}} +0.9 \, x_{\op{asym}} -2.9$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_2} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Canadian: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Kama: $ 0.4 \, x_{\op{area}} - 1.2\, x_{\op{asym}} +2.7$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_0} 
+  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+
+\frame{
+\frametitle{Kama: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_0} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Rosa: $ 7.3 \, x_{\op{area}} +0.4 \, x_{\op{asym}} +0.2$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_1} 
+  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+
+\frame{
+\frametitle{Rosa: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_1_no_legend} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+  
+     \frame{
+\frametitle{Digit classification}
+\blue{Goal:} Classify 28 x 28 images of handwritten digits from the MNIST dataset\\ $ $ \\
+ \uncover<2->{Training and test set: 35,000 examples each} \\ $ $ 
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_zero} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_one}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+     \frame{
+\frametitle{Softmax regression}
+\uncover<2->{Training error: 4.3\% }\\ $ $ \\
+\uncover<3->{Test error: 10.4\% }
+}
+
+ \frame{
+\frametitle{Interpreting the model}
+\begin{align*}
+\P \brac{\ry = 0 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_0^Tx} + \alpha_0}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_zero} }
+  &  \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_0} }  \\
+\uncover<2->{$x$} & \uncover<3->{$\beta_0$} \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+
+ \frame{
+\frametitle{Interpreting the model}
+\begin{align*}
+\P \brac{\ry = 1 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_1^Tx} + \alpha_1}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_one} 
+  &  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_1}}   \\
+& \uncover<2->{$\beta_1$} \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+  
+     \frame{
+\frametitle{What is going on?}
+\uncover<2->{Number of data = 35,000}\\ $ $ \\
+\uncover<2->{Number of model parameters?}\\ $ $ \\
+\uncover<3->{$\beta_k$, $0 \leq k \leq 9$: \uncover<4->{10 (number of classes)} \uncover<5->{$\times$ 784 (pixels)} \uncover<6->{= 7840}}  \\ $ $ \\
+\uncover<7->{$\alpha_k$, $0 \leq k \leq 9$: 10 (number of classes)}  \\ $ $ \\
+ \uncover<8->{Overfitting!} \\ $ $ \\
+ \uncover<9->{Solution: \blue{Regularization}}
+\begin{align*}
+ \uncover<10->{-\log \ml{L}_{XY}(\alpha,\beta) + \blue{\lambda \sum_{k=0}^{9}\normTwo{\beta_k}^2}}
+\end{align*} 
+ \uncover<10->{where $\lambda$ is a regularization parameter}
+  }
+  
+       \frame{
+\frametitle{Results}
+\begin{multicols}{2}
+\blue{Without} regularization: \\ $ $ \\
+Training error: 4.3\% \\ $ $ \\
+Test error: 10.4\% 
+\columnbreak
+
+\uncover<2->{\blue{With} regularization ($\lambda := 50$):} \\ $ $ \\
+\uncover<3->{Training error: 6.2\%} \\ $ $ \\
+\uncover<4->{Test error: 7.8\% }
+\end{multicols}
+}
+  
+ \frame{
+\frametitle{Without regularization}
+\begin{align*}
+\P \brac{\ry = 0 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_0^Tx} + \alpha_0}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_zero} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_0}   \\
+& $\beta_0$ \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+
+ \frame{
+\frametitle{With regularization}
+\begin{align*}
+\P \brac{\ry = 0 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_0^Tx} + \alpha_0}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_zero} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_0_reg}   \\
+& $\beta_0$ \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+
+ \frame{
+\frametitle{Without regularization}
+\begin{align*}
+\P \brac{\ry = 1 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_1^Tx} + \alpha_1}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_one} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_1}   \\
+& $\beta_1$ \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+
+ \frame{
+\frametitle{With regularization}
+\begin{align*}
+\P \brac{\ry = 1 \cnd \rx = x } & = \frac{ \exp\brac{\blue{\beta_1^Tx} + \alpha_1}}{ \sum_{l=0}^{9} \exp\brac{\beta_l^Tx + \alpha_l} }
+\end{align*} $ $ \\
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.54\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_one} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/mnist/mnist_logistic_regression_beta_1_reg}   \\
+& $\beta_1$ \hspace{1cm} $ $  
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{How softmax regression works:} \\ $ $ \\
+ \begin{itemize}
+ \item<3-> Normalized exponential maps \blue{linear} functions of features (logits) to probability estimates \\$ $ \\
+ \item<4-> Parameters are obtained by maximizing the \blue{likelihood} \\ $ $ \\
+ \item<5-> \blue{Regularization} mitigates overfitting when data is scarce with respect to number of parameters
+ \end{itemize}
+} 
+
+\end{document}

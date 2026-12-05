@@ -1,0 +1,804 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Hypothesis Testing 2}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}%\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<1-> Power \\ $  $\\
+\item<1-> Nonparametric testing: The permutation test
+\end{itemize}
+}
+
+\frame{
+\frametitle{\uncover<2->{$\P\brac{ \text{False positive} } \leq \alpha$}}
+\begin{enumerate}
+\item Choose a conjecture \\ $ $ \\
+\item Choose null hypothesis \\ $ $ \\
+\item Choose test statistic \\ $ $ \\
+% \item  
+\item Decide significance level $\alpha$ \\ $ $ \\
+\item Gather data and compute test statistic \\ $ $ \\
+\item Compute p value \\ $ $ \\
+\item Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{Is it enough to control false positives?}
+\uncover<2->{No, we need to actually detect  \blue{true positives}!} \\ $ $\\
+\uncover<2->{The \blue{power} is the probability of a true positive}
+}
+
+\frame{
+\frametitle{The power function}
+\uncover<1->{Parametric testing:}\\ $ $ \\
+\uncover<1->{Distribution of test statistic depends on parameters $\theta$}\\ $ $ \\
+\uncover<1->{ The \blue{power function} 
+\begin{align*}
+\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}
+\end{align*}
+maps $\theta$ to probability of rejecting the null hypothesis}
+}
+
+\frame{
+\frametitle{Power function}
+Null hypothesis: $\theta \in \Theta_{\op{null}}$\\ $ $ \\
+\uncover<1->{For $\theta \in \Theta_{\op{null}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta) = \P\brac{\text{False positive}}} \uncover<2->{\blue{\leq \alpha}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Power function}
+Parameters associated to \blue{alternative hypothesis}: $\Theta_{\op{alt}}$\\ $ $ \\
+\uncover<1->{For $\theta \in \Theta_{\op{alt}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta)= \P\brac{\text{True positive}}} % (Power) 
+\end{align*}
+\uncover<2->{This is the power!}
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{\blue{Conjecture:} Probability of rolling 3  > 1/6} \\ $ $ \\
+\uncover<2->{\blue{Null hypothesis:}} \uncover<2->{Probability of rolling 3  $\leq$ 1/6}\\ $ $ \\
+\uncover<3->{\blue{Test statistic:}} \uncover<3->{Number of 3s (out of $n$)}\\ $ $ \\
+\uncover<4->{Distribution?}\\ $ $ \\ \uncover<5->{Binomial with parameters $n$ and $\theta$}
+}
+
+\frame{
+\frametitle{Rejection region}
+\begin{align*}
+\uncover<1->{\ml{R} := \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \blue{\leq \alpha} }}
+\end{align*}
+\uncover<2->{Rejection threshold
+\begin{align*}
+\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha } 
+\end{align*}}
+\uncover<3->{We reject if \blue{test statistic $\geq \tau_{\op{thresh}} $}}\\ $ $ \\
+\uncover<4->{If $\tau < \tau_{\op{thresh}} }\uncover<4->{\implies \tau \notin \ml{R}}$ \\ $ $ \\
+\uncover<5->{If $\tau \geq \tau_{\op{thresh}}} \uncover<5->{\implies \tau \in \ml{R}}$\uncover<6->{, in that case}
+\begin{align*}
+\uncover<6->{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \P\brac{ \rnd{t}_{\op{null}} \geq \tau_{\op{thresh}}}}\uncover<7->{ \leq \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{Rejection threshold}
+\begin{align*}
+\uncover<1->{\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha }} \\
+\uncover<1->{& = \min_{ 1 \leq \tau \leq n}  \set{ \tau }{ \sum_{i=\tau}^{n} \binom{n}{i} \, \theta_{\op{null}}^i \brac{1-\theta_{\op{null}}}^{n-i} \leq \alpha} }
+\end{align*} $ $ \\
+\uncover<2->{Dependence on significance level $\alpha$?} \\ $ $\\
+\uncover<3->{$\alpha:=0.01 \implies \tau_{\op{thresh}} = 27$ } \\ $ $ \\
+\uncover<3->{$\alpha:=0.05 \implies \tau_{\op{thresh}} = 24$ } \\ $ $ \\
+\uncover<3->{$\alpha:=0.25 \implies \tau_{\op{thresh}} = 20$ }
+}
+
+
+\frame{
+\frametitle{Power function}
+\begin{align*}
+\uncover<1->{\op{pow}(\theta) & := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha} }\\
+\uncover<2->{& = \P\brac{  \rnd{t}_{\theta} \geq \tau_{\op{thresh}}} }\\
+\uncover<3->{& = \sum_{i=\tau_{\op{thresh}}}^{n} \binom{n}{i} \, \theta^i \brac{1-\theta}^{n-i}}
+\end{align*}
+\uncover<4->{Dependence on $\theta$?} 
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Dependence on $\alpha$?}
+\uncover<1->{For any $\alpha_1 \leq \alpha_2$
+\begin{align*}
+\P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_1} \uncover<2->{ \leq  \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_2} }
+\end{align*}}
+\uncover<2->{Great, so let's just increase $\alpha$, right?}
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Key question}
+How can we increase power while keeping $\alpha$ fixed? \uncover<2->{More data!}
+}
+
+\frame{
+\frametitle{$\alpha:= 0.05$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_n} 
+\end{center} 
+}
+
+%\frame{
+%\frametitle{Antetokounmpo's free throws}
+%\uncover<1->{\blue{Conjecture:}} \uncover<1->{Free throw percentage is higher at home than away}\\ $ $ \\
+%\uncover<1->{\blue{Null hypothesis:}} \uncover<1->{Percentage is the same} \\ $ $ \\
+%\uncover<1->{\blue{Test statistic:} 
+%\begin{align*}
+%\uncover<1->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+%\end{align*}
+%} 
+%%$ $ \\
+%%\uncover<2->{\blue{Significance level:}} \uncover<2->{$\alpha:=0.05$} 
+%}
+%
+%\frame{
+%\frametitle{One-tailed test}
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+%\end{center} 
+%}
+%
+%\frame{
+%\frametitle{Two-tailed test}
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+%\end{center} 
+%}
+%
+%\frame{
+%\frametitle{Power function}
+%Parametric model: \\ $ $ \\
+%Home free-throw \%: $\theta_{\op{home}}$ \\ $ $ \\
+%Away free-throw \%: $\theta_{\op{away}}$ \\ $ $ \\
+%\uncover<1->{We fix $\theta_{\op{home}}:= 0.685$ (season \%)}\\ $ $\\
+%\uncover<1->{Power function as a function of $\theta_{\op{away}}$}
+%}
+%
+%\frame{
+%\frametitle{Power function for fixed $\theta_{\op{home}}$}
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_power} 
+%\end{center} 
+%}
+
+
+%\frame{
+%\frametitle{Monte Carlo estimation}
+%\blue{Goal:} Estimate power via Monte Carlo simulations \\ $ $ \\
+%\uncover<2->{Choose parameter $\theta$} \\ $ $
+%\begin{enumerate}
+%\item<2-> Simulate $k$ independent samples of the test statistic $\rnd{t}_{\theta}$ % $t_1$, \ldots, $t_k$\\ $ $ \\
+%\begin{align*}
+%t_1, \; t_2, \; t_3, \ldots, \; t_k
+%\end{align*}
+%\item<2-> Power $\approx$ fraction of null-hypothesis rejections
+%\begin{align*}
+%\uncover<2->{\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}} \uncover<2->{\approx \frac{ \sum_{i=1}^{k} 1\sbrac{ \blue{\pval \brac{t_i} \leq \alpha}} }{k}}
+%\end{align*}
+%\uncover<2->{where $1\sbrac{ \pval \brac{t_i} \leq \alpha} $ is 1 if $\pval \brac{t_i} \leq \alpha$ and 0 otherwise}
+%\end{enumerate}
+%}
+%
+%\frame{
+%\frametitle{Antetokounmpo's free throws: $\theta_{\op{away}} := \theta_{\op{home}}$}
+%\begin{center}
+%\uncover<1->{$\op{pow}(\theta) \approx 0.049$} \\ $ $\\
+%\uncover<1->{
+%\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_1} 
+%}
+%\end{center} 
+%}
+%
+%\frame{
+%\frametitle{$\theta_{\op{away}} :=0.55 < \theta_{\op{home}}$}
+%\begin{center}
+%\uncover<1->{$\op{pow}(\theta) \approx 0.339$} \\ $ $\\
+%\uncover<1->{
+%\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_0} 
+%}
+%\end{center} 
+%}
+%
+%\frame{
+%\frametitle{$\theta_{\op{away}} := 0.75 > \theta_{\op{home}}$}
+%\begin{center}
+%\uncover<1->{$\op{pow}(\theta) \approx 0.011$} \\ $ $\\
+%\uncover<1->{
+%\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_2} 
+%}
+%\end{center} 
+%}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<1-> Choose a conjecture \\ $ $ \\
+\item<1-> Choose null hypothesis \\ $ $ \\
+\item<1-> Choose test statistic \\ $ $ \\
+% \item  
+\item<1-> Decide significance level $\alpha$ \\ $ $ \\
+\item<1-> Gather data and compute test statistic \\ $ $ \\
+\item<1-> Compute p value \\ $ $ \\
+\item<1-> Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+
+\frame{
+\frametitle{P value}
+Probability of observing larger or equal test statistic under null hypothesis \\ $ $ \\
+\uncover<1->{We need to know the \blue{distribution}!}\\ $ $ \\
+\uncover<1->{What if we don't?}
+}
+
+\frame{
+\frametitle{Price of burgers}
+ \uncover<1->{\blue{Conjecture:}} \uncover<1->{Burgers in NY are more expensive than in Madrid}\\ $ $ \\
+\uncover<2->{\blue{Null hypothesis?}} \uncover<3->{Same distribution in both cities}\\ $ $ \\
+\uncover<4->{\blue{Test statistic?}} \uncover<5->{Average in NY - Average in Madrid} 
+}
+
+\frame{
+\frametitle{Data}
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | } % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ New York & New York & Madrid & Madrid\\
+  \hline			
+16 & 18 & 13  & 12 \\
+  \hline  
+ \end{tabular}
+\end{center}
+\begin{align*}
+ \uncover<2->{t_{\op{data}} &= m(\op{NY}) - m(\op{Madrid})}\\
+ \uncover<2->{& = \frac{16+18}{2} - \frac{12+13}{2} = \blue{4.5}}
+\end{align*}  $ $ \\
+ \uncover<3->{Is this sufficient evidence against null hypothesis?} \\ $ $ \\
+ \uncover<4->{We need a p value!} \\ $ $ \\
+ \uncover<5->{\blue{Goal:} Compute p value \blue{without parametric model} for the test statistic} 
+}
+
+\frame{
+\frametitle{Key idea}
+ \uncover<1->{If distribution is the same, \blue{label} is meaningless} \\ $ $\\
+ \uncover<1->{ \begin{center}
+\begin{tabular}{ | c | c | c | c | } 
+  \hline			
+  New York &  New York &  Madrid &  Madrid\\
+  \hline			
+\blue{16} & \blue{18} & \blue{13}  & \blue{12} \\
+  \hline  
+ \end{tabular}
+\end{center}
+} $ $ \\ $ $ \\
+ \uncover<2->{Any permutation would be equally likely}\\ $ $\\
+ \uncover<2->{ \begin{center}
+\begin{tabular}{ | c | c | c | c | } 
+  \hline			
+  New York &  New York &  Madrid &  Madrid\\
+  \hline			
+\blue{12} & \blue{18} & \blue{13}  & \blue{16} \\
+  \hline  
+ \end{tabular}
+\end{center}}
+}
+
+\frame{
+\frametitle{Permutations}
+\begingroup 
+\renewcommand{\arraystretch}{1.25}
+{\small
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & $t$\\
+  \hline			
+12 & 13 & 16  & 18 & -4.5\\
+  \hline  
+12& 13 & 18  & 16 & -4.5 \\
+ \hline  
+12& 16 & 13 & 18 & -1.5\\
+  \hline  
+12& 16 & 18  & 13 & -1.5\\
+  \hline  
+12 & 18 & 13 & 16 & 0.5\\
+  \hline  
+12 & 18 & 16 &  13 & 0.5\\
+  \hline  
+ 13 & 12 & 16  & 18 & -4.5\\
+  \hline  
+13& 12 & 18  & 16 & -4.5\\
+ \hline  
+13& 16 & 12 & 18 & -0.5\\
+  \hline  
+13& 16 & 18  & 12 & -0.5\\
+  \hline  
+13 & 18 & 12 & 16 & 1.5\\
+  \hline  
+13 & 18 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular} \hspace{0.5cm}
+ \begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & $t$\\
+  \hline			
+16 & 12 & 13  & 18 & -1.5\\
+  \hline  
+16& 12& 18  & 13 & -1.5 \\
+ \hline  
+16& 13 & 12 & 18 & -0.5\\
+  \hline  
+16& 13 & 18  & 12 & -0.5\\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{13} &  \textbf{12} & \textbf{4.5} \\
+  \hline  
+ 18 & 12 & 16  & 13  & 0.5\\
+  \hline  
+18& 12 & 13  & 16  & 0.5\\
+ \hline  
+\textbf{18}& \textbf{16} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{18}& \textbf{16} & \textbf{13}  & \textbf{12} & \textbf{4.5} \\
+  \hline  
+18 & 13 & 12 & 16& 1.5 \\
+  \hline  
+18 & 13 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular}
+ \end{center}
+} \endgroup $ $ \\ $ $ \\
+\uncover<2->{P value?} \uncover<3->{$ 4 /24 = \blue{16.7\%}$}
+}
+
+\frame{
+\frametitle{What have we computed?}
+\uncover<2->{\blue{Conditional}} \uncover<2->{\emph{probability of observing larger or equal test statistic under null hypothesis}} \uncover<2->{\blue{given that data are a permutation of observed data}}
+}
+
+\frame{
+\frametitle{Multiset of permutations}
+\uncover<1->{For any $x \in \R^n$ \blue{$\Pi_{x}$} is multiset of $d!$ permutations}\\
+\begin{align*}
+\uncover<1->{x & := \MAT{a \\ b \\ c}} \\ { } \\
+\uncover<1->{
+ \Pi_{x}& =\keys{ \MAT{a \\ b \\ c}, \MAT{a \\ c \\ b}, \MAT{b \\ a \\ c}, \MAT{b \\ c \\ a},\MAT{c \\ a \\ b}, \MAT{c \\ b \\ a}}
+ }
+\end{align*}
+}
+
+\frame{
+\frametitle{P-value function of a permutation test}
+\uncover<1->{Observed data: $x_{\op{data}} \in \R^n$} \\ $ $\\
+\uncover<1->{Observed test statistic: $t_{\op{data}}:=T(x_{\op{data}})$ } \\ $ $\\
+\uncover<2->{Model for data under null hypothesis: random vector $\rnd{x}_{\op{null}}$}  \\ $ $\\
+\uncover<3->{Test statistic under null hypothesis: $\rnd{t}_{\op{null}}:=T(\rnd{x}_{\op{null}})$} \\ $ $ \\
+\uncover<4->{P-value function
+\begin{align*}
+\pval(t) &:= \P\brac{ \rnd{t}_{\op{null}}  \geq t \blue{ \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}}} }
+\end{align*}
+}
+%\uncover<2->{\blue{Challenge:} How to compute this \emph{without a parametric model}}
+}
+
+%\frame{
+%\frametitle{Key idea}
+%If distribution is the same, \blue{label} is meaningless \\ $ $\\
+% \begin{center}
+%\begin{tabular}{ | c | c | c | c | } % c | c | c l c | c | c | c | c | c | }
+%  \hline			
+%  New York &  New York &  Madrid &  Madrid\\
+%  \hline			
+%\blue{16} & \blue{18} & \blue{13}  & \blue{13} \\
+%  \hline  
+% \end{tabular}
+%\end{center} $ $ \\ $ $ \\
+%Any permutation would be equally likely\\ $ $\\
+% \begin{center}
+%\begin{tabular}{ | c | c | c | c | } % c | c | c l c | c | c | c | c | c | }
+%  \hline			
+%  New York &  New York &  Madrid &  Madrid\\
+%  \hline			
+%\blue{13} & \blue{18} & \blue{13}  & \blue{16} \\
+%  \hline  
+% \end{tabular}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Exchangeability}
+The entries of a $\rnd{x}$ are exchangeable if \blue{permuting} them does \blue{not} change the distribution of $\rnd{x}$ \\ $ $ \\
+\uncover<2->{$\Pi_{x}$: multiset of permutations of $x$}\\ $ $ \\
+\uncover<2->{The entries of a discrete random vector $\rnd{x}$ are exchangeable if  %$p_{\rnd{x}}(x) =  p_{\rnd{x}}(v) $, 
+\begin{align*} 
+ p_{\rnd{x}}(x) =  p_{\rnd{x}}(v) \qquad \text{for all } v \in \Pi_{x}
+\end{align*} }$ $ \\
+\uncover<3->{The entries of a continuous random vector $\rnd{x}$ are exchangeable if %$f_{\rnd{x}}(x) =  f_{\rnd{x}}(v)$, 
+ \begin{align*} 
+ f_{\rnd{x}}(x) =  f_{\rnd{x}}(v) \qquad \text{for all } v \in \Pi_{x}
+ \end{align*}}
+}
+
+\frame{
+\frametitle{I.i.d. random variables}
+If $\rx_1$, $\rx_2$, \ldots, $\rx_d$ are i.i.d.
+\begin{align*}
+ \uncover<1->{f_{\rnd{x}}(x) & = \prod_{i=1}^{d} f_{\rnd{x}_i}(x_i)} \uncover<1->{ =  \prod_{i=1}^{d} f_{\op{marg}}(x_i)}
+\end{align*} 
+\uncover<1->{Exchangeable?} \\ $ $ \\
+\uncover<2->{For any $v \in \Pi_{x}$}
+\begin{align*}
+\uncover<2->{ f_{\rnd{x}}(v) & =  \prod_{i=1}^{d} f_{\op{marg}}(v_i)} \uncover<2->{= \prod_{i=1}^{d} f_{\op{marg}}(x_i)}\uncover<2->{ = f_{\rnd{x}}(x)}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Consequence of exchangeability}
+If entries of $\rnd{x}_{\op{null}}$ are exchangeable
+%\begin{align*}
+% \uncover<7->{\P\brac{\rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }  = \blue{\frac{1}{n!}} \quad \text{for any $v \in \Pi_{x}$}}
+%\end{align*} 
+ \\ $ $ \\
+ \uncover<1->{For any $v_1$, $v_2\in \Pi_{x_{\op{data}}}$}
+\begin{align*}
+ \uncover<1->{p_{\rnd{x}_{\op{null}}} \brac{v_1} & = p_{\rnd{x}_{\op{null}}} \brac{v_2}} \\ { } \\
+ \uncover<2->{\P\brac{\rnd{x}_{\op{null}} = v_1 \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} } & = \frac{ \P\brac{\rnd{x}_{\op{null}} = v_1 , \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} } }{\P\brac{  \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }}} \\
+ \uncover<3->{& = \frac{ p_{\rnd{x}_{\op{null}}} \brac{v_1} }{\P\brac{  \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} }\\
+ \uncover<4->{& = \frac{ p_{\rnd{x}_{\op{null}}} \brac{v_2} }{\P\brac{  \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} }\\
+ \uncover<5->{& =P\brac{\rnd{x}_{\op{null}} = v_2 \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} } }
+\end{align*}
+}
+
+\frame{
+\frametitle{Consequence of exchangeability}
+$P\brac{\rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }$ is the same for all $v \in \Pi_{x_{\op{data}}}$ \\
+\begin{align*}
+ \uncover<3->{\sum_{v \in \Pi_x} & \P\brac{\rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} \\
+  \uncover<4->{& =  \P\brac{\cup_{v \in \Pi_x} \rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }}\\
+ \uncover<5->{&  = \P\brac{ \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} \\
+ \uncover<6->{& = 1}% \\ { } \\
+\end{align*}
+\begin{align*} 
+ \uncover<7->{\P\brac{\rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }  & = \blue{\frac{1}{n!}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Nonparametric p-value function}
+\begin{align*}
+\pval(t) &:= \P\brac{ T\brac{\rnd{x}_{\op{null}}}  \geq t \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}}}  \\
+ \uncover<2->{&= \P\brac{ \cup_{\set{v\in\Pi_{x_{\op{data}}}}{T(v) \geq t}} \keys{ \rnd{x}_{\op{null}} = v}  \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}}}} \\
+ \uncover<3->{&=  \sum_{\set{v\in\Pi_{x_{\op{data}}}}{T(v) \geq t}}  \P\brac{\rnd{x}_{\op{null}} = v \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} \\
+ \uncover<4->{& = \frac{ \sum_{v \in \Pi_{x_{\op{data}}}} 1\brac{  T(v) \geq t} }{ n! }}
+\end{align*}
+ \uncover<4->{where  $1\brac{  T(v) \geq t}$ equals 1 if $T(v) \geq t$ and 0 otherwise}
+}
+
+\frame{
+\frametitle{Burgers}
+{\small
+ \begin{center}
+\begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & $t$\\
+  \hline			
+12 & 13 & 16  & 18 & -4.5\\
+  \hline  
+12& 13 & 18  & 16 & -4.5 \\
+ \hline  
+12& 16 & 13 & 18 & -1.5\\
+  \hline  
+12& 16 & 18  & 13 & -1.5\\
+  \hline  
+12 & 18 & 13 & 16 & 0.5\\
+  \hline  
+12 & 18 & 16 &  13 & 0.5\\
+  \hline  
+ 13 & 12 & 16  & 18 & -4.5\\
+  \hline  
+13& 12 & 18  & 16 & -4.5\\
+ \hline  
+13& 16 & 12 & 18 & -0.5\\
+  \hline  
+13& 16 & 18  & 12 & -0.5\\
+  \hline  
+13 & 18 & 12 & 16 & 1.5\\
+  \hline  
+13 & 18 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular} \hspace{0.5cm}
+ \begin{tabular}{ | c | c | c | c | c |} % c | c | c l c | c | c | c | c | c | }
+  \hline			
+ NY & NY & M & M & $t$\\
+  \hline			
+16 & 12 & 13  & 18 & -1.5\\
+  \hline  
+16& 12& 18  & 13 & -1.5 \\
+ \hline  
+16& 13 & 12 & 18 & -0.5\\
+  \hline  
+16& 13 & 18  & 12 & -0.5\\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{16} & \textbf{18} & \textbf{13} &  \textbf{12} & \textbf{4.5} \\
+  \hline  
+ 18 & 12 & 16  & 13  & 0.5\\
+  \hline  
+18& 12 & 13  & 16  & 0.5\\
+ \hline  
+\textbf{18}& \textbf{16} & \textbf{12} & \textbf{13} & \textbf{4.5} \\
+  \hline  
+\textbf{18}& \textbf{16} & \textbf{13}  & \textbf{12} & \textbf{4.5} \\
+  \hline  
+18 & 13 & 12 & 16& 1.5 \\
+  \hline  
+18 & 13 & 16 &  12 & 1.5\\
+  \hline  
+ \end{tabular}
+\end{center}
+}
+\begin{align*}
+\pval(t) & = \frac{ \sum_{v \in \Pi_{x_{\op{data}}}} 1\brac{  T(v) \geq t} }{ n! }\\
+& = \frac{4}{24} = \blue{0.167}
+\end{align*}
+}
+
+\frame{
+\frametitle{Conditional pmf of test statistic}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/burgers/burger_price_permutation_test}
+\end{center}
+}
+
+\frame{
+\frametitle{P-value function}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/burgers/burger_prices_p_map}
+\end{center}
+}
+
+\frame{
+\frametitle{$\P\brac{ \text{False positive} } \leq \alpha$}
+ \uncover<2->{$\rnd{t}_{\op{null}} := T(\rnd{x}_{\op{null}})$}
+\begin{align*}
+\blue{\P\brac{ \text{False positive} \cnd \rnd{x}_{\op{null}} \in \Pi_x}}  \uncover<2->{&= \P\brac{\pval(\rnd{t}_{\op{null}}) \leq \alpha \cnd \rnd{x}_{\op{null}} \in \Pi_x} }\\
+ \uncover<3->{& = F_{\rnd{u} }(\alpha \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} ) }  \uncover<6->{\; \blue{\leq \alpha}}
+ \end{align*}
+\begin{align*}
+ \uncover<2->{\pval(t) & := \P\brac{ \rnd{t}_{\op{null}}\geq t \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}} }} \\ { } \\
+ \uncover<3->{\rnd{u} & := \pval(\rnd{t}_{\op{null}}) }\\
+ \uncover<4->{& = 1- F_{\rnd{t}_{\op{null}} }\brac{ \rnd{t}_{\op{null}} \cnd \rnd{x}_{\op{null}} \in \Pi_{x_{\op{data}}}  }}\\ { } \\
+ \uncover<5->{F_{\rnd{u} }(u \cnd & \rnd{x}_{\op{null}}  \in \Pi_{x_{\op{data}}} )  \leq u}
+ \end{align*}
+% \uncover<2->{Implies that \blue{$\P\brac{ \text{False positive} } \leq \alpha$}}
+}
+
+%\frame{
+%\frametitle{Probability of a false positive}
+% \uncover<2->{$\rnd{w}:=\op{sort}(\rnd{x}_{\op{null}})$ where
+%%\begin{align*}
+%$ \op{sort}\brac{ \MAT{1 \\ 0 \\ 3} } =  \MAT{0 \\ 1 \\ 3} $ }\vspace{0.2cm}\\ 
+%%\end{align*}
+% \uncover<2->{Event $\rnd{x}_{\op{null}} \in \Pi_{w}$ is equivalent to $\rnd{w}=w$ }\\ $ $ \\
+% \uncover<2->{$\wrnd{\op{fp}} = 1$ if a false positive occurs, and 0 otherwise }
+%\begin{align*}
+% \uncover<2->{\blue{\P\brac{ \text{False positive} }}}  \uncover<2->{& = \sum_{w \in \ml{W}} p_{\wrnd{\op{fp}} \cnd \rnd{w}}(1\cnd w) p_{\rnd{w}}(w) } \\
+% \uncover<2->{& = \sum_{w \in \ml{W}} \P\brac{ \text{False positive} \cnd \rnd{w} = w } p_{\rnd{w}}(w) }\\ 
+%  \uncover<2->{&  = \sum_{w \in \ml{W}} \P\brac{ \text{False positive} \cnd \rnd{x}_{\op{null}} \in \Pi_w } p_{\rnd{w}}(w)}\\
+%   \uncover<2->{& \leq \alpha \sum_{w \in \ml{W}} p_{\rnd{w}}(w)}  \uncover<2->{= \blue{\alpha}}
+%\end{align*} 
+%}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<1->{\blue{Conjecture:}} \uncover<1->{Free throw percentage is higher at home than away}\\ $ $ \\
+\uncover<1->{\blue{Null hypothesis:}} \uncover<1->{Percentage is the same} \\ $ $ \\
+\uncover<1->{\blue{Test statistic:} 
+\begin{align*}
+\uncover<1->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*}
+} $ $ \\
+\uncover<2->{Under null hypothesis, data are i.i.d. and hence exchangeable} 
+}
+
+\frame{
+\frametitle{Permutation test}
+Free throws: $44$ at home and $41$ away
+\begin{align*}
+x_{\op{data}} & = \MAT{1 \\ 0 \\ \cdots \\ 1} \\ { } \\ 
+\uncover<2->{T(v) & = \frac{1}{44}\sum_{i=1}^{44} v[i] - \frac{1}{41}\sum_{i=45}^{85}v[i] } \\ { } \\
+\uncover<3->{\pval(t) &=  \frac{ \sum_{v \in \Pi_{x_{\op{data}}}} 1\brac{  T(v) \geq t} }{ n! } }
+\end{align*}
+\uncover<4->{Problem?}
+}
+
+\frame{
+\frametitle{Problem}
+\blue{$85! > 10^{128}$} \\ $ $ \\
+Solution? \uncover<2->{Monte Carlo estimation} \\ $ $ \\
+\uncover<3->{Generate $k$ independent permutations $v_1$, \ldots, $v_{k} \in \Pi_{x_{\op{data}}}$} \\ $ $ \\
+\uncover<4->{Compute test statistics, $t_i = T(v_i)$, $1 \leq i \leq k$} \\ $ $ 
+\begin{align*}
+\uncover<5->{\pval(t_{\op{data}}) \approx \frac{ \sum_{i=1}^{k} 1\brac{  T(v_i) \geq t_{\op{data}}} }{ k }}
+\end{align*}
+}
+
+\frame{
+\frametitle{P-value}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_permutation_test}
+\end{center}
+}
+
+\frame{
+\frametitle{P-value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_permutation_test_p_value}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Grades}
+%\uncover<1->{\blue{Conjecture:} Grades from two schools have different distributions}\\ $ $ \\
+%\uncover<1->{\blue{Null hypothesis:} Distributions are the same}\\ $ $ \\
+%\uncover<1->{\blue{Test statistic:}} \uncover<1->{Difference of medians} \\ $ $ \\
+%\uncover<1->{Distribution of test statistic under null hypothesis?} \\ $ $ \\
+%\uncover<2->{\begin{center}\begin{tikzpicture}[scale=3,baseline,x=0.8\ht\strutbox,y=0.8\ht\strutbox,line width=0.5ex]
+%\def\arm{(-2.5,0.95) to (-2,0.95) (-1.9,1) to (-1.5,0) (-1.35,0) to (-0.8,0)};
+%\draw \arm;
+%\draw[xscale=-1] \arm;
+%\def\headpart{(0.6,0) arc[start angle=-40, end angle=40,x radius=0.6,y radius=0.8]};
+%\draw \headpart;
+%\draw[xscale=-1] \headpart;
+%\def\eye{(-0.075,0.15) .. controls (0.02,0) .. (0.075,-0.15)};
+%\draw[shift={(-0.3,0.8)}] \eye;
+%\draw[shift={(0,0.85)}] \eye;
+%% draw mouth
+%\draw (-0.1,0.2) to [out=15,in=-100] (0.4,0.95); 
+%\end{tikzpicture} 
+%\end{center}
+%}
+%}
+
+\end{document}

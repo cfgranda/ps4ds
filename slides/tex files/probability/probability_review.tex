@@ -1,0 +1,324 @@
+\documentclass{beamer}[handout]
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Probability review}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ %\vspace{0.1cm}\footnotesize{\textcolor{blue}{\url{http://www.cims.nyu.edu/~cfgranda/pages/DSGA1002_fall17}}}\\
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Key idea}
+How do we interpret uncertain phenomena when using probabilities?
+\vspace{1cm} \\
+\uncover<2->{As \blue{experiments} with mutually exclusive \blue{outcomes} that can be \emph{repeated over and over}}
+}
+
+\frame{
+\frametitle{What is the sample space?}
+\uncover<2->{Set of all possible outcomes}
+}
+
+\frame{
+\frametitle{Sample space for a 6-sided die?}
+\uncover<2->{$\Omega := \keys{1,2,3,4,5,6}$}
+}
+
+\frame{
+\frametitle{Sample space for weather tomorrow in NYC}
+\vspace{1cm}
+\uncover<2->{Depends \emph{a lot} on modeling choices} \\ $ $ \\
+\uncover<2->{If just interested in temperature at a given time: $\Omega := \R $ }
+% definitely numerical values of temperature, precipitation, humidity, \ldots
+}
+
+\frame{
+\frametitle{What is an event?}
+\uncover<2->{A set of outcomes}
+}
+
+\frame{
+\frametitle{Rolling a 6-sided die}
+Examples of events:\\ $ $ \\
+\uncover<1->{$A := \keys{1,3,5}$}\\ $ $ \\
+\uncover<1->{$B := \keys{4}$}\\ $ $ \\
+\uncover<1->{$C := \keys{1,2,3,4,5,6}$} \\ $ $ \\
+\uncover<1->{If we roll a 4, which of these events have occurred?}
+}
+
+
+
+\frame{
+\frametitle{Weather in NYC tomorrow $\Omega = \R$}
+Examples of events:\\ $ $ \\
+\uncover<1->{$A := [30,\infty) $}\\ $ $ \\
+\uncover<1->{$B := \keys{35}$}\\ $ $ \\
+\uncover<1->{$C := \R $}\\ $ $ \\
+\uncover<1->{If temperature is 40 degrees, which of these events have occurred?}
+}
+
+
+\frame{
+\frametitle{Intuitive definition of probability measure?}
+\begin{align*}
+\P(\text{event}) = \uncover<2->{\frac{\text{number of times event occurs}}{\text{total repetitions}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Events and probability measures}
+What events should we assign probabilities to? \\ $ $ \\
+ \uncover<2->{Sample space, unions, intersections, complements}
+}
+
+\frame{
+\frametitle{Probability of sample space?}
+\begin{align*}
+ \uncover<2->{P\brac{\Omega} &= \frac{\text{outcomes in $\Omega$}}{\text{total}} } \\
+\uncover<2->{& = \frac{\text{total}}{\text{total}} } \\
+\uncover<2->{& = \blue{1} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability of union of disjoint events?}
+\begin{align*}
+\uncover<2->{P\brac{D_1 \cup D_2} & = \frac{\text{outcomes in $D_1$ or $D_2$}}{\text{total} } }\\
+\uncover<2->{& = \frac{\text{outcomes in $D_1$} + \text{outcomes in $D_2$}}{\text{total}} }\\
+\uncover<2->{& = \frac{\text{outcomes in $D_1$}}{\text{total}} +\frac{ \text{outcomes in $D_2$}}{\text{total}} }\\
+\uncover<2->{& =\blue{ \P\brac{D_1 } +\P\brac{ D_2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability of union of non-disjoint events?}
+\begin{align*}
+\uncover<2->{P\brac{E_1 \cup E_2} & = \frac{\text{outcomes in $E_1$ or $E_2$}}{\text{total} } }\\
+\uncover<2->{& = \frac{\text{outcomes in $E_1$} + \text{outcomes in $E_2$}-\text{outcomes in $E_1$ and $E_2$}}{\text{total}} }\\
+\uncover<2->{& = \frac{\text{outcomes in $E_1$}}{\text{total}} +\frac{ \text{outcomes in $E_2$}}{\text{total}} - \frac{ \text{outcomes in $E_1$ and $E_2$}}{\text{total}}}\\
+\uncover<2->{& =\blue{ \P\brac{E_1 } +\P\brac{ E_2} - \P\brac{E_1 \cap E_2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability of the complement?}
+  $\uncover<2->{\P(A) + \P(A^c) =} \uncover<2 ->{1}$ \uncover<2->{so $\P(A^c) = \blue{1-\P(A)}$ }
+}
+
+\frame{
+\frametitle{Collection of events}
+\vspace{1.5cm}
+Given a sample space $\Omega$, we assign probabilities to a pre-defined collection $\ml{C}$ of events that satisfies:
+% A $\sigma$-algebra $\ml{C}$ is a collection of subsets of $\Omega$ such that 
+\\ $ $ \\
+\begin{enumerate}
+\item<1-> $ $ \uncover<2->{$\Omega \in \ml{C}$ } \\ $ $ \\
+\item<1-> $ $\uncover<2->{If an event $A \in \ml{C} $ then $A^c \in \ml{C}$} \\ $ $ \\
+\item<1-> $ $\uncover<2->{If the events $A, B \in  \ml{C}$, then $A \cup B \in \ml{C}$ \\
+Also infinite sequences; if $A_1, A_2, A_3, \ldots \in \ml{C}$ then $\cup_{i=1}^{\infty} A_i \in \ml{C}$ }
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Intersection of events}
+If $A$ and $B$ are in the collection, what about $A \cap B$?\\ $ $ \\
+\uncover<2->{Yes, because $A \cap B = (A^c \cup B^c)^c$ }
+}
+
+\frame{
+\frametitle{Subsets of events}
+If $A$ is in the collection, what about $B \subseteq A$? \\ $ $ \\
+\uncover<2->{Not necessarily}
+}
+
+\frame{
+\frametitle{Rolling a six-sided die}
+$\Omega := \keys{1,2,3,4,5,6}$\\ $ $ \\
+Two possible collections?\\ $ $ \\
+\uncover<2->{Power set of $\Omega$, and $\keys{\Omega,\emptyset}$ }
+}
+
+
+\frame{
+\frametitle{Probability measure}
+Function mapping events to $[0,1]$\\ $ $ \\
+\begin{enumerate}
+\item<1-> $ $\uncover<2->{$\P\brac{A} \geq 0$ for any event $A \in \ml{C}$} \\ $ $ \\
+\item<1-> $ $\uncover<2->{$\P\brac{\Omega} = 1$} \\ $ $ \\
+\item<1-> $ $\uncover<2->{If  $A, B \in  \ml{C}$ are disjoint then
+ \begin{align*}
+\P\brac{ A \cup B} = \P \brac{A} + \P \brac{B}
+\end{align*}}
+ \uncover<2->{For countably infinite sequences of disjoint sets: $A_1, A_2,A_3, \ldots \in \ml{C}$ 
+ \begin{align*}
+\P\brac{\lim_{n \rightarrow \infty } \cup_{i=1}^{n}A_i} = \lim_{n \rightarrow \infty } \sum_{i=1}^{n} \P \brac{A_i}
+\end{align*}}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Consequences of definition}
+\begin{align*}
+P\brac{E_1 \cup E_2} & = \uncover<2->{\P\brac{E_1 } +\P\brac{ E_2} - \P\brac{E_1 \cap E_2}} \\ { } \\
+\P(A^c) & = \uncover<2->{1-\P(A) }\\ { } \\
+\text{If } B \subseteq A, \quad \P(B)  & \uncover<2>{\leq} \P(A)
+\end{align*}
+}
+
+\frame{
+\frametitle{Venn diagram}
+
+\centering 
+\def \zoomscale{0.8}
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\begin{scope}
+  \clip  (0,0) rectangle (3.5,3.5);
+  \fill[gray!30]  (2.75,3.25) circle (2.2);
+  \end{scope}
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+\node at (2,2.8) { \normalsize{$\P(A \cap B)$} };
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+}
+
+\frame{
+\frametitle{Rolling a six-sided die}
+How to choose a probability measure? \\ $ $ \\
+\uncover<2->{If collection is power set of $\Omega$, set $P(\keys{i})=\theta_i \geq 0$ for $1\leq i \leq 6$, such that $\sum_{i=1}^{6}\theta_i =1$} 
+}
+
+
+\frame{
+\frametitle{Recap}
+A probability space consists of\\ $ $ \\
+\begin{enumerate}
+\item $ $\uncover<2->{A \blue{sample space} $\Omega$ containing all possible outcomes}\\ $ $ \\
+\item $ $\uncover<2->{A valid \blue{collection} of events $\ml{C}$}\\ $ $ \\
+\item $ $\uncover<2->{A valid \blue{probability measure} $\P$}
+\end{enumerate} %$ $ \\
+%\uncover<2->{Enforces reasonable constraints on probabilistic model!} \\ $ $ \\
+%\uncover<3->{No guarantee that model is accurate/useful (that is the goal of statistics)}
+}
+
+\end{document}

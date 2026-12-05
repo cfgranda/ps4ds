@@ -1,0 +1,1013 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Sample Mean}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Estimating the population mean}
+\blue{Goal:} Estimate average height in NYC\\ $ $ \\
+Heights: $a_1$, $a_2$, \ldots, $a_N$\\ 
+\begin{align*}
+\mu_{\op{pop}} := \frac{1}{N} \sum_{i=1}^{N} a_i
+\end{align*}
+\uncover<1->{\blue{Problem:} We can't measure everyone}\\ $ $\\
+\uncover<2->{\blue{Solution:} Random sampling}
+}
+
+\frame{
+\frametitle{Random sampling}
+% \vspace{2cm}
+Select $n$ individuals independently at random with replacement\\ $ $ \\
+\uncover<1->{Heights measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$}\\ 
+\uncover<1->{
+\begin{align*}
+\P(\rnd{x}_j = a_i) & =  \frac{1}{N} 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Random sampling}
+$\rx_1$, $\rx_2$, \ldots, $\rx_n$ are\\ $ $ \\
+(1) independent \\ $ $ \\
+(2) identically distributed 
+\begin{align*}
+\E(\rnd{x}_j ) & = \uncover<2->{\sum_{i=1}^{N} a_i \P(\rnd{x}_j = a_i)}  \\
+&\uncover<2->{ =\frac{1}{N} \sum_{i=1}^{N} a_i } \uncover<2->{ =  \blue{\mu_{\op{pop}}}}
+\end{align*}
+\uncover<2->{ Estimator for population mean:
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm \\ $ $ \\
+Total population $N:=4,082$  \\ $ $\\
+Distribution of $10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Estimating a proportion}
+People in New York: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+$a_i=1$ if $i$th person has COVID-19\\ $ $ \\
+\uncover<1->{$M$ people have COVID-19} \\ $ $ \\
+\uncover<1->{\blue{Goal:} Estimate proportion of infected people} \\ 
+\begin{align*}
+\uncover<1->{\theta_{\op{pop}} & :=} \uncover<2->{\sum_{i=1}^{N} a_i }
+\uncover<1->{ = \frac{M}{N}}
+\end{align*}
+\uncover<1->{\blue{Problem:} We can't test everyone}\\ $ $\\
+\uncover<2->{\blue{Solution:} Random sampling}
+}
+
+\frame{
+\frametitle{Random sampling}
+% \vspace{2cm}
+Test $n$ individuals independently at random with replacement\\ $ $ \\
+\uncover<1->{Test results: $\rx_1$, $\rx_2$, \ldots, $\rx_n$}\\ 
+\begin{align*}
+\uncover<1->{\P(\rnd{x}_j = 1) & =} \uncover<2->{\P\brac{ \cup_{a_i =1} \rnd{x}_j = a_i }}\\
+&\uncover<2->{ = \sum_{a_i =1}  \P\brac{  \rnd{x}_j = a_i }}\\
+&\uncover<2->{ =  \frac{M}{N} }
+\uncover<2->{ =  \theta_{\op{pop}}} \\ 
+\uncover<1->{ \E(\rnd{x}_j) & =} \uncover<2->{ \theta_{\op{pop}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Random sampling}
+$\rx_1$, $\rx_2$, \ldots, $\rx_n$ are\\ $ $ \\
+(1) independent \\ $ $ \\
+(2) identically distributed \\ $ $ \\
+\uncover<1->{Estimator for proportion of infections:
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_lln_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Mean of the sample mean}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, $\rx_n$ be $n$ random variables with mean $\mu$
+\begin{align*}
+\E \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i} & = \uncover<2->{ \frac{1}{n} \sum_{i=1}^{n} \E \brac{ \rx_i}  } \\
+ \uncover<2->{ & = \mu }
+\end{align*}
+ \uncover<2->{The sample mean is an \blue{unbiased} estimator of the true mean} \\ $ $ \\
+ \uncover<2->{Is this enough?}  \uncover<2->{What about the variance?}
+}
+
+\frame{
+\frametitle{Independent random variables}
+\begin{align*}
+\Var \sbrac{\ra+\rb} & =\uncover<2->{ \E \brac{ \sbrac{ \ra + \rb - \E \sbrac{\ra + \rb} }^2 } }\\
+& \uncover<2->{= \E \brac{ \brac{ \ra- \E \brac{\ra}}^2} + \E \brac{ \sbrac{ \rb- \E \sbrac{\rb}}^2} \\
+& \quad +2 \E \brac{ \brac{ \ra- \E \brac{\ra}}\sbrac{ \rb- \E \sbrac{\rb}}}}  \\
+& \uncover<2->{= \Var \brac{\ra} +\Var \sbrac{\rb}  +2 \E  \brac{ \ra- \E \brac{\ra}} \E \sbrac{ \rb- \E \sbrac{\rb}} } \\
+& \uncover<2->{= \blue{ \Var \brac{\ra} +\Var \sbrac{\rb}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Variance of sample mean}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, $\rx_n$ be $n$ random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\Var \brac{ \frac{1}{n} \sum_{i=1}^{n} \ra_i}& = \uncover<2->{  \frac{1}{n^2} \Var \brac{ \sum_{i=1}^{n} \ra_i} }\\
+\uncover<2->{ & = \frac{1}{n^2}\sum_{i=1}^{n} \Var \brac{  \ra_i} } \\
+\uncover<2->{ & = \frac{\sigma^2}{n} } 
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Law of large numbers}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, be random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\E \brac{ \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i - \mu }^2}  & = \uncover<2->{\E \brac{ \brac{  \frac{1}{n} \sum_{i=1}^{n} \rx_i -\E \brac{\frac{1}{n} \sum_{i=1}^{n} \rx_i } }^2} }\\
+&\uncover<2->{ = \Var \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i} } \\
+ &\uncover<2->{ = \frac{\sigma^2}{n} }
+\end{align*}
+\uncover<2->{Mean squared error tends to \blue{zero} as $n \rightarrow \infty$}
+}
+
+
+\frame{
+\frametitle{Height}
+$\rx_1$, $\rx_2$, \ldots, $\rx_n$ are\\ $ $ \\
+(1) independent \\ $ $ \\
+(2) identically distributed 
+\begin{align*}
+\uncover<1->{\P(\rnd{x}_j = a_i) & =  \frac{1}{N} }\\
+\uncover<1->{\E(\rnd{x}_j ) & =  \mu_{\op{pop}} } \\ { } \\
+\uncover<1->{ \E \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i} & = \mu_{\op{pop}} } \\ { } \\
+\uncover<1->{\Var(\rnd{x}_j ) ? } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Population variance}
+% \vspace{2cm}
+\begin{align*}
+\var(\rnd{x}_j) & =\uncover<2->{\E \brac{ ( \rnd{x}_j - \E(\rnd{x_j} ))^2 }} \\
+&\uncover<2->{ =\E \brac{ ( \rnd{x}_j - \mu_{\op{pop}} )^2 }  }\\
+& \uncover<2->{= \sum_{i=1}^{N} (a_i -  \mu_{\op{pop}} )^2\P(\rnd{x}_j = a_i)  }\\
+& \uncover<2->{=\frac{1}{N} \sum_{i=1}^{N} (a_i -  \mu_{\op{pop}} )^2 := \blue{\sigma_{\op{pop}}^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=20$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_20.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=$1,000 \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_1000.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_sample_mean_n.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\rx_1$, $\rx_2$, \ldots, $\rx_n$ are\\ $ $ \\
+(1) independent \\ $ $ \\
+(2) identically distributed  \\
+\begin{align*}
+\P(\rnd{x}_j = 1) & = \theta_{\op{pop}} \\ { } \\
+\uncover<1->{ \E(\rnd{x}_j) & =  \theta_{\op{pop}}} \\ { } \\
+\uncover<1->{ \Var(\rnd{x}_j) & =  \theta_{\op{pop}} (1-  \theta_{\op{pop}})} 
+\end{align*}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_lln_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ sample means for $n=1,000$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_lln_1000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ sample means for $n=10,000$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_lln_10000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_sample_mean_n.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Law of large numbers}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, be random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\E \brac{ \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i - \mu }^2}  & = \uncover<1->{ \frac{\sigma^2}{n} }
+\end{align*}
+\uncover<1->{Mean squared error tends to zero as $n \rightarrow \infty$} \\ $ $ \\
+\uncover<1->{What about the \blue{probability} that $\frac{1}{n} \sum_{i=1}^{n} \rx_i $ deviates from $\mu$?} 
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_sample_mean_n.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Markov's inequality}
+A \blue{nonnegative} random variable with a \blue{small mean} cannot take \blue{large} values with high probability
+}
+
+\frame{
+\frametitle{Discrete random variable}
+Discrete random variable $\ra$ with range $A$\\ $ $\\
+For any $c >0$ \\ $ $ \\
+\blue{Goal:} Bound $\P\brac{\rnd{a} \geq c}$ using $\E(\ra)$
+\begin{align*}
+\uncover<1->{ \E(\ra) & = \sum_{a\in A} a p_{\ra}(a)}\\
+ & \uncover<2->{ =  \sum_{a < c} a p_{\ra}(a) + \sum_{a \geq c} a p_{\ra}(a) } \\
+& \uncover<2->{\geq \sum_{a < c} a p_{\ra}(a) + c \sum_{a \geq c} p_{\ra}(a) }\\
+& \uncover<2->{\geq  c \sum_{a \geq c} p_{\ra}(a)} \\ 
+\uncover<2->{ \blue{\P\brac{\ra \geq c}} & = \sum_{a \geq c} p_{\ra}(a)} \uncover<2->{ \blue{\leq  \frac{\E\brac{\ra}}{c}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Markov's inequality}
+Let $\ra$ be a \blue{nonnegative} random variable \\ $ $ \\
+For any $c>0$ \\ 
+\begin{align*}
+\P\brac{\ra \geq c } \leq \frac{\E\brac{\ra}}{c}
+\end{align*}
+}
+
+\frame{
+\frametitle{General proof}
+Bernoulli variable 
+\begin{align*}
+\rb := \begin{cases}
+1 \quad &\text{if } \ra \geq c\\
+0 \quad &\text{otherwise}
+\end{cases}
+\end{align*}
+\uncover<2->{satisfies $\ra - c  \rb \geq 0$ with probability one}
+\begin{align*}
+\uncover<2->{\E\brac{\ra} &\geq  c \, \E\sbrac{\rb }}\\
+\uncover<2->{& = c \, \P\brac{\ra \geq c } }
+\end{align*}
+}
+
+\frame{
+\frametitle{Age of students}
+The mean age of NYU students is 20 years, bound fraction that is above 30
+\begin{align*}
+\uncover<2->{ \P(\ra\geq 30) \leq \frac{\E\brac{\ra}}{30}} \uncover<2->{= \frac{2}{3}}
+\end{align*}
+\uncover<2->{At most two thirds
+}
+}
+
+\frame{
+\frametitle{Chebyshev's inequality}
+% \vspace{2cm}
+A random variable with \blue{small variance} cannot be \blue{far from its mean} with high probability\\ $ $ \\
+For any $c>0$ and any random variable $\ra$ with bounded variance,
+\begin{align*}
+\P\brac{\brac{\ra - \E \brac{\ra}}^2 \geq c} & \leq \uncover<2->{ \frac{ \E \brac{\brac{\ra - \E \brac{\ra}}^2 }  }{c}} \\
+&  \uncover<2->{  = \blue{\frac{\Var \brac{\ra}}{c}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Zero variance}
+Assume $\var(\ra)=0$\\ $ $ \\
+\uncover<2->{Take any $\epsilon > 0$}
+\begin{align*}
+\uncover<2->{\P\brac{\abs{\ra - \E \brac{\ra}} \geq \epsilon} } \uncover<2->{\leq\frac{\Var\brac{\ra}}{\epsilon^2} } \uncover<2->{= 0}
+\end{align*}
+\uncover<2->{If $\Var\brac{\ra}=0$ then $\P\brac{ \ra \neq \E \brac{\ra}} = 0 $}
+}
+
+\frame{
+\frametitle{Age of students}
+Mean is 20 years, standard deviation is 3\\ $ $ \\
+Bound fraction above 30
+\begin{align*}
+ \uncover<2->{ \P(\ra \geq 30) & \leq \P \brac{ \abs{\ra - \E\brac{\ra} } \geq 10 } } \\
+\uncover<2->{&  \leq \frac{\var \brac{\ra}}{100} }\\
+\uncover<2->{& = \frac{9}{100} }
+\end{align*}
+\uncover<2->{Much better bound than Markov's inequality (9\% vs 2/3) 
+}
+}
+
+
+\frame{
+\frametitle{Weak law of large numbers}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, be random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+&\rnd{m} := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ 
+&\uncover<1->{ \E(\rnd{m}) =  \mu } \\ 
+&\uncover<1->{ \Var(\rnd{m})  = \frac{ \sigma^2 }{n}} \\ 
+&\uncover<1->{\P \brac{ \abs{ \rnd{m} - \mu } > \epsilon } } \uncover<2->{ \leq \frac{\Var \brac{ \rnd{m} }}{\epsilon^2 } } \uncover<2->{ = \blue{ \frac{\sigma^2}{n \epsilon^2} }}
+\end{align*}
+\uncover<2->{Probability of deviating by $\epsilon$ converges to \blue{zero}} \vspace{0.3cm}\\
+\uncover<2->{The sample mean is a \blue{consistent} estimator of the mean} 
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_sample_mean_n.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Local economic activity}
+\emph{Gross cell products} of small regions \\ $ $ \\
+Total population $N:=$ 20,100 \\ $ $\\
+$10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/gcp/gcp_lln_100}
+\end{center}
+}
+
+\frame{
+\frametitle{What is going on?}
+$\rx_1$, $\rx_2$, \ldots, $\rx_n$ are\\ $ $ \\
+(1) independent \\ $ $ \\
+(2) identically distributed 
+\begin{align*}
+\uncover<1->{\P(\rnd{x}_j = a_i) & =  \frac{1}{N} }\\
+\uncover<1->{\E(\rnd{x}_j ) & =  \mu_{\op{pop}} } \uncover<2->{ = \blue{2}} \quad\uncover<2->{ \text{(median is $0.03$!)}}\\
+\uncover<1->{\Var( \rx_j )  &= \sigma_{\op{op}}^2 }  \uncover<2->{ = \blue{17.7^2}} \\ { } \\
+\uncover<1->{ \E \brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i } & = \mu_{\op{pop}} } \\ 
+\uncover<1->{\Var\brac{ \frac{1}{n} \sum_{i=1}^{n} \rx_i } & = \frac{ \sigma_{\op{pop}}^2}{n} } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Data}
+\emph{Gross cell products} of small regions \\ $ $ \\
+Total population $N:=$ 20,100 \\ $ $\\
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../../notes/figs/analysis_of_sample_mean/gcp/gcp_histogram.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Bet}
+We flip a fair coin until it lands on heads \\ $ $ \\
+We receive a prize of $2^{k}$ ($k$: number of flips) \\ $ $\\
+Average winnings? \\ $ $ \\
+\uncover<2->{Sample mean 
+\begin{center} 
+\includegraphics[width=0.9\linewidth]{../../notes/figs/analysis_of_sample_mean/gamblers_paradox/gamblers_paradox_sample_mean_n} 
+\end{center} 
+}
+}
+
+\frame{
+\frametitle{Bet}
+Distribution of number of flips? \\ $ $ \\
+\uncover<2->{Geometric with parameter $\frac{1}{2}$} \\ $ $\\
+\begin{align*} 
+\uncover<1->{\E \brac{\text{winnings}} & =} \uncover<2->{\sum_{k=1}^{\infty} 2^k \cdot \frac{1}{2^k} }\\
+\uncover<2->{& = \infty}
+\end{align*}
+\uncover<2->{Expected winnings are infinite!}
+}
+
+\frame{
+\frametitle{Infinite mean}
+\vspace{1cm}
+Sample mean of i.i.d. random variables \\ $ $ \\
+\begin{center} 
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/gamblers_paradox/gamblers_paradox_sample_mean_n} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Cauchy random variable}
+% \vspace{2cm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xlabel=$a$,width=0.8\textwidth, height=0.5\textwidth, ylabel=$f_{\ra}\brac{a}$,ymin=0,xmin=-10,xmax=10]
+\addplot[black,very thick, domain=-10:10, samples=401] {1/(3.142*(1+x^2))};
+%\legend{$\lambda=0.5$,$\lambda=1.0$,$\lambda =1.5$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=100$}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../../notes/figs/analysis_of_sample_mean/cauchy/cauchy_lln_100_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=$1,000}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../../notes/figs/analysis_of_sample_mean/cauchy/cauchy_lln_1000_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean $n=$10,000}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../../notes/figs/analysis_of_sample_mean/cauchy/cauchy_lln_10000_log.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample mean}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/cauchy/cauchy_sample_mean_n}
+\end{center}
+}
+
+\frame{
+\frametitle{Cauchy random variable}
+\begin{align*}
+f_{\ra}(a) & = \frac{1}{\pi (1+a^2)} \\ { } \\
+\E(\ra) & = \uncover<2->{ \int_{-\infty}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{x} }  \uncover<2->{= \int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} -\int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} } 
+\end{align*}
+\uncover<2->{By the change of variables $t=a^2$}
+\begin{align*}
+\uncover<2->{\int_{0}^{\infty}\frac{a}{\pi (1+a^2)}  \diff{a} & =  \int_{0}^{\infty}\frac{1}{2\pi (1+t)}  \text{d}t } \uncover<2->{= \lim_{b \rightarrow \infty}\frac{\log (1 + b)}{2\pi} } \uncover<2->{= \infty}
+\end{align*}
+}
+
+\frame{
+\frametitle{Non-existent mean}
+\vspace{1cm}
+Sample mean of i.i.d. random variables \\ $ $ \\
+\begin{center} 
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/cauchy/cauchy_sample_mean_n} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Beyond the law of large numbers}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, be random variables with mean $\mu$ and variance $\sigma^2$ \\  $ $ \\
+Sample mean
+\begin{align*}
+ \frac{1}{n} \sum_{i=1}^{n} \rx_i 
+\end{align*}
+\uncover<1->{converges to $\mu$ in mean square and probability} \\ $ $ \\
+\uncover<1->{What about the \blue{distribution} of the sample mean?}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=20$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_20.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means for $n=$1,000 \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_lln_1000.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Independent random variables}
+Distribution of $\rnd{z}=\rnd{a}+\rb$?
+\begin{align*}
+\uncover<2->{F_{\rnd{z}}\brac{z} & = \P \brac{\rnd{a}+\rb \leq z} } \\
+\uncover<2->{& = \int_{b = -\infty}^{\infty} \int_{a=-\infty}^{z-b}f_{\ra}(a)f_{\rb}\brac{b} \diff{a}\diff{b} } \qquad \qquad \qquad \qquad  \\
+\uncover<2->{& = \int_{b = -\infty}^{\infty} F_{\ra}\brac{z-b} f_{\rb}\brac{b} \diff{b} } \\ { } \\
+\uncover<2->{f_{\rnd{z}}\brac{z} & = \frac{\op{d}}{\diff{z}} \int_{b = -\infty}^{\infty} F_{\ra}\brac{z-b} f_{\rb}\brac{b} \diff{b} } \\
+ \uncover<2->{& = \int_{b = -\infty}^{\infty} \frac{\op{d}}{\diff{z}} F_{\ra}\brac{z-b} f_{\rb}\brac{b} \diff{b}} \\
+ \uncover<2->{& =  \int_{b = -\infty}^{\infty} f_{\ra}\brac{z-b} f_{\rb}\brac{b} \diff{b}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Coffee beans}
+From Colombia: $\rnd{c}$ uniform in $[0,1]$ \\ $ $\\
+From Vietnam: $\rnd{v}$ uniform in $[0,2]$ \\ $ $ \\
+Distribution of $\rnd{b}:=\rnd{c} + \rnd{v}$?
+\begin{alignat*}{2}
+ f_{\rnd{b}}\brac{b} & = \uncover<2->{ \int_{u = -\infty}^{\infty} f_{\rnd{c}}\brac{b-u} f_{\rnd{v}}\brac{u} \diff{u} }\\
+& \uncover<2->{ =  \frac{1}{2}\int_{u = 0}^{2} f_{\rnd{c}}\brac{b-u}  \diff{u} } \\
+&\uncover<2->{  = \begin{cases}
+\uncover<2->{   \frac{1}{2}\int_{u = 0}^{b}\diff{u} = \frac{b}{2} \qquad \qquad & \text{if $b \leq 1$} }\\
+\uncover<2->{  \frac{1}{2} \int_{u = b-1}^{b}\diff{u} = \frac{1}{2} & \text{if $1 \leq b \leq 2$} } \\
+\uncover<2->{  \frac{1}{2} \int_{u = b-1}^{2}\diff{u} = \frac{3-b}{2} & \text{if $2 \leq b \leq 3$} }
+\end{cases}}
+\end{alignat*}
+}
+
+\frame{
+\frametitle{Coffee beans}
+% \vspace{2cm}
+%\begin{center}
+\begin{tikzpicture}[scale = 0.75]
+\begin{axis}[xmin= -0.25, xmax=3.25, ymin=-0.2, ymax=1.25]
+\addplot[cyan, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[red, very thick, samples=2] coordinates {(0,0.5)(2,0.5)};
+\addplot[cyan, dashed, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[cyan, dashed, very thick, samples=2] coordinates {(1,0)(1,1)};
+\addplot[red, dashed, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[red, dashed, very thick, samples=2] coordinates {(2,0)(2,0.5)};
+\addplot[black, thick, samples=2] coordinates {(-0.5,0)(3.5,0)};
+\legend{$f_{\rnd{c}}$,$f_{\rnd{v}}$}
+\end{axis}
+\end{tikzpicture} 
+\begin{tikzpicture}[scale = 0.75]
+\begin{axis}[xmin= -0.25, xmax=3.25, ymin=-0.2, ymax=1.25]
+\addplot[violet, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[violet, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[violet, very thick, samples=2] coordinates {(2,0.5)(3,0)};
+\addplot[black, thick, samples=2] coordinates {(-0.5,0)(3.5,0)};
+\legend{$f_{\rnd{b}}$}
+\end{axis}
+\end{tikzpicture}
+%\end{center}
+}
+
+\frame{
+\frametitle{Pdf of sum}
+What about $f +f + f + \ldots$? 
+}
+
+\frame{
+\frametitle{Iterated convolutions}
+\vspace{2cm}
+\begin{tabular}{>{\centering\arraybackslash}m{0.16\linewidth}  >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth}}
+$f_1$ & \uncover<2->{$c_1=f_1 \ast f_1$ }& \uncover<3->{$c_2=c_1\ast f_1$ }& \uncover<4->{$c_3=c_2 \ast f_1$ }& \uncover<5->{$c_4=c_3 \ast f_1$} \\ 
+\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_0.pdf} &
+\uncover<2->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_1.pdf}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_2.pdf}} &
+\uncover<4->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_3.pdf} }&
+\uncover<5->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_4.pdf}} \\
+\uncover<6->{$c_5=c_4 \ast f_1$} & \uncover<7->{$c_6=c_5 \ast f_1$ }& \uncover<8->{$c_7=c_6\ast f_1$} & \uncover<9->{$c_8=c_7 \ast f_1$} & \uncover<10->{$c_9=c_8 \ast f_1$} \\ 
+\uncover<6->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_5.pdf}} &
+\uncover<7->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_6.pdf}} &
+\uncover<8->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_7.pdf}} &
+\uncover<9->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_8.pdf} }&
+\uncover<10->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_1_9.pdf} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Iterated convolutions}
+\vspace{2cm}
+\begin{tabular}{>{\centering\arraybackslash}m{0.16\linewidth}  >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth} >{\centering\arraybackslash}m{0.16\linewidth}}
+$f_1$ & \uncover<2->{$c_1=f_1 \ast f_1$ }& \uncover<3->{$c_2=c_1\ast f_1$ }& \uncover<4->{$c_3=c_2 \ast f_1$ }& \uncover<5->{$c_4=c_3 \ast f_1$} \\ 
+\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_0.pdf} &
+\uncover<2->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_1.pdf}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_2.pdf}} &
+\uncover<4->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_3.pdf} }&
+\uncover<5->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_4.pdf}} \\
+\uncover<6->{$c_5=c_4 \ast f_1$} & \uncover<7->{$c_6=c_5 \ast f_1$ }& \uncover<8->{$c_7=c_6\ast f_1$} & \uncover<9->{$c_8=c_7 \ast f_1$} & \uncover<10->{$c_9=c_8 \ast f_1$} \\ 
+\uncover<6->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_5.pdf}} &
+\uncover<7->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_6.pdf}} &
+\uncover<8->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_7.pdf}} &
+\uncover<9->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_8.pdf} }&
+\uncover<10->{\includegraphics[width=\linewidth]{../../notes/figs/convergence/convolutions/convolutions_2_9.pdf} }
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Pdf of sum}
+What about $f +f + f + \ldots$? \\ $ $ \\
+Convolutions smooth pdfs until they become Gaussian!
+}
+
+
+\frame{
+\frametitle{Central limit theorem}
+% \vspace{2cm}
+Let $\ra_1$, $\ra_2$, \ldots be iid random variables with mean $\mu$ and variance $\sigma^2$\\ $ $ \\  The sample mean $\frac{1}{n} \sum_{i=1}^{n} \ra_i$ \blue{converges in distribution} to a \blue{Gaussian} with mean \blue{$\mu$} and variance \blue{$\frac{\sigma^2}{n}$} \\ $ $ \\
+\uncover<1->{
+Equivalently, the standardized sample mean
+\begin{align*}
+ \frac{1}{\sigma/\sqrt{n}} \brac{ \frac{1}{n}\sum_{i=1}^{n} \ra_i  - \mu} & = \frac{1}{\sigma \sqrt{n}} \sum_{i=1}^{n} (\ra_i - \mu)
+\end{align*} 
+converges to a standard Gaussian with zero mean and unit variance}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ standardized sample means for $n=20$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_clt_20.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ standardized sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_clt_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ standardized sample means for $n=$1,000 \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_clt_1000.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ standardized sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_clt_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ standardized sample means for $n=1,000$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_clt_1000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{COVID-19}
+$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+Total population $N:=8$ million  \\ $ $\\
+Distribution of $10^4$ standardized sample means for $n=10,000$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../../notes/figs/analysis_of_sample_mean/bernoulli/fraction_clt_10000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Confidence interval}
+\vspace{1.5cm}A $1-\alpha$ confidence interval $\sqbr{\rnd{w}-c,\rnd{w}+c} $ for a certain quantity $\gamma \in \R$ satisfies
+\begin{align*}
+\P\brac{ \gamma \in\sqbr{\rnd{w}-c,\rnd{w}+c} } \geq 1-\alpha
+\end{align*} 
+where $0 < \alpha < 1$
+}
+
+\frame{
+\frametitle{Sample mean}
+% \vspace{2cm}
+Let $\rx_1$, $\rx_2$, \ldots, $\rx_n$ be i.i.d. random variables\\ $ $ \\
+Mean $\mu$ and variance $ \sigma^2 \leq b^2$ for some $b > 0$ \\  $ $ \\
+\blue{Goal:} Build confidence interval for sample mean
+\begin{align*}
+\rnd{m}:= \frac{1}{n} \sum_{i=1}^{n} x_i 
+\end{align*}
+}
+
+\frame{
+\frametitle{Confidence interval}
+% \vspace{2cm}
+\begin{align*}
+P\brac{ \mu \in \blue{\sqbr{ \rnd{m} -  \frac{b}{ \sqrt{\alpha \, n} },  \rnd{m} +   \frac{\sigma}{ \sqrt{\alpha \, n} }} }} & = \uncover<2->{1 - P\brac{ \abs{ \rnd{m} - \mu} >  \frac{b}{ \sqrt{\alpha \, n} } }} \\
+& \uncover<2->{\geq  1 - \frac{ \Var \brac{\rnd{m}} }{ b^2 /  \alpha \, n}} \\
+& \uncover<2->{=  1 - \frac{ \alpha \,  \sigma^2 }{ b^2}} \\
+& \uncover<2->{\geq 1-\alpha }
+\end{align*} 
+}
+
+
+\frame{
+\frametitle{Height data}
+We measure $m=176$ cm\\ $ $ \\
+Bound on standard deviation $b=75$ cm \\ $ $ \\
+95\% confidence interval:
+\begin{align*}
+\sqbr{ m - \frac{b}{ \sqrt{\alpha \, n} },  m +  \frac{b}{ \sqrt{\alpha \, n} }} = \uncover<2->{\sqbr{142.5, 209.5} }
+\end{align*} $ $\\
+\uncover<2->{How about using central limit theorem?}
+}
+
+\frame{
+\frametitle{Central limit theorem}
+% \vspace{2cm}
+Let $\ra_1$, $\ra_2$, \ldots be iid random variables with mean $\mu$ and variance $\sigma^2$\\ $ $ \\  The sample mean $\frac{1}{n} \sum_{i=1}^{n} \ra_i$ \blue{converges in distribution} to a \blue{Gaussian} with mean \blue{$\mu$} and variance \blue{$\frac{\sigma^2}{n}$} \\ $ $ \\
+\uncover<1->{
+Equivalently, the standardized sample mean
+\begin{align*}
+ \frac{1}{\sigma/\sqrt{n}} \brac{ \frac{1}{n}\sum_{i=1}^{n} \ra_i  - \mu} & = \frac{1}{\sigma \sqrt{n}} \sum_{i=1}^{n} (\ra_i - \mu)
+\end{align*} 
+converges to a standard Gaussian with zero mean and unit variance}
+}
+
+
+\frame{
+\frametitle{Problem}
+\vspace{1cm}
+We don't know population variance...\\ $ $ \\
+\uncover<2->{Just use sample variance $\rnd{s}$!} \\ $ $ \\
+\uncover<2->{Fine as long as $n$ is large enough and fourth moment is bounded}
+}
+
+
+\frame{
+\frametitle{Approximate confidence interval}
+\vspace{1cm}
+Let $\Phi$ be the cdf of a standard Gaussian \\ $ $ 
+{\footnotesize
+\begin{align*}
+& \P\brac{ \mu \in  \blue{\sqbr{ \rnd{m} - \frac{\rnd{s} }{ \sqrt{ n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}}, \rnd{m} +  \frac{\rnd{s}}{ \sqrt{  n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}} }} } \\
+&  = \uncover<2->{1 - \P\brac{ \rnd{m} >  \mu + \frac{\rnd{s}}{ \sqrt{ n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}}  } - \P\brac{ \rnd{m} <  \mu - \frac{\rnd{s}}{ \sqrt{ n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}}  } }\\
+&  \uncover<2->{= 1 - \P\brac{  \frac{\sqrt{ n}\brac{ \rnd{m} - \mu}}{\rnd{s}} >  \Phi^{-1}\brac{1-\frac{\alpha}{2}} } - \P\brac{  \frac{\sqrt{ n}\brac{ \rnd{m} - \mu}}{\rnd{s}} < - \Phi^{-1}\brac{1-\frac{\alpha}{2}} } }\\
+& \uncover<2->{ \approx 1 - \P\brac{ \rnd{u} >  \Phi^{-1}\brac{1-\frac{\alpha}{2}} } -  \P \brac{ \rnd{u} < - \Phi^{-1}\brac{1-\frac{\alpha}{2}} }}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Approximate confidence interval}
+\begin{align*}
+ \P\brac{ \rnd{u} < - \Phi^{-1}\brac{1-\frac{\alpha}{2}} } & = \uncover<2->{ \P\brac{ \rnd{u} >  \Phi^{-1}\brac{1-\frac{\alpha}{2}} } } \\
+ & \uncover<2->{= 1- \Phi \brac{  \Phi^{-1}\brac{1-\frac{\alpha}{2}} } } \\
+ & \uncover<2->{=  1- \brac{1-\frac{\alpha}{2}} } \\
+ & \uncover<2->{= \frac{\alpha}{2}  }
+ \end{align*} 
+ \begin{align*}
+ \uncover<2->{ \P\brac{ \mu \in  \sqbr{ \rnd{m} - \frac{\rnd{s} }{ \sqrt{ n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}}, \rnd{m} +  \frac{\rnd{s}}{ \sqrt{  n} } \Phi^{-1}\brac{1-\frac{\alpha}{2}} } } \approx 1- \alpha }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Height data}
+We measure $m=176$ cm and $s=7$ cm\\ $ $ \\
+$\Phi\brac{1.95} \approx 0.025 $ \\ $ $ \\
+95\% confidence interval: \\ $ $
+\begin{align*}
+\sqbr{ m - \frac{s }{\sqrt{n}} \Phi^{-1}\brac{1-\frac{0.05}{2}} ,  m +  \frac{s }{\sqrt{n}}\Phi^{-1}\brac{1-\frac{0.05}{2}} } \approx\uncover<2->{ \blue{\sqbr{174.6, 177.4}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Interpretation?}
+\emph{The probability that the mean height in the population is between 174.6 and 177.4 cms is 0.95}
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+40 confidence intervals for $n=20$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_confidence_intervals_20.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+40 confidence intervals for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_confidence_intervals_100.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Height data}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+40 confidence intervals for $n=1000$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=\linewidth]{../../notes/figs/analysis_of_sample_mean/height/height_confidence_intervals_1000.pdf} 
+\end{center}
+}
+
+
+\end{document}

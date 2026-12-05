@@ -1,0 +1,56 @@
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=0, xmax=1.2, ymin=0, ymax=1.5, 
+ width=0.6\textwidth, height=0.3\textwidth, 
+  xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+   xticklabels={1}, xtick={1},
+      yticklabels={0,1}, ytick={0,1},
+    ]
+    % \addlegendimage{only marks, mark=square*,color=gray, fill=gray,opacity = 0.7}
+\addplot[black, very thick, samples=2,name path=pdf] coordinates {(0,1)(1,1)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(1,1)(1,0)};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=gray, fill=gray,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0.632:0.865}];
+ \draw [thick,decoration={brace},decorate] 
+  (axis cs:0.632,1.04) --
+    node[above=2pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,1.04);
+\end{axis}
+\end{tikzpicture} \vspace{0.3cm}\\
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+xmin= 0, xmax=4.5, ymin=0, ymax=1, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,xtick ={1,2}, xticklabels={x,y}, ytick = {0,0.632,0.865,1},
+yticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.44\textwidth,
+        height=0.44\textwidth]
+\addplot[black,very thick, domain=0:5, samples=201] {1-exp(-x)};
+\addplot[ only marks, black, very thick] coordinates  {(1,0.632)};
+\addplot[ only marks, black, very thick] coordinates  {(2,0.865)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(1,0.632)(2.5,0.632)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(2,0.865)(2.5,0.865)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2,0.632) --
+    node[right=7pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:2,0.865);
+\end{axis}
+\end{tikzpicture} \hspace{0.5cm}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$,
+ylabel=$F_{\ra}^{-1}(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.44\textwidth,
+        height=0.44\textwidth]
+\addplot[black,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, black, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, black, very thick] coordinates  {(0.865,2)};
+%\draw [thick,decoration={brace,raise=5pt},decorate] 
+%  (axis cs:0.632,2) --
+%    node[above=2pt] { {{\footnotesize $P$($x < \ra \leq y$)}}} 
+%  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+
+\end{center} 

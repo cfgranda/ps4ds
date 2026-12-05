@@ -1,0 +1,505 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{The Correlation Coefficient}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{Define correlation coefficient} \\ $ $ \\
+\uncover<3->{Show that it parametrizes dependence between Gaussian random variables}
+}
+
+\frame{
+\frametitle{Goal}
+Quantify dependence between two quantities \blue{with a single number} \vspace{1cm} \\
+\uncover<2->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_5} }
+\uncover<3->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3} }
+\uncover<4->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0} } \\ $ $ \\
+\uncover<5->{\blue{Idea:} Focus on \emph{linear} dependence}
+}
+
+\frame{
+\frametitle{Linear dependence}
+
+How can we quantify \blue{linear dependence} between random variables $\ra$ and $\rb$?  \\ $ $ \\
+\uncover<2->{Approximate $\rb$ using linear function of $\ra$} 
+}
+
+\frame{
+\frametitle{Standardized random variables}
+We focus on random variables with \blue{zero mean} and
+\blue{unit variance}
+%  \\ $ $ \\
+%\uncover<2->{To standardize a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+%\begin{align*}
+%\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} 
+%\end{align*}
+%} 
+}
+
+\frame{
+\frametitle{Linear estimator}
+
+\blue{Goal:} Find best linear estimate $\blue{\beta} \ra$ of $\rb$ given $\ra$\\ $ $ \\
+\uncover<2->{Assumption: $ \E\ssqbr{\ra} =  \E\ssqbr{\rb} = 0$,  $ \var\ssqbr{\ra} =  \var\ssqbr{\rb} = 1$} \\ $ $ \\
+\uncover<3->{We minimize the mean squared error}  
+\begin{align*}
+\uncover<3->{\op{MSE}(\beta) := \E \sqbr{ (\rb - \beta \ra)^2}} & \uncover<4->{= \E \sqbr{ \rb^2 -2 \beta\ra \rb + \beta^2 \ra^2} }\\
+& \uncover<5->{= \E\ssqbr{\rb^2} + \beta^2 \E\ssqbr{\ra^2} - 2\beta \E\ssqbr{\ra\rb} } \\
+& \uncover<6->{= 1 + \beta^2- 2\beta \E\ssqbr{\ra\rb} }
+ \end{align*}
+ }
+ 
+ \frame{
+\frametitle{Linear minimum MSE estimator}
+
+\begin{align*}
+\op{MSE}(\beta) & = 1 + \beta^2- 2\beta \E\ssqbr{\ra\rb} \\ { } \\
+ \uncover<2->{\op{MSE}'(\beta) & =}  \uncover<3->{2\beta - 2 \E\ssqbr{\ra\rb}} \\ { } \\
+ \uncover<4->{\op{MSE}''(\beta) & =}  \uncover<5->{2 } \\ { } \\
+ \uncover<6->{\beta_{\op{MMSE}} & =  \blue{\E\ssqbr{\ra\rb} } }\uncover<7->{:= \blue{ \rho_{\ra,\rb}}} 
+ \end{align*}
+ }
+ 
+ \frame{
+\frametitle{Decomposition}
+
+\begin{align*}
+\rb & = \underbrace{\rho_{\ra,\rb} \; \ra}_{\text{Best linear estimate given $\ra$}} + \qquad\underbrace{ \rb -\rho_{\ra,\rb} \; \ra }_{\text{Residual}} 
+\end{align*}
+ \\ $ $  \\ $  $ \\
+\begin{align*}
+\uncover<2->{ -1 \leq \rho_{\ra,\rb} \leq 1 } 
+\end{align*}
+ }
+ 
+ \frame{
+\frametitle{$\rho_{\ra,\rb} = 0$}
+
+If $ \blue{\rho_{\ra,\rb}  = 0 }$, $\ra$ and $\rb$ are \blue{uncorrelated}  \\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<3->{Linear MMSE estimator}  &  \uncover<4->{Residual}  \\
+ &  \uncover<3->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3}  } &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3} } &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3} }
+\end{tabular}
+ } 
+ 
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.75$}
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<3->{Linear MMSE estimator}  &  \uncover<4->{Residual}  \\
+ &  \uncover<3->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}  } &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4} } &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$}
+
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<3->{Linear MMSE estimator}  &  \uncover<4->{Residual}  \\
+ &  \uncover<3->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}  } &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6} } &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6} }
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.75$}
+If $\blue{ \rho_{\ra,\rb}   < 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<3->{Linear MMSE estimator}  &  \uncover<4->{Residual}  \\
+ &  \uncover<3->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2}  } &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2} } &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.95$}
+
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<3->{Linear MMSE estimator}  &  \uncover<4->{Residual}  \\
+ &  \uncover<3->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0}  } &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0} } &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0} }
+\end{tabular}
+ }
+ 
+ \frame{
+\frametitle{Gaussian random vector}
+A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+}
+
+
+\frame{
+\frametitle{2D Gaussian}
+Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1 \\ { } \\
+%\uncover<2->{\Sigma^{-1} &= \frac{1}{1- \rho^2} \MAT{1 & -\rho \\ -\rho & 1}}
+\uncover<2->{f_{\ra,\rb}(a,b) &:= \frac{1}{\sqrt{ \brac{2 \pi}^2 \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \MAT{a \\ b}^T \Sigma^{-1} \MAT{a \\ b} }} \\
+%&\uncover<4->{ =  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{ a^2 - 2 \rho a b + b^2 }{2 (1- \rho^2) } }} \\
+%&\uncover<5->{=  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{(1-\rho^2)a^{2} + (b-\rho a)^{2}  }{2 (1- \rho^2) } }} \\
+&\uncover<3->{ =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }}\\
+&\uncover<4->{ = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Marginal and conditional distributions}
+%Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+\begin{align*}
+%\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1 \\ { } \\
+\uncover<1->{f_{\ra,\rb}(a,b)} %&:= \frac{1}{\sqrt{ \brac{2 \pi}^2 \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \MAT{a \\ b}^T \Sigma^{-1} \MAT{a \\ b} }} \\
+&\uncover<1->{ =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }}\\
+&\uncover<1->{ = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+\end{align*} $ $ \\
+\uncover<2->{Marginal distribution of $\ra$?}  \\ $ $ \\
+\uncover<3->{\blue{Gaussian: mean = 1, standard deviation = 1}} \\ $ $ \\
+\uncover<4->{Conditional distribution of $\rb$ given $\ra = a$?\\ $ $ \\
+ \uncover<5->{\red{Gaussian: mean = $\rho a$, standard deviation = $\sqrt{1-\rho^2}$}}}
+}
+
+%\frame{
+%\frametitle{Marginals are Gaussian}
+%\begin{center}
+%\pgfplotsset{
+%colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+%}
+%\begin{tikzpicture}[scale=0.7,
+%    declare function={normal(\m,\s)=1/(2*\s*sqrt(pi))*exp(-(x-\m)^2/(2*\s^2));},
+%    declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+%        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+%\begin{axis}[
+%    colormap name=whitered,
+%    width=12cm,
+%    view={40}{50},
+%    enlargelimits=false,
+%    grid=major,
+%    domain=-3.5:3.5,
+%    y domain=-3.5:3.5,
+%    samples=27,
+%    xlabel=$a$,
+%    ylabel=$b$,
+%    zlabel={$f_{\ra,\rb}\brac{a,b}$},
+%%    colorbar,
+%%    colorbar style={
+%%        at={(1,0)},
+%%        anchor=south west,
+%%        height=0.25*\pgfkeysvalueof{/pgfplots/parent axis height},
+%%        %title={$P(x_1,x_2)$}
+%%    }
+%]
+%\addplot3 [surf] {bivar(0,1,0,1,0)};
+%\addplot3 [domain=-3.5:3.5,samples=51, samples y=0, thick, smooth] (x,3.5,{normal(0,1)});
+%\addplot3 [domain=-3.5:3.5,samples=51, samples y=0, thick, smooth] (-3.5,x,{normal(0,1)});
+%
+%%\draw [black!50] (axis cs:-3.5,0,0) -- (axis cs:3.5,0,0);
+%%\draw [black!50] (axis cs:0,-3.5,0) -- (axis cs:0,3.5,0);
+%
+%\end{axis}
+%\node at (2.2,8) {$f_{\rb}(b)$};
+%\node at (8,8.2) {$f_{\ra}(a)$};
+%\end{tikzpicture}
+%\end{center}
+%}
+
+%\frame{
+%\frametitle{2D Gaussian}
+%Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix 
+%\begin{align*}
+%\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1  \\ { } \\
+%\uncover<1->{f_{\ra,\rb}(a,b) & =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }\\
+%& = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+%\end{align*} $ $ \\
+%\uncover<1->{Conditional distribution of $\rb$ given $\ra = a$? \\ $ $ \\ \uncover<2->{\red{Gaussian with mean $\rho a$ and standard deviation $\sqrt{1-\rho^2}$}}}
+%}
+
+
+
+\frame{
+\frametitle{$\rho = 0$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+\uncover<2->{$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0_slice} 
+\end{center}}
+}
+
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\rho = 0.5$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+\uncover<2->{$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1_slice} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\rho = 0.9$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+\uncover<2->{$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2_slice} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_2} 
+\end{center}
+}
+ 
+\frame{
+\frametitle{$\rho$ dictates dependence between $\ra$ and $\rb$}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ $\rho =0$ & \uncover<2->{$\rho = 0.95$}  & \uncover<3->{$\rho = -0.75$} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_4} } &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_1} }
+\end{tabular}
+ }
+ 
+\frame{
+\frametitle{Correlation coefficient of $\ra$ and $\rb$?}
+\uncover<2->{Marginal distribution of $\ra$ and $\rb$?}  \\ $ $ \\
+\uncover<3->{\blue{Gaussian: mean = 1, variance = 1}} \\ $ $ \\
+\begin{align*}
+\uncover<4->{\rho_{\ra, \rb } & = \E\sqbr{\ra \rb}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Correlation coefficient of $\ra$ and $\rb$}
+\uncover<1->{We apply iterated expectation}\\ $ $ \\
+\uncover<3->{Conditional distribution of $\rb$ given $\ra = a$\\ $ $ \\
+ \uncover<3->{\red{Gaussian: mean = $\rho a$, standard deviation = $\sqrt{1-\rho^2}$}}} \\ 
+\begin{align*}
+ \uncover<4->{\mu_{\ra \rb \cnd \ra} (a) & = \int_{a =-\infty}^{\infty} ab\, f_{\rnd{b}\cnd \ra}(b \cnd a)\diff{b}} \\
+ \uncover<5->{& = a \,\mu_{\rb \cnd \ra} (a) } \\
+ \uncover<6->{& =  \rho a^2 } \\ { } \\
+ \uncover<2->{\rho_{\ra,\rb}  = \E\sqbr{\ra \rb}} &   \uncover<2->{= \E\sqbr{ \mu_{\ra \rb \cnd \ra} (\ra) } }\\
+ \uncover<7->{& = \E\sqbr{\rho \ra^2}}\\
+ \uncover<8->{& = \rho \E \sqbr{\ra^2}}\\
+ \uncover<9->{& = \rho}
+\end{align*}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Correlation coefficient quantifies \blue{linear dependence} between random variables (with zero mean and unit variance)} \\ $ $ \\
+\uncover<3->{Correlation coefficient \blue{parametrizes dependence} between Gaussians}
+}
+
+\frame{
+\frametitle{What have we \red{not} learned yet?}
+\uncover<2->{Correlation coefficient between random variables with nonzero mean or non-unit variance} \\ $ $ \\
+ \uncover<3->{Why $-1 \leq \rho_{\ra,\rb} \leq 1$ } \\ $ $ \\
+ \uncover<4->{How to compute the correlation coefficient from data } 
+}
+
+
+\end{document}

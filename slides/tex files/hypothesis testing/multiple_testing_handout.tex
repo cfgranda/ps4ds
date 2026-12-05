@@ -1,0 +1,606 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Multiple Testing}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Choose a conjecture \\ $ $ \\
+\item<3-> Choose null hypothesis \\ $ $ \\
+\item<4-> Choose test statistic \\ $ $ \\
+% \item  
+\item<5-> Decide significance level $\alpha$ \\ $ $ \\
+\item<6-> Gather data and compute test statistic \\ $ $ \\
+\item<7-> Compute p value \\ $ $ \\
+\item<8-> Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+\frame{
+\frametitle{\uncover<1->{$\P\brac{ \text{False positive} } \leq \alpha$}}
+\begin{enumerate}
+\item Choose a conjecture \\ $ $ \\
+\item Choose null hypothesis \\ $ $ \\
+\item Choose test statistic \\ $ $ \\
+% \item  
+\item Decide significance level $\alpha$ \\ $ $ \\
+\item Gather data and compute test statistic \\ $ $ \\
+\item Compute p value \\ $ $ \\
+\item Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{Clutch}
+A player is clutch if they play better \emph{when it matters}\\ $ $ \\
+\uncover<2->{Data: 3-point shooting during the 2014/2015 NBA season}\\ $ $ \\
+\uncover<3->{Clutch time: 4th quarter of games decided by $\leq 10$ points} \\ $ $\\
+\uncover<4->{\blue{Conjecture:} Player shoots better in the clutch} \\ $ $ \\
+\uncover<5->{\blue{Null hypothesis:}} \uncover<6->{Player shoots the same}\\ $ $ \\
+\uncover<7->{\blue{Test statistic:}} \uncover<8->{3s made in the clutch} % \\ $ $ \\
+}
+
+\frame{
+\frametitle{Hypothesis test}
+\uncover<2->{Under null hypothesis, \blue{P(making a clutch 3) = season \%}}\\ $ $ \\
+\uncover<3->{Distribution of test statistic $\rnd{t}_{\op{null}}$?}\\ $ $ \\
+\uncover<4->{Binomial with parameters $n$ and $\theta_{\op{season}} $} \\ $ $ \\ 
+\uncover<5->{P value}
+\begin{align*}
+\uncover<5->{\pval(t_{\op{data}} )& := \P\brac{  \rnd{t}_{\op{null}} \geq t_{\op{data}}}} \\
+\uncover<6->{& = \sum_{i=t_{\op{data}}}^{n}  \binom{n}{i} \, \theta_{\op{season}}^i \brac{1 - \theta_{\op{season}} }^{n-i}} 
+\end{align*}
+
+}
+
+\frame{
+\frametitle{Significance level: $\alpha:=0.05$}
+\uncover<2->{\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.23\linewidth} |>{\centering\arraybackslash}m{0.12\linewidth}| >{\centering\arraybackslash}m{0.17\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+%\cline{3-4}
+%&& \multicolumn{2}{ c| }{First half} & \multicolumn{2}{ c| }{Second half} \\ 
+& Season \%  & \centering Clutch \% & P value  \\ 
+\hline
+Rob. Covington & 38.2 & 73.3 (11/15) & 0.006  \\
+Nikola Mirotic & 34.1 & 62.5 (10/16) & 0.019  \\ 
+Caron Butler & 32.1 & 61.5 \hspace{0.1cm} (8/13)& 0.027  \\
+Mike Conley & 39.2 & 60.9 (14/23) &  0.029  \\
+Kirk Hinrich & 31.7 & 52.4 (11/21) & 0.039 
+\end{tabular}
+}
+\endgroup
+\\ $ $ \\ $ $ \\ $ $ \\
+\uncover<3->{Are you convinced?}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{2nd half of the season}
+\uncover<2->{
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.23\linewidth} |>{\centering\arraybackslash}m{0.12\linewidth}| >{\centering\arraybackslash}m{0.17\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+%\cline{3-4}
+%&& \multicolumn{2}{ c| }{First half} & \multicolumn{2}{ c| }{Second half} \\ 
+& Season \%  & \centering Clutch \% & P value  \\ 
+\hline
+Rob. Covington & 38.2 & 31.8 (7/22) & 0.796  \\
+Nikola Mirotic & 34.1 & 37.5 (6/16) & 0.478  \\ 
+Caron Butler & 32.1 & 25.0 (2/8) & 0.783  \\
+Mike Conley & 39.2 & 50.0 (8/16) & 0.262  \\
+Kirk Hinrich & 31.7 & 37.5 (3/8) & 0.491 
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+}
+
+\frame{
+\frametitle{What is going on?}
+\uncover<2->{Probability that a single player overperforms by chance is low } \\ $ $ \\
+\uncover<3->{But we are testing \blue{146} players} \\ $ $ \\
+\uncover<4->{Probability that \blue{a few of them} overperform by chance is much higher!}
+}
+
+\frame{
+\frametitle{P-value distribution}
+For continuous test statistics, distribution of p value under simple null hypothesis? \\ $ $ \\
+\uncover<2->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=-0.1, ymax=1.1, xlabel=P values,
+ylabel=Probability density function,%extra x ticks={0.5, 2.5},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3] {1};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{P-value distribution}
+Probability of a single false positive? \uncover<3->{$\alpha$}\\ $ $ \\
+\uncover<2->{\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{P-value distribution}
+Under null hypothesis, fraction of false positives among many tests? \uncover<2->{\blue{$\alpha$}!}\\ $ $ \\
+\uncover<1->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{P-value distribution for clutch example}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/three_pointers/clutch_pvalue_histogram} 
+\end{center}
+}
+
+\frame{
+\frametitle{Multiple testing}
+\uncover<2->{$k$ independent hypothesis tests with significance level $\alpha$ } \\ $ $ \\
+\uncover<3->{Probability of false positive in each test = $\alpha$} 
+\begin{align*}
+\uncover<3->{\P\brac{\text{$\geq$ 1 false positive}} & =} \uncover<4->{1-\P\brac{\text{No false positives}} }\\
+\uncover<5->{&  = 1- (1-\alpha)^k}
+\end{align*} 
+\uncover<6->{For $\alpha :=0.05$ and $k:=100$,} \uncover<7->{the probability is \blue{0.99}!} \\ $ $\\
+\uncover<8->{Solution?} \uncover<9->{Decrease $\alpha$}
+}
+
+\frame{
+\frametitle{Challenge}
+How to set \blue{p-value threshold} $\tau$ so that $\P\brac{ \text{False positive} } \leq \alpha $\\ 
+\begin{align*}
+\uncover<2->{\P\brac{ \text{False positive} } & =}\uncover<3->{ \P\brac{ \cup_{i=1}^{k} \text{False positive in test }i } }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Union bound}
+Events $A_1$, $A_2$, \ldots $A_k$ 
+\begin{align*}
+\P\brac{\cup_{i=1}^{k} A_i} \leq \sum_{i=1}^{k} \P\brac{A_i} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Bonferroni's correction}
+How to set \blue{p-value threshold} $\tau$ so that $\P\brac{ \text{False positive} } \leq \alpha $\\ 
+\begin{align*}
+\P\brac{ \text{False positive} } & = \P\brac{ \cup_{i=1}^{k} \text{False positive in test }i } \\
+\uncover<2->{& \leq \sum_{i=1}^{k}  \P\brac{  \text{False positive in test }i } } \\
+\uncover<3->{& \leq k \tau} \uncover<4->{= \alpha}
+\end{align*} 
+\uncover<5->{We reject null hypothesis if p value $\leq \tau := \blue{\alpha / k}$} \\ $ $ \\
+\uncover<6->{Guarantees \blue{$\P\brac{ \text{False positive} } \leq \alpha $}}
+}
+
+\frame{
+\frametitle{Clutch example}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.23\linewidth} |>{\centering\arraybackslash}m{0.12\linewidth}| >{\centering\arraybackslash}m{0.17\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+%\cline{3-4}
+%&& \multicolumn{2}{ c| }{First half} & \multicolumn{2}{ c| }{Second half} \\ 
+& Season \%  & \centering Clutch \% & P value  \\ 
+\hline
+Rob. Covington & 38.2 & 73.3 (11/15) & 0.006  \\
+Nikola Mirotic & 34.1 & 62.5 (10/16) & 0.019  \\ 
+Caron Butler & 32.1 & 61.5 \hspace{0.1cm} (8/13)& 0.027  \\
+Mike Conley & 39.2 & 60.9 (14/23) &  0.029  \\
+Kirk Hinrich & 31.7 & 52.4 (11/21) & 0.039 
+\end{tabular}
+}
+\endgroup
+\\ $ $ \\ $ $ \\ $ $ \\
+\uncover<2->{Bonferroni's threshold: $3.42 \cdot 10^{-4}$}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Evaluating NBA players}
+\blue{Goal:} Evaluate impact of a player on team performance\\ $ $ \\
+\uncover<2->{\blue{Statistic:} Difference of mean point differential with/without player}\\ 
+\uncover<3->{\begin{align*}
+t_{\op{data}} := m_{\op{with}} - m_{\op{without}}
+\end{align*}}
+}
+
+\frame{
+\frametitle{2012-2018 NBA games}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.35\textwidth} |>{\centering\arraybackslash}m{0.2\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  }
+%\cline{3-4}
+& Mean point diff.   & \uncover<2->{Mins per game} \\ 
+\hline
+Marcus Paige (CHA) & 28.5  & \uncover<2->{5.4} \\
+N. Mohammed (OKC) & 18.5  & \uncover<2->{4.0} \\
+Georges Niang (UTA)& 17.1  & \uncover<2->{3.7} \\
+L. James (CLE) & 16.7  & \uncover<2->{36.6} \\
+A. Goudelock (HOU) & 16.5  & \uncover<2->{6.4} \\
+B. Caboclo (TOR)& 16.4  & \uncover<2->{4.6} \\
+Roy Hibbert (DEN)& 16.1  & \uncover<2->{2.0} \\
+Brandon Knight (DET)& 16.1  & \uncover<2->{31.5} \\
+Michael Gbinije (DET)& 15.8  & \uncover<2->{3.4} \\
+DeMarre Carroll (BKN)& 15.7  &\uncover<2->{ 29.9 } \\
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+\frametitle{Hypothesis test}
+\uncover<2->{\blue{Null hypothesis:}} \uncover<2->{Player has no impact}\\ $ $ \\
+\uncover<3->{\blue{Problem:} No parametric model for test statistic under null hypothesis}\\ $ $ \\
+\uncover<4->{\blue{Solution:} Permutation test }
+}
+
+\frame{
+\frametitle{Permutation test}
+Point differential $x$ ($n_1$ games with / $n_2$ games without )
+\begin{align*}
+\uncover<2->{t_{\op{data}} &= \op{mean}(x\sqbr{1:n_1}) - \op{mean}(x\sqbr{n_1+1:n_1+n_2}) }
+\end{align*} $ $\\
+\uncover<3->{We generate $k$ permutations $v_1$, \ldots, $v_{k} \in \Pi_{x_{\op{data}}}$} % \\ $ $ \\
+\begin{align*}
+%t_{\op{data}} &= \abs{\op{median}(x_{1:n_1}) - \op{median}(x_{n_1+1:n_1+n_2}) }\\ { } \\
+\uncover<4->{T(v_i) &= \op{mean}(v_i[1:n_1]) - \op{mean}(v_i[n_1+1:n_1+n_2]) }\\ { } \\
+\uncover<5->{\pval(t_{\op{data}}) &\approx \frac{ \sum_{i=1}^{k} 1\brac{  T(v_i) \geq t_{\op{data}}} }{ k }}
+\end{align*}
+}
+
+\frame{
+\frametitle{\uncover<2->{Are you convinced?}}
+\uncover<3->{1,397 player/team pairs}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.35\textwidth} |>{\centering\arraybackslash}m{0.2\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  }
+%\cline{3-4}
+& Mean point diff.  &  P value  \\ 
+\hline
+Marcus Paige (CHA) & 28.5 & $2\cdot10^{-4}$ \\
+N. Mohammed (OKC) & 18.5 & $3\cdot10^{-3}$  \\
+Georges Niang (UTA)& 17.1 & $2\cdot10^{-4}$  \\
+L. James (CLE) & 16.7 & $<10^{-7}$  \\
+A. Goudelock (HOU) & 16.5 & $3\cdot10^{-2}$  \\
+B. Caboclo (TOR) & 16.4 & $<10^{-7}$  \\
+Roy Hibbert (DEN)& 16.1 & $3\cdot10^{-3}$  \\
+Brandon Knight (DET)& 16.1 & $2\cdot10^{-3}$  \\
+Michael Gbinije (DET)& 15.8 & $5\cdot10^{-3}$  \\
+DeMarre Carroll (BKN)& 15.7 & $2\cdot10^{-3}$   \\
+\end{tabular}
+}
+\endgroup 
+\end{center}
+}
+
+\frame{
+\frametitle{Bonferroni's correction}
+1,397 player/team pairs\\ $ $ \\
+If $\alpha := 0.05$, Bonferroni's threshold is $ \alpha / k = \blue{3.58 \cdot 10^{-5}}$
+\uncover<2->{
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.35\textwidth} |>{\centering\arraybackslash}m{0.2\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  }
+%\cline{3-4}
+& Mean point diff.  &  P value  \\ 
+\hline
+Marcus Paige (CHA) & 28.5 & $2\cdot10^{-4}$ \\
+N. Mohammed (OKC) & 18.5 & $3\cdot10^{-3}$  \\
+Georges Niang (UTA)& 17.1 & $2\cdot10^{-4}$  \\
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$  \\
+A. Goudelock (HOU) & 16.5 & $3\cdot10^{-2}$  \\
+\textbf{B. Caboclo (TOR)} & 16.4 & $<10^{-7}$  \\
+Roy Hibbert (DEN)& 16.1 & $3\cdot10^{-3}$  \\
+Brandon Knight (DET)& 16.1 & $2\cdot10^{-3}$  \\
+Michael Gbinije (DET)& 15.8 & $5\cdot10^{-3}$  \\
+DeMarre Carroll (BKN)& 15.7 & $2\cdot10^{-3}$   \\
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Sorting by p values}
+Bonferroni's threshold: $ \blue{3.58 \cdot 10^{-5}}$
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.3\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$ & 36.6 \\
+\textbf{B. Caboclo (TOR)} & 16.4 & $<10^{-7}$ & 4.6 \\
+\textbf{N. Mirotic (CHI)}& 10.3 & $3\cdot10^{-7}$ & 23.1 \\
+\textbf{C. Anthony (NY)}& 8.1 & $5\cdot10^{-7}$ & 36.3 \\
+\textbf{Ricky Rubio (MIN)}& 7.6 & $7\cdot10^{-7}$ & 31.4 \\
+\textbf{James Jones (MIA)}& 8.2 & $6\cdot10^{-6}$ & 7.8 \\
+\textbf{Brandon Rush (GS)}& 6.7 & $6\cdot10^{-6}$ & 12.6 \\
+\textbf{Joel Embiid (PHI)}& 8.7 & $2\cdot10^{-5}$ & 28.7 \\
+Kevin Durant (OKC)& 6.9 & $1\cdot 10^{-4}$ & 37.3 \\
+Kevin Garnett (MIN)& 9.2 & $2\cdot10^{-4}$ & 15.3 \\
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+\frametitle{P-value distribution}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/nba_multiple_testing/nba_replacement_pvalue_histogram}
+}
+
+\frame{
+\frametitle{P-value distribution}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/nba_multiple_testing/nba_replacement_pvalue_histogram_bonferroni}
+}
+
+\frame{
+\frametitle{False negative}
+Bonferroni's threshold: $ \blue{3.58 \cdot 10^{-5}}$
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.3\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$ & 36.6 \\
+\textbf{B. Caboclo (TOR)} & 16.4 & $<10^{-7}$ & 4.6 \\
+\textbf{N. Mirotic (CHI)}& 10.3 & $3\cdot10^{-7}$ & 23.1 \\
+\textbf{C. Anthony (NY)}& 8.1 & $5\cdot10^{-7}$ & 36.3 \\
+\textbf{Ricky Rubio (MIN)}& 7.6 & $7\cdot10^{-7}$ & 31.4 \\
+\textbf{James Jones (MIA)}& 8.2 & $6\cdot10^{-6}$ & 7.8 \\
+\textbf{Brandon Rush (GS)}& 6.7 & $6\cdot10^{-6}$ & 12.6 \\
+\textbf{Joel Embiid (PHI)}& 8.7 & $2\cdot10^{-5}$ & 28.7 \\
+\blue{Kevin Durant (OKC)} & 6.9 & $1\cdot 10^{-4}$ & 37.3 \\
+Kevin Garnett (MIN)& 9.2 & $2\cdot10^{-4}$ & 15.3 \\
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+\frametitle{False negatives}
+Bonferroni's threshold: $ \blue{3.58 \cdot 10^{-5}}$
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.32\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+Marcus Paige (CHA)  &   28.5  & $2\cdot10^{-4}$ & 5.4 \\
+Georges Niang (UTA)  &  17.1  & $2\cdot10^{-4}$ & 3.7 \\
+\blue{Chris Paul (LAC)}  &   6.8  & $2\cdot10^{-4}$ & 33.6 \\
+\blue{Stephen Curry (GS)}  &   8.2  & $3\cdot10^{-4}$ & 34.6 \\
+\blue{Anthony Davis (NO)}  &  5.1  & $4\cdot10^{-4}$ & 34.8 \\
+\blue{Marc Gasol (MEM)}  &  5.5  & $5\cdot10^{-4}$ & 33.9 \\
+DeMarre Carroll (ATL)  &  10.1  & $5\cdot10^{-4}$ & 31.5 \\
+\blue{Kawhi Leonard (SA)}  &   4.7  & $6\cdot10^{-4}$ & 31.6 \\
+Nikola Pekovic (MIN)  &   5.0  & $8\cdot10^{-4}$ & 28.7 \\
+\blue{Klay Thompson (GS)}  &   10.0  & $9\cdot10^{-4}$ & 34.1  \\
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+\frametitle{Tradeoff}
+\uncover<2->{Bonferroni's correction reduces false positives} \\ $ $ \\
+\uncover<3->{But increases false negatives!}\\ $ $ \\
+\uncover<4->{More sophisticated approaches order by p value and \blue{accept a certain fraction of false positives}}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Challenges arising from multiple testing} \\ $ $ \\
+\uncover<3->{Bonferroni's correction}\\ $ $ \\
+\uncover<4->{Tradeoff between false positives and false negatives}
+}
+
+\frame{
+\frametitle{Wait a minute}
+\vspace{-0.5cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.3\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$ & 36.6 \\
+\red{\textbf{B. Caboclo (TOR)}} & 16.4 & $<10^{-7}$ & 4.6 \\
+\textbf{N. Mirotic (CHI)}& 10.3 & $3\cdot10^{-7}$ & 23.1 \\
+\textbf{C. Anthony (NY)}& 8.1 & $5\cdot10^{-7}$ & 36.3 \\
+\textbf{Ricky Rubio (MIN)}& 7.6 & $7\cdot10^{-7}$ & 31.4 \\
+\textbf{James Jones (MIA)}& 8.2 & $6\cdot10^{-6}$ & 7.8 \\
+\textbf{Brandon Rush (GS)}& 6.7 & $6\cdot10^{-6}$ & 12.6 \\
+\textbf{Joel Embiid (PHI)}& 8.7 & $2\cdot10^{-5}$ & 28.7 \\
+%Kevin Durant (OKC) & 6.9 & $1\cdot 10^{-4}$ & 37.3 \\
+%Kevin Garnett (MIN)& 9.2 & $2\cdot10^{-4}$ & 15.3 \\
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\uncover<2->{Played 24 games over 4 years (missing 200)}\\ $ $\\
+\uncover<3->{Were Raptors winning \emph{because} Caboclo was playing?}\\ $ $ \\
+\uncover<4->{Caboclo was playing \blue{because Raptors were winning}}
+}
+
+\end{document}

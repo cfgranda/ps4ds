@@ -1,0 +1,1594 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue,menucolor=black,
+       linkcolor=black,    % Set the default hyperlink color to black
+       citecolor=black }
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usepackage{forest}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Regression (overview)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features \vspace{0.2cm}\\ 
+%\uncover<2->{For example, temperature in Versailles (Kentucky) from temperatures at $133$ other locations}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}}
+%\vspace{-0.25cm}
+\uncover<3->{\blue{Response:} Premature mortality}\vspace{0.3cm}\\ 
+\uncover<4->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+}
+
+\frame{
+\frametitle{Probabilistic formulation}
+Find function $h$, such that $h(x)$ approximates the \blue{response} $\rnd{y}$ when the \blue{features} $\rx = x$ \\ $ $ \\ 
+\uncover<2->{How do we evaluate the estimator?} \\ $ $\\
+\uncover<3->{Mean squared error (MSE)
+\begin{align*}
+\op{MSE}(h) := \E\sqbr{ (\ry - h(\rx) )^2 }
+\end{align*}}
+\uncover<4->{\blue{Optimal estimator:} Conditional mean
+\begin{align*}
+\mu_{\ry \cnd \rx}  = \arg \min_{h} \op{MSE}(h)
+\end{align*} }
+}
+
+\frame{
+\frametitle{In practice}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ \\
+\uncover<2->{Residual sum of squares (RSS) 
+ \begin{align*}
+\op{RSS}(h) := \sum_{i=1}^{n}\brac{ y_i - h(x_i)  }^2
+\end{align*}}
+\uncover<3->{\blue{Optimal estimator:} Empirical conditional mean}
+%\begin{align*}
+%\uncover<4->{\widehat{m}_{\ry \cnd \rx}  & = \arg \min_{h} \op{RSS}(h)} \\ 
+%\uncover<5->{\widehat{m}_{\ry \cnd \rx}(x) & := \frac{1}{n_x} \sum_{y \in Y_x} y \\ 
+%Y_{x} &:= \set{y}{(x,y) \text{ is in the dataset}} \\
+%n_x & = \text{number of elements in } Y_{x} }
+%\end{align*}
+}
+
+\frame{
+\frametitle{Movie rating}
+Estimate rating for Independence Day given rating for Mission Impossible\\ 
+ \uncover<2->{
+ \begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/movie_ratings_conditional_mean}
+   \end{center}
+   }
+}
+
+\frame{
+\frametitle{Are we done here? \uncover<2->{No!}}
+ \uncover<2->{Approximating conditional mean is often \red{impossible} due to \blue{curse of dimensionality}} \\ $ $ \\
+ \uncover<3->{To predict from 100 movie ratings, how many different feature vectors?} \\ $ $ \\
+  \uncover<4->{\blue{$5^{100} > 10^{68}$}!}\\ $ $ \\
+  \uncover<5->{Feature vector is likely to be unique} \\ $ $ \\
+    \uncover<6->{We need to make assumptions}
+}
+
+\begin{frame}
+\frametitle{Plan} 
+\tableofcontents
+\end{frame}
+
+\section{Linear Regression}
+
+\frame{
+\frametitle{Linear regression}
+We approximate the response as an affine function of the features \\ 
+\begin{align*}
+\ry \approx \ell (\rx) & := \sum_{i=1}^{d} \beta[i] \rx[i] + \alpha \\
+ \uncover<2->{& = \blue{\beta}^T\rx + \blue{\alpha}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear minimum MSE (MMSE) estimator}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<2->{Optimal if features and response are jointly Gaussian}
+}
+
+\frame{
+\frametitle{Data}
+%$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}}
+\vspace{-0.25cm}
+\uncover<1->{\blue{Response:} Premature mortality}\vspace{0.3cm}\\ 
+\uncover<1->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+}
+
+\frame{
+\frametitle{Ordinary least squares}
+\uncover<1->{Dataset: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+  \brac{  \beta_{\op{OLS}}, \alpha_{\op{OLS}}   } & := \arg \min_{ \linearconst,\addconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i - \addconst }^2 \\ { } \\
+\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{  \beta_{\op{OLS}}^T \,x_i + \alpha_{\op{OLS}} \\
+& = \blue{\Sigma_{XY}^T \Sigma_{X}^{-1}} \brac{ x_i \blue{- m(X)} } \blue{+ m(Y)} } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+%  $\ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$
+ \begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/US_counties/us_counties_3D}
+ \end{center}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+}
+
+%\frame{
+%\frametitle{Decomposition of variance}
+%\begin{align*}
+%\var \sqbr{\ry} & = \var \sqbr{\ell_{\op{MMSE}}(\rx)} + \op{MSE}
+%\end{align*}
+% $ $ \\ $ $ \\
+%  \uncover<2->{Coefficient of determination $0 \leq R^2 \leq 1$}
+%\begin{align*}
+% \uncover<2->{R^2 & :=  \blue{ \frac{\var \sqbr{\ell_{\op{MMSE}}(\rx)} }{\var \sqbr{\ry}} }}
+%\uncover<3->{ = 1 - \frac{\op{MSE}  }{\var \sqbr{\ry}} }
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Counties in the United States}
+%\begin{align*}
+% \ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  & = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281 \\ { } \\
+% \uncover<1->{\ell_{\op{OLS}}\brac{ x_{\op{tobacco}}} & = 22.52 \, x_{\op{tobacco}}  + 2 }\\ { } \\
+%\uncover<1->{\ell_{\op{OLS}}\brac{ x_{\op{income}}} & = - 5.57 \, x_{\op{income}} + 692}
+%\end{align*}
+%}
+
+
+%\frame{
+%\frametitle{Variance of the response: $1.35\cdot 10^{4}$}
+% \uncover<2->{\begin{center}
+% \begin{tikzpicture}[scale=0.8]
+%\begin{axis}[xbar stacked,bar width=15,ytick={0,1,  2},
+%yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+%xtick={0,5*1e3,1e4},
+%xticklabels={$0$,$5\cdot 10^{3}$,$10^4$},
+%%title = Variance of the response ($1.35\cdot 10^{4}$),
+%ymin=-0.6,   ymax=2.6,
+%xmin=0,xmax = 13500,
+%scaled x ticks=false,
+%width=0.9\linewidth,height=0.7\linewidth,
+%legend style={at={(0.5,-0.20)},
+%      anchor=north},
+%      legend cell align={left}
+%]% ,symbolic y coords={a,b,c}]
+%\addplot[fill=gray!10,draw=black] coordinates
+%{(13456*0.595,0) (13456*0.437,1) (13456*0.511,2) };
+%\addplot[fill=black,draw=black] coordinates
+%{(13456*(1-0.595),0) (13456*(1-0.437),1) (13456*(1-0.511),2) };
+%\legend {Explained variance,Mean squared error};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}}
+%}
+
+%\frame{
+%\frametitle{Explained variance}
+%\begin{center}
+%\begin{tikzpicture}[scale=0.8]
+%\begin{axis}[xbar stacked, bar width=15, ytick=\empty,ytick={0,1,  2},
+%yticklabels={Tobacco + Income \hspace{0.1cm} $ $ , Income \hspace{0.1cm} $ $ ,Tobacco \hspace{0.1cm} $ $ },
+%%title = Normalized variance,
+%ymin=-0.6,   ymax=2.6,
+%xmin=0,   xmax=1,
+%width=0.9\linewidth,height=0.7\linewidth,
+%legend style={at={(0.5,-0.20)},
+%      anchor=north},
+%      legend cell align={left}
+%]% ,symbolic y coords={a,b,c}]
+%\addplot[fill=gray!10,draw=black] coordinates
+%{(0.595,0) (0.437,1) (0.511,2) };
+%\addplot[fill=black,draw=black] coordinates
+%{(1-0.595,0) (1-0.437,1) (1-0.511,2) };
+%\legend {Explained variance,Unexplained variance};
+%\end{axis}
+%\node at (1.6,1.1) {{\footnotesize$R^2 = 0.59$}};
+%\node at (1.6,2.9) {{\footnotesize$R^2 = 0.44$}};
+%\node at (1.6,4.7) {{\footnotesize$R^2 = 0.51$}};
+%\end{tikzpicture} \\ $ $ \\
+%% \uncover<2->{
+%% Sample correlation coefficient between tobacco and income: \blue{-0.6}
+%%}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Causal inference}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Short regression coefficient: $ -0.01$}
+%%\frametitle{$ -9.8\cdot 10^{-3} x_{\text{temp}} +4.18$}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+%\end{center}
+%\uncover<2->{Do higher temperatures \blue{cause} a decrease in unemployment?}
+%}
+%
+%\frame{
+%\frametitle{Tourists are a confounding factor}
+%\begin{center}
+%\includegraphics[width=0.75\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Incorporating the confounder}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_nocontours}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Long regression coefficient: $ 0.0003$}
+%%\frametitle{$ 2.6\cdot 10^{-4} x_{\text{temp}} -3.8 \cdot 10^{-2}  x_{\text{tour}} +3.85$}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_contours}
+%\end{center}
+%}
+
+
+\section{Overfitting and Regularization}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_test_error} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \blue{\rz} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<3->{Noise $\rnd{z}$ is \blue{i.i.d. with variance $\sigma^2$}} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<4->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Properties of OLS coefficients}
+\begin{itemize}
+\item<2-> \blue{Unbiased}: Centered at true coefficients \\ $ $ 
+\item<3-> \blue{Consistent}: Variance decreases as training data grows \\ $ $
+\item<4-> When features are collinear, variance is large in \blue{directions of low feature variance}
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{Features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Features ($n:=80$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 coefficient estimates}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{Collinear features ($n:=80$)}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n1_rho0} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{100 coefficient estimates}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n1_rho0} 
+%\end{center}
+%}
+
+
+\frame{
+\frametitle{Ridge regression}
+\textbf{Problem:} For small $n$ / collinear features, large OLS coefficients \blue{overfit} the training data
+\begin{align*}
+ \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+ \end{align*} 
+\uncover<2->{\textbf{Solution:} \blue{Regularization}, penalize the norm of the coefficients
+\begin{align*}
+   \beta_{\op{RR}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{\lambda \sum_{j=1}^{d} \beta_j^2}
+\end{align*} 
+}
+\uncover<3->{$\lambda >0$ is a regularization parameter} 
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 0.1)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 2)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 10)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Properties of ridge regression}
+As $\lambda$ increases, \\ $ $ \\
+\begin{itemize}
+\item<2-> Variance \blue{decreases faster} in directions of \blue{low feature variance}, which prevents overfitting \\ $ $ \\
+\item<3-> \blue{Bias} towards zero
+\end{itemize}
+}
+
+\frame{
+\frametitle{Temperature prediction: OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge-regression coefficients ($n=200$)}
+\centering 
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Training and test error ($n=200$)}
+\uncover<1->{
+\centering 
+%\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/weather/ridge_alpha} \vspace{0.6cm} \\ 
+}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ OLS & \uncover<1->{Ridge regression}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/OLS_coefficients}
+&
+\uncover<1->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_training_test_error}
+   \end{center}
+}
+
+%\frame{
+%\frametitle{Linear response with random additive noise}
+%\begingroup
+%\renewcommand*{\arraystretch}{1.25}
+%\begin{align*}
+%\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \blue{\rz} \\ { } \\
+%\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+%\end{align*}
+%\endgroup $ $ \\ 
+%\uncover<3->{Noise $\rnd{z}$ is \blue{i.i.d. with variance $\sigma^2$}} \\ $ $ \\
+%% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+%\uncover<4->{Everything is centered to have zero mean}% \\ $ $ \\
+%%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+%}
+
+\frame{
+\frametitle{Sparse regression}
+\uncover<2->{\textbf{Goal:} Identify a \blue{small subset} of features that provide a good fit} \\ $ $ \\
+\uncover<3->{Equivalently, find \blue{sparse} coefficients $\beta$ that provide a good fit}  %\\ $ $ \\
+%\uncover<4->{If $k$ out of $d$ coefficients are nonzero}
+%%Let $\ml{K}$ be the set of nonzero coefficients and $d$ the total number of features
+%% \begin{enumerate}
+%%\item<2-> Provides good fit to the data
+%%\begin{align*}
+%%x_i^T\beta \approx y_i, \qquad 1 \leq i \leq n 
+%%\end{align*}
+%%\item<3-> Is as \blue{sparse} as possible
+%% \end{enumerate}
+%%if the coefficient vector $\beta \in \R^d$ has $k$ nonzero entries, then the resulting model just depends on the corresponding $k$ features, because
+%\begin{align*}
+%  \uncover<4->{\sum_{j =1}^{d} \beta[\,j] x[\,j]} \uncover<5->{ = \sum_{j \in \ml{K}} \beta[\,j] x[\,j]}
+%\end{align*}  
+%\uncover<5->{where $x \in \R^d$ is a feature vector and $\ml{K}$ the set of nonzero coefficients}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{i} & := x_{i}[1] + \rz \quad 1 \leq i \leq n\\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1[1] & x_1[2] \\ x_2[1] & x_2[2] \\ \cdots \\ x_n[1] & x_n[2] } } \qquad \uncover<3->{\beta_{\op{true}} = \blue{\MAT{1 \\ 0}} }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<4->{Noise $\rnd{z}$ is i.i.d. with fixed variance} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<5->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Ridge regression: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{The lasso}
+%\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+%\begin{align*}
+% \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+% \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+% \end{align*} 
+\uncover<2->{Regularization penalizes the \blue{$\ell_1$ norm} of the coefficients\\ (instead of $\ell_2$ norm)
+\begin{align*}
+   \beta_{\op{lasso}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{ \lambda \normOne{\beta} }
+\end{align*} 
+}
+\uncover<2->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+%\uncover<3->{Does this produce \blue{sparse coefficients?}}
+}
+
+\frame{
+\frametitle{Lasso: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Temperature prediction: OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge-regression coefficients ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Lasso coefficients ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/lasso_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Ridge regression & \uncover<1->{Lasso}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}
+&
+\uncover<1->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/lasso_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_lasso_training_test_error}
+   \end{center}
+}
+
+\section{Nonlinear Regression}
+
+\frame{
+\frametitle{Example}
+\blue{Response:} Temperature in Manhattan (Kansas) \\ $ $ \\
+\uncover<2->{\blue{Features:} \vspace{0.2cm}\\(1) Hour of the day (0-23)\vspace{0.2cm}\\ (2) Day of the year (1-365)} \\ $ $ \\
+\uncover<3->{\blue{Training data:} 2015} \\ $ $ \\
+\uncover<4->{\blue{Test data:} 2016}
+}
+
+\frame{
+\frametitle{Training data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Test data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2016} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Linear model: 0.25 hour + 0.03 day + 5.85}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_linear} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+\end{tabular} $ $\\
+\uncover<3->{Response \blue{increases or decreases proportionally} to each feature (if we fix other features)}
+}
+
+\frame{
+\frametitle{Linear model: 0.25 hour + 0.03 day + 5.85}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_linear} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular} $ $\\
+\begin{center}
+Training error: 10.8$^\circ$C \qquad Test error: 11.0$^\circ$C
+\end{center}
+}
+
+
+\frame{
+\frametitle{Nonlinear regression}
+ \begin{itemize}
+ \item<2-> Regression trees \\ $ $ \\
+ \item<3-> Tree ensembles \\ $ $\\
+ \item<4-> Neural networks
+ \end{itemize}
+ }
+
+
+\frame{ 
+\frametitle{Regression tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_4_2015} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{Regression tree}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\blue{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\blue{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\blue{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\blue{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\boldsymbol{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   
+}
+
+\frame{ 
+\frametitle{August 19 ($d:=251$) at 3 am ($h:=3$)?}
+\vspace{1cm}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\boldsymbol{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\boldsymbol{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge ={blue,thick},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge ={blue,thick},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\boldsymbol{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\boldsymbol{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}  \vspace{0.2cm} \\
+\begin{center}
+\uncover<2->{Interpretable!} 
+\end{center}
+}
+
+\frame{ 
+\frametitle{How do we build the tree?}
+\begin{tabular}{  
+  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   >{\centering\arraybackslash}m{0.07\linewidth} }
+ { \scriptsize
+ \begin{forest}
+    for tree={s sep=6mm,l sep = 12 mm}
+    [{},nice empty nodes
+    [$\blue{-1.4^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\scriptsize]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$d \leq 296$}}
+    [$\blue{13.7^{\circ}}$,edge label={node[midway,left,font=\scriptsize]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\scriptsize]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\scriptsize]{$h \leq 8$}}] 
+    [$\blue{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\scriptsize]{$h >8$}}]
+    ]
+    ]
+    [$\blue{6.7^{\circ}}$,edge label={node[midway,right,font=\scriptsize]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+}
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_4} 
+   & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  
+  \end{tabular}   \vspace{0.2cm} \\
+\begin{center}
+\uncover<2->{Add bifurcations one by one to \blue{minimize training RSS}} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{Fit to the training data}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+%  11 leaves &  \uncover<2->{15 leaves} & \\ 
+%   \end{tabular}  \vspace{-0.2cm}\\
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2015} 
+% & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2015}
+% & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }\\
+%  \uncover<1->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} }
+%&  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+% & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} }
+%  \end{tabular} 
+%}
+%
+%\frame{
+%\frametitle{Generalization to the test data}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.1\linewidth}   }
+%  11 leaves & 15 leaves & \\ 
+%   \end{tabular}  \vspace{-0.2cm}\\
+%\begin{tabular}{  
+%  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.08\linewidth}   }
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_10} 
+%& \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_14}
+% & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  \\
+%  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_10_2016} }
+% & \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_lines_14_2016}
+% & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar}  } 
+%  \end{tabular} 
+%}
+
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_errors} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Ensembles}
+\blue{Problem:} Simple trees underfit / Complex trees overfit \\ $ $ \\
+\uncover<2->{\blue{Solution:} Combine multiple simple trees} \\ $ $ \\
+\uncover<3->{Three main strategies:} \\ $ $
+\begin{enumerate}
+\item<4-> \blue{Bagging}: Average trees trained on resampled datasets obtained via \emph{bootstrapping} \\ $ $ 
+\item<5->  \blue{Random forests}: Average \emph{randomized} trees trained on resampled datasets obtained via bootstrapping \\ $ $
+\item<6-> \blue{Boosting}: Combine \emph{complementary} trees that fit residuals of previous trees (scaled down to avoid overfitting)
+\end{enumerate}  
+}
+
+%\frame{
+%\frametitle{Bagging (bootstrap aggregating)}
+%\uncover<2->{\blue{Idea:} Fit trees to datasets produced via bootstrapping} \\ $ $ \\
+%\uncover<3->{Given training data $(x_1,y_1)$, $(x_2,y_2)$, ..., $(x_n,y_n)$} \\ $ $ \\
+%\begin{enumerate}
+%\item<4-> Bootstrapping: Resample $n$ data points independently and uniformly $B$ times \\ $ $\\
+%\item<5-> Fit a tree $t_b$ to each bootstrap dataset for $1\leq b \leq B$ \\ $ $ \\ 
+%\item<6-> For new input feature vector, average output of the $B$ trees
+%\begin{align*}
+%\uncover<6->{n\ell_{\op{bagging}}(x) := \blue{\frac{1}{B} \sum_{b=1}^{B} t_b}(x)}
+%\end{align*}
+%\end{enumerate}  
+%}
+
+\frame{
+\frametitle{Bootstrapping by sampling from training data}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.75\linewidth}  >{\centering\arraybackslash}m{0.175\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_data_2015} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/tree/tree_temp_colorbar} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Tree 1 & \uncover<2->{Tree 2} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_14} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} }\\ \\
+\uncover<3->{Tree 3} & \uncover<4->{32-tree ensemble} \\
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_3}} 
+& \uncover<4->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model}} &
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging_individuals}\end{center}
+}
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging} 
+\end{center}
+}
+
+\frame{
+\frametitle{Less error, but...}
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.6\linewidth}  >{\centering\arraybackslash}m{0.12\linewidth}   }
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} 
+\end{tabular} \vspace{1cm}\\ 
+\uncover<2->{No longer interpretable!}
+\end{center}
+}
+
+\frame{
+\frametitle{Bagging averages are all similar}
+%Bagging averages trees that are very \blue{similar} \\
+\begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.07\linewidth}   }
+ Tree 1 & Tree 2 \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_14} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\ 
+Tree 3 & 32-tree ensemble \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_tree_3} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}
+\end{tabular}
+\end{center}
+% \uncover<2->{\blue{Idea:} Modify tree construction to induce more variety}
+}
+
+%\frame{
+%\frametitle{Random forests}
+%%Same framework as bagging \\ $ $ \\
+%\uncover<2->{Given training data $(x_1,y_1)$, $(x_2,y_2)$, ..., $(x_n,y_n)$} \\ $ $ \\
+%\begin{enumerate}
+%\item<3-> Bootstrapping: Resample $n$ data points independently and uniformly $B$ times \\ $ $\\
+%\item<4-> Fit a tree $t_b$ to each bootstrap dataset for $1\leq b \leq B$ via \blue{\textbf{randomized} recursive binary splitting}  \\ $ $ \\ 
+%\item<5-> For new input feature vector, average output of the $B$ trees
+%\begin{align*}
+%n\ell_{\op{rf}}(x) := \blue{\frac{1}{B} \sum_{b=1}^{B} t_b}(x)
+%\end{align*}
+%\end{enumerate}  
+%}
+
+\frame{
+\frametitle{Randomized 5-leaf trees}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.35\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Tree 1 & Tree 2 \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_14} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\ \\
+Tree 3 & \uncover<2->{32-tree random forest} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_tree_3} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_random_forest_model} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{5-leaf trees}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_bagging} \\
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/histogram_errors_rf}} 
+\end{center}
+}
+
+\frame{
+\frametitle{Boosting}
+Bagging and random forests combine trees trained independently \\ $ $ \\
+\uncover<2->{Boosting combines \blue{complementary trees}} \\ $ $ \\
+\uncover<3->{Individual trees are scaled down to avoid \blue{overfitting}} 
+}
+
+%\frame{
+%\frametitle{Naive boosting}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & \uncover<2->{Tree} \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_0} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} }\\
+%  \uncover<3->{Residual} \\
+% \uncover<3->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_1}} & \uncover<4->{Additional tree fits residual}
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 2}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_1} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+%\uncover<2->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_1} } & \uncover<3->{  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_1} }
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 3}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_2} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+%\uncover<2->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_2}} & \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_2} } 
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 4}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_3} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%Tree &  Boosting model \\
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_3} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_3} 
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 5}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_4} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%Tree &  Boosting model \\
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_4} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_4} 
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 10}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_9} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%Tree &  Boosting model \\
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_9} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_9} 
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Tree 20}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_19} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%Tree &  Boosting model \\
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_19} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_19} 
+%\end{tabular}
+%}
+%
+%
+%\frame{
+%\frametitle{Tree 30}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+% Data & Residual \\
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_0_29} &
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+%Tree &  Boosting model \\
+% \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_29} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_0_29} 
+%\end{tabular}
+%}
+%
+%\frame{
+%\frametitle{Naive boosting}
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/naive_boosting_errors} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Challenge: How to avoid overfitting?}
+%\uncover<2->{Scale down contribution of new trees}\\ $ $ \\
+%\uncover<3->{Simple approach: Multiply by a small constant $\gamma$ }
+%}
+
+\frame{
+\frametitle{Boosting}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & \uncover<2->{Tree} \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} &  \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_0_0} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar}} \\
+ \uncover<3->{Weighted tree} &  \uncover<4->{Residual} \\
+ \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_0}} &  \uncover<4->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_1} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 2}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_1} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+\uncover<2->{Tree} &  \uncover<3->{Boosting model} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_1}} & \uncover<3->{ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_1} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 3}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_2} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_2} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_2} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 4}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_3} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_3} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_3} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 5}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_4} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_4} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_4} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 10}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_9} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_9} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_9} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Tree 20}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_19} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_19} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_19} 
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Tree 30}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.075\linewidth}   }
+ Data & Residual \\
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_0} & \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_residual_1_29} &
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/bagging_random_forests/temp_bagging_random_forest_tree_colorbar} \\
+Tree &  Boosting model \\
+ \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_tree_1_29} &  \includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/temp_boosting_model_1_29} 
+\end{tabular}
+}
+
+%\frame{
+%\frametitle{Boosting}
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/boosting_slides/boosting_errors} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{Bagging vs random forests vs boosting}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/temp_day_hour/boosting/tree_ensemble_errors} 
+\end{center}
+}
+
+\frame{
+\frametitle{Neural network}
+\uncover<2->{Nonlinear function implemented by interleaving} \\ $ $ 
+\begin{itemize}
+\item<3-> Linear (affine) transformations \\ $ $ 
+\item<4-> Nonlinearity
+\end{itemize}
+}
+
+\frame{
+\frametitle{2-layer network for temperature estimation}
+\begin{center}
+\begin{tikzpicture}
+	\node (xday) at (-1,-1) {$x_{\op{day}}$};
+	\node (xhour) at (-1,2) {$x_{\op{hour}}$};
+	%\node (bias2) at (0,-2) {10.1};
+	%\node (bias1) at (0,3) {13.0};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h12) at (2,-1) {$h[2]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h11) at (2,2) {$h[1]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu2) at (3.5,-1) {};
+	\draw[line width=1.5pt] (3.15,-1.1)--(3.5,-1.1) -- (3.8,-0.8);
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu1) at (3.5,2) {};
+	\draw[line width=1.5pt] (3.15,1.9)--(3.5,1.9) -- (3.8,2.2);
+	%\node (bias3) at (5,3) {0.22};
+	\node (nl) at (6,0.5) {$n\ell_{\op{nnet}}(x)$};
+	\draw [thick, ->] (xday) -- (h11) node[near start,left] {};
+	\draw [thick, ->] (xhour) -- (h11) node[midway,below] {};
+	%\draw [thick, ->] (bias1) -- (h11) node[midway,below] {};
+	%\draw [thick, ->] (bias2) -- (h12) node[midway,below] {};
+	\draw [thick, ->] (xday) -- (h12) node[midway,above] {};
+	\draw [thick, ->] (xhour) -- (h12) node[near start,left] {};
+	\draw [thick, ->] (h11) -- (relu1) node[midway,below] {};
+	\draw [thick, ->] (h12) -- (relu2) node[midway] {};
+	\draw [thick, ->] (relu1) -- (nl) node[near start,above right] {};
+	\draw [thick, ->] (relu2) -- (nl) node[near start,below right] {};
+	%\draw [thick, ->] (bias3) -- (nl) node[midway,below] {};
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{How to estimate network parameters?}
+\uncover<2->{Minimize RSS on training data (separated into batches) via stochastic gradient descent} \\ $ $ 
+\uncover<3->{\begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/regression_classification/temp_day_hour/nn/nn_train_test_small} 
+\end{center}}
+}
+
+\frame{
+\frametitle{2-layer network for temperature estimation}
+\begin{center}
+\begin{tikzpicture}
+	\node (xday) at (-1,-1) {$x_{\op{day}}$};
+	\node (xhour) at (-1,2) {$x_{\op{hour}}$};
+	\node (bias2) at (0,-2) {10.1};
+	\node (bias1) at (0,3) {13.0};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h12) at (2,-1) {$h[2]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h11) at (2,2) {$h[1]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu2) at (3.5,-1) {};
+	\draw[line width=1.5pt] (3.15,-1.1)--(3.5,-1.1) -- (3.8,-0.8);
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu1) at (3.5,2) {};
+	\draw[line width=1.5pt] (3.15,1.9)--(3.5,1.9) -- (3.8,2.2);
+	\node (bias3) at (5,3) {0.22};
+	\node (nl) at (6,0.5) {$n\ell_{\op{nnet}}(x)$};
+	\draw [thick, ->] (xday) -- (h11) node[near start,left] {-0.037};
+	\draw [thick, ->] (xhour) -- (h11) node[midway,below] {0.049};
+	\draw [thick, ->] (bias1) -- (h11) node[midway,below] {};
+	\draw [thick, ->] (bias2) -- (h12) node[midway,below] {};
+	\draw [thick, ->] (xday) -- (h12) node[midway,above] {-0.049};
+	\draw [thick, ->] (xhour) -- (h12) node[near start,left] {-0.006};
+	\draw [thick, ->] (h11) -- (relu1) node[midway,below] {};
+	\draw [thick, ->] (h12) -- (relu2) node[midway] {};
+	\draw [thick, ->] (relu1) -- (nl) node[near start,above right] {4.76};
+	\draw [thick, ->] (relu2) -- (nl) node[near start,below right] {-7.00};
+	\draw [thick, ->] (bias3) -- (nl) node[midway,below] {};
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Temperature estimation}
+%	 \begin{tabular}{  
+% >{\arraybackslash}m{0.45\linewidth}  >{\arraybackslash}m{0.5\linewidth}    }
+%{ \small \vspace{0.5cm}
+% \begin{tikzpicture}
+%\begin{axis}[ymin= -0.5, ymax=23.5, xmin = 0, xmax=365,xlabel=$x_{\op{day}}$, ylabel=$x_{\op{hour}}$,
+%    ylabel style={yshift=-1.5em},width=1.1\linewidth,
+%        height=\linewidth]
+%\addplot[black,very thick,dashed, domain=0:365, samples=2] {(x-351)/1.32};
+%\addplot[black,very thick,dashed, domain=0:365, samples=2] {(206-x)/0.12};
+%\node [anchor=south west,inner sep=0,rotate=65]  at (axis cs:35,1) {\tiny $0.28 \; x_{\op{hour}} + 0.17\;  x_{\op{day}} -8.6$};
+%\node [anchor=south west,inner sep=0,rotate=65]  at (axis cs:235,1) {\tiny $ 0.23\; x_{\op{hour}} - 0.18\; x_{\op{day}} +62.1$};
+%\node [anchor=south west,inner sep=0,rotate=0]  at (axis cs:285,0.1) {\tiny $ 0.22 \rightarrow$};
+%\end{axis}
+%\end{tikzpicture} 
+%}
+%&
+  \begin{center}
+  \uncover<2->{\includegraphics[width=0.6\linewidth]{../figs/regression_classification/temp_day_hour/nn/nn_small_model_heatmap} } \vspace{0.5cm}\\
+ %  \end{tabular} $ $ \\
+ 
+\uncover<3->{Training error: 6.32$^\circ$C} \qquad \uncover<4->{Test error: 6.25$^\circ$C}
+\end{center}
+}
+
+\frame{
+\frametitle{How can we improve the model}
+\uncover<2->{Make network larger and \blue{deeper}!} \\ $ $ \\
+\uncover<3->{4-layer network with 100 hidden variables in intermediate layers} \\ $ $ \\ 
+\uncover<4->{Number of parameters:} \uncover<4->{\blue{20,601}} \\ $ $ \\
+\uncover<5->{Number of data: \blue{8,760}!} 
+}
+
+\frame{
+\frametitle{But what about overfitting?}
+\begin{center}
+\uncover<2->{\includegraphics[width=0.9\linewidth]{../figs/regression_classification/temp_day_hour/nn/nn_train_test_large} }
+\end{center}
+}
+
+\frame{
+\frametitle{Early stopping mitigates overfitting}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}   }
+ \uncover<2->{Epoch 300} & Epoch 5,000 
+  \end{tabular} \vspace{0.1cm}\\
+  \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}   }
+ %Epoch 300 & Epoch 5,000 \\
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/nn/nn_large_model_early_heatmap} }
+&
+\includegraphics[width=\linewidth]{../figs/regression_classification/temp_day_hour/nn/nn_large_model_last_heatmap} \\ $ $ \\
+ \uncover<2->{Training error: 5.30$^\circ$C} & \uncover<1->{Training error: 4.78$^\circ$C} \\ 
+ \uncover<2->{ Test error: 6.06$^\circ$C} & \uncover<1->{Test error: 6.25$^\circ$C} 
+  \end{tabular}  $ $ \vspace{0.4cm}\\
+%   \uncover<5->{\blue{2-layer network}: \quad
+%%  \begin{center}
+%  Training error: 6.32$^\circ$C \quad Test error: 6.25$^\circ$C}
+ % \end{center}}
+}
+
+\frame{
+\frametitle{Different strategies to perform regression}
+\begin{itemize}
+ \item<2-> Linear models:\\ $ $ \\
+\begin{itemize}
+ \item<3-> Ordinary least squares \\ $ $ \\
+ \item<4-> Ridge regression\\ $ $ \\
+ \item<5-> The lasso
+  \end{itemize} $ $ \\
+   \item<6-> Nonlinear models:\\$ $ \\
+\begin{itemize}
+ \item<7-> Regression trees \\ $ $ \\
+ \item<8-> Tree ensembles: bagging / random forests / boosting\\ $ $ \\
+ \item<9-> Neural networks
+  \end{itemize} 
+%  \uncover<2->{Linear regression} \\ $ $ \\
+% \uncover<3->{Overfitting and regularization}\\ $ $ \\
+% \uncover<4->{Nonlinear models, overfitting} 
+ \end{itemize}
+}
+
+\end{document}

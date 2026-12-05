@@ -1,0 +1,427 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Probability Mass Function}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Model uncertain quantities that can take discrete values \\ $ $ 
+\begin{itemize}
+\item<2-> Number of students attending a class \\ $ $ 
+\item<3-> Number of goals scored in a soccer game \\ $ $ 
+\item<4-> Number of earthquakes in San Francisco over a year
+\end{itemize} $ $ \\
+\uncover<5->{We represent them using \blue{random variables}}
+}
+
+\frame{
+\frametitle{Notation}
+
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$\\ $ $ \\
+\uncover<2->{Deterministic variables represent fixed values} \\ $ $ \\
+\uncover<3->{Random variables represent \blue{uncertain} values} \\ $ $\\
+\uncover<4->{They are described \blue{probabilistically}, we don't say 
+\begin{center}
+\emph{the random variable $\ra$ equals 3}
+\end{center}}
+\uncover<5->{but rather 
+\begin{center}
+\emph{the \blue{probability} that $\ra$ equals 3 is 0.5}
+\end{center}}
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Probability mass function}
+
+The probability mass function (pmf) $\blue{p_{\ra}}:\R \rightarrow [0,1]$ of $\ra$ is the probability that $\ra$ equals each of its possible values $a_1$, $a_2$, \ldots:\\
+\begin{align*}
+p_{\ra}\brac{a_i} & :=  \P\brac{ \set{\omega}{ \ra\brac{\omega}  = a_i}} 
+\end{align*} \\ $ $ \\
+\uncover<2->{We say that $\ra$ is \blue{distributed} according to $p_{\ra}$}
+}
+
+
+\frame{
+\frametitle{Properties}
+\begin{itemize}
+\item<1-> Nonnegative \\ $ $ \\
+\item<2-> Sums to one
+\begin{align*}
+\sum_{i = 1,2,\ldots} p_{\ra}(a_i) & = 1
+\end{align*} $ $ \\
+\item<3-> For any set $S \subseteq \keys{a_1,a_2,\ldots}$
+\begin{align*}
+ \P\brac{ \ra \in S } & = \sum_{a \in S} p_{\ra}\brac{a}
+ \end{align*}
+ \end{itemize}
+}
+
+\frame{
+\frametitle{Goal difference}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<2->{\P\brac{ \rnd{g} \in \keys{-2,2} } & =} \uncover<3->{p_{\rnd{g}}\brac{-2} + p_{\rnd{g}}\brac{2} = 0.2}\\
+ \uncover<4->{  \P\brac{ \rnd{g} > 1 } & = } \uncover<5->{ p_{\rnd{g}}\brac{2} + p_{\rnd{g}}\brac{3} = 0.15}
+\end{align*}
+}
+
+ \frame{
+\frametitle{Points}
+What is the distribution of the points gained by each team? \\ $ $ \\
+ \uncover<2->{The points gained $x$ equal
+\begin{align*}
+h(g) := \begin{cases} 
+0 & \qquad \text{if } g < 0\\
+1& \qquad \text{if } g = 0\\
+3& \qquad \text{if } g > 0
+\end{cases}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+Given a deterministic function $h$, is \blue{$\rb := h(\ra)$} a random variable?\\ $ $ \\
+ \uncover<2->{If $\ra$ takes values $a_1$, $a_2$, \ldots then $\rb$ takes values $h(a_1)$, $h(a_2)$, \ldots} \\ $ $ \\
+ \uncover<3->{$\rb := h \circ \ra$ is a function from $\Omega$ to $\keys{h(a_1), h(a_2), \ldots }$} \\ $ $ \\
+ \uncover<4->{Mathematician: \\ $ $ \\
+ \emph{Is it \blue{measurable}? }}
+ }
+ 
+\frame{
+\frametitle{Function of a random variable}
+\def \zoomscale{0.65}
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+}
+
+
+\frame{
+\frametitle{Function of a random variable}
+We need $\P(\rb = b)$ to exist for all $b \in \keys{h(a_1), h(a_2), \ldots }$\\ $ $ \\
+\uncover<2->{Probability measure of the probability space must assign a probability to\\
+  \begin{align*}
+B_i & :=\set{\omega}{ \rb\brac{\omega}  = b} \\
+ \uncover<3->{& = \cup_{h(a_j)=b}\set{\omega}{ \ra\brac{\omega}  = a_j}}
+\end{align*}
+ } \\
+  \uncover<4->{It does because $A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i}$, $i = 1,2,\ldots$, are assigned probabilities if $\ra$ is a random variable}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+How do we compute $p_{\rb}$ from $p_{\ra}$ when $\rb = h(\ra)$?\\
+\begin{align*}
+\uncover<2->{p_{\rb}\brac{b} & =   \P(\rb=b)} \\
+ \uncover<3->{& = \P\brac{h\brac{\ra}=b}} \\
+ \uncover<4->{& = \sum_{\set{a}{h\brac{a}=b}} p_{\ra}\brac{a}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+Probability mass function of $\rx := h(\rnd{g})$, where
+\begin{align*}
+h(g) := \begin{cases} 
+0 & \qquad \text{if } g < 0\\
+1& \qquad \text{if } g = 0\\
+3& \qquad \text{if } g > 0
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.6]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\uncover<5->{
+\begin{tikzpicture}[scale=0.6]
+% 100s - 250K : -150 
+\begin{axis}[ xmin=-0.75,xmax=3.75,ymin=0,ymax=0.42,xlabel=$x$ (points), ylabel=$p_{\rx}(x)$,
+xtick={0,...,3},ytick={0,0.1,...,0.5},bar width=25pt]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (0,0.3) (1, 0.3)(3,0.4) };
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+} $ $ \\ $ $ \\
+$\uncover<1->{p_{\rx}(0)=}\uncover<2->{0.3}$ \qquad $\uncover<1->{p_{\rx}(1)=}\uncover<3->{0.3}$ \qquad $\uncover<1->{p_{\rx}(3)=}\uncover<4->{0.4}$
+\end{center}
+}
+
+
+\frame{
+\frametitle{In practice}
+To model an uncertain quantity with a discrete random variable we only need to \blue{estimate the pmf} 
+}
+
+\frame{
+\frametitle{How to estimate a pmf from data}
+Observations: 1, 2, 1, 1, 2, 1\\ $ $ \\
+What is a reasonable estimate for $p_{\ra}(1)$?
+}
+
+\frame{
+\frametitle{Empirical pmf}
+
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be data with values in discrete set $A$\\ $ $ \\
+\uncover<2->{The \blue{empirical probability mass function} of the data is
+\begin{align*}
+p_{X}(a) &:= \frac{ \sum_{i=1}^{n} 1_{x_i = a} }{n}
+\end{align*}
+where $1_{x_i = a}$ is one if $x_i = a$ and zero otherwise
+}
+}
+
+\frame{
+\frametitle{Is the empirical pmf a valid pmf?}
+\uncover<1->{Nonnegative?} \uncover<2->{Yes} \\ $ $ \\
+\begin{align*}
+\uncover<3->{\sum_{a \in A } p_{X}(a) &=  \sum_{a \in A} \frac{ 1}{n}  \sum_{i=1}^{n}1_{x_i = a}}\\\uncover<4->{
+& = \frac{ 1}{n}  \sum_{i=1}^{n} \sum_{a \in A} 1_{x_i = a} }\\
+& \uncover<5->{= 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Die rolls}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+Histogram & \uncover<2->{Empirical pmf} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_histogram} &
+\uncover<2->{\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_empirical_pmf} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Empirical pmf from simulated fair rolls}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+True pmf & \uncover<2->{Empirical pmf (60 rolls)}\\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_true_pmf} &
+\uncover<3->{ \includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_empirical_pmf_0} }
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Empirical pmf from simulated fair rolls}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+True pmf & Empirical pmf (60 rolls)\\ \\ 
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_true_pmf} &
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_empirical_pmf_1}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Empirical pmf from simulated fair rolls}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+True pmf & Empirical pmf (60 rolls)\\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_true_pmf} &
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/fair_die_empirical_pmf_2}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Free throws}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<2->{$X:=\keys{2, 4, 17, 3, 2, \ldots} $ } \\ $ $ \\
+\uncover<3->{There are 42 streaks of length 2\\  }
+  \begin{align*}
+\uncover<3->{p_{X}(2) = } \uncover<4->{\frac{42}{377} = 0.114}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Empirical pmf}
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+Properties of the pmf\\ $ $ \\
+\uncover<2->{How to derive the pmf of a function of a random variable} \\ $ $ \\
+\uncover<3->{How to estimate the pmf from data}
+}
+
+\end{document}

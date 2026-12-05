@@ -1,0 +1,74 @@
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+{
+\pgfplotsset{
+    tick label style={font=\huge},
+    label style={font=\huge},
+    legend style={font=\large},
+}
+\pgfplotsset{every axis/.append style={
+    font=\huge}}
+\begin{tikzpicture}[scale=0.45,
+    declare function={normal(\m,\s)=1/(2*\s*sqrt(pi))*exp(-(x-\m)^2/(2*\s^2));},
+    declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=12cm,
+    view={40}{20},
+    enlargelimits=false,
+    grid=major,
+    domain=-2.5:2.5,
+    y domain=-2.5:2.5,
+    samples=27,
+    zmin=0, zmax=0.55,
+    xlabel={$x[1]$},
+    ylabel={$x[2]$},
+    zlabel={$f_{\rx}(x)$},
+]
+\addplot3 [domain=-2.5:2.5,samples=51, samples y=0, thick, smooth] (x,2.5,{normal(0,1)});
+\addplot3 [domain=-2.5:2.5,samples=51, samples y=0, thick, smooth] (-2.5,x,{normal(0,1)});
+\addplot3 [surf] {bivar(0,1,0,1,0)};
+\end{axis}
+\node at (2.2,9) {\footnotesize $f_{\rx[2]}(x[2])$};
+\node at (8,9) {\footnotesize $f_{\rx[1]}(x[1])$};
+\end{tikzpicture}
+} 
+&
+{
+\pgfplotsset{
+    tick label style={font=\huge},
+    label style={font=\huge},
+    legend style={font=\huge},
+}
+\pgfplotsset{every axis/.append style={
+    font=\huge}}
+\begin{tikzpicture}[scale=0.45,
+    declare function={normal(\m,\s)=1/(2*\s*sqrt(pi))*exp(-(x-\m)^2/(2*\s^2));},
+    declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=12cm,
+    view={40}{20},
+    enlargelimits=false,
+    grid=major,
+    domain=-2.5:2.5,
+    y domain=-2.5:2.5,
+    samples=27,
+    xlabel={$x[1]$},
+    ylabel={$x[2]$},
+    zlabel={$f_{\rx}(x)$},
+]
+\addplot3 [domain=-2.5:2.5,samples=51, samples y=0, thick, smooth] (x,2.5,{normal(0,0.5)});
+\addplot3 [domain=-2.5:2.5,samples=51, samples y=0, thick, smooth] (-2.5,x,{normal(0,1)});
+\addplot3 [surf] {bivar(0,0.5,0,1,0)};
+\end{axis}
+\node at (2.2,9) {\footnotesize $f_{\rx[2]}(x[2])$};
+\node at (8,9) {\footnotesize $f_{\rx[1]}(x[1])$};
+\end{tikzpicture}
+} 
+\\
+\includegraphics[width=0.85\linewidth]{figs/multiple_continuous_variables/gaussian/gaussian_contours_independent_1} 
+&
+\includegraphics[width=0.85\linewidth]{figs/multiple_continuous_variables/gaussian/gaussian_contours_independent_2}
+\end{tabular}

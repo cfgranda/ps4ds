@@ -1,0 +1,465 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Law of Large Numbers\\ and Deviation Inequalities}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Estimation of population parameters}
+\uncover<1->{Simple idea: Choose a random subset of the population} 
+}
+
+\frame{
+\frametitle{Random sampling}
+\uncover<2->{Sample mean = 175.5 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 175.2 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 176.1 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample means of 10,000 subsets of size 400}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Sample mean}
+Population mean: $\mu_{\op{pop}}$\\ $ $ \\
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<2->{Random samples selected independently and uniformly at random with replacement: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<3->{\rnd{m} & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\uncover<4->{\E\sqbr{\rnd{m}} & = \mu_{\op{pop}} } \\ { } \\
+\uncover<5->{\op{se} \sqbr{ \rndm }& = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\uncover<6->{ & = \var \sqbr{\rndm}  }\uncover<7->{  = \blue{\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } }}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means  \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_20.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{$n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{$n=$1,000}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_1000.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_sample_mean_n.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Convergence in mean square}
+Independent random variables with mean $\mu$ and variance $\sigma^2$ \\  
+$\rx_1$, $\rx_2$, $\rx_3$, \ldots 
+\begin{align*}
+\uncover<2->{\rndm_n & := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j} \\ 
+\uncover<3->{\E\sqbr{\rndm_n} &= \E\sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\uncover<4->{  = \frac{1}{n}\sum_{j=1}^{n}\E\sqbr{ \rnd{x}_j }}\uncover<5->{ = \mu}\\ 
+\uncover<6->{\op{MSE}_n= \E\sqbr{\brac{\rndm_n - \mu}^2} &=}\uncover<7->{  \var \sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\\
+\uncover<8->{ & = \frac{1}{n^2}\sum_{j=1}^{n}\var\sqbr{ \rnd{x}_j }}  \uncover<9->{ = \frac{\sigma^2}{n}}
+\end{align*} 
+\uncover<10->{$\op{MSE}_1$, $\op{MSE}_2$, $\op{MSE}_3$, ... converges to 0}\uncover<11->{, \blue{$\lim_{n \rightarrow \infty}\op{MSE}_n = 0 $}}
+}
+
+\frame{
+\frametitle{Convergence in probability}
+Probability of deviating by $\epsilon$ 
+\begin{align*}
+& p_n:=\P \brac{ \abs{ \rndm_n - \mu} > \epsilon } \\ { } \\
+\uncover<2->{& p_1, \; p_2, \; p_3, \; p_4, \;...}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Convergence in mean square}
+%\begin{align*}
+%\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } & =\uncover<2->{ \var \sqbr{\rndm}} \\
+%\uncover<3->{& = \op{se} \sqbr{ \rndm }^2} \\
+%\uncover<4->{& = \frac{\sigma_{\op{pop}}^2}{\blue{n}}}
+%\end{align*} 
+%\uncover<5->{Mean squared error tends to zero as $n \rightarrow \infty$} \vspace{0.2cm} \\ 
+%\uncover<6->{What about the \blue{probability} that $\rndm_n$ deviates from $\mu_{\op{pop}}$?} 
+%}
+
+%\frame{
+%\frametitle{Convergence in mean square}
+%Independent random variables with mean $\mu$ and variance $\sigma^2$ \\  
+%$\rx_1$, $\rx_2$, $\rx_3$, \ldots 
+%\begin{align*}
+%\uncover<2->{\rndm_n & := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j} \\ 
+%\uncover<3->{\E\sqbr{\rndm_n} &= \E\sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\uncover<4->{  = \frac{1}{n}\sum_{j=1}^{n}\E\sqbr{ \rnd{x}_j }}\uncover<5->{ = \mu}\\ 
+%\uncover<6->{ \E\sqbr{\brac{\rndm_n - \mu}^2} &=}\uncover<7->{  \var \sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\\
+%\uncover<8->{ & = \frac{1}{n^2}\sum_{j=1}^{n}\var\sqbr{ \rnd{x}_j }}  \uncover<9->{ = \frac{\sigma^2}{n}}
+%\end{align*} 
+%\uncover<10->{Mean squared error tends to zero as $n \rightarrow \infty$} \vspace{0.2cm} \\ 
+%\uncover<11->{What about the \blue{probability} that $\rndm_n$ deviates from $\mu$?} \\ $ $
+%}
+
+%\frame{
+%\frametitle{Convergence in mean square}
+%\uncover<2->{What about convergence \blue{in probability}?}  \\ $ $\\
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_sample_mean_n.pdf} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{Deviation inequalities}
+\blue{Goal:} Bound probabilities using the mean and variance
+}
+
+\frame{
+\frametitle{Markov's inequality}
+A \blue{nonnegative} random variable with a \blue{small mean} cannot take \blue{large} values with high probability
+}
+
+\frame{
+\frametitle{Markov's inequality}
+Discrete random variable $\ra$ with range $A$\\ $ $\\
+For any $c >0$ \\ $ $ \\
+\blue{Goal:} Bound $\P\brac{\rnd{a} \geq c}$ using $\E \sqbr{\ra}$ \vspace{-0.1cm}\\
+\begin{align*}
+\uncover<2->{ \E \sqbr{\ra} & = \sum_{a\in A} a p_{\ra}(a)}\\
+ & \uncover<3->{ =  \sum_{a < c} a p_{\ra}(a) + \sum_{a \geq c} a p_{\ra}(a) } \\
+& \uncover<4->{\geq \sum_{a < c} a p_{\ra}(a) + c \sum_{a \geq c} p_{\ra}(a) }\\
+& \uncover<5->{\geq  c \sum_{a \geq c} p_{\ra}(a)} \\ 
+\uncover<6->{ \blue{\P\brac{\ra \geq c}} & = \sum_{a \geq c} p_{\ra}(a)} \uncover<7->{ \blue{ \; \leq  \frac{\E\sqbr{\ra}}{c}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Markov's inequality}
+Let $\ra$ be a \blue{nonnegative} random variable \\ $ $ \\
+For any $c>0$ \\ 
+\begin{align*}
+\P\brac{\ra \geq c } \leq \frac{\E\sqbr{\ra}}{c}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Age of students}
+The mean age of NYU students is 20 years, bound fraction that is above 30
+\begin{align*}
+\uncover<2->{ \P(\ra\geq 30) \leq \frac{\E\sqbr{\ra}}{30}} \uncover<3->{= \frac{2}{3}}
+\end{align*}
+\uncover<3->{At most two thirds
+}
+}
+
+\frame{
+\frametitle{Chebyshev's inequality}
+
+A random variable with \blue{small variance} cannot be \blue{far from its mean $\mu$} with high probability\\ $ $ \\
+\uncover<2->{For any $c>0$ and any random variable $\ra$ with bounded variance,}
+\begin{align*}
+\uncover<2->{\P\brac{\brac{\ra - \mu }^2 \geq c} & \leq} \uncover<3->{ \frac{ \E \sqbr{\brac{\ra - \mu }^2 }  }{c}} \\
+&  \uncover<4->{  = \blue{\frac{\var \sqbr{\ra}}{c}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Zero variance}
+What happens when a random variable has zero variance?
+}
+
+\frame{
+\frametitle{Detour: Zero variance}
+Random variable $\ra$ with mean $\mu$ and $\var \sqbr{ \ra }=0$\\ $ $ \\
+\uncover<2->{Take any $\epsilon > 0$}
+\begin{align*}
+\uncover<2->{\P\brac{\abs{\ra -\mu} \geq \epsilon} } \uncover<3->{\leq\frac{\Var \sqbr{\ra}}{\epsilon^2} } \uncover<4->{= 0}
+\end{align*}
+\uncover<5->{If $\Var \sqbr{\ra}=0$ then $\P\brac{ \ra = \mu} = 1 $} \\ $ $ \\
+\uncover<6->{If $\E \sqbr{\ra^2}=0$ then $\P\brac{ \ra = 0} = 1 $} 
+}
+
+\frame{
+\frametitle{Age of students}
+Mean is 20 years, standard deviation is 3\\ $ $ \\
+Bound fraction above 30
+\begin{align*}
+ \uncover<2->{ \P(\ra \geq 30) & \leq \P \brac{ \abs{\ra - \E\sqbr{\ra} } \geq 10 } } \\
+\uncover<3->{&  \leq \frac{\var \sqbr{\ra}}{100} }\\
+\uncover<4->{& = \frac{9}{100} }
+\end{align*}
+\uncover<5->{Much better bound than Markov's inequality (9\% vs 2/3) 
+}
+}
+
+%\frame{
+%\frametitle{Convergence in mean square}
+%Independent random variables with mean $\mu$ and variance $\sigma^2$ \\  
+%$\rx_1$, $\rx_2$, $\rx_3$, \ldots 
+%\begin{align*}
+%\uncover<2->{\rndm_n & := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j} \\ 
+%\uncover<3->{\E\sqbr{\rndm_n} &= \E\sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\uncover<4->{  = \frac{1}{n}\sum_{j=1}^{n}\E\sqbr{ \rnd{x}_j }}\uncover<5->{ = \mu}\\ 
+%\uncover<6->{\op{MSE}_n= \E\sqbr{\brac{\rndm_n - \mu}^2} &=}\uncover<7->{  \var \sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\\
+%\uncover<8->{ & = \frac{1}{n^2}\sum_{j=1}^{n}\var\sqbr{ \rnd{x}_j }}  \uncover<9->{ = \frac{\sigma^2}{n}}
+%\end{align*} 
+%\uncover<10->{$\op{MSE}_1$, $\op{MSE}_2$, $\op{MSE}_3$, $\op{MSE}_4$, ... converges to 0}\uncover<11->{, \blue{$\lim_{n \rightarrow \infty}\op{MSE}_n = 0 $}}
+%}
+%
+%\frame{
+%\frametitle{Convergence in probability}
+%Probability of deviating by $\epsilon$ 
+%\begin{align*}
+%& p_n:=\P \brac{ \abs{ \rndm_n - \mu} > \epsilon } \\ { } \\
+%\uncover<2->{& p_1, \; p_2, \; p_3, \; p_4, \;...}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Law of large numbers}
+If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+%&\uncover<2->{ \E \sqbr{\rnd{m}} =  \mu } \\ 
+%&\uncover<3->{ \Var \sqbr{\rnd{m}}  = \frac{ \sigma^2 }{n}} \\ 
+\uncover<2->{\P \brac{ \abs{ \rnd{m}_n - \mu } > \epsilon } } \uncover<3->{ & \leq \frac{\var \sqbr{ \rnd{m}_n }}{\epsilon^2 } }\\
+\uncover<4->{ &=\frac{1}{\epsilon^2} \var \sqbr{\frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j }}\\
+\uncover<5->{ & = \frac{1}{n^2\epsilon^2}\sum_{j=1}^{n}\var\sqbr{ \rnd{x}_j }} \uncover<6->{ = \frac{\sigma^2}{n\epsilon^2}}
+\end{align*}
+\uncover<7->{Converges to \blue{zero} for any $\epsilon$!} 
+}
+
+
+\frame{
+\frametitle{Consistency}
+\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<2->{Deterministic parameter of interest: $\gamma $} \\ $ $ \\
+\uncover<3->{An estimator $h(\rx_1,\ldots,\rx_n)$ is \blue{consistent} if for any $\epsilon >0$} \\ 
+\begin{align*}
+\uncover<4->{\lim_{n \rightarrow \infty} \P \brac{ \abs{h(\rx_1,\ldots,\rx_n) - \gamma} > \epsilon} = 0 }
+\end{align*}
+}
+
+\frame{
+\frametitle{The sample mean is consistent}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+Population mean: $\mu_{\op{pop}}$ \\ $ $ \\
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<2->{Random independent samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<3->{\E\sqbr{\rnd{x}_j} &= \mu_{\op{pop}} } \\ { } \\
+\uncover<4->{\var\sqbr{\rnd{x}_j} &=  \sigma_{\op{pop}}^2}
+\end{align*} $ $ \\
+\uncover<5->{Sample mean converges in probability to $\mu_{\op{pop}}$}
+}
+
+\frame{
+\frametitle{Height data}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{The sample proportion is consistent}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%\uncover<1->{$a_i=1$ if $i$th data point satisfies a certain condition}\\ $ $ \\
+%Population mean: $\theta_{\op{pop}}$ \\ $ $ \\
+%Population variance: $\theta_{\op{pop}} (1-\theta_{\op{pop}})$\\ $ $ \\
+%\uncover<2->{Random independent samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+%\begin{align*}
+%\uncover<3->{\E\sqbr{\rnd{x}_j} &=\theta_{\op{pop}} } \\ { } \\
+%\uncover<4->{\var\sqbr{\rnd{x}_j} &=  \theta_{\op{pop}} (1-\theta_{\op{pop}}) }
+%\end{align*} $ $ \\
+%\uncover<5->{Sample proportion converges in probability to $\theta_{\op{pop}}$}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%\uncover<2->{\begin{center}
+%\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_sample_mean_n.pdf} 
+%\end{center}}
+%}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{To control probabilities using deviation inequalities} \\ $ $\\
+ \uncover<3->{Law of large numbers} \\ $ $\\
+ \uncover<4->{Consistency of the sample mean}
+}
+
+\frame{
+\frametitle{Key inequality}
+\begin{align*}
+\P \brac{ \abs{ \rnd{m}_n - \mu_{\op{pop}} } > \epsilon }  &  \leq \frac{\sigma_{\op{pop}}^2}{n\epsilon^2}
+\end{align*} $ $ \\
+\uncover<2->{How tight is this bound?}
+}
+
+
+\frame{
+\frametitle{Pretty loose...}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln_clt_bounds} 
+\end{center}
+}
+
+\end{document}

@@ -1,0 +1,767 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz}
+\usepackage{pgfplots}
+\usepackage{forest}
+\usetikzlibrary{spy}
+%\usepgfplotslibrary{external}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{automata,quotes,angles,decorations.pathreplacing,}
+\usetikzlibrary{calc,shadows}
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Overview}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Philosophy}
+\uncover<2->{From 10 years teaching experience} \\ $ $ \\
+\uncover<3->{Description of probability and statistics for data-science that} \\ $ $ \\
+\begin{enumerate}
+\item<4-> Is self contained \vspace{0.2cm}\\ 
+\uncover<5->{$\implies$ Comprehensive theoretical + intuitive explanations}  \\ $ $ \\
+\item<6-> Is useful in practice\vspace{0.2cm}\\ 
+\uncover<7->{$\implies$ Real-world data examples provided \emph{for all topics}}\\ $ $ \\
+\item<8-> Follows a logical flow \vspace{0.2cm}\\
+ \uncover<9->{$\implies$ Probability/statistics/causal inference are \emph{intertwined}}
+\end{enumerate} 
+}
+
+\frame{
+\frametitle{Materials}
+Book \\ $ $ \\
+\uncover<2->{115 videos with slides} \\ $ $ \\
+\uncover<3->{200 exercises with solutions} \\ $ $ \\
+\uncover<4->{102 Python notebooks using 23 real-world datasets} \\ $ $ \\
+\uncover<5->{Everything (including free preprint) available at 
+\begin{center}
+\url{https://www.ps4ds.net/}
+\end{center}
+}
+}
+
+%\frame{
+%\frametitle{Contents}
+%\begin{enumerate}
+%\item Probability \\ 
+%\item Discrete variables \\
+%\item Continuous variables \\
+%\item Multiple discrete variables \\
+%\item Multiple continuous variables \\
+%\item Discrete and continuous variables \\
+%\item Averaging \\
+%\item Correlation \\
+%\item Estimation of population parameters \\
+%\item Hypothesis testing \\
+%\item Principal component analysis and low-rank models \\
+%\item Regression and classification
+%\end{enumerate}
+%}
+
+\frame{
+\frametitle{Contents}
+\begin{enumerate}
+  \item \only<1>{\textbf{\textcolor{black}{Probability}}} \only<2->{\textcolor{gray}{Probability}}
+  \item \only<2>{\textbf{\textcolor{black}{Discrete variables}}} \only<3->{\textcolor{gray}{Discrete variables}}
+  \item \only<3>{\textbf{\textcolor{black}{Continuous variables}}} \only<4->{\textcolor{gray}{Continuous variables}}
+  \item \only<4>{\textbf{\textcolor{black}{Multiple discrete variables}}} \only<5->{\textcolor{gray}{Multiple discrete variables}}
+  \item \only<5>{\textbf{\textcolor{black}{Multiple continuous variables}}} \only<6->{\textcolor{gray}{Multiple continuous variables}}
+  \item \only<6>{\textbf{\textcolor{black}{Discrete and continuous variables}}} \only<7->{\textcolor{gray}{Discrete and continuous variables}}
+  \item \only<7>{\textbf{\textcolor{black}{Averaging}}} \only<8->{\textcolor{gray}{Averaging}}
+  \item \only<8>{\textbf{\textcolor{black}{Correlation}}} \only<9->{\textcolor{gray}{Correlation}}
+  \item \only<9>{\textbf{\textcolor{black}{Estimation of population parameters}}} \only<10->{\textcolor{gray}{Estimation of population parameters}}
+  \item \only<10>{\textbf{\textcolor{black}{Hypothesis testing}}} \only<11->{\textcolor{gray}{Hypothesis testing}}
+  \item \only<11>{\textbf{\textcolor{black}{Principal component analysis and low-rank models}}} \only<12->{\textcolor{gray}{Principal component analysis and low-rank models}}
+  \item \only<12>{\textbf{\textcolor{black}{Regression and classification}}}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Probability}
+
+\begin{itemize}
+\item<2-> Probability spaces encode \emph{common-sense} properties\\ $ $ \\
+\item<3-> Conditional probability\\ $ $ \\
+\item<4-> Empirical probability estimation (\emph{statistics}!)
+\end{itemize} $ $ \vspace{-0.1cm} \\
+\begin{center}
+  \uncover<5->{\includegraphics[width=0.45\linewidth]{../figs/probability/representatives} }\\
+\uncover<5->{Votes in United States Congress}
+\end{center}
+}
+
+\frame{
+\frametitle{Probability}
+\begin{itemize}
+\item<1-> Independence does not imply conditional independence\\ and vice versa \\ $ $ \\
+\item<2-> Probabilities often cannot be derived analytically, but can be approximated via Monte Carlo simulations
+\end{itemize}$ $ \vspace{-0.1cm} \\
+\begin{center}
+\uncover<3->{\includegraphics[width=0.45\linewidth]{../figs/probability/3x3}} \\
+\uncover<3->{3x3 basketball tournament in Tokyo Olympics}
+\end{center}
+}
+
+\frame{
+\frametitle{Discrete variables}
+ \begin{itemize}
+ \item<2-> \textbf{Mathematician}: Functions in a probability space \\ $ $ \\
+ \item<3-> \textbf{Data scientist}: Variables described by probabilities \\ $ $ \vspace{0.5cm}\\
+ \end{itemize}
+ \begin{center}
+\uncover<3->{\includegraphics[width=0.6\linewidth]{../figs/discrete_variables/hood}} %\\
+%\uncover<4->{3x3 basketball tournament in Tokyo Olympics}
+\end{center}
+}
+
+\frame{
+\frametitle{Discrete variables}
+ \begin{itemize}
+ \item<1-> \textbf{Nonparametric} modeling: empirical probabilities \\ $ $ \\
+ \item<2-> \textbf{Parametric} modeling: geometric, binomial, Poisson distributions fit via maximum likelihood\\ $ $ \vspace{0.1cm}\\
+ \end{itemize}
+  \begin{center}
+\uncover<3->{\includegraphics[width=0.6\linewidth]{../figs/discrete_variables/durant}} \vspace{0.2cm}\\
+\uncover<3->{Kevin Durant's free throws}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Continuous variables}
+ \begin{itemize}
+ \item<2-> \textbf{Mathematician}: Functions in a probability space \\ $ $ \\
+ \item<2-> \textbf{Data scientist}: Variables described by probabilities %encoded in 
+ \vspace{0.2cm}  \\ 
+ \begin{itemize}
+\item<3->  Cumulative distribution function (cdf) and quantiles \vspace{0.2cm}\\
+\item<4->  Probability density
+ \end{itemize}  $ $ \\
+ \end{itemize}
+  \begin{center}
+\uncover<3->{
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/empirical_cdf_stature}} %\vspace{0.2cm}
+%\\
+%\uncover<4->{Height in a population}
+\end{center}
+}
+
+\frame{
+\frametitle{Continuous variables}
+ \begin{itemize}
+ \item<1-> \textbf{Nonparametric} modeling: empirical cdf / quantiles, histogram, kernel density estimation \vspace{0.2cm} \\
+ \item<3-> \textbf{Parametric} modeling: exponential / Gaussian distributions fit via maximum likelihood\vspace{0.2cm} \\
+ \item<5-> Simulation via inverse transform sampling\vspace{0.2cm}\\ 
+ \end{itemize}
+  \begin{center}
+\uncover<2->{\includegraphics[width=0.4\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde}} \uncover<4->{\includegraphics[width=0.4\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_test}} \\ %\vspace{0.2cm}\\
+\uncover<2->{Interarrival times between telephone calls}
+\end{center}
+}
+
+\frame{
+\frametitle{Multiple discrete variables}
+ \begin{itemize}
+ \item<2-> Joint, \uncover<3->{marginal,} \uncover<4->{conditional distributions}\vspace{0.2cm} \\
+ \item<5-> \textbf{Causal inference}: potential outcomes, randomization, confounders, Simpson's paradox\vspace{0.4cm} \\
+ \end{itemize}
+ \begin{columns}
+%\hspace{-2cm}
+\begin{column}{0.45\textwidth}
+\begin{center}
+\uncover<2->{
+%Joint \\
+{\scriptsize
+\hspace{1cm}Corvallis  
+ \\
+\vspace{0.1cm} 
+% 
+ \rotatebox[origin=c]{90}{Coos Bay}   
+ %\hspace{0.4cm}
+    \def\arraystretch{1.25}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1   \\
+      \hline
+    \textbf 0 & 84.70 & 4.02   \\
+      \hline
+    \textbf 1 & 5.62 & 5.72  \\
+      \hline 
+    \end{tabular} \vspace{0.2cm} \\
+   \uncover<3->{\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}}
+   \uncover<4->{ \includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1} }
+}
+%\includegraphics[width=0.85\linewidth]{../figs/multiple_discrete_variables/maps/map_oregon}
+}$ $ \\
+\uncover<2->{Precipitation in Oregon}
+\end{center}
+\end{column}
+%\hspace{-0.7cm}
+\begin{column}{0.45\textwidth}
+\uncover<6->{\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/curry_lee} \vspace{-0.1cm}\\
+\hspace{1cm}3-point shooting}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Multiple discrete variables}
+ \begin{itemize}
+ \item<1-> Unless variables are very few, independence assumptions are essential for tractable estimation (\blue{curse of dimensionality}) \vspace{0.2cm} \\
+ \item<2-> Naive Bayes / Markov chains\vspace{0.4cm}\\ 
+ \end{itemize}
+\begin{center}
+  \uncover<3->{\includegraphics[width=0.5\linewidth]{../figs/probability/representatives} }\\
+\uncover<3->{Predicting political affiliation from votes}
+\end{center}
+}
+
+\frame{
+\frametitle{Multiple continuous variables}
+ \begin{itemize}
+ \item<2-> Joint, \uncover<3->{marginal,} \uncover<4->{conditional densities}\vspace{0.2cm} \\
+ \item<5-> \textbf{Nonparametric} modeling: kernel density estimation \vspace{0.2cm} \\
+ \end{itemize}
+ \begin{center}
+   \uncover<2->{
+   \begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+  %\footnotesize Joint & \footnotesize Marginal & \footnotesize Conditional \\ 
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan1} }&
+\uncover<4->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles4}}
+\end{tabular} $ $ \\
+\uncover<2->{Temperature in Versailles and Manhattan}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Multiple continuous variables}
+ \begin{itemize}
+ \item<1-> \textbf{Parametric} modeling: Gaussian random vectors\vspace{0.2cm}\\ 
+ \item<3-> Joint simulation must use conditional distributions! \vspace{0.4cm} \\
+ \end{itemize}
+\begin{center}
+  \uncover<2->{
+  \begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_gaussian}
+\end{tabular} 
+}
+\\
+\uncover<2->{Anthropometric data}
+\end{center}
+}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+ \begin{itemize}
+ \item<2-> Conditional probabilities / densities\vspace{0.2cm} \\
+ \item<3-> Parametric mixture models\vspace{0.25cm} \\
+ \end{itemize}
+ \begin{center}
+   \begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+   \footnotesize    \uncover<4->{Gaussian discriminant analysis} \vspace{0.2cm}& \footnotesize    \uncover<5->{Gaussian mixture models} \vspace{0.2cm} \\ 
+   \uncover<4->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability}} &
+   \uncover<5->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/nba_gmm/nba_assists_rebounds_gmm}} \\
+\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+ \begin{itemize}
+ \item<1-> Bayesian models \vspace{0.2cm} \\
+ \item<3-> How not to predict an election!\vspace{0.4cm}\\ 
+ \end{itemize}
+\begin{center}
+  \begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth} }
+  \uncover<2->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a5} }&
+  \uncover<4->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/hillary_trump_youtube}} \\
+  \uncover<2->{Biden vs Trump 2020} &   \uncover<4->{Clinton vs Trump 2016}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Averaging}
+ \begin{itemize}
+ \item<2-> The mean and the sample mean \vspace{0.2cm} \\
+ \item<3-> Linearity of expectation, sensitivity to outliers\vspace{0.2cm} \\
+ \item<4-> The variance and the sample variance\vspace{0.45cm} \\
+ \end{itemize}
+ \hspace{-0.5cm}
+\begin{tabular}{>{\centering\arraybackslash}m{0.47\linewidth} >{\centering\arraybackslash}m{0.47\linewidth} }
+   \footnotesize    \uncover<2->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<4->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<2->{\includegraphics[width=1.05\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} } &
+   \uncover<4->{\includegraphics[width=1.05\linewidth]{../figs/averaging/temperatures/temperatures_map_std} } %\\
+%\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Averaging}
+ \begin{itemize}
+ \item<1-> Iterated expectation and the conditional mean \vspace{0.2cm} \\
+ \item<4-> \textbf{Causal inference}: Average treatment effect\vspace{0.4cm}\\ 
+ \end{itemize}
+\begin{center}
+  \begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth} }
+  \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/averaging/movie_ratings_conditional_mean} }&
+  \uncover<3->{\includegraphics[width=0.9\linewidth]{../figs/averaging/conditional_mean_corvallis_versailles}} \\
+  \uncover<2->{Movie ratings} &   \uncover<3->{Temperature}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Correlation}
+ \begin{itemize}
+ \item<2-> Covariance and correlation coefficient\vspace{0.2cm} \\
+ \item<3-> Sample correlation\vspace{0.2cm} \\
+ \item<4-> Simple linear regression\vspace{0.45cm} \\
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+  % \footnotesize    \uncover<3->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<6->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<5->{\includegraphics[width=0.9\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_rebounds} } &
+   \uncover<6->{\includegraphics[width=0.9\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_assists} } %\\
+%\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{tabular} 
+ \uncover<5->{Basketball stats vs height}
+\end{center}
+}
+
+\frame{
+\frametitle{Correlation}
+ \begin{itemize}
+ \item<1-> Geometric analysis \vspace{0.2cm} \\
+ \item<2-> Uncorrelation does \blue{not} imply independence\vspace{0.2cm}\\
+ \item<3-> Correlation does \blue{not} imply \textbf{causation}!\vspace{0.4cm}\\ 
+ \end{itemize}
+ 
+\begin{center}
+  \begin{tabular}{>{\centering\arraybackslash}m{0.43\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}  >{\centering\arraybackslash}m{0.43\linewidth} }
+  \hspace{-0.3cm}
+  \uncover<1->{\begin{tikzpicture}[scale=0.8]
+\coordinate (o) at (0,0);
+  \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+\draw[->,very thick] (o) -- (b);
+ \draw[decoration={brace,raise=5pt},decorate]
+  (0,0) -- node[below=6pt] {} (b);
+   \draw[->,very thick] (0,0) -- (a);
+\draw[decoration={brace,raise=5pt,mirror},decorate]
+  (0,0) -- node[below=6pt] {} (a);
+  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = a--o--b};
+   \node at (3,2.25) {\small $  \rnd{b}  $};
+   \node at (4,0) {\small $  \ra  $};
+   \node at (4,-0.5) {\small $   $};
+ \node at (-0.5,1.75) {\small $\norms{\rb} = \sqrt{\Var\ssqbr{\rnd{b}}}$};
+\node at (2,-1.1) {\small $\norms{\ra} = \sqrt{\Var\ssqbr{\ra}}$};
+\node at (0.7,0.25) {\small $  \theta $};
+\node at (2.5,0.5) {\small $\cos \theta = \rho_{\ra,\rb}$};
+\end{tikzpicture} }& &
+  \uncover<3->{\includegraphics[width=1.05\linewidth]{../figs/correlation/unemployment}} %\\
+ % \uncover<2->{Movie ratings} &   \uncover<3->{Temperature}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Estimation of population parameters}
+ \begin{itemize}
+ \item<2-> Random sampling\vspace{0.2cm} \\
+ \item<3-> Bias and standard error\vspace{0.2cm} \\
+ \item<4-> Law of large numbers (and exceptions!)\vspace{0.45cm} \\
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+  \begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth} %>{\centering\arraybackslash}m{0.01\linewidth}
+    >{\centering\arraybackslash}m{0.55\linewidth} }
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/random_sampling}}
+ & 
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_sample_mean_n.pdf} }
+\\
+& \uncover<4->{Height estimation}
+  % \uncover<2->{Movie ratings} &   \uncover<3->{Temperature}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Estimation of population parameters}
+ \begin{itemize}
+ \item<1-> Central limit theorem \vspace{0.2cm} \\
+ \item<10-> Confidence intervals\vspace{0.2cm}\\
+ \item<11-> Bootstrapping\vspace{0.2cm}\\ 
+ \end{itemize}
+ 
+\begin{center}
+  \begin{tabular}{>{\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.01\linewidth}
+    >{\centering\arraybackslash}m{0.45\linewidth} }
+  \only<1>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_0}}
+   \only<2>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_1}}
+   \only<3>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_2}}
+   \only<4>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_3}}
+   \only<5>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_4}}
+   \only<6>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_5}}
+   \only<7>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_6}}
+   \only<8>{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_7}}
+   \only<9->{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_8}}
+   & &
+  \uncover<10->{
+  \includegraphics[width=\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_100.pdf} } %\\
+ % \uncover<2->{Movie ratings} &   \uncover<3->{Temperature}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+ \begin{itemize}
+ \item<2-> Null hypothesis and p value \vspace{0.2cm} \\
+ \item<3-> \textbf{Parametric} testing: Statistical significance and power \vspace{0.2cm} \\
+ \item<4-> \textbf{Nonparametric} testing: Permutation test\vspace{0.45cm} \\
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+  % \footnotesize    \uncover<3->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<6->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<2->{\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/giannis} } &
+   \uncover<3->{\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} } %\\
+%\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{tabular} 
+% \uncover<5->{Basketball stats vs height}
+\end{center}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+ \begin{itemize}
+ \item<1-> Multiple testing\vspace{0.2cm} \\
+ \item<3-> Hypothesis testing and \textbf{causal inference} \vspace{0.2cm} \\
+ \item<4-> Practical significance, publication bias, p-hacking\vspace{0.45cm} \\
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+  % \footnotesize    \uncover<3->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<6->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<2->{\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/scientists} } &
+   \uncover<4->{\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/p_hacking} } %\\
+%\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{tabular} 
+ %\uncover<5->{Basketball stats vs height}
+\end{center}
+}
+
+\frame{
+\frametitle{Principal component analysis}
+ \begin{itemize}
+ \item<2-> Covariance matrix and sample covariance matrix\vspace{0.2cm} \\
+ \item<3-> Principal directions and principal components\vspace{0.2cm} \\
+ \item<6-> Dimensionality reduction\vspace{0.45cm} \\
+ \end{itemize}
+\begin{columns}
+\hspace{-0.7cm}
+\begin{column}{0.4\textwidth}
+\begin{center}
+\uncover<4->{
+\footnotesize \hspace{1cm} Canadian cities \vspace{0.25cm}\\
+\includegraphics[width=\linewidth]{../figs/pca/canada/scatterplot_proj_1}  } 
+\end{center}
+\end{column}
+\hspace{-0.7cm}
+\begin{column}{0.45\textwidth}
+   \uncover<5->{
+  \begin{tabular}{  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+$u_1$ & $u_2$ & $u_3$ \\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_1.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_2.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_3.pdf}  %& \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_4.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_5.pdf}  
+%\\
+ % 18.8 &  11.1 &  6.30 & 3.95 & 2.86
+\end{tabular}  
+   }
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Low-rank models}
+ \begin{itemize}
+ \item<2-> Singular-value decomposition and truncation\vspace{0.2cm} \\
+ \item<3-> Matrix completion for collaborative filtering\vspace{0.45cm} \\
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+%\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+  % \footnotesize    \uncover<3->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<6->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<4->{
+ \begin{tikzpicture}[scale=0.9]
+\draw (0,0) rectangle (3.2,3.2);
+\fill [black] (0.4,0.4) rectangle (0.8,0.85);
+\node [anchor=south west,inner sep=0]  at (0.485,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.8,1.6) rectangle (1.2,2.05);
+\node [anchor=south west,inner sep=0]  at (0.885,1.67) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.4,1.2) rectangle (2.8,1.65);
+\node [anchor=south west,inner sep=0]  at (2.485,1.27) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.4,2.4) rectangle (0.8,2.85);
+\node [anchor=south west,inner sep=0]  at (0.485,2.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.0,0.4) rectangle (2.4,0.85);
+\node [anchor=south west,inner sep=0]  at (2.085,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (1.6,2.4) rectangle (2.0,2.85);
+\node [anchor=south west,inner sep=0]  at (1.685,2.47) {\large \textcolor{white}{\textbf{?}}};
+%\fill [black] (0,2.4) rectangle (0.8,3.2);
+%\node [anchor=south west,inner sep=0]  at (0.25,2.6) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (1.6,0.8) rectangle (2.4,1.6);
+%\node [anchor=south west,inner sep=0]  at (1.85,1.0) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (2.4,1.6) rectangle (3.2,2.4);
+%\node [anchor=south west,inner sep=0]  at (2.65,1.8) {\huge \textcolor{white}{\textbf{?}}};
+\node [anchor=south west,inner sep=0]  at (3.45,1.3) {\huge $\approx$};
+\draw (4.3,0) rectangle (5.1,3.2);
+\draw (5.3,2.4) rectangle (8.5,3.2);
+\end{tikzpicture} 
+   } %\\
+%\footnotesize    \uncover<4->{Alzheimer's diagnosis} & \footnotesize    \uncover<5->{NBA stats}
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Linear regression and classification}
+ \begin{itemize}
+ \item<2-> Linear minimum MSE estimation, ordinary least squares, causal inference \vspace{0.2cm} \\
+ \item<3-> Overfitting and regularization (ridge regression, sparse regression)\vspace{0.2cm}\\
+ \item<4-> Logistic and softmax regression\vspace{0.4cm}\\ 
+ \end{itemize}
+% \hspace{-0.5cm}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+  % \footnotesize    \uncover<3->{Mean temperatures} \vspace{0.2cm}& \footnotesize    \uncover<6->{Standard deviation} \vspace{0.2cm} \\ 
+   \uncover<2->{\includegraphics[width=0.85\linewidth]{../figs/regression_classification/US_counties/us_counties_3D} } &
+   \uncover<4->{\includegraphics[width=\linewidth]{../figs/regression_classification/alzheimers/AD_probs_3D}  } \\
+\footnotesize    \uncover<2->{Mortality prediction} & \footnotesize    \uncover<4->{Alzheimer's diagnosis}
+\end{tabular} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonlinear regression and classification}
+ \begin{itemize}
+ \item<1-> Regression and classification trees \vspace{0.2cm} \\
+ \item<2-> Ensembles: bagging / random forests / boosting\vspace{0.2cm}\\
+ \item<3-> Neural networks and deep learning\vspace{0.4cm}\\ 
+ \end{itemize}
+ 
+%\begin{center}
+ % \hspace{-0.8cm}
+    \begin{tabular}{>{\centering\arraybackslash}m{0.35\linewidth} >{\centering\arraybackslash}m{0.43\linewidth} }
+
+  \uncover<1->{
+   { \tiny
+ \begin{forest}
+    for tree={s sep=5mm,l sep = 9 mm}
+    [{},nice empty nodes
+    [$\blue{-1.4^{\circ}}$,edge label={node[midway,left,font=\tiny]{$d\leq 65$}}]
+    [{},edge label={node[midway,right,font=\tiny]{$d > 65$}}
+    [{},edge label={node[midway,left,font=\tiny]{$d \leq 296$}}
+    [$\blue{13.7^{\circ}}$,edge label={node[midway,left,font=\tiny]{$d \leq 144$}}] 
+    [{},edge label={node[midway,right,font=\tiny]{$d >144$}}
+     [$\blue{19.0^{\circ}}$,edge={black},edge label={node[midway,left,font=\tiny]{$h \leq 8$}}] 
+    [$\blue{24.9^{\circ}}$,edge={black},edge label={node[midway,right,font=\tiny]{$h >8$}}]
+    ]
+    ]
+    [$\blue{6.7^{\circ}}$,edge label={node[midway,right,font=\tiny]{$d > 296$}}]
+    ]
+    ]
+    ]
+\end{forest}
+} }& 
+  \uncover<3->{
+  {\scriptsize
+\scalebox{0.7}{
+  \begin{tikzpicture}
+	\node (xday) at (-1,-1) {$x_{\op{day}}$};
+	\node (xhour) at (-1,2) {$x_{\op{hour}}$};
+	\node (bias2) at (0,-2) {10.1};
+	\node (bias1) at (0,3) {13.0};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h12) at (2,-1) {$h[2]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h11) at (2,2) {$h[1]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu2) at (3.5,-1) {};
+	\draw[line width=1.5pt] (3.15,-1.1)--(3.5,-1.1) -- (3.8,-0.8);
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu1) at (3.5,2) {};
+	\draw[line width=1.5pt] (3.15,1.9)--(3.5,1.9) -- (3.8,2.2);
+	\node (bias3) at (5,3) {0.22};
+	\node (nl) at (6,0.5) {$n\ell_{\op{nnet}}(x)$};
+	\draw [thick, ->] (xday) -- (h11) node[near start,left] {-0.037};
+	\draw [thick, ->] (xhour) -- (h11) node[midway,below] {0.049};
+	\draw [thick, ->] (bias1) -- (h11) node[midway,below] {};
+	\draw [thick, ->] (bias2) -- (h12) node[midway,below] {};
+	\draw [thick, ->] (xday) -- (h12) node[midway,above] {-0.049};
+	\draw [thick, ->] (xhour) -- (h12) node[near start,left] {-0.006};
+	\draw [thick, ->] (h11) -- (relu1) node[midway,below] {};
+	\draw [thick, ->] (h12) -- (relu2) node[midway] {};
+	\draw [thick, ->] (relu1) -- (nl) node[near start,above right] {4.76};
+	\draw [thick, ->] (relu2) -- (nl) node[near start,below right] {-7.00};
+	\draw [thick, ->] (bias3) -- (nl) node[midway,below] {};
+\end{tikzpicture} 
+}}
+  } %\\
+ % \uncover<2->{Movie ratings} &   \uncover<3->{Temperature}
+\end{tabular} 
+%\end{center}
+}
+
+
+\frame{
+\frametitle{Philosophy}
+\uncover<1->{From 10 years teaching experience} \\ $ $ \\
+\uncover<2->{Description of probability and statistics for data-science that} \\ $ $ \\
+\begin{enumerate}
+\item<3-> Is self contained\\ 
+\uncover<3->{$\implies$ Comprehensive theoretical + intuitive explanations}  \\ $ $ \\
+\item<4-> Is useful in practice\\ 
+\uncover<4->{$\implies$ Real-world data examples provided \emph{for all topics}}\\ $ $ \\
+\item<5-> Follows a logical flow \\
+ \uncover<5->{$\implies$ Probability/statistics/causal inference are \emph{intertwined}}
+\end{enumerate} 
+}
+
+\frame{
+%\frametitle{Materials}
+\begin{center}
+\large \url{https://www.ps4ds.net/}
+\end{center}
+}
+
+\end{document}

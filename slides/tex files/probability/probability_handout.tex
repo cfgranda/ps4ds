@@ -1,0 +1,546 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Probability Spaces}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Summary}
+Probability spaces encode common sense
+}
+
+
+%\frame{
+%\frametitle{Prerequisites}
+%%\begin{center}
+%%\vspace{1cm}
+%Basic set theory (complement, union, intersection, \ldots)
+%%\end{center}
+%}
+
+% Key: We model some stuff as random
+
+% How to estimate probability from data
+
+%
+%\frame{
+%\frametitle{Examples}
+%\begin{enumerate}
+%\item<1-> Rolling a 6-sided die \\ $ $
+%\item<1-> Rolling a 6-sided die until it lands on 6  \\ $ $
+%\item<1-> Weather tomorrow 
+%\end{enumerate}
+%}
+
+\frame{
+\frametitle{Key idea}
+Model uncertain phenomena as \blue{experiments} that can be\\ \blue{repeated over and over}
+}
+
+\frame{
+\frametitle{Sample space}
+Set of all possible outcomes of the experiment\\ $ $\\
+Usually denoted by $\Omega$
+}
+
+\frame{
+\frametitle{Rolling a 6-sided die}
+What is the sample space?\\ $ $ \\
+\uncover<2->{$\Omega := \keys{1,2,3,4,5,6}$}
+}
+
+\frame{
+\frametitle{Rolling a die until it lands on 6}
+What is the sample space?\\ $ $ \\
+\uncover<2->{It depends on how we model!}\\ $ $ \\
+\begin{enumerate}
+\item<3-> $\Omega := \keys{1,2,3,\ldots}$ (number of rolls)
+ \\ $ $
+\item<4-> $\Omega := \keys{6,1\rightarrow 6,\ldots,5 \rightarrow 6,1\rightarrow 1\rightarrow 6,\ldots}$
+\end{enumerate}
+}
+
+
+\frame{
+\frametitle{Weather tomorrow in NYC}
+What is the sample space?\\ $ $ \\
+\uncover<2->{Depends \emph{a lot} on modeling choices} \\ $ $ \\
+\uncover<3->{Just interested in temperature at a given time:} \uncover<4->{ $\Omega := \R $ }
+% definitely numerical values of temperature, precipitation, humidity, \ldots
+}
+
+\frame{
+\frametitle{Overview of probability space}
+\begin{enumerate}
+\item<1-> Model phenomenon of interest as experiment with a sample space of mutually exclusive \blue{outcomes}\\ $ $ \\
+%\item<2-> Set of all outcomes is the \blue{sample space}\\ $ $\\
+\item<2-> Group outcomes in sets called \blue{events}\\ $ $ \\
+\item<3-> Assign a \blue{probability} to each event %quantifies how likely it is to occur
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Rolling a six-sided die}
+Examples of events:\\ $ $ \\
+\uncover<2->{$A := \keys{1,3,5}$}\\ $ $ \\
+\uncover<3->{$B := \keys{4}$}\\ $ $ \\
+\uncover<4->{$C := \keys{1,2,3,4,5,6}$} \\ $ $ \\
+\uncover<5->{If we roll a 4, which of these events have occurred?}
+}
+
+\frame{
+\frametitle{Rolling a die until it lands on 6}
+How many outcomes does the event \emph{Rolling twice} contain?\\ $ $ \\
+\uncover<2->{It depends!}\\ $ $ \\
+\begin{enumerate}
+\item<3-> $\Omega_1 := \keys{1,2,3,\ldots}$ (number of rolls)\\ $ $
+\item<3-> $\Omega_2 := \keys{6,1\rightarrow 6,\ldots,5 \rightarrow 6,1\rightarrow 1\rightarrow 6,\ldots}$ 
+\end{enumerate} 
+%\\ $ $ \\
+%\uncover<3->{How many outcomes are in the event \emph{rolling twice to get a six}?}
+}
+
+\frame{
+\frametitle{Weather in NYC tomorrow $\Omega = \R$}
+Examples of events:\\ $ $ \\
+\uncover<2->{$A := [30,\infty) $}\\ $ $ \\
+\uncover<3->{$B := \keys{35}$}\\ $ $ \\
+\uncover<4->{$C := \R $}\\ $ $ \\
+\uncover<5->{If temperature is 40 degrees, which events have occurred?}
+}
+
+
+\frame{
+\frametitle{Probability measure}
+
+The probability of an event quantifies how likely it is\\ $ $ \\
+\uncover<2->{(A function of a set is called a measure)} \\ $ $ \\
+\uncover<3->{\blue{Intuitive definition:} If we repeat the experiment many times}  % \\
+\uncover<4->{
+\begin{align*}
+\P(\text{event}) = \frac{\text{number of times event occurs}}{\text{total repetitions}}
+\end{align*}
+}
+}
+
+%\frame{
+%\frametitle{Wait a minute}
+%
+%\uncover<1->{\emph{Some phenomena \emph{do not} repeat over and over (e.g. temperature tomorrow)}}  \\ $ $ \\
+%\uncover<2->{What do probabilities mean in such cases?} \\ $ $ \\
+%\uncover<3->{They quantify our uncertainty (based on available data, intuition, etc.)} \\ $ $ \\
+%\uncover<4->{If $\P(\text{\emph{temp}}>30)=1/2$ we think that the event is as likely as not} % \\ $ $ \\ 
+%% \uncover<5->{\textbf{Important:} Probability theory provides a mathematical framework, but \red{doesn't care whether the probabilities reflect reality!}} 
+%}
+
+
+\frame{
+\frametitle{Events and probability measures}
+
+\uncover<1->{Key question:} \\ $ $\\
+What events should we assign probabilities to?
+%\begin{enumerate}
+%\item<2-> What events we should consider\\ $ $ \\
+%\item<3-> Determine what properties the probability measure should have
+%\end{enumerate}
+}
+
+\frame{
+\frametitle{Sample space}
+%We should assign a probability to the whole sample space \\ $ $ \\
+
+This is the event that \blue{any} outcome occurs\\ $ $ \\
+\uncover<2->{From our intuitive definition:} \\ $ $  
+%\uncover<2->{What does this mean and what should it equal?} \\ $ $ 
+\begin{align*}
+\uncover<2->{P\brac{\Omega} & = \frac{\text{outcomes in $\Omega$}}{\text{total}} } \\
+\uncover<3->{& = \frac{\text{total}}{\text{total}} } \\
+\uncover<4->{& = \blue{1} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Union and intersection of events}
+If we assign probabilities to $A$ and $B$, we should assign a probability to \\  $ $ 
+\begin{itemize}
+\item<2->$\blue{A \cup B}$ ( $A$ \blue{or} $B$ happen ) \\ $ $ \\
+\item<3->$\blue{A \cap B}$ ( $A$ \blue{and} $B$ happen ) \\ $ $ \\
+\end{itemize}
+}
+
+\frame{
+\frametitle{Union of disjoint events}
+
+Disjoint events don't share any common outcomes \\ $ $ \\
+ \uncover<2->{From our intuitive definition:} \\ $ $ 
+\begin{align*}
+ \uncover<2->{P\brac{D_1 \cup D_2} & = \frac{\text{outcomes in $D_1$ or $D_2$}}{\text{total} } }\\
+\uncover<3->{& = \frac{\text{outcomes in $D_1$} + \text{outcomes in $D_2$}}{\text{total}} }\\
+\uncover<4->{& = \frac{\text{outcomes in $D_1$}}{\text{total}} +\frac{ \text{outcomes in $D_2$}}{\text{total}} }\\
+\uncover<5->{& =\blue{ \P\brac{D_1 } +\P\brac{ D_2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Union of non-disjoint events}
+
+Non-disjoint events share some common outcomes \\ $ $ \\
+From our intuitive definition: \\ $ $ 
+{\footnotesize
+\begin{align*}
+P\brac{E_1 \cup E_2} & \uncover<2->{= \frac{\text{outcomes in $E_1$ or $E_2$}}{\text{total} } }\\
+\uncover<3->{& = \frac{\text{outcomes in $E_1$} + \text{outcomes in $E_2$}-\text{outcomes in $E_1$ and $E_2$}}{\text{total}} }\\
+\uncover<4->{& = \frac{\text{outcomes in $E_1$}}{\text{total}} +\frac{ \text{outcomes in $E_2$}}{\text{total}} - \frac{ \text{outcomes in $E_1$ and $E_2$}}{\text{total}}}\\
+\uncover<5->{& =\blue{ \P\brac{E_1 } +\P\brac{ E_2} - \P\brac{E_1 \cap E_2}}} \\ { } \\
+\uncover<6->{\P\brac{E_1 \cap E_2} & = \P\brac{E_1 } +\P\brac{ E_2} - P\brac{E_1 \cup E_2} }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Complement of an event}
+
+If we assign a probability to $A$, we should also assign a probability to its \blue{complement} $A^c$\\ $ $ \\
+This is the probability that $A$ does \blue{not} happen \\ $ $ \\
+\uncover<2->{What should $\P(A^c)$ equal as a function of $\P(A)$?}\\ $ $\\
+ \uncover<3->{(\emph{Hint:} $A\cup A^c = \Omega$)}\\ $ $ \\
+  $\uncover<4->{1 = \P(\Omega) = \P\brac{A\cup A^c}} \uncover<5->{=\P(A) + \P(A^c) } $\\ $ $\\ \uncover<6->{so $\P(A^c) = \blue{1-\P(A)}$ }
+}
+
+
+\frame{
+\frametitle{This is enough!}
+
+We are ready to define probability spaces mathematically
+}
+
+
+\frame{
+\frametitle{Collection of events}
+Given a sample space $\Omega$, we assign probabilities to a collection $\ml{C}$ of events that satisfies:
+% A $\sigma$-algebra $\ml{C}$ is a collection of subsets of $\Omega$ such that 
+\\ $ $ \\
+\begin{enumerate}
+\item<2-> $\Omega \in \ml{C}$ \\ $ $ \\
+\item<3-> If an event $A \in \ml{C} $ then $A^c \in \ml{C}$ \\ $ $ \\
+\item<4-> If the events $A, B \in  \ml{C}$, then $A \cup B \in \ml{C}$ \\ $ $ \\
+\uncover<5->{If a countably infinite sequence $A_1, A_2, A_3, \ldots \in \ml{C}$\\ then $\cup_{i=1}^{\infty} A_i \in \ml{C}$} \\ $ $ \\
+\end{enumerate} %$ $ \\
+ \uncover<6->{Collections with these properties are called $\sigma$-algebras}
+}
+
+\frame{
+\frametitle{Collection of events}
+If $A$ and $B$ are in the collection, what about $A \cap B$? \\ $ $ \\
+\uncover<2->{De Morgan's law: $A \cap B = \brac{ A^c \cup B^c}^c$}
+}
+
+
+\frame{
+\frametitle{Rolling a six-sided die}
+$\Omega := \keys{1,2,3,4,5,6}$\\ $ $ \\
+Collection of events if we want to include $\keys{1}$, $\keys{2}$, \ldots, $\keys{6}$?\\ $ $ \\
+\uncover<2->{All possible subsets of $\Omega$ ($2^6=64$ events) }\\ $ $ \\
+\uncover<3->{Smaller collections can also be valid} \\ $ $ \\
+\uncover<4->{Smallest collection that contains $\keys{2}$?} \\ $ $\\ 
+\uncover<5->{$\keys{\Omega, \uncover<6->{\emptyset,} \uncover<7->{\keys{2},}\uncover<8->{\keys{1,3,4,5,6}}}$}
+}
+
+
+\frame{
+\frametitle{Probability measure}
+Function mapping events in the collection to probabilities\\ $ $ \\
+\begin{enumerate}
+\item<2-> $\P\brac{A} \geq 0$ for any event $A \in \ml{C}$ \\ $ $ \\
+\item<3-> $\P\brac{\Omega} = 1$ \\ $ $ \\
+\item<4-> If  $A, B \in  \ml{C}$ are disjoint then
+ \begin{align*}
+\P\brac{ A \cup B} = \P \brac{A} + \P \brac{B}
+\end{align*}
+ \uncover<5->{For countably infinite sequences of disjoint sets: $A_1, A_2,A_3, \ldots \in \ml{C}$ 
+ \begin{align*}
+\P\brac{\lim_{n \rightarrow \infty } \cup_{i=1}^{n}A_i} = \lim_{n \rightarrow \infty } \sum_{i=1}^{n} \P \brac{A_i}
+\end{align*}}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Consequences of definition}
+\begin{align*}
+\P(A^c) & = 1-\P(A)   \\ { } \\
+\uncover<2->{ \P\brac{E_1 \cup E_2} & = \P\brac{E_1 } +\P\brac{ E_2} - \P\brac{E_1 \cap E_2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Analogy with other measures}
+Mass, length, area or volume satisfy similar properties \\ $ $ \\
+\uncover<2->{We can use Venn diagrams to represent events}
+}
+
+\frame{
+\frametitle{Venn diagram}
+
+\centering 
+\def \zoomscale{0.8}
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+\begin{scope}
+  \clip  (0,0) rectangle (3.5,3.5);
+  \fill[gray!30]  (2.75,3.25) circle (2.2);
+  \end{scope}
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+\node at (2,2.8) { \normalsize{$\P(A \cap B)$} };
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+}
+
+\frame{
+\frametitle{Rolling a six-sided die}
+$\Omega := \keys{1,2,3,4,5,6}$\\ $ $ \\
+\uncover<2->{Collection: All possible subsets of $\Omega$}\\ $ $ \\
+\uncover<3->{Probability measure?} \\ $  $\\
+\uncover<4->{We need to assign \blue{consistent} probabilities to all events...} \\ $ $ \\
+\uncover<5->{\blue{Idea:} Divide $\Omega$ into smallest possible \emph{components} and assign probabilities to them }
+}
+
+\frame{
+\frametitle{Partition}
+$A_1, A_2, \ldots \in \ml{C}$ is a \blue{partition} of $\Omega$ if \\ ${}$\\
+\begin{itemize}
+\item $A_i$ and $A_j$ are disjoint for $i \neq j$ \\ $ $ \\
+\item $\Omega = \cup_i A_i$
+\end{itemize} 
+}
+
+
+\frame{
+\frametitle{Rolling a six-sided die}
+We assign probabilities to the partition %\\ $ $ \\
+ \uncover<1->{$\keys{1}$, $\keys{2}$, \ldots, $\keys{6}$} \\ $ $ \\
+\uncover<2->{$P(\keys{i})=\theta_i$ for $1\leq i \leq 6$}\\ $ $ \\
+}
+
+\frame{
+\frametitle{$P(\keys{i})=\theta_i$ for $1\leq i \leq 6$ }
+
+What conditions should $\theta_1$, $\theta_2$,\ldots, $\theta_6$ satisfy? \\ $ $ \\
+\uncover<2->{Nonnegative}\uncover<3->{ and }
+\begin{align*}
+ \uncover<3->{\sum_{i=1}^{6}\theta_i} & \uncover<4->{ =  \P(\cup_{i=1}^{6}\keys{i}) }\\
+& \uncover<5->{ = \P(\Omega)}\\
+& \uncover<6->{ = 1}  
+\end{align*}
+}
+
+\frame{
+\frametitle{$P(\keys{i})=\theta_i$ for $1\leq i \leq 6$ }
+What about the rest of events in the collection? 
+\begin{align*}
+\P\brac{ \keys{2,4,6} } & = \uncover<2->{ \P\brac{ \keys{2} }+ \P\brac{ \keys{4} } + \P\brac{ \keys{6} } }\\
+& \uncover<3->{ = \theta_2 + \theta_4 + \theta_6}  
+\end{align*}
+%\uncover<4->{Yes, because partition is fine enough}\\ $ $ \\
+% \uncover<4->{Do all partitions work?} \uncover<5->{No: $\keys{1}$, $\keys{2,3,4,5,6}$}
+}
+
+%\frame{
+%\frametitle{$P(\keys{i})=p_i$ for $1\leq i \leq 6$}
+%
+%In practice, where do these probabilities come from? \\ $ $ \\
+%\begin{enumerate}
+%\item<2-> Domain expertise: \\ $ $ \\
+%\emph{Die is symmetric so $p_1=p_2=p_3=p_4=p_5 = p_6=\frac{1}{6}$} \\ $ $ \\
+%\item<3-> Data from 60 rolls: \\ $ $ \\
+%$p_1 = \frac{10}{60} $,% orange
+%$p_2 = \frac{12}{60}$, % green
+%$p_3 = \frac{2}{60}$, % purple
+%$p_4 = \frac{13}{60}$, % yellow
+%$p_5 = \frac{13}{60}$, % red
+%$p_6 = \frac{10}{60}$ % blue
+%\\ $ $ \\
+%\uncover<4->{Is this a valid probability measure?} 
+%\uncover<5->{Is it \emph{accurate}?}  
+%\end{enumerate} 
+%
+%}
+
+\frame{
+\frametitle{What have we learned?}
+A probability space consists of\\ $ $ \\
+\begin{itemize}
+\item A \blue{sample space} $\Omega$ containing all possible outcomes\\ $ $ \\
+\item A \blue{collection} of events $\ml{C}$ \\ $ $ \\
+\item A \blue{probability measure} $\P$ that assigns probabilities to the events in the collection
+\end{itemize} %$ $ \\
+%\uncover<2->{Enforces reasonable constraints on probabilistic model!} \\ $ $ \\
+%\uncover<3->{No guarantee that model is accurate/useful (that is the goal of statistics)}
+}
+
+%\frame{
+%\frametitle{Probability and statistics}
+%\blue{Probability theory} provides a mathematical framework to describe uncertainty, but does \red{not} care about connection to reality\\ $ $ \\
+%\uncover<2->{\blue{Statistics} aims to extract information from data} \\ $ $ \\
+%\uncover<3->{We often use statistical techniques to build probabilistic models (e.g. by estimating probabilities from data)} \\ $ $\\
+%\uncover<4->{We often use probability theory to analyze statistical techniques}
+%}
+
+%\frame{
+%\frametitle{Wait a minute}
+%\uncover<1->{The weather tomorrow is not an \emph{experiment}!} \\ $ $\\
+%\uncover<2->{This is not Groundhog Day, tomorrow won't be happen over and over} \\ $ $ \\
+%\uncover<3->{Also, the weather depends on physical processes that can be simulated using differential equations, so I can use a supercomputer to compute it exactly} 
+%}
+
+%\frame{
+%\frametitle{Good points}
+%Thinking of uncertain phenomena as experiments is useful to introduce/derive basic concepts, but it's just an abstraction \\ $ $\\
+%Uncertainty is often due to \blue{incomplete information} \\ $ $ \\
+%\uncover<2->{(Also, you cannot model weather processes \emph{exactly} due to computational constraints and their chaotic nature)} % 
+%}
+
+%\frame{
+%\frametitle{What have we learned?}
+%The mathematical framework of probability spaces\\ $ $ \\
+%\begin{enumerate}
+%\item<2-> Model phenomenon of interest as \blue{experiment} with a \blue{sample space} of mutually exclusive \blue{outcomes}\\ $ $ \\
+%%\item<2-> Set of all outcomes is the \blue{sample space}\\ $ $\\
+%\item<3-> Group outcomes in sets called \blue{events}\\ $ $ \\
+%\item<4-> Assign a \blue{probability} to each event %quantifies how likely it is to occur
+%\end{enumerate} 
+%}
+
+\frame{
+\frametitle{This sounds very complicated...}
+\uncover<2->{We never do this, instead we use \blue{random variables}}
+}
+
+\end{document}

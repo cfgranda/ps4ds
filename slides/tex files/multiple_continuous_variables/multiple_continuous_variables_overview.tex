@@ -1,0 +1,1240 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par% \vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{% \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Multiple Continuous Variables (Overview)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+  \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<2-> Mathematical definition\\ $ $  \\
+\item<3-> Joint probability density \\ $ $ \\
+\item<4-> Marginal and conditional distributions\\ $ $ \\
+\item<5-> Gaussian random vectors
+\end{itemize}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+We describe continuous random variables in terms of the probability that they belong to \blue{any interval}\\ $ $ \\
+\uncover<2->{What about multiple continuous random variables defined on the \blue{same} probability space?} 
+}
+
+\frame{
+\frametitle{Two continuous random variables}
+\def \zoomscale{0.45}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\node at (2.5,2.5) { $A^{-1}$ };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (3.5,3.5) circle (2); % node {A};
+\draw[very thick] (3.5,3.5) circle (2);  % node {A};
+\node at (3.5,3.5) { $B^{-1}$ };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<4->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\begin{scope}
+  \clip  (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+  \fill[gray!30]  (3.5,3.5) circle (2);
+  \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (2,2) circle (2); % node {A};
+\end{scope}
+\draw[very thick] (3.5,3.5) circle (2); % node {A};
+\draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\node at (3,3.25) { \tiny{$A^{-1} \cap B^{-1}$} };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture} 
+}
+ \\
+%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (2.5,1) -- (5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(2.5,1) -- (5,1) node [black,midway,yshift=-0.4cm] 
+{$A$};
+\node at (3,1) { $\bullet$ };
+\node at (3,1.75) { $\rnd{a}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.4,5.5) { $\R$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\draw[very thick] (1,2) -- (1,4);
+\draw [decorate,decoration={brace,amplitude=5pt},xshift=-6pt,yshift=0pt]
+(1,2) -- (1,4) node [black,midway,xshift=-0.4cm] 
+{ $B$};
+\node at (2,3) { $\bullet$ $\rnd{b}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (5.5,5.5) { $\R^2$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\draw[very thick] (1,2) -- (1,4);
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (2.5,1) -- (5,1);
+\fill[gray!30]  (2.5,2) rectangle (5,4);
+\draw[very thick] (2.5,2) rectangle (5,4);
+\node at (3.75,4.5) { $A \times B$ };
+\draw [decorate,decoration={brace,amplitude=5pt},xshift=-6pt,yshift=0pt]
+(1,2) -- (1,4) node [black,midway,xshift=-0.4cm] 
+{ $B$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(2.5,1) -- (5,1) node [black,midway,yshift=-0.4cm] 
+{$A$};
+\node at (3,3) { $\bullet$ };
+\node at (4,2.75) { \tiny{$\MAT{\ra(\omega) \\ \rb(\omega)}$} };
+\end{tikzpicture} % \\
+%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Two continuous random variables}
+{\renewcommand{\arraystretch}{1.25}
+\begin{align*}
+\P\brac{\MAT{\ra \\ \rb} \in A \times B}% &:= \P\sbrac{\ra \in A, \rb \in B} \\
+&:= \uncover<1->{\P\brac{\set{\omega}{ \ra (\omega) \in A \text{ and } \rb(\omega) \in B}} } \\
+& \uncover<1->{= \P\brac{ A^{-1} \cap B^{-1}}}
+\end{align*}
+}
+\uncover<1->{where 
+\begin{align*}
+A^{-1} & := \set{\omega}{ \ra (\omega) \in A},\\
+B^{-1} & := \set{\omega}{ \rb (\omega) \in B}.
+\end{align*}}
+}
+
+\frame{
+\frametitle{Higher dimensions}
+ Let $\rx: \Omega \rightarrow \R^d$ be a $d$-dimensional vector containing $d$ continuous random variables $\rx[1]$, $\rx[2]$, \ldots, $\rx[d]$\\ $ $ \\
+ Defined on the \blue{same} probability space $\brac{\Omega, \mathcal{C}, \P}$\\ $ $ \\
+\uncover<1->{For any $d$ Borel sets $X_1$, $X_2$, \ldots, $X_d \subseteq \R$, the probability of the event}
+\begin{align*}
+\uncover<1->{\set{\omega}{ \rx(\omega) \in X_1 \times X_2 \times \cdots \times X_d} }\uncover<1->{= \cap_{i=1}^{d} \set{\omega}{ \rx[i] (\omega) \in X_i}  }
+\end{align*}
+\uncover<1->{is well defined}
+}
+
+\frame{
+\frametitle{Joint cdf}
+% % \vspace{1.75cm}
+The joint cdf of $\ra: \Omega \rightarrow \R$ and $\rb: \Omega \rightarrow \R$ is  
+\begin{align*}
+F_{\ra,\rb}\brac{a,b} & := \P \brac{ \ra \leq a, \rb \leq b }
+\end{align*} $ $ \\
+ \uncover<1>{The joint cdf of a $d$-dimensional vector $\rx: \Omega \rightarrow \R^d$ is  
+\begin{align*}
+F_{\rx} \brac{x} & := \P \brac{ \rx[1] \leq x[1], \rx[2] \leq x[2], \ldots, \rx[d] \leq x[d] }
+\end{align*}}
+}
+
+\frame{
+\frametitle{Computing probabilities using the joint cdf}
+\begin{align*}
+& \P \brac{ a_1 < \ra \leq a_2, b_1 < \rb \leq b_2 }  \\
+ %& =\uncover<2>{ \P \brac{ \keys{\ra \leq a_2,  \rb \leq b_2} \cap \keys{\ra > a_1} \cap \keys{\rb > b_1} } \\
+%& \uncover<1->{ =  \P \brac{ \ra \leq a_2, \rb \leq b_2 } - \P \brac{ \ra \leq a_1, \rb \leq b_2} \\
+%& \quad  - \P \brac{\ra \leq a_2, \rb \leq b_1 } + \P \brac{ \ra \leq a_1, \rb \leq b_1 } }\\
+&\uncover<2->{ = F_{\ra,\rb}\brac{a_2,b_2} - F_{\ra,\rb}\brac{a_1,b_2} - F_{\ra,\rb}\brac{a_2,b_1} + F_{\ra,\rb}\brac{a_1,b_1}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Probability density $f_{\ra,\rb}\brac{a,b}$ at $\MAT{a \\ b}$}
+\vspace{-0.6cm}
+\uncover<1->{ \begin{center}
+  \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde_copy}
+  \begin{align*}
+& \P\brac{ \MAT{\ra \\ \rb} \in [a-\epsilon,a]\times[b-\epsilon,b] } \approx \epsilon^2 f_{\ra,\rb}\brac{a,b}
+\end{align*}
+\end{center}
+}
+}
+
+%\frame{
+%\frametitle{Probability density as a derivative}
+%{\scriptsize
+%\begin{align*}
+%%\\ { } \\
+%\uncover<1->{ & f_{\ra,\rb}\brac{a,b} \\
+%& := \lim_{\epsilon \rightarrow 0} \frac{\P \brac{ a -\epsilon < \ra \leq a,  b- \epsilon < \rb \leq b }}{ \epsilon^2}}\\
+%\uncover<2->{ & =  \lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b ) - F_{\ra,\rb}(a-\epsilon,b ) - F_{\ra,\rb}(a,b -\epsilon) + F_{\ra,\rb}(a-\epsilon,b-\epsilon ) }{ \epsilon^2} } \\
+%\uncover<2->{ & =  \lim_{\epsilon \rightarrow 0}  \frac{1}{\epsilon} \brac{\lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b ) - F_{\ra,\rb}(a-\epsilon,b ) }{ \epsilon} - \lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b -\epsilon) - F_{\ra,\rb}(a-\epsilon,b-\epsilon ) }{ \epsilon}} } \\
+%\uncover<2->{ & =  \lim_{\epsilon \rightarrow 0}  \frac{1}{\epsilon} \brac{ \frac{ \partial F_{\ra,\rb}(a,b )  }{ \partial a} - \frac{ \partial F_{\ra,\rb}(a,b-\epsilon )  }{ \partial a} }}\\
+%\uncover<2->{ & =  \blue{\frac{\partial^2 F_{\ra,\rb}\brac{a,b}  }{\partial a \, \partial b} } } 
+%\end{align*}
+%}
+%}
+
+\frame{
+\frametitle{Joint pdf}
+
+The joint pdf of $\ra $ and $\rb$ is 
+\begin{align*}
+f_{\ra,\rb}\sbrac{a,b} & := \frac{\partial^2 F_{\ra,\rb}\brac{a,b}  }{\partial a \partial  b}
+\end{align*}  $ $ \\
+\uncover<2->{
+The joint pdf of a $d$-dimensional vector $\rx$ is
+\begin{align*}
+f_{\rx}\brac{x} & := \frac{\partial^d F_{\rx}\brac{ x }  }{\partial x[1] \, \partial x[2] \, \cdots \, \partial x[d] }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Using the joint pdf to compute probabilities}
+For any 2D Borel set $B\subseteq \R^2$ 
+\begin{align*}
+\P \brac{ \sbrac{\ra,\rb} \in B } = \int_{ \brac{a,b}  \in B } f_{\ra,\rb}\brac{a,b} \diff{a} \diff{b} 
+\end{align*} 
+\uncover<2->{
+For any $d$-dimensional Borel set $B \subseteq \R^d$  
+\begin{align*}
+\P \brac{ \rx \in B } = \int_{ x \in B } f_{\rx }\brac{x} \diff{x }
+\end{align*}
+}
+}
+
+%\frame{
+%\frametitle{Properties}
+%
+%\begin{align*}
+%\int_{ a=-\infty }^{\infty} \int_{ b=-\infty }^{\infty} f_{\ra,\rb}\brac{a,b} \diff{a} \diff{b} & =  \uncover<2->{1 }\\ { } \\
+% \uncover<1->{\int_{ x[1]=-\infty }^{\infty} \cdots \int_{ x[d]=-\infty }^{\infty} f_{\rx}\brac{x} \diff{x} & = }\uncover<2->{1 }
+%\end{align*} $ $ \\
+% \uncover<1->{Nonnegative?} \uncover<2->{Yes, because joint cdf $F_{\ra,\rb}$ is non-decreasing in $a$ and $b$}% \\ $ $ \\
+%% \uncover<7->{The same properties hold in $d$ dimensions} \\ $ $ \\
+%% \uncover<3->{Any nonnegative function that integrates to 1 is a valid joint pdf} 
+%}
+
+\frame{
+\frametitle{Triangle lake: Joint pdf?}
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xtick={0,0.5,1}]
+\addplot[fill, teal] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake}
+%
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.65,0.3) [anchor=north east] {\scriptsize $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.1,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture}
+%\begin{tikzpicture}[scale=0.6]
+%\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xtick={0,0.5,1}]
+%\addplot[fill, teal] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\end{axis}
+%\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{\P( \skeys{ \ra \geq 0.6, \rb \leq 0.2}) & =}%\uncover<2->{ \int_{ \keys{a \geq 0.6} \cap  \keys{b \leq 0.2} \cap \keys{ (a,b) \in \text{Lake} }} 2 \diff{a} \diff{b}}\\
+   \uncover<2->{  \int_{b=0}^{0.2} \int_{a=0.6}^{1-b}  2 \diff{a} \diff{b} } \\
+& \uncover<2->{ =  \int_{b=0}^{0.2}2 \brac{0.4-b} \diff{b }}  \uncover<2->{= 0.12}
+\end{align*}
+}
+
+\frame{
+\frametitle{Estimating a pdf from data}
+We need it to be nonnegative and integrate to one
+}
+
+\frame{
+\frametitle{Multidimensional KDE}
+
+\begin{center}
+  \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z3}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_2) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z2}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_3) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z1}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kde_2D_contours}
+\end{center}
+}
+
+\frame{
+\frametitle{Multidimensional KDE}
+Data $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $\\ 
+Kernel density estimate with bandwidth $h$ is
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{n \, h^d}\sum_{i=1}^{n} K\brac{\frac{a - x_i }{h}}
+\end{align*}
+\uncover<1->{where $K$ is a \blue{kernel} that satisfies
+\begin{align*}
+& K\brac{a}  \geq 0 \quad \text{for all } a \in \R^d, \\
+ \int_{\R^d} &  K\brac{a} \diff{x}  = 1
+\end{align*}}
+
+\uncover<1->{Estimate is composed of copies of the kernel \blue{centered at each data point}} %\\ $ $ \\
+}
+
+
+\frame{
+\frametitle{Temperature}
+
+\begin{center}
+   \includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.1)}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_0}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.25)}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+ \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.5)}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+\includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake: Joint pdf}
+% \vspace{2cm}
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,
+       height=0.4\textwidth,xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xtick={0,0.5,1},
+       xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}]
+\addplot[fill, teal] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\end{axis}
+\end{tikzpicture}
+\hspace{0.7cm}
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,
+       height=0.4\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture} $ $ \\
+\uncover<1->{What if we only care about $\ra$?} \\ $ $ \\ 
+\begin{align*}
+\uncover<2->{f_{\ra}\brac{a} & =}  \uncover<2->{ \int_{b=-\infty}^{\infty} f_{\ra,\rb}\brac{a,b} \diff{b} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Marginal pdf}
+% \vspace{1.5cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[width=0.6\textwidth,
+        height=0.6\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$a$,
+title=$f_{\ra}(a)$,
+xtick={0,0.5,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\end{axis}
+\node [anchor=south west,inner sep=0]  at (1,-2) {\phantom{a}};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pdf}
+Marginal pdf of $\ra$
+\begin{align*}
+f_{\ra}\brac{a} =  \int_{b=-\infty}^{\infty} f_{\ra,\rb}\brac{a,b} \diff{b}
+\end{align*}
+\uncover<1->{
+Marginal pdf of $\rx[i]$
+{\scriptsize
+\begin{align*}
+& f_{\rx[i]} (a) =\\
+& \int\limits_{x[1] } ...  \int\limits_{x[i-1]  }   \int\limits_{x[i+1] } ...  \int\limits_{x[d] } f_{\rx}\brac{x[1], \ldots,x[i-1],a,x[i+1],...,x[d] } \diff{x[1]} ... \diff{x[i-1]} \diff{x[i+1]} ... \diff{x[d]} 
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Temperature}
+% \vspace{1.5cm}
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+ \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal distributions}
+% \vspace{2cm}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+ Joint pdf & \uncover<1->{Marginal pdf} & \uncover<1->{Marginal pdf} \\
+ \includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1} &  
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan1}} &  
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_versailles1}}
+ \end{tabular}
+}
+
+\frame{
+\frametitle{What if we know that $\ra=0.75$?}
+% \vspace{2cm}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.77,0.3) [anchor=north east] { $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture}
+%
+%\begin{tikzpicture}[scale=0.8]
+%\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,0.75,1},
+%xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,width=0.6\textwidth,
+%        height=0.6\textwidth]
+%% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+%\addplot[very thick] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\node at (axis cs:0.7,0.3) [anchor=north east] {$f_{\ra,\rb}(a,b)=2$};
+%\node at (axis cs:1.18,1) [anchor=north east] {$f_{\ra,\rb}(a,b)=0$};
+%\end{axis}
+%\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional pdf}
+Conditional pdf of $\rb$ given $\ra$ 
+\begin{align*}
+f_{\rb \cnd \ra}\brac{b\cnd a} := \frac{f_{\ra,\rb}\brac{a,b}}{f_{\ra}\brac{a}} \quad \text{ if }f_{\ra}\brac{x} > 0
+\end{align*} $ $ \\ $ $ \\
+\uncover<2->{
+Conditional pdf of $\rx[i]$ given $\rx[j]=a_j$ for $j \neq i$ 
+\begin{align*}
+&f_{\rx[i] \cnd \rx[1], \ldots, \rx[i-1],\rx[i+1],\ldots,\rx[d]} (b \cnd  a_1, \ldots, a_{i-1}, a_{i+1},\ldots, a_d) \\
+& = \frac{f_{\rx} (a_1, \ldots, a_{i-1},b, a_{i+1},\ldots, a_d) }{ f_{ \rx[1], \ldots, \rx[i-1],\rx[i+1],\ldots,\rx[d]} ( a_1, \ldots, a_{i-1}, a_{i+1},\ldots, a_d)  }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional pdf}
+\begin{center}
+
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+ \uncover<1->{$f_{\ra,\rb}(0.75,b)$} & \uncover<1->{ $f_{\ra}(0.75)$} \\ \\
+ \uncover<1->{\begin{tikzpicture}[scale=0.7]
+\begin{axis}[width=0.6\textwidth,
+        height=0.6\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=4.25, xlabel=$b$,
+xtick={0,0.25,0.5,1},
+ytick={0,2,4} ]
+% \pgfplotsset{major grid style={gray}}
+\addplot[purple,very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[purple,very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[purple,very thick,  samples=2] coordinates {(0,2)(0.25,2)};
+\addplot[purple,very thick,dashed, samples=2] coordinates {(0.25,0)(0.25,2)};
+\addplot[purple,very thick, samples=2] coordinates {(0.25,0)(1.5,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+ \uncover<1->{
+ \begin{tikzpicture}[scale=0.7]
+\begin{axis}[width=0.6\textwidth,
+        height=0.6\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$b$,
+xtick={0,0.5,0.75,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.75,0.5)};
+\end{axis}
+%\node [anchor=south west,inner sep=0]  at (1,-2) {\phantom{a}};
+\end{tikzpicture}
+}
+\end{tabular}
+\end{center}
+\begin{align*}
+f_{\rb \cnd \ra}(b \cnd a) & = \uncover<1->{ \frac{f_{\ra,\rb}(a,b)}{f_{\ra}(a)} } \uncover<2->{= \frac{1}{1-a} \qquad b \in [0,1-a] } 
+\end{align*}  
+}
+
+
+\frame{
+\frametitle{Conditional pdf}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[width=0.6\textwidth,
+        height=0.6\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=4.25, xlabel=$b$,
+title={$f_{\rb \cnd \ra}( b \cnd 0.75 )$},
+xtick={0,0.25,0.5,1},
+ytick={0,2,4} ]
+% \pgfplotsset{major grid style={gray}}
+\addplot[purple,very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[purple,very thick,dashed, samples=2] coordinates {(0,0)(0,4)};
+\addplot[purple,very thick,  samples=2] coordinates {(0,4)(0.25,4)};
+\addplot[purple,very thick,dashed, samples=2] coordinates {(0.25,0)(0.25,4)};
+\addplot[purple,very thick, samples=2] coordinates {(0.25,0)(1.5,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Chain rule}
+\begin{align*}
+f_{\ra,\rb}\brac{a,b} & = f_{\ra}\brac{a} f_{\rb \cnd \ra}\brac{b \cnd a} \\
+\uncover<1->{& = f_{\rb}\brac{b} f_{\ra \cnd \rb}\brac{a \cnd b} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Chain rule}
+{\small
+\begin{align*}
+ f_{\rx } \brac{ x} 
+%& = f_{\rx[1]} \brac{x[1]} f_{\rx[2]\cnd\rx[1]}\brac{ x[2]\cnd x[1]} \ldots f_{\rx[d] \cnd \rx[1],\ldots,\rx[d-1]} \brac{x[d] \cnd x[1],\ldots,x[d-1]} \\
+%& = \prod_{i=1}^n f_{\rx[i] \cnd \rx_{\keys{1,\ldots,i-1}}} \brac{x[i] \cnd x_{\keys{1,\ldots,i-1}}}
+& = f_{\rx[1]} \brac{x[1]} \prod_{i=1}^n f_{\rx[i] \cnd \rx[1],\ldots,\rx[i-1] }  \brac{x[i] \cnd x[1],\ldots,x[i-1] }
+\end{align*} 
+}$ $ \\
+\uncover<1->{\blue{Any order} works!}
+}
+
+\frame{
+\frametitle{Temperature}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+\uncover<1->{ \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1}}
+\end{center}
+}
+
+
+\frame{
+\frametitle{-10$^{\circ}$ in Manhattan}
+ \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_cond_0} &  \uncover<1->{\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan_cond_0}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles0}}
+ \end{center}
+}
+
+\frame{
+\frametitle{0$^{\circ}$ in Manhattan}
+  \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_cond_1} &  \uncover<1->{\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan_cond_1}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles1}}
+ \end{center}
+}
+
+\frame{
+\frametitle{10$^{\circ}$ in Manhattan}
+   \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_cond_2} &  \uncover<1->{\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan_cond_2}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles2}}
+ \end{center}
+}
+
+\frame{
+\frametitle{20$^{\circ}$ in Manhattan}
+  \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_cond_3} &  \uncover<1->{\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan_cond_3}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles3}}
+ \end{center}
+}
+
+\frame{
+\frametitle{30$^{\circ}$ in Manhattan}
+  \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_cond_4} &  \uncover<1->{\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_marginal_manhattan_cond_4}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_conditional_versailles4}}
+ \end{center}
+}
+
+\frame{
+\frametitle{Movie length and box office}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+%  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_scatterplot_gross_duration} & \\  
+% \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_joint_pdf_gross_duration_1}} &  
+% \uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_marginal_gross}}
+% \end{tabular}
+   \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_scatterplot_gross_duration} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_joint_pdf_gross_duration_1}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/movies/movies_marginal_gross}}
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Duration = 90 mins}
+   \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/movies/movies_marginal_gross}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_90_2D}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_90}} 
+ \end{tabular}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Duration = 100 mins}
+    \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/movies/movies_marginal_gross}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_100_2D}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_100}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Duration = 110 mins}
+     \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/movies/movies_marginal_gross}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_110_2D}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_given_duration_110}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Marginal and conditional pdfs}
+
+\begin{center}
+ \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/movies/movies_gross_independence} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Independence}
+
+The random variables $\ra$ and $\rb$ are independent if for any Borel set $S$ and any $b$ 
+\begin{align*}
+P( \ra \in S \cnd \rb =b) & = \P(\ra \in S) 
+\end{align*}
+\uncover<1->{Equivalently, }
+\begin{align*}
+\uncover<1->{F_{\ra \cnd \rb}( a \cnd b) & = P( \ra  \leq a \cnd  \rb =b)}\\
+\uncover<1->{ & = P( \ra  \leq a)}\\
+\uncover<1->{ & = F_{\ra}( a )}\\ { } \\
+\uncover<1->{ f_{\ra \cnd \rb}( a \cnd b) & = f_{\ra}( a ) }% \\ { } \\
+%\uncover<6->{ f_{\ra , \rb}(a , b) & =  f_{\ra }(a )f_{\rb }(b ) } 
+ \end{align*}
+}
+
+\frame{
+\frametitle{Independence}
+
+ $\ra$ and $\rb$ are independent if for any $a$ and $b$
+ \begin{align*}
+ f_{\ra , \rb}(a , b) & =  f_{\ra }(a )f_{\rb }(b )
+\end{align*} $ $ \\
+\uncover<1->{The entries of $\rx$ are independent if for all $x$
+ \begin{align*}
+f_{\rx } \brac{ x} & = \prod_{i=1}^d f_{\rx[i]} \brac{x[i] }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Temperature}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+%  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles} & \\  
+% \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_pdf_corvallis_versailles_1}} &  
+% \uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles}}
+% \end{tabular}
+    \begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_pdf_corvallis_versailles_1}} 
+ \end{tabular}
+ \uncover<1->{\includegraphics[width=0.4\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles}}
+ \end{center} 
+}
+
+\frame{
+\frametitle{Corvallis = 5$^\circ$C}
+   \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_corvallis_versailles_5}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_corvallis_5}} 
+ \end{tabular}
+ \end{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+%  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles} & \\  
+% \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_corvallis_versailles_5}} &  
+% \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_corvallis_5}}
+% \end{tabular}
+}
+
+\frame{
+\frametitle{Corvallis = 15$^\circ$C}
+   \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_corvallis_versailles_15}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_corvallis_15}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Corvallis = 25$^\circ$C}
+   \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_marginal_versailles}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_joint_corvallis_versailles_25}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_corvallis_25}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Let us condition on Manhattan}
+
+Versailles ($\rnd{v}$) and Corvallis ($\rnd{c}$) given Manhattan ($\rnd{m}$) \\
+\begin{align*}
+f_{\rnd{v},\rnd{c} \cnd \rnd{m}}(v,c \cnd t) & = \frac{ f_{\rnd{v},\rnd{c} , \rnd{m}}(v,c , t)  }{f_{  \rnd{m}}( t) }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Manhattan = 15$^\circ$C}
+
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles_cond_15} & \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_cond_joint_pdf_corvallis_versailles_15}}
+ \end{tabular}
+}
+
+\frame{
+\frametitle{Manhattan = 15$^\circ$C, Corvallis = 5$^\circ$C}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+%  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15} & \\  
+% \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_corvallis_versailles_given_manhattan_15_line_5}} &  
+% \uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15_corvallis_5}}
+% \end{tabular}
+    \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_corvallis_versailles_given_manhattan_15_line_5}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15_corvallis_5}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Manhattan = 15$^\circ$C, Corvallis = 15$^\circ$C}
+    \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_corvallis_versailles_given_manhattan_15_line_15}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_15_corvallis_15}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Manhattan = 25$^\circ$C}
+
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+  \includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_scatterplot_corvallis_versailles_cond_25} & \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_cond_joint_pdf_corvallis_versailles_25}}
+ \end{tabular}
+}
+
+\frame{
+\frametitle{Manhattan = 25$^\circ$C, Corvallis = 15$^\circ$C}
+    \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_25}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_corvallis_versailles_given_manhattan_25_line_15}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_25_corvallis_15}} 
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Manhattan = 25$^\circ$C, Corvallis = 25$^\circ$C}
+    \begin{center}
+   \uncover<1->{\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_25}} \vspace{0.2cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_corvallis_versailles_given_manhattan_25_line_25}} &  \uncover<1->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/temperature_conditional_independence/cond_indep_versailles_given_manhattan_25_corvallis_25}} 
+ \end{tabular}
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Corvallis, Manhattan, Versailles}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/multiple_discrete_variables/maps/map_manhattan_versailles}
+\end{center}
+}
+
+ \frame{
+\frametitle{Conditional independence}
+
+$\ra$ and $\rb$ are conditionally independent given $\rnd{c}$ if and only if
+ \begin{align*}
+f_{\ra,\rb \cnd \rnd{c}}\brac{a,b \cnd c } = f_{\ra\cnd \rnd{c}}\brac{a \cnd c} f_{\rb \cnd \rnd{c} }\brac{b \cnd c} \quad \text{ for all } a,b,c
+ \end{align*} $ $ \\
+\uncover<2->{$\rx[1]$, $\rx[2]$, \ldots, $\rx[d_1]$ are conditionally independent given $\ry$ if and only if
+ \begin{align*}
+f_{\rx \cnd \ry} \brac{ x \cnd y } & = \prod_{i=1}^d f_{\rx[i] \cnd \ry } \brac{x[i] \cnd y }, \quad \text{for all } x \in \R^{d_1},y \in \R^{d_2}
+\end{align*} 
+}
+ }
+ 
+ \frame{
+\frametitle{Simulating the triangle lake}
+\begin{center}
+\uncover<1->{
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{First idea}
+Obtain two uniform samples $u_1$ and $u_2$ and simulate $\ra$ and $\rb$ using their respective marginal cdfs
+}
+
+\frame{
+\frametitle{Uniform samples}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/simulating_lake/simulating_lake_uniform}
+\end{center}
+}
+
+\frame{
+\frametitle{First idea}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/simulating_lake/simulating_lake_a_b_wrong}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Second idea}
+First simulate sample $a$ from $\ra$ and then simulate $b$ by sampling from \blue{conditional} distribution of $\rb$ given $\ra = a$ 
+}
+
+\frame{
+\frametitle{Uniform samples}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/simulating_lake/simulating_lake_uniform}
+\end{center}
+}
+
+\frame{
+\frametitle{Second idea}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/simulating_lake/simulating_lake_a_b}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian parametric model}
+\blue{Goal:} Use Gaussian distribution to model random vector $\rx$\\ $ $ \\
+\uncover<2->{\blue{Motivation:} Curse of dimensionality}
+}
+
+
+\frame{
+\frametitle{First idea}
+Model entries of $\rx$ as $d$ \blue{independent Gaussian random variables} with means
+$\mu_1$, $\mu_2$, \ldots, $\mu_d$  and standard deviations $\sigma_1$, $\sigma_2$, \ldots, $\sigma_d$
+}
+
+\frame{
+\frametitle{Joint pdf}
+\begin{align*}
+f_{\rx}(x) & = \uncover<2->{ \prod_{i=1}^{d} f_{\rx[i]} \brac{\rx[i]} }\\
+ \uncover<2->{& =  \prod_{i=1}^{d} \frac{1}{\sqrt{2 \pi}\sigma_i} \exp\brac{- \frac{\brac{x[i]-\mu_i}^2}{2 \sigma_i^2}} }\\
+ \uncover<2->{& = \frac{1}{\brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i  } \exp\brac{- \frac{1}{2} \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}}  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Height and foot length}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\uncover<1->{
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_indep}}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Contour surfaces}
+\begin{align*} 
+\set{x \in \R^{d}}{f_{\rx}(x)  = c} \uncover<1->{=  \set{x \in \R^{d}}{ \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}  = c'  }}
+\end{align*}
+\uncover<1->{where $c ' = -2 \log \brac{c \brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i} $}\\ $ $ \\
+Shape? \uncover<2->{\blue{Ellipsoid} with axes along coordinate axes} \\ $ $ \\
+\uncover<2->{How can we improve the model?} 
+}
+
+\frame{
+\frametitle{Including rotations}
+\uncover<1->{\blue{Additional parameters:} Axes of ellipsoid $u_1$, $u_2$, \ldots, $u_d$}
+\begin{align*} 
+\uncover<1->{c' & =  \sum_{i=1}^{d}\frac{ \blue{u_i}^T\brac{x-\mu}^2}{\sigma_i^2} } \\ 
+\uncover<1->{ & =  \brac{x - \mu}^TU\Lambda^{-1} U^T \brac{x - \mu}} \\
+\uncover<2->{ & =   \brac{x - \mu}^T \Sigma^{-1}  \brac{x - \mu}} 
+\end{align*}
+%$ $ \vspace{0.2cm}\\
+\begin{align*} 
+\uncover<1->{ U &:= \MAT{u_1 & u_2 & \cdots & u_d} \qquad
+\Lambda := \MAT{
+\sigma_1^2& 0 & \cdots & 0 \\
+0 & \sigma_2^2& \cdots & 0 \\
+\cdots & \cdots & \dots & \cdots\\
+0 & 0 & \cdots & \sigma_d^2
+}}
+% &  \blue{\Sigma} :=U\Lambda U^T \\ { } \\
+%& \Lambda := \MAT{
+%\sigma_1^2& 0 & \cdots & 0 \\
+%0 & \sigma_2^2& \cdots & 0 \\
+%\cdots & \cdots & \dots & \cdots\\
+%0 & 0 & \cdots & \sigma_d^2
+%}
+\end{align*}
+\uncover<2->{Covariance-matrix parameter \blue{$ \Sigma:=U\Lambda U^T$ }}
+}
+
+\frame{
+\frametitle{Joint pdf}
+Without rotation:
+\begin{align*}
+f_{\rx}(x) & =  \frac{1}{\brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i  } \exp\brac{- \frac{1}{2} \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}}  
+\end{align*}
+\uncover<1->{With rotation:
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{With rotation}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_gaussian}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+
+A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+}
+
+\frame{
+\frametitle{Properties}
+Marginal and conditional distributions are Gaussian
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimation}
+Data: $X := \keys{x_1, \ldots, x_n }$  \\  $ $ \\
+\begin{align*}
+\mu_{\op{ML}} & = \frac{1}{n} \sum_{i=1}^{n} x_i  \\ { } \\
+\Sigma_{\op{ML} } & = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu_{\op{ML}})(x_i - \mu_{\op{ML}})^T  %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+}
+
+\frame{
+\frametitle{What have we learned}
+\begin{itemize}
+\item<2-> Mathematical definition\\ $ $  \\
+\item<3-> Joint probability density \\ $ $ \\
+\item<4-> Marginal and conditional distributions\\ $ $ \\
+\item<5-> Gaussian random vectors
+\end{itemize}
+}
+
+\end{document}

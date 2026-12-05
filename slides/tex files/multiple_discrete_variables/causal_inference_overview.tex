@@ -1,0 +1,1401 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pifont,wasysym}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\newcommand{\qmark}{
+\begin{tikzpicture}[scale=1,baseline=0.2cm]
+\node{\Huge \textbf{?}};
+\end{tikzpicture}
+}
+
+
+\newcommand{\smileonly}{
+\begin{tikzpicture}[scale=0.4]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  \fill[blue, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[blue, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+\end{tikzpicture}
+}
+
+\newcommand{\frownonly}{
+\begin{tikzpicture}[scale=0.4]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  \fill[red, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[red, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+\end{tikzpicture}
+}
+
+\newcommand{\smiletick}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  \fill[blue, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[blue, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+ \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecross}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  \fill[blue, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[blue, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+ % Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frowntick}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  \fill[red, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[red, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+ \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncross}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  \fill[red, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[red, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+% Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\smiletickgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  \fill[lightgray, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+ \draw[lightgray, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecrossgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  \fill[lightgray, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+ % Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frowntickgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  \fill[lightgray, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+ \draw[lightgray, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncrossgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  \fill[lightgray, line width=1pt] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray, line width=1pt] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+% Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecap}{
+\begin{tikzpicture}[scale=0.35]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[blue, line width=1pt, fill=blue] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[blue, line width=2pt] (0.8,0.65) -- (1.6,0.65);
+  %\end{scope}
+\end{tikzpicture}
+}
+
+\newcommand{\smilecaptick}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[blue, line width=1pt, fill=blue] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[blue, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+   \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecapcross}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[blue, line width=1pt, fill=blue] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[blue, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+% Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncap}{
+\begin{tikzpicture}[scale=0.35]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+ % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[red, line width=1pt, fill=red] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[red, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncaptick}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+ % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[red, line width=1pt, fill=red] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[red, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+   \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncapcross}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[red, line width=1pt, fill=red] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[red, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+% Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecaptickgray}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[lightgray, line width=1pt, fill=lightgray] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[lightgray, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+   \draw[lightgray, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilecapcrossgray}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[lightgray, line width=1pt, fill=lightgray] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[lightgray, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+% Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncaptickgray}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+ % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[lightgray, line width=1pt, fill=lightgray] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[lightgray, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+   \draw[lightgray, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frowncapcrossgray}{
+\begin{tikzpicture}[scale=0.35,baseline=0.1cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Sideways cap (tilted right)
+ % \begin{scope}[rotate=20]
+    % Cap body
+    \draw[lightgray, line width=1pt, fill=lightgray] 
+      (-0.8,0.9) .. controls (0,1.6) .. (0.8,0.9) --
+      (0.85,0.6) .. controls (0,0.8) .. (-0.85,0.6) -- cycle;
+    % Straight brim
+    \draw[lightgray, line width=3pt] (0.8,0.74) -- (1.6,0.74);
+  %\end{scope}
+% Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\smilehat}{
+\begin{tikzpicture}[scale=0.4]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Top hat brim
+  \draw[blue, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[blue, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+\end{tikzpicture}
+}
+
+\newcommand{\smilehattick}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Top hat brim
+  \draw[blue, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[blue, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+   \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilehatcross}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[blue, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[blue] (-0.35,0.35) circle (0.1cm);
+  \fill[blue] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[blue, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Top hat brim
+  \draw[blue, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[blue, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+  % Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frownhat}{
+\begin{tikzpicture}[scale=0.4]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Top hat brim
+  \draw[red, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[red, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+\end{tikzpicture}
+}
+
+\newcommand{\frownhattick}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Top hat brim
+  \draw[red, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[red, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+     \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frownhatcross}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[red, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[red] (-0.35,0.35) circle (0.1cm);
+  \fill[red] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[red, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Top hat brim
+  \draw[red, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[red, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+  % Cross (X) below the face
+  \draw[black, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[black, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\smilehattickgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Top hat brim
+  \draw[lightgray, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[lightgray, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+   \draw[lightgray, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\smilehatcrossgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Smile
+  \draw[lightgray, line width=1pt] (-0.55,-0.2) arc[start angle=200, end angle=340, radius=0.6cm];
+  % Top hat brim
+  \draw[lightgray, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[lightgray, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+  % Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\newcommand{\frownhattickgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Top hat brim
+  \draw[lightgray, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[lightgray, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+     \draw[black, line width=1.5pt, rounded corners=1pt]
+    (-0.7,-1.6) -- (-0.2,-2.2) -- (0.8,-1.2);
+\end{tikzpicture}
+}
+
+\newcommand{\frownhatcrossgray}{
+\begin{tikzpicture}[scale=0.4,baseline=0.2cm]
+  % Face outline
+  \draw[lightgray, line width=1pt] (0,0) circle (1cm);
+  % Eyes
+  \fill[lightgray] (-0.35,0.35) circle (0.1cm);
+  \fill[lightgray] (0.35,0.35) circle (0.1cm);
+  % Frown (arc upside down)
+  \draw[lightgray, line width=1pt] (-0.55,-0.6) arc[start angle=160, end angle=20, radius=0.6cm];
+  % Top hat brim
+  \draw[lightgray, line width=1pt, fill=white] (-1.2,0.75) rectangle (1.2,0.9);
+  % Top hat crown
+  \draw[lightgray, line width=1pt, fill=white] (-0.6,0.9) rectangle (0.6,1.7);
+  % Cross (X) below the face
+  \draw[lightgray, line width=1.5pt] (-0.65,-1.2) -- (0.65,-2.1);
+  \draw[lightgray, line width=1.5pt] (0.65,-1.2) -- (-0.65,-2.1);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Causal Inference (overview)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Key question}
+Does an observed \emph{statistical} effect imply a \blue{causal} effect?
+}
+
+\frame{
+\frametitle{New drug}
+%Data:
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | }
+\hline
+  Control  &  Treatment    \\ 
+\frownonly \smileonly \frownonly \frownonly & \smileonly \smileonly \frownonly \smileonly \\
+\hline
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\ $ $ \\
+\uncover<1->{Control group recovery rate:} \uncover<1->{25\%}\\ $ $ \\
+\uncover<1->{Treatment group recovery rate:} \uncover<1->{\textbf{75\%}}\\ $ $ \\
+\uncover<2->{\blue{Is a new patient more likely to recover if treated?}} %\\ $ $\\
+%\uncover<9->{\blue{Not necessarily!}} 
+}
+
+\frame{
+\frametitle{3-point shooting}
+\uncover<1->{Stephen Curry:} \uncover<1->{41.7\%}\\ $ $ \\
+\uncover<1->{Courtney Lee:} \uncover<1->{\textbf{43.9\%}}\\ $ $ \\
+\uncover<2->{\blue{Was Lee a better shooter?}}
+}
+
+\frame{
+\frametitle{Grades in a Portuguese school}
+\uncover<1->{With private classes, average grade:} \uncover<1->{\textbf{10.94 / 20}}\\ $ $ \\
+\uncover<1->{Without private classes, average grade:} \uncover<1->{9.98 / 20}\\ $ $ \\
+\uncover<2->{\blue{Are the classes useful?}}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+\uncover<1->{Correlation coefficient: -0.21} \vspace{0.3cm} \\ 
+\uncover<2->{\blue{Would an increase in temperature decrease unemployment?}}
+}
+
+
+\begin{frame}
+\frametitle{Plan} 
+\tableofcontents
+\end{frame}
+
+\section{Potential outcomes}
+
+\frame{
+\frametitle{Probabilistic modeling}
+\uncover<2->{\blue{Outcome}: $\ry$} \\ $ $ \\
+\uncover<3->{\blue{Treatment}: $\rnd{t}$ }
+}
+
+\frame{
+\frametitle{New drug}
+\uncover<2->{\blue{Outcome} $\rnd{y}$: If patient recovered $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<3->{\blue{Treatment} $\rnd{t}$: If patient received drug $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<1->{
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | }
+\hline
+  \xmark \hspace{0.1cm} Control \uncover<3->{$\rnd{t}=0$} & \tick \hspace{0.1cm} Treatment \uncover<3->{$\rnd{t}=1$}   \\ 
+\frownonly \smileonly \frownonly \frownonly & \smileonly \smileonly \frownonly \smileonly \\
+\hline
+\end{tabular}
+}
+\endgroup
+\end{center}}
+\begin{align*}
+\uncover<4->{0.25 = p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )}   \uncover<4->{<} \uncover<4->{p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.75}
+\end{align*}  
+%\vspace{-0.35cm}\\
+%\uncover<8->{Is a new patient more likely to recover if treated?} \\ $ $\\
+%\uncover<9->{\blue{Not necessarily!}} 
+}
+
+\frame{
+\frametitle{3-point shooting}
+\uncover<2->{\blue{Outcome} $\rnd{y}$: If shot goes in $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<3->{\blue{Treatment} $\rnd{t}$: Player who shoots} \\ $ $ \\
+\uncover<4->{
+\begin{align*}
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  = 0.417 \\ { } \\
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} } = 0.439
+\end{align*}} 
+}
+
+\frame{
+\frametitle{Grades in a Portuguese school}
+\uncover<2->{\blue{Outcome} $\rnd{y}$: Grades}\\ $ $ \\
+\uncover<3->{\blue{Treatment} $\rnd{t}$: If student receives private classes $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<4->{Outcome is not binary, so we use \emph{conditional mean} to compute \blue{average treatment effect} (ATE)} \\ $ $ 
+ \begin{align*}
+\uncover<5->{& \mu_{\rnd{y} \cnd \rnd{t}} (1) = 10.94 \qquad \mu_{\rnd{y} \cnd \rnd{t}} (0) = 9.98} \\ { } \\
+\uncover<6->{& \text{observed ATE} := \mu_{\rnd{y} \cnd \rnd{t}} (1) - \mu_{\rnd{y} \cnd \rnd{t}} (0) = 0.96}
+\end{align*}
+}
+
+\frame{
+\frametitle{Unemployment in Spain}
+\uncover<2->{\blue{Outcome} $\rnd{y}$: Unemployment}\\ $ $ \\
+\uncover<3->{\blue{Treatment} $\rnd{t}$: Temperature} \\ $ $ \\ 
+\uncover<4->{Neither is binary, so we use focus on \blue{linear effect} and evaluate \emph{correlation}: $\rho_{\ry,\rnd{t}} = -0.21$} \\ $ $\\
+\uncover<5->{Equivalently, \emph{linear model} of outcome given treatment} 
+}
+
+\frame{
+\frametitle{Linear coefficient: $- 0.01$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+}
+
+\frame{
+\frametitle{Potential outcomes}
+Alternative scenarios tied to different values of the treatment \\ $ $\\
+ \uncover<2->{They are always defined \blue{regardless of the value of the treatment}}
+} 
+
+\frame{
+\frametitle{New drug}
+ \uncover<1->{\blue{$\po_0$}: Outcome if patient is untreated%\\ (\emph{whether they receive the treatment or not!}) }\\ $ $
+ }
+ \\ $ $ \\
+ \uncover<1->{$\po_0 = 1$ \hspace{0.5cm} \smilecross} \hspace{1cm}  \uncover<1->{$\po_0 = 0$\hspace{0.5cm} \frowncross} \\ $ $ \vspace{0.6cm}\\
+ \uncover<2->{\blue{$\po_1$}: Outcome if patient is treated%\\ (\emph{whether they receive the treatment or not!}) } \\ $ $ 
+ }
+\\ $ $ \\
+  \uncover<2->{$\po_1 = 1$ \hspace{0.5cm} \smiletick} \hspace{1cm}  \uncover<2->{$\po_1 = 0$\hspace{0.5cm} \frowntick} \\ $ $ \vspace{0.6cm}\\
+ \uncover<3->{\textbf{Causal effect}: $\P\brac{\po_0 = 1 }$ compared to $\P\brac{\po_1 = 1 }$}
+% \uncover<3->{ What we actually observe:
+%\begin{align*}
+%\rnd{y} := 
+%\begin{cases}
+%\po_0 \quad \text{if } \quad \rnd{t}= 0 \\ { }\\
+%\po_1 \quad \text{if } \quad \rnd{t} = 1
+%\end{cases}
+%\end{align*}
+}
+
+\frame{
+\frametitle{3-point shooting}
+\blue{$\po_{\op{Curry}}$}: Outcome if \blue{Curry shoots} \\ $ $ \\
+ \uncover<1->{$\po_{\op{Curry}} = 1$ shot made, $\po_{\op{Curry}} = 0$ shot missed} \\ $ $ \\
+ \uncover<2->{\blue{$\po_{\op{Lee}}$}: Outcome if \blue{Lee shoots} } \\ $ $ \\
+ \uncover<2->{$\po_{\op{Lee}} = 1$ shot made, $\po_{\op{Lee}} = 0$ shot missed}\\ $ $\\
+  \uncover<3->{\textbf{Causal effect}: $\P\brac{\po_{\op{Curry}} = 1 }$ compared to $\P\brac{\po_{\op{Lee}} = 1 }$}
+%  \uncover<3->{What we actually observe:
+%\begin{align*}
+%\rnd{y} := 
+%\begin{cases}
+%\po_{\op{Curry}} \quad &\text{if } \quad \rnd{t}= \op{Curry}\\ { }\\
+%\po_{\op{Lee}} \quad &\text{if } \quad \rnd{t} = \op{Lee}
+%\end{cases}
+%\end{align*}
+%}
+}
+
+\frame{
+\frametitle{Grades in a Portuguese school}
+ \uncover<1->{\blue{$\po_0$}: Grade without private classes} \\ $ $ \\
+\uncover<2->{\blue{$\po_1$}: Grade with private classes } \\ $ $ \\
+%  \uncover<3->{What we actually observe:
+%\begin{align*}
+%\rnd{y} := 
+%\begin{cases}
+%\po_0 \quad \text{if } \quad \rnd{t}= 0 \\ { }\\
+%\po_1 \quad \text{if } \quad \rnd{t} = 1
+%\end{cases}
+%\end{align*}
+%}$ $\\
+  \uncover<3->{\textbf{Causal ATE} = $\E\sqbr{\po_{\op{1}}  } -\E\sqbr{\po_{\op{0}}  } $}
+}
+
+\frame{
+\frametitle{Unemployment in Spain}
+ \uncover<1->{\blue{$\po_{t}$}: Unemployment when temperature is $t$} \\ $ $ \\
+\uncover<2->{Defined regardless of temperature value} \\ $ $ \\
+  \uncover<3->{\textbf{Causal linear effect}: $\E\sqbr{ \po_{t}}  = \beta_{\op{treat}} t $}
+  }
+
+\frame{
+\frametitle{Fundamental problem of causal inference}
+\uncover<2->{\blue{All} potential outcomes are defined regardless of treatment value \\
+\begin{center}
+\frowncross  \hspace{1cm}  \smiletick}
+\end{center}  $ $ \\
+\uncover<3->{But we only see \blue{the one tied to the observed treatment}!}\\ $ $ \\
+\uncover<4->{
+\begin{center}If $\rnd{t} = 1$ \vspace{0.3cm} \\
+\qmark \hspace{1cm} \smiletick 
+\end{center}} $ $ \\
+\uncover<5->{All other potential outcomes are \blue{unobserved counterfactuals}}
+}
+
+\frame{
+\frametitle{Key question}
+When do observed statistics reflect causal effects? \\ $ $ \\
+\begin{itemize}
+\item<2-> Binary outcomes / treatment 
+\begin{align*}
+\P\brac{\po_0 = 1 } & = p_{\ry \cnd \rnd{t}}(1 \cnd 0) \quad \uncover<2-4>{?} \\
+\P\brac{\po_1 = 1 } & = p_{\ry \cnd \rnd{t}}(1 \cnd 1) \quad \uncover<2-4>{?} 
+\end{align*} 
+\item<3-> Nonbinary outcomes and binary treatment 
+\begin{align*}
+\E\sqbr{\po_{\op{0}}  } & = \mu_{\ry \cnd \rnd{t}}( 0) \quad \uncover<3-4>{?} \\
+\E\sqbr{\po_{\op{1}}  } & = \mu_{\ry \cnd \rnd{t}}( 1) \quad \uncover<3-4>{?} 
+\end{align*} 
+\item<4-> Nonbinary outcomes / treatment, such that $\E\sqbr{ \po_{t}}  = \beta_{\op{treat}} t $
+\begin{align*}
+\beta_{\op{treat}} & = \cov\sqbr{\ry, \rnd{t}\,} = \beta_{\op{MMSE}} \quad \uncover<4>{?}
+\end{align*} 
+\end{itemize}\vspace{-0.2cm}
+\uncover<5->{When \blue{treatment and potential outcomes are independent}} \vspace{0.15cm}\\
+\uncover<6->{Can be ensured by \blue{randomizing} the treatment}
+}
+
+%\frame{
+%\frametitle{Observed statistics can reflect causal effects}
+% If the treatment and potential outcomes are \blue{independent} \\ $ $ \\
+%\begin{itemize}
+%\item<2-> Binary outcomes / treatment 
+%\begin{align*}
+%\P\brac{\po_0 = 1 } & = p_{\ry \cnd \rnd{t}}(1 \cnd 0)  \\
+%\P\brac{\po_1 = 1 } & = p_{\ry \cnd \rnd{t}}(1 \cnd 1) 
+%\end{align*} 
+%\item<3-> Nonbinary outcomes and binary treatment 
+%\begin{align*}
+%\E\sqbr{\po_{\op{0}}  } & = \mu_{\ry \cnd \rnd{t}}( 0)  \\
+%\E\sqbr{\po_{\op{1}}  } & = \mu_{\ry \cnd \rnd{t}}( 1) 
+%\end{align*} 
+%\item<4-> Nonbinary outcomes / treatment, such that $\E\sqbr{ \po_{t}}  = \beta_{\op{treat}} t $
+%\begin{align*}
+%\beta_{\op{treat}} & = \cov\sqbr{\ry, \rnd{t}\,} = \beta_{\op{MMSE}}  
+%\end{align*} 
+%\end{itemize} \vspace{-0.5cm}
+%\uncover<5->{Can be ensured by \blue{randomizing} the treatment}
+%}
+
+\frame{
+\frametitle{Independence is essential}
+Avoids systematic differences between control and treatment groups
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} \\
+\hline
+\smilecrossgray \smiletick & \frowncross \frowntickgray & \smilecrossgray \smiletick & \frowncross \frowntickgray \\
+\hline
+\smilecrossgray \smiletick & \frowncrossgray \frowntick & \frowncross \frowntickgray & \smilecross \smiletickgray \\
+\hline 
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\tick}& \multicolumn{1}{c}{\xmark}  & \multicolumn{1}{c}{\xmark}
+\end{tabular}
+}
+\endgroup \vspace{0.4cm}\\
+\uncover<2->{
+\begin{tabular}{ | c | c | }
+\hline
+  \xmark \hspace{0.1cm} Control $\rnd{t}=0$ & \uncover<2->{\tick \hspace{0.1cm} Treatment $\rnd{t}=1$}   \\ 
+\frownonly  \frownonly \frownonly \smileonly& \uncover<2->{\smileonly \smileonly  \smileonly \frownonly}\\
+\hline
+\end{tabular}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Independence is essential}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\arraybackslash}m{0.4\linewidth} 
+  }
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%\addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,legend pos=outer north east,font=\small,
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%\addlegendentry{Observed}
+ %\addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture} \\
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\uncover<2->{
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome,
+    ylabel style={yshift=-20pt},xlabel style={yshift=10pt}]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+\end{center}
+
+}
+
+\section{Confounding factors}
+
+\frame{
+\frametitle{Confounding factor (a.k.a. confounder)}
+\uncover<2->{Induces dependence between treatment and potential outcomes} \\ $ $ \\
+\uncover<3->{\textbf{Assumption:} \blue{Conditional independence} of treatment and potential outcomes \blue{given confounder}}\\ $ $\\
+\uncover<4->{Confounder completely governs dependence}
+}
+
+\frame{
+\frametitle{Binary outcome / treatment}
+Confounder $\rnd{c}$ with $C$ values
+\begin{align*}
+&  \P\brac{\rnd{y} = 1 \cnd \rnd{t} = 1 }   \\
+ %& = \sum_{c=1}^{C} \red{\P\sbrac{\rnd{c} = c \cnd \rnd{t} = 1 } } \P\sbrac{\rnd{y} = 1  \cnd \rnd{c} =c, \rnd{t} = 1 } \\ 
+ \uncover<2->{& = \sum_{c=1}^{C} \red{\P\sbrac{\rnd{c} = c \cnd \rnd{t} = 1 } } \P\sbrac{\po_1 = 1  \cnd \rnd{c} =c } }\\
+\uncover<3->{& \neq  \sum_{c=1}^{C} \blue{\P\sbrac{\rnd{c} = c } } \P\sbrac{\po_1 = 1  \cnd \rnd{c} =c }}\\
+\uncover<4->{&  = \P\brac{\po_1 = 1 }}
+\end{align*}
+\uncover<5->{Example: Age as a confounder in new drug evaluation}
+}
+
+\frame{
+%\frametitle{Are the potential outcomes and the treatment independent?}
+\vspace{-0.4cm}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\uncover<2->{\tick}} & \multicolumn{1}{c}{\uncover<2->{\xmark}} & \multicolumn{1}{c}{\uncover<2->{\tick}} & \multicolumn{1}{c}{\uncover<2->{\tick}}  \\
+\hline
+\smilecapcross \smilecaptick & \smilecapcross \smilecaptick & \smilecapcross \smilecaptick & \smilecapcross \smilecaptick \\
+\hline
+\smilecapcross \smilecaptick & \smilecapcross \smilecaptick & \smilecapcross \smilecaptick & \smilecapcross \smilecaptick \\
+\hline 
+\multicolumn{1}{c}{\uncover<2->{\tick}} & \multicolumn{1}{c}{\uncover<2->{\tick}}& \multicolumn{1}{c}{\uncover<2->{\xmark}}  & \multicolumn{1}{c}{\uncover<2->{\tick}}
+\end{tabular}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\uncover<3->{\tick}} & \multicolumn{1}{c}{\uncover<3->{\xmark}} & \multicolumn{1}{c}{\uncover<3->{\tick}} & \multicolumn{1}{c}{\uncover<3->{\xmark}} \\
+\hline
+\frownhatcross \smilehattick  &  \frownhatcross \smilehattick &  \frownhatcross \frownhattick &  \frownhatcross \smilehattick \\
+\hline
+\frownhatcross \frownhattick  & \frownhatcross \frownhattick & \frownhatcross \smilehattick & \frownhatcross \frownhattick \\
+\hline 
+\multicolumn{1}{c}{\uncover<3->{\xmark}} & \multicolumn{1}{c}{\uncover<3->{\xmark}}& \multicolumn{1}{c}{\uncover<3->{\xmark}}  & \multicolumn{1}{c}{\uncover<3->{\xmark}}
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+%\frametitle{Are the potential outcomes and the treatment independent?}
+\vspace{-0.4cm}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\tick}  \\
+\hline
+\smilecapcrossgray \smilecaptick & \smilecapcross \smilecaptickgray & \smilecapcrossgray \smilecaptick & \smilecapcrossgray \smilecaptick \\
+\hline
+\smilecapcrossgray \smilecaptick & \smilecapcrossgray \smilecaptick & \smilecapcross \smilecaptickgray & \smilecapcrossgray \smilecaptick \\
+\hline 
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\tick}& \multicolumn{1}{c}{\xmark}  & \multicolumn{1}{c}{\tick}
+\end{tabular}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} \\
+\hline
+\frownhatcrossgray \smilehattick  &  \frownhatcross \smilehattickgray &  \frownhatcrossgray \frownhattick &  \frownhatcross \smilehattickgray \\
+\hline
+\frownhatcross \frownhattickgray  & \frownhatcross \frownhattickgray & \frownhatcross \smilehattickgray & \frownhatcross \frownhattickgray \\
+\hline 
+\multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\xmark}& \multicolumn{1}{c}{\xmark}  & \multicolumn{1}{c}{\xmark}
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+
+\frame{
+%\frametitle{Are the potential outcomes and the treatment independent?}
+\vspace{-0.4cm}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\tick}  \\
+\hline
+\qmark \smilecaptick & \smilecapcross \qmark & \qmark \smilecaptick & \qmark \smilecaptick \\
+\hline
+\qmark \smilecaptick & \qmark \smilecaptick & \smilecapcross \qmark & \qmark \smilecaptick \\
+\hline 
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\tick}& \multicolumn{1}{c}{\xmark}  & \multicolumn{1}{c}{\tick}
+\end{tabular}
+\begin{tabular}{ | c | c | c | c | }
+\multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\tick} & \multicolumn{1}{c}{\xmark} \\
+\hline
+\qmark \smilehattick  &  \frownhatcross \qmark &  \qmark \frownhattick &  \frownhatcross \qmark \\
+\hline
+\frownhatcross \qmark  & \frownhatcross \qmark & \frownhatcross \qmark & \frownhatcross \qmark \\
+\hline 
+\multicolumn{1}{c}{\xmark} & \multicolumn{1}{c}{\xmark}& \multicolumn{1}{c}{\xmark}  & \multicolumn{1}{c}{\xmark}
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\uncover<1->{
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | }
+\hline
+  \uncover<1->{\xmark \hspace{0.1cm} Control} $\rnd{t}=0$ & \uncover<1->{\tick \hspace{0.1cm} Treatment $\rnd{t}=1$}   \\ 
+\uncover<2->{\smilecap  \smilecap}  & \uncover<2->{\smilecap \smilecap  \smilecap} \\
+\uncover<3->{\frownhat \frownhat \frownhat}  & \uncover<2->{\smilecap \smilecap \smilecap} \\
+\uncover<3->{\frownhat \frownhat \frownhat }& \uncover<3->{\smilehat \frownhat} \\
+\hline
+\end{tabular}
+}
+\endgroup
+\end{center}}
+\begin{align*}
+\uncover<4->{0.25 = \P\brac{\rnd{y} \cnd \rnd{t} = 0}} & \uncover<4->{< \P\brac{\rnd{y} \cnd \rnd{t} = 1}  = 0.875} 
+\end{align*}
+}
+
+\frame{
+\frametitle{3-point shooting}
+Confounder? \uncover<2->{Shot distance $\rnd{d}$} \\ $ $ \\
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{  >{\centering\arraybackslash}m{0.32\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+& Stephen Curry & Courtney Lee \\
+\hline
+ \uncover<3->{Short threes ($\leq$ 24 feet)} & \uncover<3->{45/90 = \textbf{50.0\%}} & \uncover<3->{56/116 = 48.3\%} \\
+ \uncover<4->{Long threes ($>$ 24 feet)} & \uncover<4->{145/366 = \textbf{39.6\%}} & \uncover<4->{19/55 = 34.5\%} \\
+ \uncover<1->{Total} & \uncover<1->{190/456 = 41.7\%} & \uncover<1->{75/171 =  \textbf{43.9\%}}  \\
+\end{tabular}
+}
+\endgroup \\ $ $ \\ $ $ \\ 
+\uncover<5->{Simpson's paradox}
+\begin{align*}
+\uncover<6->{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Curry} } =0.197} \\
+\uncover<6->{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Lee} } = 0.678 } 
+\end{align*}%$ $ \\ %$ $ \vspace{1cm}\\
+\end{center}
+}
+
+\frame{
+\frametitle{Nonbinary outcome binary treatment}
+Confounder $\rnd{c}$ with $C$ values
+\begin{align*}
+&  \mu_{\rnd{y} \cnd \rnd{t}} (1)    \\
+ %& = \sum_{c=1}^{C} \red{\P\sbrac{\rnd{c} = c \cnd \rnd{t} = 1 } } \P\sbrac{\rnd{y} = 1  \cnd \rnd{c} =c, \rnd{t} = 1 } \\ 
+ \uncover<2->{& = \sum_{c=1}^{C} \red{\P\sbrac{\rnd{c} = c \cnd \rnd{t} = 1 } }\mu_{\po_1 \cnd \rnd{c}} (c) }\\
+\uncover<3->{& \neq  \sum_{c=1}^{C} \blue{\P\sbrac{\rnd{c} = c } }\mu_{\po_1 \cnd \rnd{c}} (c)}\\
+\uncover<4->{&  = \E\sqbr{\po_1}}
+\end{align*}
+%\uncover<5->{Example: Academic strength as a confounder in evaluation of private classes}
+}
+
+\frame{
+\frametitle{Grades in a Portuguese school}
+\blue{Confounder:} Whether students previously failed the course ($\rnd{c}=1$) or not ($\rnd{c}=0$)\\ $ $ \\
+\uncover<2->{
+\begin{center}
+Conditional mean function $\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}}$ \\ $ $ \\
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ |c|c|c| } 
+ \hline
+ Previously failed & Private classes & No private classes \\ 
+ Yes & \uncover<3->{8.95} & \uncover<3->{6.66} \\ 
+ No & \uncover<4->{11.20 }& \uncover<4->{11.31} \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center}
+}
+\uncover<5->{\begin{align*}
+\P \brac{\text{Previously failed} \cnd \text{Private classes}} & = 0.122 \\
+\P \brac{\text{Previously failed} \cnd \text{No private classes}} & = 0.285
+% p_{\rnd{t} \cnd \rnd{c}}(1 \cnd 1) & = 0.265,\quad \text{and} \quad p_{\rnd{t} \cnd \rnd{c}}(1 \cnd 0)  = 0.51
+\end{align*}}
+}
+%\uncover<2->{Private classes \hspace{1cm} No private classes}
+%\begin{align*}
+%\uncover<2->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,1) & = 8.95 \qquad \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (1,0) = 6.66} \\ { } \\
+%\uncover<3->{\mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,1) &= 11.20 \qquad \mu_{\rnd{y} \cnd \rnd{c},\rnd{t}} (0,0) = 11.31}\\ { } \\
+%\uncover<4->{p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 1) & = 0.12 \qquad  p_{\rnd{c} \cnd \rnd{t}}(1 \cnd 0)  = 0.29}
+%\end{align*}
+
+\frame{
+\frametitle{Nonbinary outcome nonbinary treatment}
+Assuming linear model given confounder $\rnd{c}$ and treatment $\rnd{t}$ (both standardized)
+\begin{align*}
+ \uncover<2->{ \po_{t} & := \beta_{\op{treat}} t + \beta_{\op{conf}} \rnd{c} + \rnd{z}} \\ { } \\
+ \uncover<3->{ \ry & = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}}
+\end{align*} 
+ \uncover<2->{$\rnd{z}$ independent from $ \rnd{t}$ and $\rnd{c}$} \\ $ $\\
+ \uncover<4->{"Short" linear regression model of $\rnd{y}$ given $\rnd{t}$ }
+\begin{align*}
+ \uncover<5->{ \beta_{\op{MMSE}} }%& = \frac{ \cov\sqbr{ \rnd{y},\rnd{t} \, } }{\var\sqbr{\rnd{t}}}} \\
+  \uncover<5->{& = \cov\sqbr{ \rnd{y},\rnd{t} \, }} \\
+ \uncover<6->{ & = \beta_{\op{treat}} + \blue{\beta_{\op{conf}} \sigma_{\rnd{t},\rnd{c} }}}
+\end{align*} 
+%\uncover<7->{Example: Number of tourists as a confounder driving unemployment}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature} \\ $ $ \\
+Confounder?
+\end{center}
+
+}
+
+\frame{
+\frametitle{Tourists!}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+\end{center}
+}
+
+\section{Adjusting for confounders}
+
+\frame{
+\frametitle{Motivation}
+\uncover<2->{Randomization neutralizes \blue{all} confounders}\uncover<2->{, even if they are \blue{unknown}!}\\ $ $ \\
+\uncover<3->{\red{Problem:} Randomization is very costly, and often \emph{not possible}} \\ $ $ \\
+\uncover<4->{\blue{Solution:} Correct for known confounders} \\ $ $ \\
+\uncover<5->{\blue{Assumption:}Treatment is \blue{conditionally independent} of the potential outcomes given the confounder}
+}
+
+\frame{
+\frametitle{Adjusting for a confounder}
+If treatment is \blue{conditionally independent} of the potential outcomes given the confounder \\ $ $ \\
+\uncover<2->{(1) Conditional statistics given confounder are OK} \\ $ $\\
+\uncover<3->{(2) They can be combined to estimate true causal effect}
+}
+
+\frame{
+\frametitle{New drug: Young subjects}
+Confounder: Age $\ra$ \\ $ $
+\uncover<1->{\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | }
+\hline
+\uncover<1->{  \xmark \hspace{0.1cm} Control $\rnd{t}=0$} &\uncover<1->{ \tick \hspace{0.1cm} Treatment $\rnd{t}=1$}   \\ 
+\uncover<1->{\smilecap  \smilecap}  & \uncover<1->{\smilecap \smilecap  \smilecap} \\
+  &\uncover<1->{ \smilecap \smilecap \smilecap }\\
+\hline
+\end{tabular}
+}
+\endgroup
+\end{center}}
+\begin{align*}
+\uncover<2->{1 = \P\brac{\rnd{y} \cnd \rnd{t} = 0,\ra = \text{young}}} & \uncover<2->{= \P\brac{\rnd{y} \cnd \rnd{t} = 1,\ra = \text{young}}  = 1}% \\ { } \\
+%\uncover<8->{1 = p_{\po_0 \cnd \rnd{a} }(1 \cnd \text{young} ) &= p_{\po_1 \cnd \rnd{a} }(1 \cnd \text{young} )  = 1} 
+\end{align*}
+}
+
+\frame{
+\frametitle{New drug: Old subjects}
+Confounder: Age $\ra$ \\ $ $
+\uncover<1->{
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{ | c | c | }
+\hline
+\uncover<1->{  \xmark \hspace{0.1cm} Control $\rnd{t}=0$} & \uncover<1->{\tick \hspace{0.1cm} Treatment $\rnd{t}=1$}   \\ 
+\uncover<1->{\frownhat \frownhat \frownhat}  &\uncover<1->{ \smilehat \frownhat} \\
+\uncover<1->{\frownhat \frownhat \frownhat} & \\
+\hline
+\end{tabular}
+}
+\endgroup
+\end{center}}
+\begin{align*}
+\uncover<2->{0 = \P\brac{\rnd{y} \cnd \rnd{t} = 0,\ra = \text{old}}} & \uncover<2->{< \P\brac{\rnd{y} \cnd \rnd{t} = 1,\ra = \text{old}}  = 0.5} % \\ { } \\
+%\uncover<8->{0 = p_{\po_0 \cnd \rnd{a} }(1 \cnd \text{old} ) &< p_{\po_1 \cnd \rnd{a} }(1 \cnd \text{old} )  = 0.5} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Adjusted causal effect}
+%\vspace{-0.75cm}
+ \begin{align*}
+\uncover<1->{ p_{\po_{0} }(1) &= \sum_{a \in \keys{\text{young},\text{old}}} \blue{p_{\rnd{a} }( a )} \P\brac{\rnd{y} \cnd \rnd{t} = 0,\ra = a} }  \\
+\uncover<2->{& = \blue{0.5}\cdot 1 + \blue{0.5} \cdot 0}\uncover<2->{ = \textbf{0.5}}\\ { } \\
+\uncover<4->{& \text{Observed: } \red{0.25}}  \\ { } \\ 
+\uncover<1->{ p_{\po_{1} }(1)&=  \sum_{a \in \keys{\text{young},\text{old}}} \blue{p_{\rnd{a} }( a )} \P\brac{\rnd{y} \cnd \rnd{t} = 1,\ra = a} } \\
+\uncover<3->{& =  \blue{0.5}\cdot 1 + \blue{0.5} \cdot 0.5}\uncover<3->{ = \textbf{0.75}}\\ { } \\
+\uncover<5->{& \text{Observed: } \red{0.875}}
+\end{align*}
+%\uncover<10->{Compare to observed effect} 
+%\begin{align*}
+%\uncover<11->{p_{ \ry \cnd  \rnd{t}}(1 \cnd 0 ) & = \sum_{a \in \keys{\text{young},\text{old}}} \blue{p_{\rnd{a} \cnd \rnd{t} }( a \cnd 0 )} p_{ \po_0 \cnd \rnd{a}}(1 \cnd a)} \\
+%\uncover<12->{ & =  \blue{0.25}\cdot 1 + \blue{0.75} \cdot 0= 0.25} \\
+%\uncover<13->{p_{ \ry \cnd  \rnd{t}}(1 \cnd 1 ) & = \sum_{a \in \keys{\text{young},\text{old}}} \blue{p_{\rnd{a} \cnd \rnd{t} }( a \cnd 1 )} p_{ \po_1 \cnd \rnd{a}}(1 \cnd a)}\\
+%\uncover<14->{& =  \blue{0.75}\cdot 1 + \blue{0.25} \cdot 5 = 0.875} 
+%\end{align*}
+%\uncover<15->{\red{Warning:} Conditional independence assumption is crucial!} 
+}
+
+\frame{
+\frametitle{3-point shooting}
+Confounder: Shot distance $\rnd{d}$ \\ $ $ \\
+\begin{align*}
+p_{\po_{\op{Curry}}} (1) & = \sum_{d \in \keys{\op{short},\op{long}} } \blue{p_{\rnd{d}}(d)} p_{\rnd{y} \cnd \rnd{d}, \rnd{t} }(1 \cnd d , \op{Curry} ) \\
+& \uncover<2->{= \blue{0.329}  \cdot 0.5+ \blue{0.671} \cdot 0.396 } \uncover<2->{= \textbf{0.430}} \\ { } \\
+\uncover<4->{& \text{Observed: } \red{0.417}}\\ { } \\
+\uncover<1->{p_{\po_{\op{Lee}}} (1) & = \sum_{d \in \keys{\op{short},\op{long}} } \blue{p_{\rnd{d}}(d)} p_{\rnd{y} \cnd \rnd{d}, \rnd{t} }(1 \cnd d , \op{Lee} ) }\\
+\uncover<3->{& = \blue{0.329} \cdot 0.483+ \blue{0.671} \cdot 0.345}\uncover<3->{ = \textbf{0.390}} \\{ } \\ \uncover<5->{& \text{Observed: } \red{0.439}} 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Grades in a Portuguese school}
+Confounder: Whether student previously failed
+\begin{align*}
+\uncover<1->{\E\sqbr{\po_1 } & =  \sum_{c \in \keys{0,1}} \blue{p_{\rnd{c}}(c)} \mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,1) } \\
+\uncover<2->{& = \blue{0.79} \cdot 11.20 + \blue{0.21} \cdot 8.95 = 10.73} \\ { } \\
+\uncover<1->{\E\sqbr{\po_0 } & =   \sum_{c \in C} \blue{p_{\rnd{c}}(c)} \mu_{\rnd{y} \cnd \rnd{c},\rnd{t} } (c,0) } \\
+\uncover<3->{& = \blue{0.79} \cdot 11.31  +  \blue{0.21} \cdot 6.66 = 10.33}\\ { } \\
+\uncover<4->{ \text{adjusted ATE} & = 10.73 - 10.33 = \textbf{0.4}} \qquad \uncover<5->{\text{Observed: } \red{0.93}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Nonbinary outcome nonbinary treatment}
+Assuming linear model given confounder $\rnd{c}$ and treatment $\rnd{t}$ (both standardized)
+\begin{align*}
+ \ry & = \beta_{\op{treat}} \rnd{t} + \beta_{\op{conf}} \rnd{c} + \rnd{z}
+\end{align*} $ $  \\
+\uncover<2->{We adjust for the confounder \blue{including it in the model}} \\$ $ \\
+\begin{itemize}
+\item<3-> Response $\ry$ \\ $ $\\
+\item<3-> Feature vector  $ \rx := \MAT{\rnd{t} \\ \blue{\rnd{c}}}$
+\end{itemize}
+\begin{align*}
+\uncover<4->{\beta_{\op{MMSE}} &  = \MAT{ \beta_{\op{treat}} \\   \beta_{\op{conf}}}} 
+\end{align*}
+}
+\frame{
+\frametitle{Incorporating the confounder}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_nocontours}
+\end{center}
+}
+
+\frame{
+\frametitle{With confounder, temperature coefficient: $ 0.0003$}
+%\frametitle{$ 2.6\cdot 10^{-4} x_{\text{temp}} -3.8 \cdot 10^{-2}  x_{\text{tour}} +3.85$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_contours}
+\end{center}
+}
+
+\frame{
+\frametitle{Without confounder, temperature coefficient: $ -0.01$}
+%\frametitle{$ -9.8\cdot 10^{-3} x_{\text{temp}} +4.18$}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_spain_temperature_linear_model}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Observed statistics do \blue{not} necessarily reflect causal effects }\\ $ $ \\
+\uncover<3->{They do if treatment and potential outcomes are \blue{independent}, usually due to randomization} \\ $ $\\
+\uncover<4->{Otherwise \blue{confounders} can completely distort observed effects} \\ $ $\\
+\uncover<5->{Under conditional independence assumptions, we can \blue{adjust} for \emph{known} confounders} 
+}
+
+\end{document}

@@ -1,0 +1,604 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Bootstrap\\ (review)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Random sampling}
+\uncover<1->{Sample mean = 175.5 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 175.2 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 176.1 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample means of 10,000 subsets of size 400}
+\uncover<1->{\blue{Goal:} Quantify uncertainty from available data}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Confidence interval}
+\blue{Main idea:} Report a \red{range} of values that contain parameter with high probability (e.g. 95\%)
+}
+
+\frame{
+%\frametitle{Confidence interval}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+\uncover<2->{\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+\end{center}
+}
+
+\frame{
+\frametitle{Standard error}
+\uncover<1->{How do we estimate the standard error?} \\ $ $ \\
+\uncover<2->{For sample mean
+\begin{align*}
+\uncover<1->{\op{se} \sqbr{ \rndm }}
+& \uncover<1->{= \blue{\frac{\sigma_{\op{pop}}}{ \sqrt{n}}}}  
+\end{align*}
+} $ $ \\
+\uncover<2->{We use sample standard deviation to estimate $\sigma_{\op{pop}}$}\\ $ $ \\
+\uncover<2->{What if we don't know the formula?}
+}
+
+\frame{
+\frametitle{Challenge}
+How to estimate standard error computationally?\\ $ $ \\
+\uncover<1->{If we could sample more data, how would we do this?}
+}
+
+\frame{
+\frametitle{We sample $n$ data points}
+\uncover<1->{Sample mean: 175.5}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{and $n$ more}
+\uncover<1->{Sample mean: 175.2}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{and $n$ more}
+\uncover<1->{Sample mean: 176.1}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample means}
+\uncover<1->{Standard error = standard deviation = 0.343}\vspace{0.2cm} \\ 
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_sample_mean_counts_bs}
+\end{center}
+}
+
+\frame{
+\frametitle{Problem}
+We only have $n$ data points, what can we do?
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_stature_hist_0_bs}
+\end{center}
+\uncover<2->{\blue{Idea:} Sample from the $n$ data as if \emph{they were the \red{population}}}
+}
+
+
+\frame{
+\frametitle{The bootstrap}
+\uncover<1->{Samples: $x_1, \ldots, x_n$} \\ $ $ \\
+\uncover<1->{Bootstrap indices: $\rnd{k}_1$, $\rnd{k}_2$, \ldots, $\rnd{k}_n$}\\ $ $ \\ 
+\uncover<1->{Sampled independently and uniformly with replacement }
+\begin{align*}
+\uncover<1->{\P\brac{\rnd{k}_j = i} = \frac{1}{n} \qquad 1 \leq i, j \leq n}
+\end{align*}
+\uncover<1->{Bootstrap samples: $\rnd{b}_1$, \ldots, $\rnd{b}_n$ 
+\begin{align*}
+\rb_j = x_{\rnd{k}_j} \qquad 1 \leq j \leq n
+\end{align*}}
+}
+
+\frame{
+\frametitle{The bootstrap}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/Dr_Martens_black_old}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bootstrap standard error}
+Samples: $x_1, \ldots, x_n$\\ $ $ \\
+\uncover<1->{Estimator: $h(x_1, \ldots, x_n)$} \\ $ $ \\
+\uncover<1->{Bootstrap samples: $\rnd{b}_1$, $\rnd{b}_2$, \ldots, $\rnd{b}_n$}\\ $ $ \\
+\uncover<1->{The bootstrap standard error of $h$ is
+\begin{align*}
+\op{se}_{\op{bs}} = \sqrt{ \var\sqbr{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n)} }
+\end{align*}}
+}
+
+\frame{
+\frametitle{Monte Carlo approximation}
+\uncover<2->{(1) Generate $K$ batches, $b_j^{[k]}$, $1\leq j \leq n$, $1 \leq k \leq K$}\\ $ $\\
+\uncover<2->{(2) Compute parameter estimates  
+\begin{align*}
+W &:= \keys{w_1,w_2,\ldots,w_K}, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]})
+% \sqrt{ \frac{1}{n-1} \sum_{k=1}^{K} \brac{w_k - \frac{1}{k} }  }, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]}),
+\end{align*}}$ $ \\
+\uncover<2->{(3) Bootstrap standard error: \blue{Sample standard deviation of W}}
+}
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 175.3}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs0}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 176.6}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs1}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 176.2}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs2}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Distribution of bootstrap samples}
+\uncover<1->{Bootstrap standard error: 0.339} \uncover<2->{(True standard error: 0.343)}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Traditional standard-error estimate}
+ \uncover<1->{$ \sqrt{\frac{v(X)}{n}} = $ 0.340} \uncover<1->{(Bootstrap estimate: 0.339)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_stature_hist_0_bs}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap standard error of the sample mean}
+\uncover<1->{Samples $X:=\keys{x_1, \ldots, x_n}$ are the "population" }
+\begin{align*}
+\uncover<1->{\rndm_{\op{bs}} & := \frac{1}{n} \sum_{k=1}^{n} \rnd{b}_k}\\ { } \\
+\uncover<1->{\E\sqbr{\rndm_{\op{bs}}}} \uncover<2->{& = \text{"Population" mean} \\ 
+& = \frac{1}{n}\sum_{j = 1}^{n} x_j = m(X)} \\  { } \\
+\uncover<1->{\op{se}_{\op{bs}}^2 = \var\sqbr{\rndm_{\op{bs}} } }\uncover<2->{& = \frac{\text{"Population" variance}}{n} }\\ 
+\uncover<2->{& =  \frac{\frac{1}{n} \sum_{j = 1}^{n} (x_j - m(X))^2}{n} }\\
+\uncover<2->{& = \frac{n-1}{n^2}v(X) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Distribution of bootstrap samples}
+\uncover<1->{Bootstrap standard error: 0.339} \uncover<1->{($ \sqrt{\frac{v(X)}{n}} = $ 0.340)}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+\end{center}
+}
+
+\frame{
+%\frametitle{Confidence interval}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+\uncover<1->{\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+\end{center}
+}
+
+\frame{
+\frametitle{Confidence interval for a Gaussian}
+Let $\rnd{a}$ be Gaussian with mean $\mu$ and variance $\sigma^2$ \\ 
+\begin{align*}
+\uncover<1->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{a} - c_{\alpha} \sigma, \rnd{a} + c_{\alpha} \sigma}} \qquad \uncover<1->{c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ { } \\
+\uncover<1->{\widetilde{\ml{I}}_{\blue{0.95}} & := \sqbr{\rnd{a} - \blue{1.96} \sigma, \rnd{a} + \blue{1.96} \sigma}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence interval}
+\uncover<1->{Samples: $X:=\keys{x_1, \ldots, x_n}$ }\\ $ $ \\
+\uncover<1->{Estimator: $h(X)$ }\\ $ $ \\
+\uncover<1->{Bootstrap standard error: $\op{se}_{\op{bs}}$} \\ $ $ \\
+\uncover<1->{1-$\alpha$ bootstrap Gaussian confidence interval}\\
+\begin{align*}
+\ml{I}_{1-\alpha}^{\op{BSG}} & := \uncover<2->{\sqbr{h(X)- c_{\alpha}  \blue{\op{se}_{\op{bs}}}, h(X) + c_{\alpha} \blue{ \op{se}_{\op{bs}}} } \qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}} } \\ { } \\
+\uncover<2->{\widetilde{\ml{I}}_{0.95} & := [h(X)- 1.96 \, \blue{\op{se}_{\op{bs}}}, h(X) + 1.96 \, \blue{ \op{se}_{\op{bs}}} ]  } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Population correlation coefficient\uncover<1->{: 0.718}}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot}
+\end{center}
+}
+
+\frame{
+\frametitle{100 samples}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_sample_0_100} \\ $ $ \\
+\uncover<1->{Sample correlation coefficient: $\rho_{\op{sample}} = $ 0.727}\\ $ $ \\
+\uncover<1->{Confidence interval?}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample correlation coefficient}
+\uncover<1->{True standard error: 0.051}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_population_100}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap standard error \uncover<2->{$\op{se}_{\op{bs}} = 0.056$}}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/bootstrapping_rhos_population_2_100}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence interval}
+\begin{align*}
+\ml{I}_{1-\alpha}^{\op{BSG}} &:= \uncover<2->{[\rho_{\op{sample}} - c_{\alpha}  \op{se}_{\op{bs}}, \rho_{\op{sample}} + c_{\alpha}  \op{se}_{\op{bs}} ]} \\ { } \\
+\uncover<2->{\ml{I}_{0.95}^{\op{BSG}} &:= [\rho_{\op{sample}} - 1.96 \op{se}_{\op{bs}}, \rho_{\op{sample}} + 1.96  \op{se}_{\op{bs}} ] }\\
+\uncover<2->{& = \blue{[0.617,0.837] }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence intervals}
+\uncover<1->{Coverage: 93.7\% (out of $10^4$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_confidence_intervals_100_only_gaussian.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{25 samples}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_sample_0_25} \\ $ $ \\
+\uncover<1->{Sample correlation coefficient: $\rho_{\op{sample}} = $ 0.842}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence intervals}
+\uncover<1->{Coverage: 90.7\% (out of $10^4$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_confidence_intervals_25_only_gaussian.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample correlation coefficient}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_population_25}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Challenge}
+Confidence intervals for non-Gaussian estimators?\\ $ $ \\
+\uncover<2->{Bootstrap \blue{percentile} confidence intervals}
+}
+
+\frame{
+\frametitle{Distribution of the sample mean}
+Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<1->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\E\sqbr{\rnd{m}_n} & = \uncover<2->{\mu_{\op{pop}} } \\ { } \\
+\op{se} \sqbr{ \rndm }& = \uncover<2->{\frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\uncover<2->{ & = \var \sqbr{\rndm}  }\uncover<2->{  = \blue{\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } }}
+\end{align*}
+\uncover<1->{Distribution?} \uncover<2->{Approximately \blue{Gaussian} by central limit theorem} 
+}
+
+
+\frame{
+\frametitle{Bootstrap distribution of the sample mean}
+\uncover<1->{Samples $x_1$, \ldots, $x_n$ are the "population" }
+\begin{align*}
+\uncover<1->{\rndm_{\op{bs}} & := \frac{1}{n} \sum_{k=1}^{n} \rnd{b}_k}\\ 
+\uncover<1->{\E\sqbr{\rndm_{\op{bs}}}} \uncover<2->{& = \text{"Population" mean}  = \frac{1}{n}\sum_{j = 1}^{n} x_j} \\  
+\uncover<1->{\op{se}_{\op{bs}}^2 = \var\sqbr{\rndm_{\op{bs}} } }\uncover<2->{& = \frac{\text{"Population" variance}}{n} }\\ 
+\uncover<2->{& =  \frac{\frac{1}{n} \sum_{j = 1}^{n} (x_j - m(X))^2}{n} }\\
+\uncover<2->{& = \frac{n-1}{n^2}v(X) } \uncover<2->{\rightarrow \blue{\frac{\sigma_{\op{pop}}^2 }{n}} }
+\end{align*}
+\uncover<1->{Distribution?} \uncover<2->{Approximately \blue{Gaussian} by central limit theorem} 
+}
+
+\frame{
+\frametitle{True vs bootstrap distribution}
+\uncover<1->{True standard error: 0.343 \hspace{0.4cm} Bootstrap standard error: 0.339} 
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap percentile confidence interval}
+Samples: $x_1, \ldots, x_n$\\ $ $ \\
+\uncover<1->{Estimator: $h(x_1, \ldots, x_n)$} \\ $ $ \\
+\uncover<1->{Bootstrap samples: $\rnd{b}_1$, $\rnd{b}_2$, \ldots, $\rnd{b}_n$}\\ $ $ \\
+\uncover<1->{Bootstrap percentiles
+\begin{align*}
+\P\brac{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n) \leq \blue{q_{ \alpha / 2}}} & = \frac{\alpha}{2} \\
+\P\brac{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n) \leq \blue{q_{1- \alpha / 2}}} & = 1-\frac{\alpha}{2}
+\end{align*}}
+\uncover<1->{1-$\alpha$ bootstrap percentile confidence interval
+\begin{align*}
+\ml{I}_{1-\alpha}^{\op{BSP}} := \blue{ [q_{ \alpha / 2},q_{1- \alpha / 2}]}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Logic}
+Bootstrap sample mean $\approx$ Gaussian with mean $m(X)$ and standard deviation $\frac{\sigma_{\op{pop}}}{\sqrt{n}}$\\ $ $ \\
+\begin{align*}
+[q_{ \alpha / 2},q_{1- \alpha / 2}]  \approx\uncover<2->{ [m(X) - c_{\alpha}\frac{\sigma_{\op{pop}}}{\sqrt{n}}, m(X) + c_{\alpha}\frac{\sigma_{\op{pop}}}{\sqrt{n}} ]}
+\end{align*} $ $ \\
+\uncover<2->{$1-\alpha$ confidence interval for the sample mean!}
+}
+
+\frame{
+%\frametitle{Confidence interval}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+\uncover<2->{\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+\end{center}
+}
+
+\frame{
+\frametitle{Monte Carlo approximation}
+\uncover<2->{(1) Generate $K$ batches, $b_j^{[k]}$, $1\leq j \leq n$, $1 \leq k \leq K$}\\ $ $\\
+\uncover<2->{(2) Compute parameter estimates  
+\begin{align*}
+W &:= \keys{w_1,w_2,\ldots,w_K}, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]})
+% \sqrt{ \frac{1}{n-1} \sum_{k=1}^{K} \brac{w_k - \frac{1}{k} }  }, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]}),
+\end{align*}}$ $ \\
+\uncover<2->{(3) Bootstrap percentiles: \blue{Percentiles of W}}
+}
+
+\frame{
+\frametitle{Correlation coefficient ($n:=25$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_sample_0_25}
+% \\ $ $ \\
+%\uncover<2->{Sample correlation coefficient: $\rho_{\op{sample}} = $ 0.842}\\ $ $ \\
+%\uncover<2->{Confidence interval?}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample correlation coefficient}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_population_25}
+\end{center}
+}
+
+\frame{
+\frametitle{Fisher's transformation}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/fisher_transformation} \\ $ $ \\ 
+$M(\rho) := \frac{1}{2} \ln \brac{\frac{1+\rho }{1-\rho}}$
+\end{center}
+}
+
+\frame{
+\frametitle{Transformed distribution}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/transformed_rhos_population}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap percentile confidence interval}
+Population parameter $\gamma$\\ $ $ \\
+\uncover<1->{Estimator $\rnd{g}$}\\ $ $\\
+\uncover<1->{$M(\rnd{g})$ is Gaussian with mean $M(\gamma)$ and variance $\sigma^2$ for some \blue{monotonic} $M$}\\ $ $ \\
+\uncover<1->{Conditioned on $\rnd{g}= g$, bootstrap estimator $\rnd{w}$} \\ $ $ \\
+\uncover<1->{$M(\rnd{w})$ is Gaussian with mean $M(g)$ and variance $\sigma^2$ }
+}
+
+\frame{
+\frametitle{Bootstrap percentile confidence interval}
+Let $\gamma':=M(\gamma)$ and $\rnd{g}':=M(\rnd{g})$  
+\begin{align*}
+\uncover<1->{\P\brac{\gamma' \in \sqbr{\blue{q_{\alpha/2}(\rnd{g}')},\blue{q_{1-\alpha/2}(\rnd{g}')}}} & = 1 - \alpha}
+\end{align*} 
+\uncover<1->{$\blue{q_{\alpha/2}(\rnd{g}')}$ is $\alpha/2$ percentile of $M(\rnd{w})$ conditioned on $\rnd{g} = g$}
+\begin{align*}
+\uncover<2->{\P\brac{M(\rnd{w}) \leq \blue{M(q_{\alpha/2}(g))} \cnd \rnd{g} = g } & =
+\P\brac{\rnd{w} \leq q_{\alpha/2}(g) \cnd \rnd{g} = g }}\\
+\uncover<2->{&  = \frac{\alpha}{2}} 
+\end{align*}
+\begin{align*}
+\uncover<3->{\P\brac{M(\gamma) \in \sqbr{\blue{M(q_{\alpha/2}(g))} ,\blue{M(q_{1-\alpha/2}(g))}}} & = 1 - \alpha} \\ { } \\
+\uncover<4->{\P\brac{\gamma \in \sqbr{q_{\alpha/2}(\rnd{g}),q_{1-\alpha/2}(\rnd{g})}}& = 1 - \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{Bootstrap confidence intervals}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_confidence_intervals_25}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap confidence intervals}
+\begin{center}
+{\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.2\linewidth} | >{\centering\arraybackslash}m{0.35\linewidth} | >{\centering\arraybackslash}m{0.2\linewidth} | }
+\hline
+Interval & Coverage \% (out of $10^4$) & Average length\\
+\hline 
+Gaussian & 90.7 & 0.403 \\
+\hline
+Percentile & 92.8 & 0.399\\
+\hline
+\end{tabular}
+}
+\end{center}
+}
+
+
+\end{document}

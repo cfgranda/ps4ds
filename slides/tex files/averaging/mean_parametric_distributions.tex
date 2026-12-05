@@ -1,0 +1,330 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Mean of Parametric Distributions}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric distributions}
+
+\begin{center}
+ \def\arraystretch{1.75}
+    \begin{tabular}{| c | c | c | }
+    \hline
+     \textbf{Distribution} & \textbf{Parameter} & \textbf{Maximum-likelihood estimator} \\
+      \hline
+      Bernoulli & $\theta$  & \uncover<2->{$\frac{1}{n} \sum_{i=1}^{n}x_i$ }\\
+      \hline
+      Geometric & $\alpha$ &   \uncover<3->{$\brac{\frac{1}{n} \sum_{i=1}^{n}x_i}^{-1}$} \\ %$\frac{1}{\frac{1}{n} \sum_{i=1}^{n}x_i }$ & $\frac{1}{\theta}$ \\
+      \hline
+      Poisson & $\lambda$ &   \uncover<4->{$\frac{1}{n} \sum_{i=1}^{n}x_i$} \\
+      \hline
+      Exponential & $\lambda$ &   \uncover<5->{$\brac{\frac{1}{n} \sum_{i=1}^{n}x_i}^{-1}$} \\
+      \hline
+      Gaussian & $\mu$  &   \uncover<6->{$\frac{1}{n} \sum_{i=1}^{n}x_i$}  \\
+      \hline 
+    \end{tabular}
+    \end{center}
+}
+
+\frame{
+\frametitle{Discrete random variable}
+
+The mean of a discrete random variable $\ra$ with range $A$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \sum_{a \in A} a \,p_{\ra}\brac{a}
+\end{align*}
+if the sum converges
+}
+
+
+\frame{
+\frametitle{Bernoulli}
+\begin{align*}
+\E\sqbr{\ra} & = \uncover<2->{0 \cdot p_{\ra}\brac{0} + 1 \cdot p_{\ra}\brac{1}}\\
+& \uncover<3->{ =  \theta }
+\end{align*}
+}
+
+\frame{
+\frametitle{Geometric}
+\begin{align*}
+\uncover<3->{\sum_{k=0}^{\infty} \gamma^k &= \frac{1}{1 - \gamma}} \\ { } \\
+\uncover<4->{\sum_{k=0}^{\infty}k \gamma^{k-1} &= \frac{1}{\brac{1 - \gamma}^2}} \\ { } \\
+\E\sqbr{\ra} & = \sum_{k=1}^{\infty} k \, p_{\ra} \brac{k}\\
+&\uncover<2->{ =  \sum_{k=1}^{\infty} k \, \alpha \brac{1-\alpha}^{k-1} }\\
+&  \uncover<5->{=   \frac{1}{\alpha}  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Geometric, $\alpha := 0.2$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.225,
+    xlabel=$k$,
+    ylabel=$p_{\ra}(k)$, bar width=5
+]
+\addplot [fill=red, samples at={5}, fill opacity=1,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=blue, samples at={1,...,4}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=blue, samples at={6,...,9}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=blue, samples at={10,...,20}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+%\addplot[red, very thick, samples=2] coordinates {(5,0)(5,0.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson}
+\begin{align*}
+\uncover<3->{e^{\lambda} & = \sum_{k=0}^{\infty} \frac{\lambda^k}{k!} } \\ { } \\
+\E\sqbr{\ra} & = \sum_{k=0}^{\infty} k \, p_{\ra} \brac{k}\\
+ \uncover<2->{& = \sum_{k=0}^{\infty} \frac{ k \lambda^k e^{-\lambda}}{ k!}}\\
+\uncover<4->{& = \sum_{k=0}^{\infty} \frac{\lambda^k e^{-\lambda}}{\brac{k-1}!}} \\
+\uncover<5->{& = e^{-\lambda} \sum_{m=0}^{\infty}\frac{\lambda^{m+1}}{m!} } \\
+\uncover<6->{& = \lambda }
+\end{align*}
+}
+
+\frame{
+\frametitle{Poisson, $\lambda := 25$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.09,
+    xlabel=$k$,
+    bar width=3,
+    ylabel=$p_{\ra}(k)$
+    ]
+\addplot [fill=red, samples at={25}, fill opacity=1,ybar=0pt] {poisson(x,25)};
+\addplot [fill=blue, samples at={26,...,30}, fill opacity=0.7,ybar=0pt] {poisson(x,25)};
+\addplot [fill=blue, samples at={20,...,24}, fill opacity=0.7,ybar=0pt] {poisson(x,25)};
+\addplot [fill=blue, samples at={9,...,19}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\addplot [fill=blue, samples at={31,...,41}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Continuous random variable}
+The mean of a continuous random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \int_{a =-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Exponential}
+\begin{align*}
+\E\sqbr{\ra} & = \int_{a=-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a} \\
+&  \uncover<2->{= \int_{a=0}^{\infty} a \lambda e^{-\lambda a}\diff{a} }\\
+& \uncover<3->{= a e^{-\lambda a} \large]_{0}^{\infty} +\frac{1}{\lambda} \int_{0}^{\infty} \lambda e^{-\lambda a} \diff{a} }\\
+& \uncover<4->{=   \frac{1}{\lambda}  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Exponential, $\lambda := 1$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, xlabel=$a$, ylabel=$f_{\ra}\brac{a}$, scale=0.9,ymin=0]
+\addplot[ name path=f, blue,very thick, domain=0:5, samples=201]  {exp(-x)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:2,0);
+\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+% \addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0:2}];
+\addplot[red, very thick, samples=2] coordinates {(1,0)(1,0.368)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian}
+\uncover<3->{Change of variables $t = \brac{a-\mu}/\sigma$}
+\begin{align*}
+\E\sqbr{\ra} & = \int_{a=-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a} \\
+\uncover<2->{& = \int_{a=-\infty}^{\infty} \frac{a}{\sqrt{2 \pi} \sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}  \diff{a}}  \\
+& \uncover<4->{= \frac{\sigma}{\sqrt{2 \pi }} \int_{t=-\infty}^{\infty}t e^{- \frac{t^2}{2} } \text{d}t +  \frac{\mu}{\sqrt{2 \pi }} \int_{t=-\infty}^{\infty} e^{- \frac{t^2}{2} }  \diff{t}} \\
+& \uncover<5->{=  \mu  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian,  $\mu := 0$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, xmin= -4, xmax=4, xlabel=$a$, ylabel=$f_{\ra}\brac{a}$, scale=0.9,ymin=0]
+\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:-1,0) -- (axis cs:1,0);
+% \addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=-1:1}];
+\addplot[red, very thick, samples=2] coordinates {(0,0)(0,0.399)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Sample mean}
+The sample mean of a dataset $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+m(X) &:= \frac{ \sum_{i=1}^{n}  x_i }{n}
+\end{align*}
+}
+
+\frame{
+\frametitle{Method of moments}
+{\footnotesize
+\begin{center}
+ \def\arraystretch{1.75}
+    \begin{tabular}{| c | c | c | c |}
+    \hline
+     \textbf{Distribution} & \textbf{Parameter} & \textbf{Maximum-likelihood estimator} & \textbf{Mean} \\
+      \hline
+      Bernoulli & $\theta$  & $\frac{1}{n} \sum_{i=1}^{n}x_i \uncover<2->{=m(X)}$ & \uncover<3->{$\theta$} \\
+      \hline
+      Geometric & $\alpha$ &  $\brac{\frac{1}{n} \sum_{i=1}^{n}x_i}^{-1} \uncover<4->{=m(X)^{-1}}$ & \uncover<5->{$\alpha^{-1}$} \\ %$\frac{1}{\frac{1}{n} \sum_{i=1}^{n}x_i }$ & $\frac{1}{\theta}$ \\
+      \hline
+      Poisson & $\lambda$ &  $\frac{1}{n} \sum_{i=1}^{n}x_i\uncover<6->{=m(X)}$ & \uncover<7->{$\lambda$} \\
+      \hline
+      Exponential & $\lambda$ &  $\brac{\frac{1}{n} \sum_{i=1}^{n}x_i}^{-1}\uncover<8->{=m(X)^{-1}}$ & \uncover<9->{$\lambda^{-1}$} \\
+      \hline
+      Gaussian & $\mu$  &  $\frac{1}{n} \sum_{i=1}^{n}x_i\uncover<10->{=m(X)}$ & \uncover<11->{$ \mu $} \\
+      \hline 
+    \end{tabular}
+    \end{center}
+    }
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+
+ Mean of parametric distributions\\ $ $ \\
+ \uncover<2->{Method of moments}
+}
+
+
+\end{document}

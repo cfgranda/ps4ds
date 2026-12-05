@@ -1,0 +1,350 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Maximum Likelihood Estimation for Continuous Models}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Learn how to fit continuous parametric models to data
+}
+
+\frame{
+\frametitle{$ \mu_1 := 174 $, $\sigma_1 := 9$}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_2 := 177 $, $\sigma_2 := 6$}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{One data point}
+Given a data point $a$ and a parametric pdf $f_{\theta}$, how should we choose $\theta$?\\ $  $\\
+ \uncover<2->{Change of perspective: Interpret $f_{\theta}(a)$ as \blue{a function of $\theta$}}\\ $ $ \\
+ \uncover<3->{Assign the \emph{highest possible density} to $a$}\\ $ $ \\
+\uncover<4->{What if we have more data?}
+}
+
+\frame{
+\frametitle{Assumptions}
+Let $\ra_1$, $\ra_2$, \ldots, $\ra_n$ be continuous random variables defined on the same probability space\\ $ $ \\
+\uncover<2->{They are \blue{identically distributed} if they have the \blue{same pdf}} \\$ $ \\
+\uncover<3->{They are \blue{independent}, if events involving $\ra_1$, $\ra_2$, \ldots, $\ra_n$ are mutually independent} \\ $ $ \\
+\uncover<4->{We often model data as \blue{i.i.d.}}
+}
+\frame{
+\frametitle{Likelihood}
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $\\
+Under i.i.d. assumptions the \emph{joint density} of the data under the parametric model is $\prod_{i=1}^{n} f_{\theta}\brac{x_i}$\\ $ $\\ 
+\uncover<2->{The likelihood of a model $f_{\theta}$ given a dataset $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+\mathcal{L}_{X}(\theta) := \prod_{i=1}^{n} f_{\theta}\brac{x_i}
+\end{align*}
+} $ $ \\
+\uncover<3->{The log-likelihood is 
+\begin{align*}
+\log \mathcal{L}_{X}(\theta) = \sum_{i=1}^{n} \log f_{\theta}\brac{x_i}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+Given $f_{\theta}: A \rightarrow \R^{+}$ and a dataset $X := \keys{x_1, x_2, \ldots, x_n}$, the ML estimate of $\theta$ is 
+\begin{align*}
+\theta_{\op{ML}} & := \arg \max_{\theta} \mathcal{L}_{X}(\theta)\\
+& =  \arg \max_{\theta} \log \mathcal{L}_{X}(\theta)
+\end{align*}
+}
+
+\frame{
+\frametitle{Exponential distribution}
+The pdf of an exponential random variable $\rnd{t}$ with parameter $\lambda$ is 
+\begin{align*}
+f_{\rnd{t}}\brac{t} = 
+\begin{cases} 
+\lambda e^{- \lambda t} \qquad & \text{if } t \geq 0\\
+0 \qquad & \text{otherwise}
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\log \ml{L}_{X}(\lambda) & = \sum_{i=1}^{n} \log f_{\lambda}(x_i)\\
+\uncover<2->{& = \sum_{i=1}^{n}  \log \lambda \exp(-\lambda x_i)}\\
+\uncover<3->{& = n \log \lambda - \lambda \sum_{i=1}^{n} x_i} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model time between calls (6 am-7 am on weekdays)
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  4 \cdot 10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate of exponential}
+\begin{align*}
+\log \ml{L}_{X}(\lambda) & = n \log \lambda - \lambda \sum_{i=1}^{n} x_i\\ { } \\
+ \uncover<2->{\der{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}} & =\frac{n}{\lambda} - \sum_{i=1}^{n} x_i}\\
+\uncover<3->{\derTwo{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}}  &=} \uncover<4->{ - \frac{n}{\lambda^2}<0 \quad \text{for all $\lambda >0$}} \\ { } \\
+\uncover<5->{\lambda_{\op{ML}}& =} \uncover<6->{ \blue{\frac{1}{\frac{1}{n}\sum_{i=1}^{n}x_i}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimate}
+$ \lambda_{\op{ML}}: =  2.5 \, 10^{-3} $
+\vspace{1.25cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian distribution}
+The Gaussian or normal parametric pdf with mean $\mu$ and standard deviation $\sigma$ is
+\begin{align*}
+f_{\ra}\brac{a} = 
+\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\log \ml{L}_{X}(\mu,\sigma) & = \sum_{i=1}^{n} \log f_{\mu,\sigma}(x_i)\\
+\uncover<2->{& =  \sum_{i=1}^{n} \log \frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}} }\\
+\uncover<3->{& = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{2\sigma^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (height data)}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/continuous_variables/stature/gaussian_stature_likelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_1 := 174 $, $\sigma_1 := 9$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_2 := 177 $, $\sigma_2 := 6$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate of Gaussian}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\log \ml{L}_{X}(\mu,\sigma) & = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{2\sigma^2}\end{align*}\\ 
+\begin{align*}
+ \uncover<2->{\pder{\mu}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =} \uncover<3->{\sum_{i=1}^n \frac{ x_i - \mu}{ \sigma^2}}\\
+ \uncover<4->{ \pderTwo{\mu}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =}\uncover<5->{  - \frac{ n }{ \sigma^2}} \end{align*}\\ 
+\begin{align*}
+% \uncover<4->{\pder{\sigma}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =} \uncover<5->{-\frac{n}{\sigma} + \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{\sigma^3}}\\
+ \uncover<6->{\mu_{\text{ML}} & =} \uncover<7->{\blue{ \frac{1}{n}\sum_{i=1}^n x_i} }%\\
+ %\uncover<8->{\sigma_{\text{ML}}^2 & =} \uncover<9->{ \blue{ \frac{1}{n}\sum_{i=1}^n \brac{x_i - \mu_{\text{ML}}}^2 } }
+\end{align*}
+}
+
+\frame{
+\frametitle{ML estimate of Gaussian}
+\begin{align*}
+\log \ml{L}_{X}(\mu_{\text{ML}},\sigma) & = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu_{\text{ML}}}^2}{2\sigma^2}
+\end{align*}\\ 
+\begin{align*}
+ \uncover<2->{\pder{\sigma}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu_{\text{ML}} , \sigma}} & =} \uncover<3->{-\frac{n}{\sigma} + \sum_{i=1}^n \frac{\brac{x_i - \mu_{\text{ML}}}^2}{\sigma^3}}\end{align*}\\ 
+\begin{align*}
+ \uncover<4->{\sigma_{\text{ML}}^2 & =} \uncover<5->{ \blue{ \frac{1}{n}\sum_{i=1}^n \brac{x_i - \mu_{\text{ML}}}^2 } }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Log likelihood (height data)}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/continuous_variables/stature/gaussian_stature_likelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimate}
+$ \mu_{\op{ML}} := 177 $, $\sigma_2 := 6$
+\vspace{1cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_ml} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+To fit continuous parametric models using maximum likelihood
+}
+
+\end{document}

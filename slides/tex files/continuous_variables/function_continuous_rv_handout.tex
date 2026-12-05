@@ -1,0 +1,402 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Functions of Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+Explain how to derive the distribution of a \blue{function} of a continuous random variable
+}
+
+\frame{
+\frametitle{Function of a discrete random variable}
+Let $h$ be a deterministic function\\ $ $ \\
+If $\ra$ is a discrete random variable, is $\rb := h(\ra)$ a discrete random variable? \uncover<2->{\blue{Yes}} \\ $ $ \\
+\uncover<3->{How do we compute $p_{\rb}$ from $p_{\ra}$?}\\
+\begin{align*}
+\uncover<4->{p_{\rb}\brac{b} & =  \sum_{\set{a}{h\brac{a}=b}} p_{\ra}\brac{a}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.6]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\uncover<2->{
+\begin{tikzpicture}[scale=0.6]
+% 100s - 250K : -150 
+\begin{axis}[ xmin=-0.75,xmax=3.75,ymin=0,ymax=0.42,xlabel=$x$ (points), ylabel=$p_{\rx}(x)$,
+xtick={0,...,3},ytick={0,0.1,...,0.5},bar width=25pt]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (0,0.3) (1, 0.3)(3,0.4) };
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+} $ $ \\ $ $ \\
+$\uncover<1->{p_{\rx}(0)=}\uncover<2->{0.3}$ \qquad $\uncover<1->{p_{\rx}(1)=}\uncover<2->{0.3}$ \qquad $\uncover<1->{p_{\rx}(3)=}\uncover<2->{0.4}$
+\end{center}
+}
+
+\frame{
+\frametitle{Function of a continuous random variable}
+Let $h$ be a deterministic function\\ $ $ \\
+If $\ra$ is a continuous random variable, is $\rb := h(\ra)$ a continuous random variable? \\$ $ \\
+\uncover<2->{ Not necessarily, but for most $h$ it is} 
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.7}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Cdf and pdf}
+
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.9\textwidth,
+        height=0.3\textwidth]
+\addplot[teal, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[teal, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[teal, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[teal, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ teal, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture} \vspace{0.2cm}\\
+ \uncover<2->{ 
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$f_{\ra}(a)$,width=0.9\textwidth, height=0.3\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[teal, very thick,  samples=2] coordinates {(1,0)(2,0)};
+\addplot[teal, very thick,  samples=2] coordinates {(3,0)(5,0)};
+\addplot[teal, very thick, samples=2,name path=constant] coordinates {(0,0.5)(1,0.5)};
+\addplot[teal, very thick, samples=2,name path=linear] coordinates {(2,0)(3,1)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:5,0);
+\addplot[dashed,teal, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\addplot[dashed, teal, very thick, samples=2] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+$h$ is a deterministic function\\ $ $ \\
+$\ra$ is a continuous random variable with pdf $f_{\ra}$\\ $ $\\
+\uncover<2->{What is the cdf of $\rb := h(\ra)$?} 
+\begin{align*}
+\uncover<2->{F_{\rb}(b) & =} \uncover<3->{\P\brac{ \rb \leq b }} \\
+\uncover<4->{& = \P\brac{ h(\ra) \leq b } }\\
+\uncover<5->{& = \int_{h(a) \leq b} f_{\ra}(a) \diff{a}}
+\end{align*}
+\uncover<6->{To compute the pdf $f_{\rb}$ we differentiate $F_{\rb}$}
+}
+
+\frame{
+\frametitle{Current and voltage}
+Current $\rnd{c}$ with pdf $f_{\rnd{c}}$\\ $  $ \\
+Voltage $\rnd{v} = r \rnd{c}$
+\begin{align*}
+\uncover<2->{F_{\rnd{v}} \brac{v} & =  \P(\rnd{v} \leq v)}\\
+\uncover<3->{& = \P\brac{ r \rnd{c} \leq v}}\\
+\uncover<4->{& = F_{\rnd{c}} \brac{ \frac{v}{r} }} \\
+ { } \\
+\uncover<5->{f_{\rb}(b) & = }\uncover<6->{ \frac{ \diff{ F_{\rnd{v}} }\brac{v} }{ \diff{v} }} \\
+& \uncover<7->{=\frac{1}{r} f_{\rnd{c}}\brac{\frac{v}{r}}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Current and voltage}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\textwidth} >{\centering\arraybackslash}m{0.4\textwidth}  }
+ $f_{\rnd{c}}(c)$ & \uncover<2->{$f_{\rnd{v}}(v)$} \\ \\
+\begin{tikzpicture}
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$c$ (current),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$-1$,$1$}, xtick={-1,1},
+yticklabels={0,$0.5$}, ytick={0,0.5},width=0.5\textwidth,
+       % height=0.3\textwidth
+        ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(-1,0)};
+\addplot[black, very thick,  samples=2] coordinates {(-1,0.5)(1,0.5)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(-1,0)(-1,0.5)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\end{axis}
+\end{tikzpicture} &
+\uncover<2->{\begin{tikzpicture}
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$v$ (voltage),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$-r$,$r$}, xtick={-2,2},
+yticklabels={0,$\frac 1 {2r}$}, ytick={0,0.25},width=0.5\textwidth,
+      %  height=0.3\textwidth
+      ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(-2,0)};
+\addplot[black, very thick,  samples=2] coordinates {(-2,0.25)(2,0.25)};
+\addplot[black, very thick, samples=2] coordinates {(2,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(-2,0)(-2,0.25)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(2,0)(2,0.25)};
+\end{axis}
+\end{tikzpicture}} \end{tabular}
+}
+
+\frame{
+\frametitle{Current and power}
+Current $\rnd{c}$ with pdf $f_{\rnd{c}}$\\ $  $ \\
+Power $\rnd{w}=r \rnd{c}^2$
+\begin{align*}
+\uncover<2->{F_{\rnd{w}} \brac{w} & =  \P(\rnd{w} \leq w)}\\
+\uncover<3->{& = \P\brac{ r \rnd{c}^2 \leq w}}\\
+\uncover<4->{& = \P\brac{ - \sqrt{\frac{w}{r}} \leq \rnd{c} \leq  \sqrt{\frac{w}{r}}}  }\\
+\uncover<5->{& = F_{\rnd{c}}\brac{ \sqrt{\frac{w}{r}} } -F_{\rnd{c}}\brac{ -\sqrt{\frac{w}{r}} }  } \\
+ { } \\
+\uncover<6->{f_{\rnd{w}}(w) & = }\uncover<7->{  \frac{\op{d}}{\diff{w}} \brac{ F_{\rnd{c}}\brac{ \sqrt{\frac{w}{r}} } -F_{\rnd{c}}\brac{ -\sqrt{\frac{w}{r}} }  }}\\
+\uncover<8->{ & = \frac{1}{2 \sqrt{rw}}  \brac{ f_{\rnd{c}}\brac{\sqrt{\frac{w}{r}}} + f_{\rnd{c}}\brac{ - \sqrt{\frac{w}{r}} }  } \qquad \text{if $w \geq 0$}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Current and power}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\textwidth} >{\centering\arraybackslash}m{0.4\textwidth}  }
+ $f_{\rnd{c}}(c)$ & \uncover<2->{$f_{\rnd{w}}(w)$} \\ \\
+\begin{tikzpicture}
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$c$ (current),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$-1$,$1$}, xtick={-1,1},
+yticklabels={0,$0.5$}, ytick={0,0.5},width=0.5\textwidth,
+       % height=0.3\textwidth
+        ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(-1,0)};
+\addplot[black, very thick,  samples=2] coordinates {(-1,0.5)(1,0.5)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(-1,0)(-1,0.5)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\end{axis}
+\end{tikzpicture} &
+\uncover<2->{
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$w$ (power),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$0$,$r$}, xtick={0,2},
+yticklabels={0,$\frac 1 {2r}$}, ytick={0,0.25},width=0.5\textwidth,
+       % height=0.3\textwidth
+       ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(0,0)};
+\addplot[black,very thick, domain=0:2, samples=401] {1/sqrt(2*x)/2};
+\addplot[black, very thick,  samples=2] coordinates {(2,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,2)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,0.25)};
+\end{axis}
+\end{tikzpicture} 
+} \end{tabular}
+}
+
+\frame{
+\frametitle{Weird question}
+What happens if we feed a random variable $\ra$ into its own cdf? \\ $ $ \\
+\uncover<2->{What is the distribution of $\rb := F_{\rnd{a}}(\rnd{a})$?} \\ $ $ \\
+\uncover<3->{This is crucial to understand p values!}
+}
+
+\frame{
+\frametitle{Probability integral transform}
+We assume that $F_{\rnd{a}}$ is invertible\\ $ $ \\
+\uncover<2->{For $0 \leq b \leq 1$}
+\begin{align*}
+\uncover<2->{F_{\rb}\brac{b} & = \P \brac{ \rb \leq b}} \\
+\uncover<3->{& =   \P \brac{ F_{\ra}\brac{\ra} \leq b} }\\
+\uncover<4->{& = \P \brac{ \ra \leq F_{\ra}^{-1}\brac{b}}}  \\
+\uncover<5->{& =  F_{\ra}\brac{  F_{\ra}^{-1}\brac{b}} }\\
+\uncover<6->{&  = b}
+\end{align*} $ $\\
+\uncover<7->{Uniform distribution in $[0,1]$}
+}
+
+\frame{
+\frametitle{What have we learned?}
+How to derive the distribution of functions of continuous random variables
+}
+
+\end{document}

@@ -1,0 +1,51 @@
+% Preamble: \pgfplotsset{width=7cm,compat=1.12}
+\begin{center}
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.07\linewidth} >{\centering\arraybackslash}m{0.29\linewidth} %>{\centering\arraybackslash}m{0.29\linewidth} 
+%  }
+% \hspace{0.8cm} Joint pdf $f_{\ra,\rb}(a,b)$ & & Marginal pdf $f_{\ra}(a)$ \\ \\% & Marginal pdf $f_{\rb}$\\ \\
+%\begin{tikzpicture}
+%\begin{axis}[width=0.35\textwidth,
+%       height=0.35\textwidth,
+%       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,grid=major, ytick={0,0.5,0.75,1},
+%xtick={0,0.5,1}, xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}
+%   ]
+%% \pgfplotsset{major grid style={gray}}
+%%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+%\addplot[very thick] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\node at (axis cs:0.75,0.3) [anchor=north east] {\footnotesize $f_{\ra,\rb}(a,b)=2$};
+%\node at (axis cs:1.18,1) [anchor=north east] {\footnotesize$f_{\ra,\rb}(a,b)=0$};
+%\end{axis}
+%\end{tikzpicture}
+%& &
+\begin{tikzpicture}
+\begin{axis}[width=0.35\textwidth,
+       height=0.35\textwidth, xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$a$,
+%ylabel=$f_{\ra}(a)$,
+xtick={0,0.5,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\end{axis}
+\end{tikzpicture} 
+%&
+%\begin{tikzpicture}
+%\begin{axis}[width=0.3\textwidth,
+%       height=0.35\textwidth,
+%grid=major, xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$b$,
+%%ylabel=$f_{\rb}(b)$,
+%xtick={0,0.5,1},
+%ytick={0,1,2}]
+%%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+%\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+%\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+%\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+%\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+%\end{axis}
+%\end{tikzpicture} 
+%\end{tabular}
+\end{center}

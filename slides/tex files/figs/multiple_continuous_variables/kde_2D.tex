@@ -1,0 +1,118 @@
+\begin{figure}[pt]
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+ \pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[
+   declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=\linewidth,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=20,
+    xlabel=$a$,
+    ylabel=$b$,
+]
+\addplot3 [surf] {bivar(-2,0.5,-2,0.5,0.5)/4  };
+\end{axis}
+\end{tikzpicture} 
+&
+\pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[
+   declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+   colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=\linewidth,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=20,
+    xlabel=$a$,
+    ylabel=$b$,
+]
+\addplot3 [surf] {bivar(-1,0.5,-1,0.5,0.5)/4  };
+\end{axis}
+\end{tikzpicture} \\
+ \pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[
+   declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=\linewidth,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=20,
+    xlabel=$a$,
+    ylabel=$b$,
+]
+\addplot3 [surf] {bivar(0,0.5,-1,0.5,0.5)/4  };
+\end{axis}
+\end{tikzpicture} 
+&
+\pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[
+   declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=\linewidth,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=100,
+    xlabel=$a$,
+    ylabel=$b$,
+]
+\addplot3 [surf] {bivar(1,0.5,1,0.5,0.5)/4  };
+\end{axis}
+\end{tikzpicture}
+ \end{tabular}
+ 
+  \pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[
+   declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    %colormap name=whitered,
+    colormap = {whiteblack}{color(0cm)  = (white);color(1cm) = (black)},
+    width=0.5\linewidth,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=20,
+    xlabel=$a$,
+    ylabel=$b$,
+]
+\addplot3 [surf] {bivar(-2,0.5,-2,0.5,0.5)/4 +bivar(-1,0.5,-1,0.5,0.5)/4+bivar(0,0.5,-1,0.5,0.5)/4+bivar(1,0.5,1,0.5,0.5)/4 };
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+\caption{Joint pdf of a bivariate Gaussian random variable $\brac{X,Y}$ together with the marginal pdfs of $X$ and $Y$.}
+\label{fig:gaussian_jpdf}
+\end{figure}

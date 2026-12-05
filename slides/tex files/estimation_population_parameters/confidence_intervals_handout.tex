@@ -1,0 +1,546 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Confidence Intervals}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{Definition of confidence intervals } \\ $ $ \\
+\uncover<3->{How to build confidence intervals for the population mean }\\ $ $ \\
+%\uncover<4->{Confidence intervals for Monte Carlo estimation }\\ $ $ \\
+\uncover<4->{Interpretation of confidence intervals }
+}
+
+\frame{
+\frametitle{Estimation of population parameters}
+\uncover<1->{Simple idea: Choose a random subset of the population} 
+}
+
+\frame{
+\frametitle{Random sampling}
+\uncover<2->{Sample mean = 175.5 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 175.2 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 176.1 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample means of 10,000 subsets of size 400}
+\uncover<2->{\blue{Goal:} Quantify uncertainty from \red{available data}}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Confidence interval}
+\blue{Main idea:} Report a \red{range} of values that contain parameter with high probability (e.g. 95\%)
+}
+
+\frame{
+\frametitle{Sample mean}
+Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<1->{Random samples selected independently and uniformly at random with replacement: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<2->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\uncover<3->{\E\sqbr{\rnd{m}_n} & = \mu_{\op{pop}} } \\ { } \\
+\uncover<4->{\op{se} \sqbr{ \rndm }& = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\uncover<6->{ & = \var \sqbr{\rndm}  }\uncover<7->{  = \blue{\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } }}
+\end{align*}
+\uncover<5->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges \blue{in distribution} to a \blue{Gaussian} with mean $\mu_{\op{pop}}$ and standard deviation $\op{se} \sqbr{ \rndm }$} 
+}
+
+\frame{
+\frametitle{Approximate distribution of the sample mean}
+\begin{center}
+\uncover<2->{Can we use this interval to quantify uncertainty?} \vspace{0.3cm} \\
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Confidence interval?}
+\begin{align*}
+\rndm \in [\mu_{\op{pop}} - c, \mu_{\op{pop}} + c]
+\end{align*} $ $ \\
+\begin{center}
+\uncover<2->{\blue{Problem:} We don't know $\mu_{\op{pop}}$!} \\ $ $\\
+\end{center}
+\uncover<3->{\begin{align*}
+\mu_{\op{pop}} \in [\rndm - c, \rndm + c]
+\end{align*} }
+}
+
+\frame{
+%\frametitle{Confidence interval}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+\uncover<2->{\includegraphics[width=0.45\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+\end{center}
+}
+
+\frame{
+\frametitle{Reminder}
+If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rb := \alpha \ra + \beta
+\end{align*}
+\uncover<2->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+}
+
+\frame{
+\frametitle{Confidence interval for a Gaussian}
+Let $\rnd{a}$ be Gaussian with mean $\mu$ and variance $\sigma^2$ \\ 
+\begin{align*}
+\uncover<2->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{a} - c_{\alpha} \sigma, \rnd{a} + c_{\alpha} \sigma}} \qquad \uncover<8->{c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ 
+\uncover<9->{\widetilde{\ml{I}}_{\blue{0.95}} & := \sqbr{\rnd{a} - \blue{1.96} \sigma, \rnd{a} + \blue{1.96} \sigma}} 
+\\ { } \\
+\uncover<3->{\P\brac{ \mu \in \widetilde{\ml{I}}_{1-\alpha}} &=} \uncover<4->{1 - \P\brac{ \ra - c_{\alpha} \sigma > \mu} - \P\brac{\ra +c_{\alpha} \sigma < \mu }}  \\
+\uncover<5->{&= 1  - \P\brac{ \frac{\ra - \mu}{\sigma} >  c_{\alpha} } - \P\brac{ \frac{\ra - \mu}{\sigma} < - c_{\alpha} } }\\
+\uncover<6->{&= 1 - \P\brac{ \rnd{z} >  c_{\alpha}} - \P\brac{ \rnd{z} < - c_{\alpha} } } \\
+\uncover<7->{&= 1 - 2 \P\brac{ \rnd{z} >  c_{\alpha}} }
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Confidence interval for the mean}
+%If $\rx_1$, $\rx_2$, $\rx_3$, ... are independent random variables with mean $\mu$ and variance $\sigma^2$
+%\begin{align*}
+%\rnd{m} & := \frac{1}{n} \sum_{i=1}^{n} \rx_i 
+%\end{align*}
+%\begin{align*}
+%\uncover<2->{ \E \sqbr{\rnd{m}} & =  \mu } \\ { } \\
+%\uncover<3->{ \Var \sqbr{\rnd{m}}  & = \frac{ \sigma^2 }{n}} 
+%\end{align*}
+%%\\ { } \\
+%\begin{align*}
+%\uncover<4->{\widetilde{\ml{I}}_{1-\alpha} &:= \sqbr{\rnd{m} - \frac{c_{\alpha} \sigma}{\sqrt{n}}, \rnd{m} + \frac{ c_{\alpha} \sigma}{\sqrt{n}}} \qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ { } \\
+%\uncover<5->{\widetilde{\ml{I}}_{0.95} &:= \sqbr{\rnd{m} - \frac{1.96 \sigma}{\sqrt{n}}, \rnd{m} + \frac{ 1.96 \sigma}{\sqrt{n}}}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Confidence interval for the population mean}
+Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<2->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\uncover<3->{\E\sqbr{\rnd{m}_n} & = \mu_{\op{pop}} } \qquad
+\uncover<4->{\op{se} \sqbr{ \rndm_n } = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+\end{align*}
+\begin{align*}
+\uncover<5->{\widetilde{\ml{I}}_{1-\alpha} &:= \sqbr{\rnd{m} - \frac{c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}} }\\ { } \\
+\uncover<6->{\widetilde{\ml{I}}_{0.95} &:= \sqbr{\rnd{m} - \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Wait a minute}
+\uncover<2->{We don't know $ \sigma_{\op{pop}}$!} \\ $ $ \\
+\uncover<3->{\blue{Solution:} Use sample standard deviation or an upper bound}
+}
+
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{0.95 confidence intervals ($n=20$)}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Height data: $n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_100.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{0.95 confidence intervals ($n=100$)}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_100.pdf} 
+\end{center}}
+}
+
+%\frame{
+%\frametitle{Prevalence of COVID-19}
+%\blue{Goal:} Estimate prevalence $\theta_{\op{pop}}$ of COVID-19 in New York City\\ $ $\\
+%\uncover<2->{How many tests so \blue{error $\leq 1\%$} with probability at least \blue{0.95}?} 
+%}
+%
+%\frame{
+%\frametitle{Sample proportion}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%\uncover<1->{$a_i=1$ if $i$th data point satisfies a certain condition\\ (e.g. person has COVID-19)}\\ $ $ \\
+%\uncover<2->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<3->{Sample proportion is just sample mean: }
+%\uncover<3->{ 
+%\begin{align*}
+%\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j
+%\end{align*}
+%}
+%}
+%
+%\frame{
+%\frametitle{Prevalence of COVID-19}
+%\blue{Goal:} Estimate prevalence $\theta_{\op{pop}}$ of COVID-19 in New York City\\ $ $\\
+%\uncover<1->{How many tests so \blue{error $\leq 1\%$} with probability at least \blue{0.95}?} \\ $ $ \\
+%\uncover<3->{Variance of sample proportion: $ \frac{ \theta_{\op{pop}} \brac{1-\theta_{\op{pop}}} }{n} \leq \frac{0.25}{n}$}
+%\begin{align*}
+%\uncover<2->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha} \sqrt{\frac{ \theta_{\op{pop}} \brac{1-\theta_{\op{pop}}} }{n}}, \rnd{m} + c_{\alpha} \sqrt{\frac{ \theta_{\op{pop}} \brac{1-\theta_{\op{pop}}} }{n}}  }} \\ { } \\
+%\uncover<4->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -  \frac{ 0.5 \cdot 1.96 }{\sqrt{n}}, \rnd{m} + \frac{ 0.5 \cdot 1.96 }{\sqrt{n}} }}\\ { } \\
+%\uncover<5->{ & \frac{ 0.5 \cdot 1.96 }{\sqrt{n}}  < 0.01} \uncover<6->{ \implies n \geq \blue{9604}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{2021 Tokyo Olympics}
+%3x3 basketball tournament\\ $ $ \\
+%Participants: Belgium, China, Japan, Latvia, the Netherlands, Poland, the Russian Olympic Committee (ROC), and Serbia\\  $ $ \\
+%\blue{Goal:} Estimate probability that each team wins gold, silver or bronze
+%}
+%
+%\frame{
+%\frametitle{Tournament}
+%Group stage followed by bracket \\ $ $\\
+%\begin{center}
+%\begin{tikzpicture}[scale=0.9]
+%[ every text node part/.style={draw, align = left, inner sep = 0pt} ]
+%
+%% Setup for horizontal tree
+%    % Grow tree to right with nodes placed clockwise(')
+%    \tikzset{grow'=left}
+%    % Use edges with 90° bends instead of default straight
+%    \tikzset{edge from parent/.style = { draw,
+%             edge from parent path = { (\tikzparentnode.west) 
+%                                        -- +(-8pt, 0)
+%                                        |- (\tikzchildnode.east) }}}
+%    % Increase horizontal spacing (adjust if length of name is long)
+%    \tikzset{level distance = 8em}
+%    % Adjust the alignment of the nodes
+%    \tikzset{every tree node/.style = {draw, anchor = base west}}
+%
+%\Tree[ .{Champion}
+%        [     .{Finalist 2}  [.{Semi-finalist 2} {Seed 6} {Seed 5} ] {Seed 2} ]
+%        [.{Finalist 1}   {Seed 1}  [.{Semi-finalist 1} {Seed 3} {Seed 4} ]] 
+%        ]
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Monte Carlo method}
+%To estimate $\P\brac{A}$ for a certain event $A$
+%\begin{enumerate}
+%\item<2-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n$ \\  $ $ \\
+%\item<3-> Compute the fraction of the outcomes in $A$,
+%\begin{align*}
+%\P_{\text{MC}} \brac{A}&:= \frac{ \sum_{i=1}^{n} 1_{s_i \in A} }{n}
+%\end{align*}
+%where $1_{x_i \in S}$ is one if $s_i \in S$ and zero otherwise for any event $S \in \ml{C}$
+%\end{enumerate}
+%}
+%
+%\frame{
+%\frametitle{Key question}
+%Have we done enough simulations? \\ $ $ \\
+%\uncover<2->{$\P_{\text{MC}} \brac{A}$ is the sample mean of i.i.d. Bernoulli random variables with parameter $\theta := \P(A)$} \\ 
+%\begin{align*}
+%\uncover<3->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}, \rnd{m} + c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}  }} \\ { } \\
+%\uncover<4->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{\rnd{m} -  \frac{ 0.5 \cdot 1.96 }{\sqrt{n}}, \rnd{m} + \frac{ 0.5 \cdot 1.96 }{\sqrt{n}} }} 
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Results}
+%1,000 simulations: Latvia wins more often\\ $ $ \\
+%\uncover<2->{Have we done enough simulations?} \uncover<3->{\blue{No}}\\ $ $ 
+%\uncover<3->{\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/confidence_intervals_olympics/olympics_confidence_intervals_1000.pdf} 
+%\end{center}}
+%}
+%
+%\frame{
+%\frametitle{2021 Tokyo Olympics}
+%100,000 simulations: Serbia wins more often\\ $ $ \\
+%\uncover<2->{Have we done enough simulations?}\uncover<3->{ \blue{Yes}} \\ $ $ 
+%\uncover<3->{\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/confidence_intervals_olympics/olympics_confidence_intervals_100000.pdf} 
+%\end{center}}
+%}
+%
+
+\frame{
+\frametitle{Interpretation of confidence intervals}
+Confidence interval for population mean of height data: 
+\begin{align*}
+\blue{[174.6, 177.4]}
+\end{align*}
+\uncover<2->{Tempting interpretation:\\ $ $ \\
+ \emph{The probability that the mean height is between 174.6 cms and 177.4 cms is 0.95}} \\ $ $ \\
+ \uncover<3->{\blue{Problem:} No random quantities, the mean height is 175.6!}
+}
+
+\frame{
+\frametitle{Interpretation of confidence intervals}
+Confidence interval for population mean of height data:  
+\begin{align*}
+\blue{[174.6, 177.4]}
+\end{align*}
+Tempting interpretation:\\ $ $ \\
+ \emph{The probability that \blue{175.6} is between 174.6 cms and 177.4 cms is 0.95} \\ $ $ \\
+ \blue{Problem:} No random quantities, the mean height is 175.6!
+}
+
+\frame{
+\frametitle{Interpretation of confidence intervals}
+0.95 Confidence interval for population mean of height data 
+\begin{align*}
+\blue{[174.6, 177.4]}
+\end{align*}
+\uncover<1->{Correct interpretation:}\\ $ $ \\
+\uncover<2->{ \emph{If we repeat the same procedure many times, 95\% of the time the interval will contain the population mean}} \\ $ $ \\
+\uncover<3->{Equivalently, if we build many 0.95 confidence intervals, 95\% of them contain the population parameter}
+}
+
+\frame{
+\frametitle{Height data: $n=20$}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Height data: $n=100$}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_100.pdf} 
+\end{center}}
+}
+
+%\frame{
+%\frametitle{Real poll (Pennsylvania)}
+%
+%\blue{Data}: 281 people intend to vote for Trump, 300 for Biden\\ $ $ \\
+%\uncover<2->{Parameter: Fraction of Trump voters $\theta$}\\ 
+%\begin{align*}
+%\uncover<3->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{m} - c_{\alpha} \sqrt{\frac{ \theta \brac{1-\theta } }{n}}, \rnd{m} + c_{\alpha} \sqrt{\frac{ \theta  \brac{1-\theta } }{n}}  }} \\ { } \\
+%\uncover<4->{\widetilde{\ml{I}}_{0.95} & \subset \sqbr{0.484 -  \frac{ 0.5 \cdot 1.96 }{\sqrt{581}}, 0.484 + \frac{ 0.5 \cdot 1.96 }{\sqrt{581}} }} \uncover<5->{= [ 0.444,0.524 ]}
+%\end{align*} $ $\\
+% \uncover<6->{Probability that Trump wins in Pennsylvania?} \\  $ $ \vspace{0.1cm}\\
+% \uncover<7->{ \begin{center}\begin{tikzpicture}[scale=3,baseline,x=0.8\ht\strutbox,y=0.8\ht\strutbox,line width=0.5ex]
+%\def\arm{(-2.5,0.95) to (-2,0.95) (-1.9,1) to (-1.5,0) (-1.35,0) to (-0.8,0)};
+%\draw \arm;
+%\draw[xscale=-1] \arm;
+%\def\headpart{(0.6,0) arc[start angle=-40, end angle=40,x radius=0.6,y radius=0.8]};
+%\draw \headpart;
+%\draw[xscale=-1] \headpart;
+%\def\eye{(-0.075,0.15) .. controls (0.02,0) .. (0.075,-0.15)};
+%\draw[shift={(-0.3,0.8)}] \eye;
+%\draw[shift={(0,0.85)}] \eye;
+%% draw mouth
+%\draw (-0.1,0.2) to [out=15,in=-100] (0.4,0.95); 
+%\end{tikzpicture} 
+%\end{center}
+%}
+%  }
+%
+% \frame{
+%\frametitle{Bayesian model}
+%
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a4}
+%\end{center}
+% }
+% 
+%  \frame{
+%\frametitle{Bayesian model}
+%
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a60}
+%\end{center}
+% } 
+% 
+%\frame{
+%\frametitle{Precipitation}
+%\blue{Goal:} Estimate fraction of time that it rains in Coos Bay\\ $ $ \\
+%\uncover<2->{\blue{Ground truth:} 11.3\%} \\ $ $ \\
+%\uncover<3->{\blue{Data:} 500 hourly measurements}
+%}
+%
+%\frame{
+%\frametitle{Sequential measurements}
+%\uncover<2->{\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_precipitation/precipitation_confidence_intervals_contiguous.pdf} 
+%\end{center}}
+%}
+%
+%\frame{
+%\frametitle{Randomized measurements}
+%\uncover<2->{\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_precipitation/precipitation_confidence_intervals_random.pdf} 
+%\end{center}}
+%}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Definition of confidence intervals } \\ $ $ \\
+\uncover<3->{How to build confidence intervals for the population mean }\\ $ $ \\
+%\uncover<4->{Confidence intervals for Monte Carlo estimation }\\ $ $ \\
+\uncover<4->{Interpretation of confidence intervals }
+}
+
+\end{document}

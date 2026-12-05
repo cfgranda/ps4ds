@@ -1,0 +1,394 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Logistic Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Regression}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality} 
+  \end{center}
+  }
+
+\frame{
+\frametitle{Classification}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+
+
+\frame{
+\frametitle{Classification}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+\uncover<2->{Each \blue{feature} $x_i$ is a $d$-dimensional vector (e.g. MRI scan)}\\ $ $ \\ 
+\uncover<3->{The label $y_i$ indicates the \blue{class} (e.g. \emph{Alzheimer's} or \emph{healthy})} \\ $ $ \\
+\uncover<4->{\blue{Goal:} Assign class to new data}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+Model features as random vector $\rx$ and label as\\ random variable $\ry$\\ $ $ \\
+\uncover<2->{For new data vector $x$:}
+\begin{align*}
+\uncover<3->{\hat{y} & := \arg \max_{y \in \keys{1,2,\ldots,c}} p_{\ry \cnd \rx} (y \cnd x)} %\\ 
+%& \uncover<4->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{ p_{\rx,\ry}(x,y) }{ \sum_{w \in \keys{1,2,\ldots,c}} p_{\rx,\ry}(x,w) }}
+\end{align*} 
+$ $\\
+\uncover<4->{Is classification easy?}
+}
+
+\frame{
+\frametitle{Curse of dimensionality}
+Unless number of features (entries in $\rx$) is very small, it is \red{impossible} to estimate $\blue{p_{\ry \cnd \rx} (y \cnd x)}$! \\ $ $ \\
+\uncover<2->{For $m$ binary features we need to estimate \red{$2^m$} conditional pmfs!} \\ $ $ \\
+\uncover<3->{We need assumptions!} 
+}
+
+\frame{
+\frametitle{Generative vs discriminative approaches}
+\uncover<2->{Naive Bayes and Gaussian discriminant analysis are \blue{generative} approaches}\\ $ $ \\
+\uncover<3->{First estimate $p_{\rx \cnd \ry} $ / $f_{\rx \cnd \ry} $  and $p_{\ry}$, then apply Bayes' rule} \\ $ $ \\
+\uncover<4->{\blue{Discriminative} approaches estimate $p_{\ry \cnd \rx} $ directly} 
+}
+
+\frame{
+\frametitle{Logistic regression}
+\uncover<1->{Discriminative \emph{binary} classification method (two classes 0 and 1) } \\ $ $ \\ 
+\uncover<2->{\blue{Goal:} Use linear model to approximate $p_{\ry \cnd \rx} (1 \cnd x)$ } \\ $ $ \\ 
+\uncover<3->{First idea:
+\begin{align*}
+p_{\ry \cnd \rx} (1 \cnd x) = \beta^Tx + \alpha
+\end{align*} 
+} $ $ \\
+\uncover<4->{\blue{Problem:} For most values of $x$ \emph{not a valid probability}} \\ $ $ \\
+\uncover<5->{\blue{Solution:}\\ Map linear function of features to [0,1] using \blue{link function} }  
+}
+
+\frame{
+\frametitle{Logistic function}
+\begin{align*}
+\lgf(\ell) :=  \frac{\exp(\ell)}{1+\exp(\ell)} \uncover<2->{=
+  \frac{1}{1+\exp(-\ell)} }
+\end{align*} \\ $ $ 
+\uncover<3->{\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -8, ymin=-0.05, xmax = 8, ymax=1.05,xlabel=$\ell$,
+ylabel=$\lgf(\ell)$,width=0.9\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-8:8, samples=401] {1/(1+exp(-x))};
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+}
+
+\frame{
+\frametitle{Logistic regression}
+\uncover<1->{Generalized linear model } \\ 
+\begin{align*}
+\P\brac{\ry = 1 \cnd \rx = x} = \lgf(\blue{\beta}^Tx + \blue{\alpha})
+\end{align*} 
+}
+
+\frame{
+\frametitle{Properties of the logistic function}
+\begin{center}
+\uncover<1->{
+\begin{tikzpicture}
+\begin{axis}[xmin= -8, ymin=-0.05, xmax = 8, ymax=1.05,xlabel=$\ell$,
+ylabel=$\lgf(\ell)$,width=0.8\textwidth,
+        height=0.4\textwidth]
+\addplot[black,very thick, domain=-8:8, samples=401] {1/(1+exp(-x))};
+\end{axis}
+\end{tikzpicture}}
+\end{center}
+\begin{enumerate}
+\item<2-> Monotone\\ $\beta^Tx_1 + \alpha > \beta^Tx_2 + \alpha  \uncover<3->{\implies  \lgf(\beta^Tx_1 + \alpha) > \lgf(\beta^Tx_2 + \alpha)}$ \\ $ $ 
+\item<4-> Continuous\\ $\beta^Tx_1 + \alpha \approx \beta^Tx_2 + \alpha  \uncover<5->{\implies  \lgf(\beta^Tx_1 + \alpha) \approx \lgf(\beta^Tx_2 + \alpha)}$ \\ $ $ 
+\item<6-> Saturates: Large negative / positive inputs mapped to 0 / 1
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Logits}
+\uncover<1->{The logit function is the \blue{inverse} of the logistic function } \\ $ $ \\
+\uncover<2->{Inputs to the logistic function are called \blue{logits} }
+}
+
+\frame{
+\frametitle{Odds}
+\uncover<2->{Ratio between probability of an event and probability of complement} \\ $ $ \\
+\uncover<3->{If $\P(A) = 0.5$,} \uncover<4->{odds are 1.} \uncover<5->{If $\P(A) = 0.75$,}\uncover<6->{ odds are 3} \\ $ $ \\
+\uncover<7->{For $\P(A) := p = \lgf(\ell)$
+\begin{align*}
+\text{odds} = \frac{p }{1-p} \uncover<8->{= \frac{ \lgf(\ell) }{1- \lgf(\ell)}}\uncover<9->{ = \frac{\frac{\exp(\ell)}{1+\exp(\ell)}}{1 - \frac{\exp(\ell)}{1+\exp(\ell)}}}\uncover<10->{ = \exp\brac{\ell} }
+\end{align*}} \\
+\uncover<11->{In logistic regression, log odds are affine function of the features }
+\begin{align*}
+\uncover<12->{\log \brac{\frac{\P\brac{\ry = 1 \cnd \rx = x}}{1-\P\brac{\ry = 1 \cnd \rx = x}}} = \beta^Tx + \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{Parameter estimation}
+How do we estimate the logistic-regression parameters $\beta$ and $\alpha$?\\ $ $ \\
+\uncover<2->{Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}\\ $ $ \\
+\uncover<3->{Model the $i$th feature and label as the random variables $\rx_i$ and $\ry_i$}  \\ $ $ \\
+\uncover<4->{Maximize the \blue{conditional} likelihood of the labels given the features}
+}
+
+\frame{
+\frametitle{Likelihood}
+\uncover<2->{\blue{Assumption 1:}\\
+ Labels are conditionally independent given the features} \\ $ $ \\
+\uncover<4->{\blue{Assumption 2:}\\
+ $\ry_i$ is conditionally independent from $\keys{\rx_m}_{m \neq i }$ given $\rx_i$} \\
+\begin{align*}
+\ml{L}_{XY}(\alpha,\beta) & :=  \P\brac{\ry_1=y_1,...,\ry_n=y_n \cnd \rx_1=x_1,...,\rx_n=x_n} \\
+\uncover<3->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_1=x_1,...,\rx_n=x_n}} \\
+\uncover<5->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_i=x_i}} %\\
+%& = \prod_{\set{i}{y_i=0}}  \brac{1-p_{\alpha,\beta}(x_i)} \prod_{\set{l}{y_l=1}} p_{\alpha,\beta}(x_l),
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood and log-likelihood}
+\begin{align*}
+\uncover<2->{p_{\alpha,\beta}(x) & := \lgf(\beta^Tx + \alpha)} \\ { } \\
+\ml{L}_{XY}(\alpha,\beta) & =  \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_i=x_i} \\
+\uncover<3->{& = \prod_{\set{i}{y_i=0}}  \brac{1-p_{\alpha,\beta}(x_i)} \prod_{\set{l}{y_l=1}} p_{\alpha,\beta}(x_l)} \\ { } \\
+\uncover<4->{ \log \ml{L}_{XY}(\alpha,\beta) & =  \sum_{\set{i}{y_i=0}} \log \brac{1-p_{\alpha,\beta}(x_i)} + \sum_{\set{l}{y_l=1}} \log p_{\alpha,\beta}(x_l)}
+ \end{align*}
+ \uncover<5->{No closed-form solution, but concave} \\ $ $ \\
+ \uncover<6->{Maximized via iterative methods (gradient ascent, Newton's method, iterative reweighted least squares)}
+}
+
+\frame{
+\frametitle{Classification according to height}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_no_prob}
+   \end{center}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_likelihood}
+   \end{center}
+}
+
+\frame{
+\frametitle{Logits}
+ \begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_logits}
+   \end{center}
+}
+
+\frame{
+\frametitle{$\alpha_1 := -15$, $\beta_1:= 0.1 $}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_1}  
+  \end{center}
+}
+
+\frame{
+\frametitle{$\alpha_2 := -90$, $\beta_2:= 0.5$}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_2_no_legend}  
+  \end{center}
+}
+
+\frame{
+\frametitle{$\alpha_{\op{ML}} := -48.6$, $\beta_{\op{ML}}:= 0.29$}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_ml}  
+  \end{center}
+}
+
+\frame{
+\frametitle{Diagnosis of Alzheimer's disease}
+Neurodegenerative disease causing $60-70\%$ cases of dementia\\ $ $ \\
+\uncover<2->{Diagnosis via positron-emission tomography is invasive and very costly} \\ $ $ \\ 
+\uncover<3->{Structural MRI is non-invasive and less costly}\\ $ $ \\
+\uncover<4->{\blue{Goal}: Diagnose Alzheimer's using MRI scans}
+}
+
+ \frame{
+\frametitle{Cognitively-normal patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/CN_example} 
+\end{center}
+}
+ 
+  \frame{
+\frametitle{Alzheimer's patient}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_example} 
+\end{center}
+}
+
+\frame{
+\frametitle{Alzheimer's diagnosis}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+  
+  \frame{
+\frametitle{$ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9$}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/alzheimers/AD_logits_3D} 
+  \end{center}
+  }
+  
+ \frame{
+\frametitle{$\lgf\brac{ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9}$}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/alzheimers/AD_probs_3D} 
+  \end{center}
+  }
+  
+   \frame{
+\frametitle{$\lgf\brac{ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9}$}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_logistic_reg_probability} 
+  \end{center}
+  }
+  
+     \frame{
+\frametitle{Regularization}
+Feature collinearity produces noisy coefficients and overfitting (as in linear regression) \\ $ $ \\
+ \uncover<2->{\blue{Solution:} Regularization} \\ $ $ \\
+ \uncover<3->{Regularized cost function:}
+\begin{align*}
+ \uncover<3->{-\log \ml{L}_{XY}(\alpha,\beta) + \blue{\lambda \normTwo{\beta}^2}}
+\end{align*} 
+ \uncover<3->{where $\lambda$ is a regularization parameter}
+  }
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{How logistic regression works:} \\ $ $ \\
+ \begin{itemize}
+ \item<3-> Link function maps \blue{linear} functions of features (logits) to probability estimates \\$ $ \\
+ \item<4-> Parameters are obtained by maximizing the \blue{likelihood}
+ \end{itemize}
+} 
+
+\end{document}

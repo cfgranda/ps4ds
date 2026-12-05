@@ -1,0 +1,379 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pifont,wasysym}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Was Courtney Lee Better Than Stephen Curry?\\ Simpson's paradox}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Data}
+NBA games from the 2014/2015 season\\ $ $ \\
+3-point shot percentage \\ $ $ \\
+\uncover<2->{Stephen Curry:} \uncover<3->{41.7\%}\\ $ $ \\
+\uncover<2->{Courtney Lee:} \uncover<4->{\textbf{43.9\%}}\\ $ $ \\
+\uncover<5->{Was Lee the better shooter?}
+}
+
+\frame{
+\frametitle{A closer look at the data}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{  >{\centering\arraybackslash}m{0.32\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+& Stephen Curry & Courtney Lee \\
+\hline
+ \uncover<2->{Short threes ($\leq$ 24 feet)} & \uncover<3->{45/90 = \textbf{50.0\%}} & \uncover<4->{56/116 = 48.3\%} \\
+ \uncover<5->{Long threes ($>$ 24 feet)} & \uncover<6->{145/366 = \textbf{39.6\%}} & \uncover<7->{19/55 = 34.5\%} \\
+ \uncover<8->{Total} & \uncover<9->{190/456 = 41.7\%} & \uncover<10->{75/171 =  \textbf{43.9\%}}  \\
+\end{tabular}
+}
+\endgroup $ $ \\ $ $ \vspace{1cm}\\
+\uncover<11->{Simpson's paradox}
+\end{center}
+}
+
+\frame{
+\frametitle{Causal inference perspective}
+\uncover<1->{3-point shot $\rnd{y}$: If shot goes in $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<2->{Treatment $\rnd{t}$: Player who shoots} \\ $ $ \\
+\uncover<3->{From observed data
+\begin{align*}
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  = 0.417 \\ { } \\
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} } = 0.439
+\end{align*}} 
+}
+
+\frame{
+\frametitle{What this means}
+\begin{align*}
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  = 0.417 \\ { } \\
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} } = 0.439
+\end{align*} $ $ \\
+\uncover<2->{Curry makes 41.7\% of his 3-point shots} \\ $ $ \\
+\uncover<3->{Lee makes 43.9\% of his 3-point shots} 
+}
+
+
+\frame{
+\frametitle{What this does \red{not} mean}
+\begin{align*}
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  = 0.417 \\ { } \\
+P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} } = 0.439
+\end{align*} $ $ \\
+\uncover<2->{If Lee had taken Curry's shots, he would have made 43.9\% instead of 41.7\%} 
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\blue{$\po_{\op{Curry}}$}: Outcome if \blue{Curry shoots} \\ $ $ \\
+ \uncover<2->{$\po_{\op{Curry}} = 1$ shot made, $\po_{\op{Curry}} = 0$ shot missed} \\ $ $ \\
+ \uncover<3->{\blue{$\po_{\op{Lee}}$}: Outcome if \blue{Lee shoots} } \\ $ $ \\
+ \uncover<4->{$\po_{\op{Lee}} = 1$ shot made, $\po_{\op{Lee}} = 0$ shot missed}\\ $ $ \\
+  \uncover<5->{ What we actually observe:
+\begin{align*}
+\rnd{y} := 
+\begin{cases}
+\po_{\op{Curry}} \quad &\text{if } \quad \rnd{t}= \op{Curry}\\ { }\\
+\po_{\op{Lee}} \quad &\text{if } \quad \rnd{t} = \op{Lee}
+\end{cases}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Was Lee the better shooter?}
+\begin{align*}
+\P\brac{\po_{\op{Lee}} = 1} > \P\brac{\po_{\op{Curry}} = 1} ?
+\end{align*} $ $ \\
+\uncover<2->{\blue{Challenge:} We cannot observe them simultaneously!}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} |  }
+Treatment & Observed outcome & Outcome if Curry & Outcome if Lee \\
+$\rnd{t}$ & $\rnd{y}$ & $\po_{\op{Curry}}$ & $\po_{\op{Lee}}$  \\
+\hline
+\uncover<2->{Curry} & \vspace{0.1cm}\huge \uncover<3->{\frownie{}} &\vspace{0.1cm}  \huge\uncover<4->{ \frownie{} }&  \uncover<5->{\large \textbf{?}}  \\
+\uncover<6->{Curry}  & \uncover<6->{\huge \smiley{}} & \uncover<6->{\huge \smiley{}} &\uncover<6->{\large \textbf{?}}   \\
+\uncover<7->{Lee} & \uncover<8->{\huge \smiley{}} & \uncover<9->{\large \textbf{?}} &   \uncover<10->{\huge \smiley{}}  \\
+\uncover<11->{Lee} &\huge \uncover<11->{\frownie{}} & \uncover<11->{\large \textbf{?}}  &  \huge \uncover<11->{\frownie{}} \\
+\uncover<12->{Lee} & \uncover<12->{\huge \smiley{}}  &  \uncover<12->{\large \textbf{?}}  & \uncover<12->{\huge \smiley{}}   \\
+\end{tabular}\\ $ $ \\  $ $ \\
+\uncover<13->{? are \blue{counterfactuals}}
+\end{center}
+}
+
+\frame{
+\frametitle{Can we trust the data?}
+{\footnotesize
+\begin{align*}
+ \P\brac{\po_{\op{Curry}} = 1} & \; \red{=?} \;\P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} } \uncover<2->{ =\P\brac{\po_{\op{Curry}} = 1 \cnd \rnd{t} = \op{Curry} }   }  \\ { } \\
+\P\brac{\po_{\op{Lee}} = 1} &\; \red{=?} \;  \P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} }  \uncover<3->{ =\P\brac{\po_{\op{Lee}} = 1 \cnd \rnd{t} = \op{Lee} } }
+\end{align*}
+} $ $ \\
+\uncover<4->{True if $\rnd{t}$ and $\po_{\op{Curry}}$ / $\po_{\op{Lee}}$ are \blue{independent}}\\ $ $ \\
+\uncover<5->{Are they independent?}
+}
+
+\frame{
+\frametitle{Shot distance $\rnd{d}$}
+\begin{center}
+\begingroup 
+{
+\renewcommand{\arraystretch}{1.5}
+\footnotesize
+\begin{tabular}{  >{\centering\arraybackslash}m{0.32\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+& Stephen Curry & Courtney Lee \\
+\hline
+ \uncover<1->{Short threes ($\leq$ 24 feet)} & \uncover<1->{45/90 = 50.0\%} & \uncover<1->{56/116 = 48.3\%} \\
+ \uncover<1->{Long threes ($>$ 24 feet)} & \uncover<1->{145/366 = 39.6\%} & \uncover<1->{19/55 = 34.5\%} \\
+% \uncover<1->{Total} & \uncover<1->{190/456 = 41.7\%} & \uncover<1->{75/171 =  \textbf{43.9\%}}  \\
+\end{tabular}
+}
+\endgroup 
+\end{center}
+\begin{align*}
+\uncover<2->{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Curry} } =0.197} \\
+\uncover<2->{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Lee} } = 0.678 } \\ { } \\
+\uncover<3->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Curry} } =0.5} \\ 
+\uncover<3->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Lee} } = 0.483 } \\ { } \\ 
+\uncover<4->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Curry} } =0.396} \\ 
+\uncover<4->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Lee} } = 0.345 } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Confounding factor}
+$\po_{\op{Curry}}$ / $\po_{\op{Lee}}$ depend on distance $\rnd{d}$ \\ $ $ \\
+\uncover<2->{Distance $\rnd{d}$ depends on $\rnd{t}$} \\ $ $ \\
+\uncover<3->{$\po_{\op{Curry}}$ / $\po_{\op{Lee}}$ and $\rnd{t}$ are not independent} \\ $ $ 
+{\footnotesize
+\uncover<4->{\begin{align*}
+ \P\brac{\po_{\op{Curry}} = 1} & \; \red{\neq} \;\P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} } \uncover<2->{ =\P\brac{\po_{\op{Curry}} = 1 \cnd \rnd{t} = \op{Curry} }   }  \\ { } \\
+\P\brac{\po_{\op{Lee}} = 1} &\; \red{\neq} \;  \P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} }  \uncover<3->{ =\P\brac{\po_{\op{Lee}} = 1 \cnd \rnd{t} = \op{Lee} } }
+\end{align*}}
+}
+}
+
+\frame{
+\frametitle{Confounding factor}
+\begin{align*}
+&  \P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} }   \\
+ & \uncover<2->{= \P\sbrac{\rnd{y} = 1, \rnd{d} = \op{short}\cnd \rnd{t} = \op{Lee} }  +\P\sbrac{\rnd{y} = 1, \rnd{d} = \op{long}\cnd \rnd{t} = \op{Lee} } }\\
+  & \uncover<3->{=
+   \red{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Lee} } } \P\sbrac{\rnd{y} = 1  \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Lee} } \notag \\
+ & \quad + \red{\P\sbrac{\rnd{d} =\op{long} \cnd \rnd{t} = \op{Lee} }} \P\sbrac{\rnd{y} = 1  \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Lee} } } \\
+ & \uncover<4->{= \red{0.678} \cdot 0.483 + \red{0.322}\cdot 0.345} \uncover<5->{= 0.439}
+\end{align*}
+}
+
+\frame{
+\frametitle{Confounding factor}
+\begin{align*}
+&  \P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Lee} }   \\
+& = \red{0.678} \cdot 0.483 + \red{0.322}\cdot 0.345 = 0.439 \\ { } \\
+ & \P\brac{\rnd{y} = 1 \cnd \rnd{t} = \op{Curry} }  \\
+ &  \uncover<2->{= \P\sbrac{\rnd{y} = 1, \rnd{d} = \op{short}\cnd \rnd{t} = \op{Curry} } \\
+   & \quad+\P\sbrac{\rnd{y} = 1, \rnd{d} = \op{long}\cnd \rnd{t} = \op{Curry} }}\\
+ &  \uncover<3->{=  \red{\P\sbrac{\rnd{d} = \op{short} \cnd \rnd{t} = \op{Curry} }} \P\sbrac{\rnd{y} = 1  \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Curry} } \notag \\
+ & \quad +\red{ \P\sbrac{\rnd{d} =\op{long} \cnd \rnd{t} = \op{Curry} }} \P\sbrac{\rnd{y} = 1 \cnd \rnd{d} = \op{long} , \rnd{t} = \op{Curry} }} \\
+ &  \uncover<4->{= \red{0.197} \cdot 0.500 + \red{0.803}\cdot 0.396 } \uncover<5->{= 0.416}
+\end{align*}
+}
+
+\frame{
+\frametitle{Adjusting for the confounding factor}
+\begin{align*}
+p_{ \po_{\op{Curry}}}(1) =  \sum_{d \in \keys{\op{short},\op{long}} } p_{\rnd{d}}(d)  p_{ \po_{\op{Curry}}  \cnd \rnd{d} }(1 \cnd d )  
+\end{align*} 
+$ $ \\
+\uncover<2->{Do we know $p_{\rnd{d} }$?}  \\ $ $ \\
+\uncover<3->{Do we know $p_{\po_{\op{Curry}} \cnd \rnd{d} }$?}  
+}
+
+\frame{
+\frametitle{$p_{\po_{\op{Curry}} \cnd \rnd{d} }$}
+Assumption:  $\po_{\op{Curry}}$ and $\rnd{t}$ are conditionally independent given $\rnd{d}$
+{\footnotesize
+\begin{align*}
+\uncover<2->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Curry} } &=} \uncover<3->{\P\sbrac{ \po_{\op{Curry}}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Curry} }}\\
+\uncover<4->{&=\P\sbrac{ \po_{\op{Curry}}=1 \cnd \rnd{d} = \op{short} } }\uncover<5->{=0.5}\\ { } \\
+\uncover<6->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Curry} } &=} \uncover<7->{\P\sbrac{ \po_{\op{Curry}}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Curry} }}\\
+\uncover<8->{&=\P\sbrac{ \po_{\op{Curry}}=1 \cnd \rnd{d} = \op{long} }}\uncover<9->{=0.396}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{$p_{\po_{\op{Lee}} \cnd \rnd{d} }$}
+Assumption:  $\po_{\op{Lee}}$ and $\rnd{t}$ are conditionally independent given $\rnd{d}$
+\begin{align*}
+\uncover<2->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Lee} } &=} \uncover<3->{\P\sbrac{ \po_{\op{Lee}}=1 \cnd \rnd{d} = \op{short}, \rnd{t} = \op{Lee} }}\\
+\uncover<4->{&=\P\sbrac{ \po_{\op{Lee}}=1 \cnd \rnd{d} = \op{short} } }\uncover<5->{=0.483}\\ { } \\
+\uncover<6->{\P\sbrac{ \rnd{y}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Lee} } &=} \uncover<7->{\P\sbrac{ \po_{\op{Lee}}=1 \cnd \rnd{d} = \op{long}, \rnd{t} = \op{Lee} }}\\
+\uncover<8->{&=\P\sbrac{ \po_{\op{Lee}}=1 \cnd \rnd{d} = \op{long} }}\uncover<9->{=0.345}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Adjusting for the confounding factor}
+\begin{align*}
+p_{\po_{\op{Curry}}} (1) & = \sum_{d \in \keys{\op{short},\op{long}} } p_{\rnd{d}}(d) p_{\rnd{y} \cnd \rnd{d}, \rnd{t} }(1 \cnd d , \op{Curry} ) \\
+& \uncover<2->{= 0.329  \cdot 0.5+ 0.671 \cdot 0.396 } \uncover<3->{= \blue{0.430} }\uncover<4->{\quad (\neq 0.417)}\\ { } \\
+\uncover<5->{p_{\po_{\op{Lee}}} (1) & = \sum_{d \in \keys{\op{short},\op{long}} } p_{\rnd{d}}(d) p_{\rnd{y} \cnd \rnd{d}, \rnd{t} }(1 \cnd d , \op{Lee} ) }\\
+\uncover<6->{& = 0.329 \cdot 0.483+ 0.671 \cdot 0.345}\uncover<7->{ = \red{0.390}} \quad \uncover<8->{ (\neq 0.439)}
+\end{align*} $ $ \\
+ \uncover<8->{Are our assumptions correct?}  \uncover<9->{\red{No}} \\ $ $ \\
+\uncover<10->{Is this a better measure of shooting ability?} \uncover<11->{\blue{Yes}}
+}
+
+%\frame{
+%\frametitle{Simpson's paradox}
+%\begin{center}
+%\begingroup 
+%{
+%\renewcommand{\arraystretch}{1.5}
+%\footnotesize
+%\begin{tabular}{  >{\centering\arraybackslash}m{0.28\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} | >{\centering\arraybackslash}m{0.24\linewidth} |  }
+%& Stephen Curry & Courtney Lee \\
+%\hline
+% \uncover<1->{Short threes ($\leq$ 24 feet)} & \uncover<1->{45/90 = \textbf{50.0\%}} & \uncover<1->{56/116 = 48.3\%} \\
+% \uncover<1->{Long threes ($>$ 24 feet)} & \uncover<1->{145/366 = \textbf{39.6\%}} & \uncover<1->{19/55 = 34.5\%} \\
+% \uncover<1->{Total} & \uncover<1->{190/456 = 41.7\%} & \uncover<1->{75/171 =  \textbf{43.9\%}}  \\
+%\end{tabular}
+%}
+%\endgroup
+%\end{center}
+%}
+
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Causal inference from observational data is very challenging}\\ $ $ \\
+\uncover<3->{Confounders can severely distort conditional probabilities (Simpson's paradox)}\\ $ $ \\
+\uncover<4->{We can adjust for known confounders}
+}
+
+\end{document}

@@ -1,0 +1,703 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+\usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Overview of Discrete Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Model uncertain quantities that can take discrete values \\ $ $ 
+\begin{itemize}
+\item<2-> Number of students attending a class \\ $ $ 
+\item<3-> Number of goals scored in a soccer game \\ $ $ 
+\item<4-> Number of earthquakes in San Francisco over a year
+\end{itemize} $ $ \\
+\uncover<5->{We represent them using \blue{random variables}}
+}
+
+\frame{
+\frametitle{Notation}
+
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$\\ $ $ \\
+\uncover<2->{Deterministic variables represent fixed values} \\ $ $ \\
+\uncover<3->{Random variables represent \blue{uncertain} values} \\ $ $\\
+\uncover<4->{They are described \blue{probabilistically}}\uncover<5->{, we don't say 
+\begin{center}
+\emph{the random variable $\ra$ equals 3}
+\end{center}}
+\uncover<5->{but rather 
+\begin{center}
+\emph{the \blue{probability} that $\ra$ equals 3 is 0.5}
+\end{center}}
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Me as a student}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_variables/confused-jackie-chan}
+\end{center}
+}
+
+\frame{
+\frametitle{A random variable is like a car}
+\uncover<2->{Car motors are very complicated}\uncover<3->{, but we \emph{don't need to know about them to drive cars!}} \\ $ $ \\
+\uncover<4->{We just use the steering wheel}\\ $ $ \\ 
+\uncover<5->{ \blue{Under the hood} random variables are functions in probability spaces}\\ $ $ \\
+\uncover<6->{But all we need to use them is their \blue{associated probabilities}   }
+}
+
+
+\frame{
+\frametitle{Plan}
+ \begin{itemize}
+ \item Mathematical definition of random variables \\ $ $ \\
+ \item<2-> The probability mass function \\ $ $ \\
+ \item<3-> Nonparametric modeling \\ $ $ \\
+ \item<4-> Parametric modeling
+ \end{itemize}
+ }
+
+\frame{
+\frametitle{Rolling a die twice}
+
+Probability space representing two rolls of a six-sided die \\ $ $ \\
+\uncover<2->{Outcomes:}
+\uncover<2->{
+\begin{align*}
+\omega := \MAT{\omega_1 \\ \omega_2} \qquad \omega_1,\omega_2 \in \keys{1,2,3,4,5,6}
+\end{align*}
+}\\
+\uncover<3->{Quantity of interest: Result of first roll} \\ $ $ \\
+\uncover<4->{Key insight: It can be represented as a \blue{function of the outcome}} \\ 
+\uncover<5->{
+\begin{align*}
+\rnd{a}(\omega) := \omega_1
+\end{align*}
+}\\
+\uncover<6->{
+This is a random variable!
+}%\\ $ $ \\
+%\uncover<4->{Range of $\ra$?} \uncover<5->{ $ \keys{1,2,3,4,5,6}$ }
+}
+
+
+%\frame{
+%\frametitle{Functions of Outcomes}
+%
+%We can define many random variables in the same probability space \\ $ $ \\
+%\uncover<2->{Value of second roll} \uncover<3->{ \blue{ $\rnd{b}(\omega)  := \omega_2$}}\\ $ $\\
+%\uncover<4->{Sum of rolls} \uncover<5->{\blue{$ \rnd{c}(\omega) := \omega_1 + \omega_2$}}\\ $ $ \\
+%\uncover<6->{
+%The outcome \blue{fixes} the values of all random variables \blue{simultaneously}
+%}\\ $ $ \\
+%\uncover<7->{Very useful to represent dependencies between uncertain quantities}
+%}
+
+\frame{
+\frametitle{Probability mass function}
+The probability mass function (pmf) $\blue{p_{\ra}}$ of $\ra$ maps each value $a$ to the \blue{probability that $\ra = a$} \\ 
+\begin{align*}
+p_{\ra}\brac{a} & :=  \P\brac{ \set{\omega}{ \ra\brac{\omega}  = a}} 
+\end{align*} \\ $ $ \\
+\uncover<2->{We say that $\ra$ is \blue{distributed} according to $p_{\ra}$}\\ $ $ \\
+\uncover<3->{Wait, \emph{are we sure we can assign probabilities to these events?}}
+}
+
+\frame{
+\frametitle{Probability mass function}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Formal definition}
+
+Probability space $\brac{\Omega, \ml{C}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $R:=\keys{a_1,a_2,\ldots}$ \\ $ $\\
+\uncover<2->{The function $\ra$ is a discrete random variable if the sets
+\begin{align*}
+A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i} \qquad i = 1,2,\ldots
+\end{align*}
+are in the collection $\ml{C}$ so that the probability
+\begin{align*}
+\P(\ra = a_i) := \P( A_i) \qquad i = 1,2,\ldots
+\end{align*}
+is well defined}% \\ $ $ \\
+% \uncover<3->{Such functions are called \blue{measurable}}
+}
+
+
+\frame{
+\frametitle{Me as a student}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_variables/confused-jackie-chan}
+\end{center}
+}
+
+
+\frame{
+\frametitle{In practice}
+We never define random variables as functions of outcomes \\ $ $ \\
+\uncover<2->{Instead, we define them \blue{through their pmf}
+}
+}
+
+\frame{
+\frametitle{Probability mass function}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<1->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+
+%\frame{
+%\frametitle{Preimages form a partition}
+%Probability space $\brac{\Omega, \ml{C}, \P}$\\ $ $ \\
+%Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $\keys{a_1,a_2,\ldots}$ \\ $ $\\
+%The events
+%\begin{align*}
+%A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i}, \qquad i = 1,2,\ldots
+%\end{align*}
+%form a partition of $\Omega$
+%}
+
+\frame{
+\frametitle{Computing probabilities}
+Probability that $\ra$ is in any set $S$ 
+\begin{align*}
+ \P\brac{ \ra \in S } & = \sum_{a \in S} p_{\ra}\brac{a}
+ \end{align*} $ $ \\
+% \uncover<2->{which implies,
+%\begin{align*}
+% \P\brac{ \ra \in \keys{a_1,a_2,\ldots} } & = \sum_{a \in R} p_{\ra}\brac{a} = 1
+% \end{align*}} $ $ \\
+ \uncover<2->{The pmf is \blue{all we need}, we can forget about the probability space!}
+}
+
+\frame{
+\frametitle{In practice}
+To model an uncertain quantity with a discrete random variable we only need to \blue{estimate the pmf} \\ $ $ \\
+\uncover<2->{Mathematician: \emph{How do we know there's an underlying probability space?}} \\ $ $ \\
+\uncover<3->{We can build a probability space (but we never do!)} 
+}
+
+\frame{
+\frametitle{How to estimate a pmf from data}
+Observations: 1, 2, 1, 1, 2, 1\\ $ $ \\
+What is a reasonable estimate for $p_{\ra}(1)$?
+}
+
+\frame{
+\frametitle{Empirical pmf}
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be data with values in discrete set $A$\\ $ $ \\
+\uncover<2->{The \blue{empirical probability mass function} of the data is
+\begin{align*}
+p_{X}(a) &:= \frac{ \sum_{i=1}^{n} 1_{x_i = a} }{n}
+\end{align*}
+where $1_{x_i = a}$ is one if $x_i = a$ and zero otherwise \\ $ $ \\
+}
+\uncover<3->{This is a \blue{nonparametric} estimator of the pmf}
+}
+
+\frame{
+\frametitle{Free throws}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<2->{$X:=\keys{2, 4, 17, 3, 2, \ldots} $ } \\ $ $ \\
+\uncover<3->{There are 42 streaks of length 2\\  }
+  \begin{align*}
+\uncover<3->{p_{X}(2) = } \uncover<4->{\frac{42}{377} = 0.114}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Empirical pmf}
+ 
+\begin{center}
+\includegraphics[width=.95\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf}
+\end{center}
+\uncover<2->{Pretty noisy!} \\ $ $ \\
+\uncover<3->{Possible solution: Use a \blue{parametric} model}
+}
+
+
+\frame{
+\frametitle{Discrete parametric distributions}
+
+\begin{itemize}
+\item<1->Bernoulli \\ $ $ \\
+\item<1->Binomial\\ $ $ \\
+ \item<1->Geometric\\ $ $ \\
+ \item<1->Poisson 
+\end{itemize}
+
+}
+
+\frame{
+\frametitle{Bernoulli distribution}
+Binary random variable $\ra$ equal to 1 with probability $\theta$ \\ $ $ \\
+\begin{align*}
+& \uncover<2->{p_{\ra}\brac{1} = }  \uncover<2->{ \theta} \qquad \qquad
+  \uncover<2->{p_{\ra}\brac{0} =}  \uncover<2->{1-\theta}
+\end{align*}
+}
+
+\frame{
+\frametitle{Binomial distribution}
+Flip $n$ identical coins independently (probability of heads = $\theta$) \\ $ $ \\
+ \uncover<2->{Number of heads is a binomial random variable with parameters $n$ and $\theta$}\\ $ $\\
+ \uncover<3->{\begin{align*}
+& p_{\ra}\brac{a} = \binom{n}{a} \, \theta^a \brac{1-\theta}^{\brac{n-a}} \qquad a = 0, 1, \ldots, n
+\end{align*} }
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.2$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ylabel=$p_{\ra}(a)$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.2)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.8$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution}
+Flip coin independently until it lands on heads (probability of heads = $\theta$) \\ $ $ \\
+ \uncover<2->{Number of flips is a geometric random variable with parameter $\theta$}\\ 
+ \uncover<3->{
+\begin{align*}
+& p_{\ra}\brac{a} = \brac{1-\theta}^{a-1} \theta  \qquad a = 1, 2, \ldots
+\end{align*}
+ } \\ $ $ 
+  \uncover<4->{Can be used to model free-throw streaks}
+}
+
+\frame{
+\frametitle{Geometric distribution $\theta = 0.2$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ylabel=$p_{\ra}(a)$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.2)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.8$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Modeling number of earthquakes}
+\uncover<1->{Assumptions:} \\ $ $
+\begin{enumerate}
+\item<2-> Earthquakes are independent \\ $ $ \\
+\item<3-> Probability of an earthquake in period of small length $t$ is $\blue{\lambda} t$%\\ $ $ \\
+%\item<5-> Probability of more earthquakes is 0 if $t \rightarrow 0$ 
+\end{enumerate} $ $ \\
+\uncover<4->{Number of earthquakes is a Poisson random variable with parameter $\lambda$ \\
+\begin{align*}
+& p_{\ra}\brac{a} = \frac{ \lambda^a \, e^{-\lambda} }{ a! }  \qquad a = 0, 1, 2, \ldots
+\end{align*}
+}\\ $ $ 
+  \uncover<5->{Can be used to model calls, emails, particle decay\ldots}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 10$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,10)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 20$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 30$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+ declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+    ]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,30)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{How do we fit a parametric model to data?}
+Derive probability of observing the data if the parametric model holds \\ $ $ \\
+\uncover<2->{Interpret probability as a \blue{function of the parameters} }\\ $ $ \\
+\uncover<3->{Choose parameters to make data as \blue{likely as possible} }\\ $ $ \\
+\uncover<4->{This is called \emph{maximum-likelihood} estimation }
+}
+
+\frame{
+\frametitle{Geometric model for free-throw streaks}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_full} 
+\end{center}
+\uncover<2->{What model is better?}
+}
+
+
+\frame{
+\frametitle{Parametric models}
+\blue{Advantage:} Can be fit robustly with very little data\\ $ $ \\
+\uncover<2->{\red{Disadvantage:} Require assumptions that are usually wrong}
+}
+
+\frame{
+\frametitle{Nonparametric models}
+\blue{Advantage:} Very flexible\\ $ $ \\
+\uncover<2->{\red{Disadvantage:} Noisy unless we have a lot of data}
+}
+
+\frame{
+\frametitle{Evaluation?}
+\uncover<2->{Use held-out test data!}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+Test RMSE = $7.67 \, 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+Test RMSE = $5.61 \, 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric vs parametric Poisson model}
+Data: Number of calls arriving at a call center \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.85\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_vs_nonparametric} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{What have we learned}
+ \begin{itemize}
+ \item Mathematical definition of random variables \\ $ $ \\
+ \item<2-> Definition and properties of the probability mass function \\ $ $ \\
+ \item<3-> Nonparametric modeling \\ $ $ \\
+ \item<4-> Parametric modeling
+ \end{itemize}
+ }
+
+\end{document}

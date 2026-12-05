@@ -1,0 +1,1020 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{positioning} 
+\usetikzlibrary{arrows,automata,quotes,angles,decorations.pathreplacing,}
+\usetikzlibrary{calc,shadows}
+
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{Overview of Correlation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Quantify dependence between two quantities \blue{with a single number} \vspace{1cm} \\
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_5} }
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3} }
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0} } \\ $ $ \\
+\uncover<2->{\blue{Idea:} Focus on \emph{linear} dependence}
+}
+
+\frame{
+\frametitle{Topics}
+Correlation coefficient and covariance\\ $ $ \\
+\uncover<2->{Geometric intuition about correlation} \\ $ $ \\
+\uncover<3->{Simple linear regression} \\ $ $\\
+\uncover<4->{Causal inference}
+}
+
+\frame{
+\frametitle{Linear dependence}
+How can we quantify \blue{linear dependence} between random variables $\ra$ and $\rb$?  \\ $ $ \\
+\uncover<2->{Approximate $\rb$ using linear function of $\ra$} \\ $ $ \\
+\uncover<3->{We first focus on random variables with \blue{zero mean} and
+\blue{unit variance}}
+  \\ $ $ \\
+\uncover<4->{Linear minimum mean-squared-error estimator of $\rb$ given $\ra$ is $\blue{\E\ssqbr{\ra\rb}}$ }
+\begin{align*}
+ \uncover<5->{\rho_{\ra,\rb} & := \E\ssqbr{\ra\rb} } 
+ \end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random variables}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ $\rho_{\ra,\rb} =0$ & \uncover<2->{$\rho_{\ra,\rb} = 0.95$}  & \uncover<3->{$\rho_{\ra,\rb} = -0.75$} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_4} } &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_1} }
+\end{tabular}
+ }
+
+\frame{
+\frametitle{Correlation coefficient}
+What about random variables with non-zero mean or non-unit variance?
+}
+
+\frame{
+\frametitle{Standardized variable}
+To \blue{standardize} a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+\begin{align*}
+\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \\ { } \\
+\uncover<1->{\E\sqbr{\op{s}(\ra)}  &= 0}\\{ } \\
+\uncover<1->{\var\sqbr{ \op{s}(\ra)}  &= 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear dependence between random variables}
+Random variables $\ra$ and $\rb$ with means $\mu_{\ra}$ and $\mu_{\rb}$ and variances $\sigma_{\ra}^2$ and $\sigma_{\rb}^2$\\ $ $\\
+Affine approximation of $\rb$ given $\ra$?
+\begin{align*}
+\uncover<2->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<3->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<4->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+\uncover<5->{This is the minimum MSE linear estimator }
+}
+
+\frame{
+\frametitle{Correlation coefficient}
+\begin{align*}
+\rho_{\ra,\rb} & : =  \rho_{ s(\ra), s(\rb) } \\
+\uncover<2->{&  =  \frac{   \blue{\E\sqbr{ \sbrac{ \ra -\mu_{\ra} } \sbrac{ \rb - \mu_{\rb} }}} }{ \sigma_{\ra} \, \sigma_{\rb} }}
+\end{align*} $ $ \\
+\uncover<1->{Invariant to positive scaling and shifts}
+}
+
+
+\frame{
+\frametitle{Covariance}
+
+The covariance between $\ra$ and $\rb$ is \\ $ $ 
+\begin{align*}
+\cov \ssqbr{\ra,\rb} & := \E \sqbr{\brac{\ra- \mu_{\ra} }\sbrac{\rb-\mu_{\rb} }}\\
+&  \uncover<2->{ = \E \ssqbr{\ra\rb} - \mu_{\ra} \, \mu_{\rb} } \\ { } \\
+ \uncover<3->{\rho_{\ra,\rb} & : =  \frac{ \cov \ssqbr{\ra,\rb} }{\sigma_{\ra} \, \sigma_{\rb} }} 
+\end{align*}
+ } 
+ 
+ 
+ 
+ \frame{
+\frametitle{Correlation}
+
+If $\rho_{\ra,\rb} >0$ and $\cov \ssqbr{\ra,\rb}\; \blue{  > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\uncover<2->{If $\rho_{\ra,\rb}  = 0$ and $\cov \ssqbr{\ra,\rb}\; \blue{  = 0 }$, $\ra$ and $\rb$ are \blue{uncorrelated} } \\ $ $ \\
+\uncover<3->{If $\rho_{\ra,\rb} <0$ and $\cov \ssqbr{\ra,\rb} \;\blue{ < 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated}
+ } 
+ 
+ \frame{
+\frametitle{Estimating covariance from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<1->{The \blue{sample covariance} equals}
+ \begin{align*}
+c( X,Y)  &:= \uncover<2->{\frac{ \sum_{i=1}^{n} (x_i - m(X)) (y_i - m(Y))}{n-1}}
+\end{align*}
+\uncover<2->{where $m(X)$ and $m(Y)$ are the sample means of $X$ and $Y$}
+ } 
+ 
+\frame{
+\frametitle{Sample correlation coefficient}
+ The \blue{sample correlation coefficient} equals
+\begin{align*}
+\rho_{X,Y}  &:= \uncover<2->{\frac{ c( X,Y)}{ \sqrt{v(X) v(Y)}}}
+\end{align*}
+\uncover<2->{where $v(X)$ and $v(Y)$ are the sample variances of $X $ and $Y$} %\\ $ $ \\
+% \uncover<2->{Correlation coefficient is optimal linear scaling between standardized random variables}
+ } 
+
+ \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+  \frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and rebounds}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_0}
+}
+\end{center}
+ } 
+ 
+   \frame{
+\frametitle{Height and rebounds}
+\uncover<1->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized_diff} }
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{Height and assists}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and assists}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_0}
+}
+\end{center}
+ } 
+ 
+    \frame{
+\frametitle{Height and assists}
+\uncover<1->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized_diff} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{Height and points}
+ \begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and points}
+ 
+ %\uncover<2->{$\rho_{\,\text{height},\text{points}}=-0.06 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_0}
+}
+\end{center}
+ } 
+ 
+     \frame{
+\frametitle{Height and points}
+\uncover<1->{$\rho_{\,\text{height},\text{points}} =-0.06 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized_diff} }
+\end{tabular}
+ }
+ 
+ \frame{
+\frametitle{Geometric analysis of correlation}
+\begin{center}
+\begin{tikzpicture}[scale=1.8]
+\coordinate (o) at (0,0);
+  \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+\draw[->,very thick] (o) -- (b);
+% \draw[decoration={brace,raise=5pt},decorate]
+%  (0,0) -- node[below=6pt] {} (b);
+   \draw[->,very thick] (0,0) -- (a);
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+%  (0,0) -- node[below=6pt] {} (a);
+%  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = a--o--b};
+   \node at (3,2.25) {\large $  \rnd{b}  $};
+   \node at (4,0) {\large $  \ra  $};
+   \node at (4,-0.5) {\large $   $};
+%  \node at (0,1.75) {\scriptsize$\norms{\rb} = \sqrt{\Var\ssqbr{\rnd{b}}}$};
+%\node at (2,-0.8) {\scriptsize$\norms{\ra} = \sqrt{\Var\ssqbr{\ra}}$};
+%\node at (0.7,0.25) {$  \theta $};
+%\node at (2.5,0.5) {$\cos \theta = \rho_{\ra,\rb}$};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Covariance as an inner product}
+\begin{center}
+\begin{tikzpicture}[scale=1.8]
+\coordinate (o) at (0,0);
+  \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+\draw[->,very thick] (o) -- (b);
+ \draw[decoration={brace,raise=5pt},decorate]
+  (0,0) -- node[below=6pt] {} (b);
+   \draw[->,very thick] (0,0) -- (a);
+\draw[decoration={brace,raise=5pt,mirror},decorate]
+  (0,0) -- node[below=6pt] {} (a);
+  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = a--o--b};
+   \node at (3,2.25) {\large $  \rnd{b}  $};
+   \node at (4,0) {\large $  \ra  $};
+   \node at (4,-0.5) {\large $   $};
+  \node at (0,1.75) {$\norms{\rb} = \sqrt{\Var\ssqbr{\rnd{b}}}$};
+\node at (2,-0.8) {$\norms{\ra} = \sqrt{\Var\ssqbr{\ra}}$};
+\node at (0.7,0.25) {$  \theta $};
+\node at (2.5,0.5) {$\cos \theta = \rho_{\ra,\rb}$};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$-1 \leq \cos \theta \leq 1 \qquad  \uncover<2->{ \qquad \qquad \blue{-1 \leq \rho_{\ra,\rb} \leq 1}}$}
+\uncover<3->{If $ \cos \theta >0$ vectors point in the same direction} \\ $ $ \\
+\uncover<4->{\blue{If $\rho_{\ra,\rb} >0$ $\ra$ and $\rb$ are positively correlated}} \\ $ $ \\ 
+\uncover<5->{If $ \cos \theta < 0$ vectors point in opposite directions} \\ $ $ \\
+\uncover<6->{\blue{If $\rho_{\ra,\rb} < 0$ $\ra$ and $\rb$ are negatively correlated}} \\ $ $ \\ 
+%\uncover<7->{If $ \cos \theta = \pm 1$ vectors are collinear} \\ $ $ \\
+%\uncover<8->{\blue{If $\rho_{\ra,\rb} = \pm 1$ $\ra$ and $\rb$ are completely linearly dependent}} \\ $ $ \\ 
+\uncover<7->{If $ \cos \theta = 0$ vectors are orthogonal}\\ $ $ \\
+\uncover<8->{\blue{If $\rho_{\ra,\rb} = 0$ $\ra$ and $\rb$ are uncorrelated}} 
+}
+ 
+ \frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate quantity of interest (\blue{response}) from observed \blue{features}
+}
+
+\frame{
+\frametitle{Simple linear regression}
+\uncover<1->{Single feature} \\ $ $ \\
+%\uncover<2->{Affine estimator}\\ $ $ \\
+\uncover<2->{Linear MMSE estimator:}
+\begin{align*}
+\uncover<3->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<4->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<5->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Vector collinear with $\ra$ closest to $\rb$?}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+%\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+%\draw[dashed, thick] (b) -- (rhosa);
+%\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+ %   \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+ %     \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+%\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+%    \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+%     \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+ \frame{
+\frametitle{Linear minimum MSE estimator}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+ %   \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+      \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Simple linear regression from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<2->{
+  Interpret $x_i$ as sample from $\ra$, and $y_i$ as sample from $\rb$
+  }
+  \begin{align*}
+  \uncover<3->{ \ell_{\op{MMSE}} (a) & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb}}\\
+   \uncover<4->{ & \approx \sqrt{ v(Y)} \rho_{X,Y} \brac{ \frac{x - m\sbrac{X}}{\sqrt{v(X)}}} +  m(Y)}
+ \end{align*}
+  \uncover<5->{This is the \blue{ordinary least squares} (OLS) estimator because it minimizes the residual sum of squares}
+ }
+ 
+\frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_rebounds}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Height and assists}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_assists}
+}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Height and points}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_points}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Properties of the correlation coefficient}
+The correlation coefficient is \blue{bounded} between -1 and 1
+}
+
+ \frame{
+\frametitle{Properties of the correlation coefficient}
+
+If it equals $\pm 1$, then there is \blue{complete linear dependence} 
+}
+
+
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}  
+\end{center}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.99$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0_diagonal}  
+\end{center}
+ }
+ 
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.999$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_1_diagonal}  
+\end{center}
+ }
+ 
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.9999$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2_diagonal}  
+\end{center}
+ }  
+
+% \frame{
+%\frametitle{Properties of the correlation coefficient}
+%\begin{enumerate}
+%\item<1->The correlation coefficient is \blue{bounded} between -1 and 1\\ $ $ \\ 
+%\item<1->If it equals $\pm 1$, then there is \blue{complete linear dependence} \\ $ $ \\
+%\item<1->Its square equals the fraction of variance \blue{explained} by the linear minimum MSE estimator 
+%\end{enumerate}
+%}
+  
+  \frame{
+\frametitle{Variance decomposition}
+ \begin{align*}
+ \var\sqbr{\rb} & = \uncover<2->{\var\sqbr{ \ell_{\op{MMSE}} (\ra) } + \var\sqbr{\rb - \ell_{\op{MMSE}} (\ra) }} \\ { } \\
+ \uncover<3->{ \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } &=}
+ \uncover<4->{   \blue{(1-\rho_{\ra,\rb}^2)}\var\sqbr{\rb} }\\ { } \\
+\uncover<3->{ \var \sqbr{\ell_{\op{MMSE}} (\ra) } &=} \uncover<5->{   \blue{\rho_{\ra,\rb}^2} \var\sqbr{\rb}}
+\end{align*}
+ }   
+
+ 
+  \frame{
+\frametitle{Coefficient of determination}
+\begin{align*}
+R^2 & := \frac{ \var \sqbr{ \ell_{\op{MMSE}} (\ra) } }{ \var \ssqbr{ \rbB }} \\
+ \uncover<2->{& = \blue{\rho_{\ra,\rb}^2}}\\ { } \\
+% \uncover<2->{& = \frac{\var\sqbr{\rb} - \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } }{ \var\ssqbr{\rbB} }} \\
+ %\uncover<2->{& = 1 - \frac{ \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } }{ \var\ssqbr{\rbB} } }\\
+ %\uncover<2->{& = 1- \frac{\E \sqbr{ \sbrac{ \rb - \ell_{\op{MMSE}}  (\ra) }^2} }{ \var \ssqbr{ \rbB }} }  \uncover<2->{=1- \frac{\blue{\op{MSE}}}{ \var \ssqbr{ \rbB }}}\\ { } \\
+&  \uncover<2->{ 0 \leq R^2 \leq 1}
+\end{align*} 
+ }
+   
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.75$\uncover<1->{, $R^2 = 0.56$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<1->{ Linear estimate}  &  \uncover<1->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}   &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4}} &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4}} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4_histogram} }  &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4_histogram} }&
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4_histogram} }\\
+  \uncover<2->{Variance: 1} &  \uncover<2->{Variance: 0.56} &  \uncover<2->{Variance: 0.44}
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$\uncover<1->{, $R^2 = 0.90$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<1->{ Linear estimate}  &  \uncover<1->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}   &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6}} &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6}} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6_histogram} }  &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6_histogram} }&
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6_histogram} }\\
+  \uncover<2->{Variance: 1} &  \uncover<2->{Variance: 0.90} &  \uncover<2->{Variance: 0.10}
+\end{tabular}
+ }
+ 
+
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0$\uncover<1->{, $R^2 = 0$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<1->{ Linear estimate}  &  \uncover<1->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3}   &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3}} &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3}} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3_histogram} }  &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3_histogram} }&
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3_histogram} }\\
+  \uncover<2->{Variance: 1} &  \uncover<2->{Variance: 0} &  \uncover<2->{Variance: 1}
+\end{tabular}
+ } 
+
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.75$\uncover<1->{, $R^2 = 0.56$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<1->{ Linear estimate}  &  \uncover<1->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2}   &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2}} &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2}} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2_histogram} }  &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2_histogram} }&
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2_histogram} }\\
+  \uncover<2->{Variance: 1} &  \uncover<2->{Variance: 0.56} &  \uncover<2->{Variance: 0.44}
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.95$\uncover<1->{, $R^2 = 0.90$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<1->{ Linear estimate}  &  \uncover<1->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0}   &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0}} &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0}} \\
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0_histogram} }  &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0_histogram} }&
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0_histogram} }\\
+  \uncover<2->{Variance: 1} &  \uncover<2->{Variance: 0.90} &  \uncover<2->{Variance: 0.10}
+\end{tabular}
+ }
+
+\frame{
+\frametitle{Decomposition of variance}
+\begin{center}
+\begin{tikzpicture}[scale=1.7]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+\draw[->, very thick] (0,0) -- (rhosa);
+\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \draw[decoration={brace,raise=5pt,mirror},decorate]
+  (o) -- node[below=6pt] {} (rhosa);
+  \draw[decoration={brace,raise=5pt},decorate]
+  (o) -- node[below=6pt] {} (residual);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,-0.1) {\large $ \ra $};
+  \node at (1,-0.7) {   $   \sqrt{R^2\Var\ssqbr{\rnd{b}}  } $};
+  \node at (-1.15,1.5) { $ \sqrt{(1-R^2)\Var\ssqbr{\rnd{b}}  } $};  
+    \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+      \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Independence implies uncorrelation}
+If $\ra$ and $\rnd{b}$ are independent, then
+\begin{align*}
+\cov \ssqbr{\ra,\rb} %& = \uncover<2->{\E \ssqbr{\ra\rb} - \E \sqbr{\ra} \E \ssqbr{\rb}}\\
+%&\uncover<2->{ = \E \sqbr{\ra} \E \ssqbr{\rb} - \E \sqbr{\ra} \E \ssqbr{\rb}}\\
+&\uncover<2->{ = 0 }
+\end{align*}
+}
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[xmin=-3,   xmax=3,
+	ymin=-3,   ymax=3,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot [only marks,mark=*,mark options={scale=1.414}] coordinates { (0,0) };
+\node at (axis cs:-0.25,0) [anchor=east] {$p_{\ra,\rb}(0,0)=\frac{1}{2}$};
+\addplot [only marks,mark=*] coordinates { (1,-1) };
+\node at (axis cs:1,1.25) [anchor=south] {$p_{\ra,\rb}(1,1)=\frac{1}{4}$};
+\addplot [only marks,mark=*] coordinates { (1,1) };
+\node at (axis cs:1,-1.25) [anchor=north] {$p_{\ra,\rb}(1,-1)=\frac{1}{4}$};
+\end{axis}
+\end{tikzpicture}
+\end{center} 
+\begin{align*}
+%\uncover<2->{ \E\ssqbr{\rb}} &%\uncover<3->{  = \sum_{a=0}^{1}\sum_{b=-1}^{1}b\, p_{\ra,\rb}(a,b) }  
+%%\uncover<2->{= 0\cdot \frac{1}{2} - 1 \cdot \frac{1}{4}+ 1 \cdot \frac{1}{4}}
+% \uncover<3->{ = 0}\\ { } \\
+\uncover<2->{\cov \ssqbr{\rnd{a},\rnd{b}} & = 0}% \uncover<4->{ \E \ssqbr{\rnd{a}\rnd{b}} - \E \ssqbr{\rnd{a}} \E \ssqbr{\rnd{b}}} 
+%& \uncover<4->{= \E \ssqbr{\rnd{a}\rnd{b}}} \uncover<7->{  \qquad \text{\blue{Uncorrelated}}}\\
+%\uncover<5->{  &  = \sum_{a=0}^{1}\sum_{b=-1}^{1}ab\, p_{\ra,\rb}(a,b)} 
+%% \uncover<2->{   = 0\cdot \frac{1}{2} - 1 \cdot \frac{1}{4}+ 1 \cdot \frac{1}{4} }
+%\uncover<6->{   = \blue{0}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[xmin=-3,   xmax=3,
+	ymin=-3,   ymax=3,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot [only marks,mark=*,mark options={scale=1.414}] coordinates { (0,0) };
+\node at (axis cs:-0.25,0) [anchor=east] {$p_{\ra,\rb}(0,0)=\frac{1}{2}$};
+\addplot [only marks,mark=*] coordinates { (1,-1) };
+\node at (axis cs:1,1.25) [anchor=south] {$p_{\ra,\rb}(1,1)=\frac{1}{4}$};
+\addplot [only marks,mark=*] coordinates { (1,1) };
+\node at (axis cs:1,-1.25) [anchor=north] {$p_{\ra,\rb}(1,-1)=\frac{1}{4}$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Conditional pmf of $\rb$ given $\ra=0$? 
+\begin{align*}
+\uncover<2->{ p_{\rb\cnd \ra}(0\cnd 0) & =1} \qquad \qquad \qquad \qquad \qquad 
+\end{align*}
+\uncover<1->{Conditional pmf of $\rb$ given $\ra=1$?}
+\begin{align*}
+\uncover<3->{  p_{\rb\cnd \ra}(1\cnd 1) & =\frac{1}{2} \qquad
+p_{\rb\cnd \ra}(-1\cnd 1)  =\frac{1}{2} } \uncover<3->{  \qquad \text{\blue{Not independent}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random variables}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ $\rho = -0.75$ & \uncover<1->{$\rho = 0$}  & \uncover<1->{$\rho = 0.95$} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_1}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_4} }
+\end{tabular}
+ }
+ 
+\frame{
+\frametitle{Uncorrelation implies independence}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+ &\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2} &\\
+\uncover<2->{$a =-1$ }& \uncover<3->{$a=0$} & \uncover<4->{$a = 2$} \\ 
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_1_uncorrelated}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_2_uncorrelated} }  &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_4_uncorrelated} }
+\end{tabular}
+}
+ 
+ 
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+\uncover<2->{Correlation coefficient: -0.21} \vspace{0.3cm} \\ 
+\uncover<2->{Would an increase in temperature decrease unemployment?}
+}
+
+\frame{
+\frametitle{Causal inference}
+\blue{Key question:} Does a treatment $\rnd{t}$ \blue{cause} a certain outcome?\\ $ $ \\
+\uncover<2->{\blue{Potential outcome:} $\po_t$} \\ $ $ \\
+  \uncover<3->{ Observed data:
+\begin{align*}
+\rnd{y} := \po_{t} \qquad \text{if } \qquad \rnd{t} = t
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+\addlegendentry{Observed}
+ \addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Linear causal effect}
+For some constant $\beta \in \R$ \\ 
+\begin{align*}
+\E\sqbr{ \po_{t}} & = \beta t 
+\end{align*} $ $ \\
+\uncover<2->{Key question: Can we estimate linear causal effects \blue{from data}?}
+}
+
+\frame{
+\frametitle{Idea}
+Use covariance between observed outcome $\ry$ and the treatment $\rnd{t}$ \\ $ $ \\
+\uncover<2->{If $\po_{t}$ and $\rnd{t}$ are \blue{independent} for all $t$}
+\begin{align*}
+\uncover<3->{ \cov\sqbr{ \rnd{y},\rnd{t} \, }   = \blue{\beta} }
+\end{align*}
+\uncover<3->{Assuming $\E\ssqbr{\rnd{t}}=0$ and $\E\ssqbr{\rnd{t}^2}=1$}
+}
+
+\frame{
+\frametitle{Why do we need independence?}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\arraybackslash}m{0.4\linewidth} 
+  }
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%\addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,legend pos=outer north east,font=\small,
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%\addlegendentry{Observed}
+ %\addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture} \\
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\uncover<2->{
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+\end{center}
+}
+
+\frame{
+\frametitle{Unobserved confounder}
+Potential outcome $\po_{t,c}$ depends on treatment $\rnd{t}$ \blue{and on confounder $\rnd{c}$}\\ $ $ \\ 
+  \uncover<2->{ Observed data:
+\begin{align*}
+\rnd{y} := \po_{t,c} \qquad \text{if } \qquad \rnd{t} = t, \rnd{c}=c
+\end{align*} $ $ \\
+}
+\uncover<3->{For some constants $\beta,\gamma \in \R$ 
+\begin{align*}
+\E\sqbr{ \po_{t,c}} & = \beta t + \gamma c
+\end{align*}} $ $ \\
+\uncover<4->{If $ \po_{t,c}$ is independent from $(\rnd{t},\rnd{c})$
+\begin{align*}
+ \cov\sqbr{ \rnd{y},\rnd{t} \, } =  \blue{\beta + \gamma \rho_{\rnd{t},\rnd{c} }}
+\end{align*}
+where $\rnd{t}$ and $\rnd{c}$ are standardized }
+}
+
+\end{document}

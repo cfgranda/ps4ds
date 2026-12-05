@@ -1,0 +1,670 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+\usepackage{blkarray}
+
+\usepackage{tikz-qtree}
+\usetikzlibrary{arrows,automata}
+\usetikzlibrary{decorations.pathreplacing}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\boldsymbol{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Matrix Completion For Collaborative Filtering}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Goals}
+
+\uncover<2->{Explain how to perform collaborative filtering with low-rank models} \\ $ $ \\
+\uncover<3->{Show how to fit these models to data}\\ $ $ \\
+\uncover<4->{Apply them to predict movie ratings}
+}
+
+\frame{
+\frametitle{Motivation}
+Datasets where each data point is associated to \blue{2} entities \\ $ $ \\
+%Analysis of matrix-valued data $D[i,j]$\\ $ $ \\
+\begin{enumerate}
+\item<2-> \emph{Recommender systems}: Rating given to movie $i$ by user $j$  \\ $ $ \\ 
+\item<3-> \emph{Computational genomics}: Expression level of gene $i$ in cell $j$ \\ $ $ \\ 
+\item<4-> \emph{Weather forecasting}: Temperature in location $i$ at time $j$ 
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Collaborative filtering}
+
+\begin{align*}
+\uncover<1->{
+D :=
+\begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  ?  & ? & 5 & 4 & \text{The Dark Knight} \\
+  ? & 1 & 4 & ? & \text{Spiderman 3} \\
+  4 &  5 & 2 & ? & \text{Love Actually} \\
+  ? & 4 & 2 & 1 & \text{Bridget Jones's Diary} \\
+  4 & ? & 1 & 2 & \text{Pretty Woman} \\
+  1 & 2 & ? & 5 & \text{Superman 2} \\
+\end{block}
+\end{blockarray}
+}
+\end{align*}
+}
+
+
+
+\frame{
+\frametitle{Matrix completion}
+{\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\MAT{1 & ? & 1\\ ? & 6 & 3\\ ? & 4 & 2}
+\end{align*}
+} $ $ \\
+\begin{center}
+\uncover<2->{We can insert any values!}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Low-rank model}
+%\blue{Assumption:} Data depends on a small number of \emph{factors}\\ 
+%\begin{align*}
+%\uncover<2->{D[i,j] \approx L[i,j] := \sum_{l=1}^{r} \blue{a_{l}[i]} \red{b_{l}[j]} }
+%\end{align*} \\ $ $ \\
+%\uncover<3->{
+%\blue{$a_{l}[i]$} governs association of movie $i$ to factor $l$:} \\ $ $ \\
+%\uncover<4->{positive ($>0$), negative ($<0$) or negligible ($\approx 0$)} \\ $ $ \\
+%\uncover<5->{\red{$b_{l}[j]$} governs association of user $j$ to factor $l$:}\\ $ $ \\
+%\uncover<6->{ positive ($>0$), negative ($<0$) or negligible ($\approx 0$)
+%}
+%}
+
+\frame{
+\frametitle{Low-rank model}
+\begin{align*}
+\uncover<1->{D[i,j] \approx L[i,j] := \sum_{l=1}^{r} \blue{a_{l}[i]} \red{b_{l}[j]} }
+\end{align*}
+\uncover<1->{
+\begin{center}
+\begin{tikzpicture}[scale=0.95]
+\draw [dashed] (0,0) rectangle (4,3);
+\draw [thick] (1.5,2) rectangle (1.75,2.25);
+\node [anchor=south west,inner sep=0]  at (1.25,1.25) {\Large $D[i,j]$};
+\draw [dashed](7,1.75) rectangle (11,3);
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw [dashed] (5.5,0) rectangle (6.75,3);
+\draw [dashed] (7,1.75) rectangle (11,3);
+\draw [thick] (5.5,2) rectangle (6.75,2.25);
+\draw [thick] (8.5,1.75) rectangle (8.75,3);
+\node [anchor=south west,inner sep=0]  at (5.2,2) {\Large $i$};
+\node [anchor=south west,inner sep=0]  at (8.5,1.25) {\Large $j$};
+%\node [anchor=south west,inner sep=0]  at (7.75,0.45) {\Large $\sum_{l=1}^{r} a_{l}[i] b_{l}[j] $};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (11,0) node [black,midway,yshift=-0.6cm] 
+{ \LARGE $L$};
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Low-rank matrix completion}
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) rectangle (3.2,3.2);
+\fill [black] (0.4,0.4) rectangle (0.8,0.85);
+\node [anchor=south west,inner sep=0]  at (0.485,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.8,1.6) rectangle (1.2,2.05);
+\node [anchor=south west,inner sep=0]  at (0.885,1.67) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.4,1.2) rectangle (2.8,1.65);
+\node [anchor=south west,inner sep=0]  at (2.485,1.27) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.4,2.4) rectangle (0.8,2.85);
+\node [anchor=south west,inner sep=0]  at (0.485,2.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.0,0.4) rectangle (2.4,0.85);
+\node [anchor=south west,inner sep=0]  at (2.085,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (1.6,2.4) rectangle (2.0,2.85);
+\node [anchor=south west,inner sep=0]  at (1.685,2.47) {\large \textcolor{white}{\textbf{?}}};
+%\fill [black] (0,2.4) rectangle (0.8,3.2);
+%\node [anchor=south west,inner sep=0]  at (0.25,2.6) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (1.6,0.8) rectangle (2.4,1.6);
+%\node [anchor=south west,inner sep=0]  at (1.85,1.0) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (2.4,1.6) rectangle (3.2,2.4);
+%\node [anchor=south west,inner sep=0]  at (2.65,1.8) {\huge \textcolor{white}{\textbf{?}}};
+\node [anchor=south west,inner sep=0]  at (3.55,1.3) {\huge $\approx$};
+\draw (4.3,0) rectangle (5.1,3.2);
+\draw (5.3,2.4) rectangle (8.5,3.2);
+\uncover<2->{
+\node [anchor=south west,inner sep=0]  at (3.55,-1.3) {\huge $=$};
+\draw (4.3,-3.5) rectangle (7.5,-0.3);
+\node [anchor=south west,inner sep=0]  at (5.6,-2) {\huge $L$};
+}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Low-rank matrix completion}
+\begin{center}
+\begin{tikzpicture}
+\draw (0,0) rectangle (3.2,3.2);
+\fill [black] (0.4,0.4) rectangle (0.8,0.85);
+\node [anchor=south west,inner sep=0]  at (0.485,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.8,1.6) rectangle (1.2,2.05);
+\node [anchor=south west,inner sep=0]  at (0.885,1.67) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.4,1.2) rectangle (2.8,1.65);
+\node [anchor=south west,inner sep=0]  at (2.485,1.27) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (0.4,2.4) rectangle (0.8,2.85);
+\node [anchor=south west,inner sep=0]  at (0.485,2.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (2.0,0.4) rectangle (2.4,0.85);
+\node [anchor=south west,inner sep=0]  at (2.085,0.47) {\large \textcolor{white}{\textbf{?}}};
+\fill [black] (1.6,2.4) rectangle (2.0,2.85);
+\node [anchor=south west,inner sep=0]  at (1.685,2.47) {\large \textcolor{white}{\textbf{?}}};
+%\fill [black] (0,2.4) rectangle (0.8,3.2);
+%\node [anchor=south west,inner sep=0]  at (0.25,2.6) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (1.6,0.8) rectangle (2.4,1.6);
+%\node [anchor=south west,inner sep=0]  at (1.85,1.0) {\huge \textcolor{white}{\textbf{?}}};
+%\fill [black] (2.4,1.6) rectangle (3.2,2.4);
+%\node [anchor=south west,inner sep=0]  at (2.65,1.8) {\huge \textcolor{white}{\textbf{?}}};
+\node [anchor=south west,inner sep=0]  at (3.55,1.3) {\huge $\approx$};
+\draw (4.3,0) rectangle (5.1,3.2);
+\draw (5.3,2.4) rectangle (8.5,3.2);
+\node [anchor=south west,inner sep=0]  at (3.55,-2) {\huge $=$};
+\draw (4.3,-3.5) rectangle (7.5,-0.3);
+\node [anchor=south west,inner sep=0]  at (5.6,-2) {\huge $L$};
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Low-rank matrix completion}
+\uncover<2->{Assumption: Rank = 1}
+\begin{align*}
+{\renewcommand*{\arraystretch}{1.25}
+\MAT{1 & ? & 1\\ ? & 6 & 3\\ ? & 4 & 2}
+}
+ & \uncover<2->{= ab}\\
+& \uncover<3->{ =
+{\renewcommand*{\arraystretch}{1.25}
+\MAT{a[1] \,  b[1] & a[1] \,b[2] & a[1] \,b[3] \\ a[2] \,b[1] & a[2] \,b[2] & a[2] \,b[3] \\ a[3] \,b[1] & a[3] \,b[2] & a[3] \,b[3] }}
+}
+\end{align*}
+ \uncover<4->{ For any $\alpha$, $ab = \alpha a \, \frac{b}{\alpha}$,}  \uncover<5->{ so we set $a[1] :=1$}
+}
+
+\frame{
+\frametitle{Low-rank matrix completion}
+\begin{align*}
+{\renewcommand*{\arraystretch}{1.25}
+\MAT{1 & ? & 1\\ ? & 6 & 3\\ ? & 4 & 2}
+}
+ & \uncover<1->{ =
+{\renewcommand*{\arraystretch}{1.25}
+\MAT{a[1] \,  b[1] & a[1] \,b[2] & a[1] \,b[3] \\ a[2] \,b[1] & a[2] \,b[2] & a[2] \,b[3] \\ a[3] \,b[1] & a[3] \,b[2] & a[3] \,b[3] }}
+} \\
+& \uncover<7->{ =
+\MAT{1 \\ 3  \\ 2} \MAT{1 & 2 & 1}} {\renewcommand*{\arraystretch}{1.25} \uncover<8->{= \MAT{1 & \textbf{2} & 1\\  \textbf{3} & 6 & 3\\  \textbf{2}  & 4 & 2}
+}}
+\end{align*}
+\begin{alignat*}{3}
+a[1]& =1 \qquad \qquad \quad && b[1]= \uncover<2->{a[1]=1} \qquad && b[3] = \uncover<3->{a[1]=1} \\
+ a[2] & =\uncover<4->{ \frac{3}{b[2]}=3} \qquad && b[2]=\uncover<5->{\frac{6}{a[2]}=2} \qquad && a[3] = \uncover<6->{\frac{4}{b[2]}=2}
+\end{alignat*}
+}
+
+
+\frame{
+\frametitle{Can we complete this matrix?}
+
+\begin{align*}
+\MAT{1 & 1 & 1  \\ ? & ? & ?  \\ 1 & 1 & 1 }  \uncover<2->{=  ab = \MAT{1 \\ ? \\ 1} \MAT{1 & 1 & 1 }}
+\end{align*} $ $ \vspace{0.9cm}\\
+\uncover<3->{We need to observe every row and column}
+}
+
+\frame{
+\frametitle{Can we complete this matrix?}
+\vspace{-0.9cm}
+ \begin{align*}
+& \text{True matrix:}  \\ { } \\
+& \qquad \MAT{0 & 0 & 0 \\ 0 &  23 & 0  \\ 0 & 0 & 0  } \\ { } \\
+% \end{align*}
+& \text{Data:} \\  { } \\
+% \begin{align*}
+&\qquad  \MAT{0 & 0 & 0 \\ 0 &  ? & 0  \\ 0 & 0 & 0  }  \uncover<2->{=  ab = \MAT{0 \\ ? \\ 0} \MAT{0 & ? & 0 } }
+\end{align*}$ $\vspace{0.4cm} \\
+\uncover<3->{Only observed low-rank structure can be recovered}
+}
+
+\frame{
+\frametitle{In practice}
+Data cannot be expected to be \blue{exactly} low rank\\ $ $ \\
+\uncover<2->{\blue{Goal:} Find low-rank matrix that is closest to the data} \\ $ $ 
+\uncover<3->{
+\begin{align*}
+\sum_{(i,\,j) \in \op{observed}} \brac{ D[i,j] - \sum_{l=1}^{r} a_{l}[i] b_{l}[j]}^2
+\end{align*}
+}$ $ \\
+\uncover<4->{\blue{Problem:} Nonconvex cost function that is difficult to optimize}  
+}
+
+\frame{
+\frametitle{Truncated SVD}
+\uncover<1->{
+\begin{center}
+\begin{tikzpicture}[scale=0.83]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.75,1.3) {\Large $D$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw (5.75,0) -- (5.75,3);
+\draw (6,0) -- (6,3);
+\draw (6.5,0) -- (6.5,3);
+\node [anchor=south west,inner sep=0]  at (5.45,3.1) {\footnotesize $u_{1}$};
+\node [anchor=south west,inner sep=0]  at (5.77,3.1) {\footnotesize $u_{2}$};
+\node [anchor=south west,inner sep=0]  at (6.5,3.1) {\footnotesize $u_{r}$};
+\node [anchor=south west,inner sep=0]  at (6.06,1.4) {\large $...$};
+\draw [dashed] (7,1.75) rectangle (8.25,3);
+\draw (7,2.75) rectangle (7.25,3);
+\draw (7.25,2.5) rectangle (7.5,2.75);
+\node [anchor=south west,inner sep=0]  at (7.5,2.07) {\large $\ddots$};
+\draw (8,1.75) rectangle (8.25,2);
+\node [anchor=south west,inner sep=0]  at (7,2.8) {\tiny $s_1$};
+\node [anchor=south west,inner sep=0]  at (7.25,2.55) {\tiny $s_2$};
+\node [anchor=south west,inner sep=0]  at (8.02,1.8) {\tiny $s_r$};
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,2.75) -- (12.5,2.75);
+\draw (8.5,2.5) -- (12.5,2.5);
+\draw (8.5,2) -- (12.5,2);
+\node [anchor=south west,inner sep=0]  at (12.6,2.8) {\footnotesize $v_1$};
+\node [anchor=south west,inner sep=0]  at (12.6,2.52) {\footnotesize $v_2$};
+\node [anchor=south west,inner sep=0]  at (12.6,1.77) {\footnotesize $v_r$};
+\node [anchor=south west,inner sep=0]  at (10.5,2.08) { $\vdots$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (12.5,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $L_{\op{SVD}}$};
+\end{tikzpicture} \\ $ $ \\
+Optimal if no entries are missing
+\begin{align*}
+ \uncover<2->{L_{\op{SVD}} & = \arg \min_{  \op{rank}\brac{L}=r} \normF{D-L}} 
+\end{align*}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Movie ratings}
+\begin{align*}
+\uncover<1->{
+D :=
+\begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  ?  & ? & 5 & 4 & \text{The Dark Knight} \\
+  ? & 1 & 4 & ? & \text{Spiderman 3} \\
+  4 &  5 & 2 & ? & \text{Love Actually} \\
+  ? & 4 & 2 & 1 & \text{Bridget Jones's Diary} \\
+  4 & ? & 1 & 2 & \text{Pretty Woman} \\
+  1 & 2 & ? & 5 & \text{Superman 2} \\
+\end{block}
+\end{blockarray}
+}
+\end{align*}
+How can we use the truncated SVD? \uncover<2->{\blue{Impute} missing entries!}
+}
+
+
+\frame{
+\frametitle{Centered imputed data}
+
+\begin{align*}
+\uncover<1->{
+  D_{\op{ct-imputed}}& := \MAT{
+0  &  0  & 2.06 & 1.06 \\
+0 &-1.94  &1.06 & 0 \\
+1.06 & 2.06 &-0.94 & 0 \\
+0 & 1.06 &-0.94 &-1.94 \\
+1.06  &0 &  -1.94& -0.94 \\
+-1.94&  -0.94 & 0 & 2.06
+}
+\\ { } \\
+\uncover<2->{\text{Singular values:}\quad& s_1=4.8 \quad s_2=  2.48 \quad  s_3 = 2.37 \quad  s_4=1.46} \\ { } \\
+\uncover<3->{\text{Full matrix:}\qquad  & s_1=7.79 \quad s_2=  1.62 \quad  s_3 = 1.55 \quad  s_4=0.62} \qquad \qquad \qquad  \qquad \qquad \qquad
+}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Estimate \uncover<3->{($ m(D_{\op{imputed}}) = 2.94$)}}
+\begin{align*}
+%A := \quad &
+&L_{\op{initial}}[\text{movie},\text{user}]  := m(D_{\op{imputed}}) + s_1 u_1[\text{movie}] v_1[\text{user}]\\ { } \\
+ \uncover<2->{
+& \begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  \, \blue{2.28} \;(1)  & \blue{2.08} \; (1) & 3.91 \; (5) & 3.88 \; (4)\, & \text{The Dark Knight} \\
+   \blue{2.35} \;(2)  &  2.16 \; (1) & 3.81 \; (4) & \blue{3.79} \;(5) & \text{Spiderman 3} \\
+ 3.67 \; (4)  &3.91 \; (5) & 1.85 \; (2) & \blue{1.87} \;(1) & \text{Love Actually} \\
+ \, \blue{3.73} \;(5)  & \blue{3.99} \; (4) & 1.76 \; (2) & 1.79 \; (1)& \text{Bridget Jones's Diary} \\
+ 3.69 \; (4)  & \blue{3.93} \; (5) & 1.82 \; (1) & 1.85 \; (2) & \text{Pretty Woman} \\
+ 2.06 \; (1)  & 1.78 \; (2) & \blue{4.24} \;(5) & 4.21 \; (5) & \text{Superman 2} \\
+\end{block}
+\end{blockarray}
+}
+\end{align*} $ $ \\
+\uncover<2->{Are we happy with this?}
+}
+
+\frame{
+\frametitle{Not completely happy...}
+
+\uncover<2->{\red{Bad news:} We are fitting the imputed values}\\ $ $ \\
+\uncover<3->{\blue{Good news:} The estimate is better than initial naive imputation} \\ $ $ \\
+\uncover<4->{\textbf{Idea:} Alternate between imputation and SVD truncation} \\ $ $\\
+\uncover<5->{This method is called \emph{hard-impute} [Mazumder et al 2009]} \\ $ $\\
+\uncover<6->{Other methods: \\ $ $ 
+\begin{itemize}
+\item Gradient descent [Keshavan et al 2009] \\ $ $ \\
+\item Alternating least squares [Jain et al 2013] \\ $ $\\
+\item Convex relaxation [Candes, Recht 2009]
+\end{itemize}
+}
+}
+
+\frame{
+\frametitle{Missing entries ($ m(D_{\op{imputed}}) = 2.94$)}
+
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/pca/movies/collaborative_filtering_simple_example}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Final estimate}
+
+\begin{align*}
+%A := \quad &
+& L_{\op{final}}[\text{movie},\text{user}] := m(D_{\op{imputed}}) + L_{\op{cnt}}[\text{movie},\text{user}] \\ { } \\
+& \begin{blockarray}{ccccc}
+  \text{Bob} & \text{Molly} & \text{Mary} & \text{Larry} &\\
+\begin{block}{(cccc)l}
+  \, \blue{1.48} \;(1)  & \blue{1.38} \; (1) & 4.45 \; (5) & 4.52 \; (4)\, & \text{The Dark Knight} \\
+   \blue{1.50} \;(2)  &  1.41 \; (1) & 4.42 \; (4) & \blue{4.50} \;(5) & \text{Spiderman 3} \\
+ 4.26 \; (4)  &4.34 \; (5) & 1.57 \; (2) & \blue{1.51} \;(1) & \text{Love Actually} \\
+ \, \blue{4.18} \;(5)  & \blue{4.26} \; (4) & 1.65 \; (2) & 1.59 \; (1)& \text{Bridget Jones's Diary} \\
+ 4.2 \; (4)  & \blue{4.28} \; (5) & 1.64 \; (1) & 1.57 \; (2) & \text{Pretty Woman} \\
+ 1.37 \; (1)  & 1.27 \; (2) & \blue{4.55} \;(5) & 4.63 \; (5) & \text{Superman 2} \\
+\end{block}
+\end{blockarray}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Real data}
+
+Movielens dataset \\ $ $ \\
+1,000 users and 100 movies with most ratings \\ $ $ \\
+\uncover<2->{Observed ratings: 30,055 (69,945 are missing)} \\ $ $ \\
+\uncover<3->{Validation set: 1,000 ratings \\ $ $ \\
+Test set: 1,000 ratings }
+}
+
+\frame{
+\frametitle{Rank-$r$ model}
+
+We impute missing entries using mean rating for each movie\\ $ $ \\
+\uncover<2->{We alternate between (1) truncating SVD and (2) re-imputing}\\ $ $ \\
+\uncover<3->{\blue{Important:} How do we choose $r$?}
+}
+
+\frame{
+\frametitle{Rank $r$}
+How do you expect $r$ to affect: \\ $ $ 
+\begin{itemize}
+\item<2-> the training error? \\ $ $ \\
+\item<3-> the validation error?
+\end{itemize}
+}
+
+\frame{
+\frametitle{Training and validation error}
+
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.85\linewidth]{../figs/pca/movies/collaborative_filtering_errors}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Results}
+
+Metric: Root mean square error (RMSE) with ground truth \\ $ $ \\
+\uncover<2->{Test RMSE for mean of each movie: 0.97} \\ $ $ \\
+\uncover<3->{Test RMSE for rank-3 model: 0.89}
+}
+
+\frame{
+\frametitle{Components?}
+\begin{center}
+\begin{tikzpicture}[scale=0.83]
+\draw (0,0) rectangle (4,3);
+\node [anchor=south west,inner sep=0]  at (1.35,1.3) {\Large $\cnt{D}$};
+\node [anchor=south west,inner sep=0]  at (4.5,1.3) {\huge $\approx$};
+\draw (5.5,0) rectangle (6.75,3);
+\draw (5.75,0) -- (5.75,3);
+\draw (6,0) -- (6,3);
+\draw (6.5,0) -- (6.5,3);
+\node [anchor=south west,inner sep=0]  at (5.45,3.1) {\footnotesize $u_{1}$};
+\node [anchor=south west,inner sep=0]  at (5.77,3.1) {\footnotesize $u_{2}$};
+\node [anchor=south west,inner sep=0]  at (6.5,3.1) {\footnotesize $u_{r}$};
+\node [anchor=south west,inner sep=0]  at (6.06,1.4) {\large $...$};
+\draw [dashed] (7,1.75) rectangle (8.25,3);
+\draw (7,2.75) rectangle (7.25,3);
+\draw (7.25,2.5) rectangle (7.5,2.75);
+\node [anchor=south west,inner sep=0]  at (7.5,2.07) {\large $\ddots$};
+\draw (8,1.75) rectangle (8.25,2);
+\node [anchor=south west,inner sep=0]  at (7,2.8) {\tiny $s_1$};
+\node [anchor=south west,inner sep=0]  at (7.25,2.55) {\tiny $s_2$};
+\node [anchor=south west,inner sep=0]  at (8.02,1.8) {\tiny $s_r$};
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,1.75) rectangle (12.5,3);
+\draw (8.5,2.75) -- (12.5,2.75);
+\draw (8.5,2.5) -- (12.5,2.5);
+\draw (8.5,2) -- (12.5,2);
+\node [anchor=south west,inner sep=0]  at (12.6,2.8) {\footnotesize $v_1$};
+\node [anchor=south west,inner sep=0]  at (12.6,2.52) {\footnotesize $v_2$};
+\node [anchor=south west,inner sep=0]  at (12.6,1.77) {\footnotesize $v_r$};
+\node [anchor=south west,inner sep=0]  at (10.5,2.08) { $\vdots$};
+%\node [anchor=south west,inner sep=0]  at (11.25,2.25) {\large $b_{l}$};
+%\node [anchor=south west,inner sep=0]  at (8.5,0.5) {\huge $L$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-3pt]
+(5.5,0) -- (12.5,0) node [black,midway,yshift=-0.6cm] 
+{ \Large $L_{\op{iter}}$};
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{$u_1$}
+$L[\text{movie},\text{user}] :=  m_{\op{movie}}  + \sum_{l=1}^{3}s_l \blue{u_l[\text{movie}]}v_l[\text{user}]$\\ $ $  \\
+%\vspace{0.5cm}
+\uncover<2->{
+Highest entries: \\ $ $ }
+\begin{enumerate}
+\item<3-> Dante's Peak (0.29) \uncover<6->{FA score: 4.6/10}\\  $ $ \\
+\item<4-> Volcano (0.28)  \uncover<6->{FA score: 4.2/10}\\ $ $ \\
+\item<5-> The Saint (0.24) \uncover<6->{FA score: 5.5/10}
+\end{enumerate} $ $ \\
+\uncover<7->{
+Lowest entries: \\ $ $ }
+\begin{enumerate}
+\item<8-> One Flew Over The Cuckoo's Nest (-0.10) \uncover<11->{5 Oscars}\\  $ $ \\
+\item<9-> The Godfather (-0.12)  \uncover<11->{3 Oscars}\\ $ $ \\
+\item<10-> Casablanca (-0.13) \uncover<11->{3 Oscars}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{$u_2$}
+$L[\text{movie},\text{user}] :=  m_{\op{movie}}  + \sum_{l=1}^{3}s_l \blue{u_l[\text{movie}]}v_l[\text{user}]$\\ $ $  \\
+%\vspace{0.5cm}
+\uncover<2->{
+Highest entries: \\ $ $ }
+\begin{enumerate}
+\item<3-> Volcano (0.07) \\  $ $ \\
+\item<4-> Evita (0.05)\\ $ $ \\
+\item<5-> Dante's Peak (0.04)
+\end{enumerate} $ $ \\
+\uncover<6->{
+Lowest entries: \\ $ $ }
+\begin{enumerate}
+\item<7-> Titanic (-0.16)\\  $ $ \\
+\item<8-> Star Wars (-0.16) \\ $ $ \\
+\item<9-> Raiders of the Lost Ark (-0.17) 
+\end{enumerate}
+}
+
+\frame{
+\frametitle{$u_3$}
+$L[\text{movie},\text{user}] :=  m_{\op{movie}} + \sum_{l=1}^{3}s_l \blue{u_l[\text{movie}]}v_l[\text{user}]$\\ $ $  \\
+%\vspace{0.5cm}
+\uncover<2->{
+Highest entries: \\ $ $ }
+\begin{enumerate}
+\item<3-> Return of the Jedi (0.14) \\  $ $ \\
+\item<4-> Star Wars (0.13)\\ $ $ \\
+\item<5-> Raiders of the Lost Ark (0.13)
+\end{enumerate} $ $ \\
+\uncover<6->{
+Lowest entries: \\ $ $ }
+\begin{enumerate}
+\item<7-> Leaving Las Vegas (-0.28)\\  $ $ \\
+\item<8-> Trainspotting (-0.29) \\ $ $ \\
+\item<9-> A Clockwork Orange (-0.30)
+\end{enumerate}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to perform collaborative filtering with low-rank models} \\ $ $ \\
+\uncover<3->{How to fit these models to data}
+}
+
+
+\end{document}

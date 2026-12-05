@@ -1,0 +1,582 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepackage{blkarray}
+\usetikzlibrary{arrows,automata}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Markov Chains}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+\frame{
+\frametitle{Goal}
+Model time series \\ $ $ \\
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $ \\
+$x_i$ is measurement at time $i$
+}
+
+\frame{
+\frametitle{Precipitation data}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/multiple_discrete_variables/precipitation_markov_chain/markov_chain_precipitation}
+\end{center}
+}
+
+\frame{
+\frametitle{First idea}
+Represent precipitation at each time by a random variable $\ra_i$ \\ $ $ \\
+\uncover<2->{Then estimate joint pmf of $\ra_1$, \ldots, $\ra_n$ from data} \\ $ $ \\
+\uncover<3->{Entries in joint pmf?} \uncover<4->{\red{$2^n$} (if $n=100$ more than $10^{30}$!)} \\ $ $ \\
+\uncover<5->{Curse of dimensionality}
+}
+
+\frame{
+\frametitle{Second idea}
+Assume data are i.i.d. random variables with pmf $p_{\ra}$ \\ 
+\uncover<2->{
+\begin{align*}
+p_{\ra_1,\ldots,\ra_n} = \prod_{i=1}^{n} p_{\ra}
+\end{align*}
+}
+
+\uncover<3->{\blue{Good news:} We only need to estimate one parameter} \\ $ $ \\
+\uncover<4->{\red{Bad news:} We aren't modeling temporal structure}
+}
+
+\frame{
+\frametitle{Third idea}
+Just model transitions 
+}
+
+\frame{
+\frametitle{Markov property}
+
+%\emph{The future is conditionally independent of the past, given the present}\\ $ $ \\
+\uncover<1->{
+$\ra_1$, $\ra_2$, \ldots, $\ra_n$ satisfy the Markov property if: \\ $ $ \\ 
+$\ra_{i+1}$ is \blue{conditionally independent} of $\ra_1 ,\ldots,\ra_{i-1}$ given $\ra_{i}$
+}
+\begin{align*}
+ \uncover<2->{
+& p_{ \ra_{ i+1} \cnd \ra_1 ,\ldots,\ra_{i}  }\brac{ a_{i+1} \cnd a_1, a_2, \ldots, a_i } =  p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} }} \\ { } \\
+ \uncover<3->{
+& p_{ \ra_1 ,\ra_2, \ldots,\ra_{n}  }\brac{ a_1, a_2, \ldots, a_n}} \\
+ \uncover<4->{& =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_1,\ra_{2} } \brac{a_3 \cnd a_1, a_2} \\
+& \quad \; p_{ \ra_{4} \cnd  \ra_1,\ra_{2},\ra_{3} } \brac{a_4 \cnd \blue{a_1, a_2,a_3}}\ldots} \\
+ \uncover<5->{& =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_{2} } \brac{a_3 \cnd  a_2}\\
+& \quad \;  p_{ \ra_{4} \cnd  \ra_{3} } \brac{a_4 \cnd \blue{a_3}}\ldots }
+\end{align*}
+}
+
+\frame{
+\frametitle{Third idea}
+Markov chain model \\ $ $\\
+\uncover<2->{Requires estimating $p_{\ra_1}$ and $p_{\ra_{i+1} \cnd \ra_{i}}(a_{i+1} \cnd a_{i})$ for $1 \leq i \leq n-1$ }\\ $ $ \\
+\uncover<3->{\blue{Good news:} We only need to estimate $2n-1$ parameters} \\ $ $ \\
+\uncover<4->{\red{Bad news:} We have $n$ data points}
+}
+
+\frame{
+\frametitle{Fourth idea}
+Assume transition probabilities are all the same \\ 
+\begin{align*}
+\uncover<2->{
+ &p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} } = p_{\op{cond}}\brac{ a_{ i+1} \cnd a_{i} }  \qquad 1 \leq i \leq n-1
+ } \\ { } \\
+ \uncover<4->{
+& p_{ \ra_1 ,\ra_2, \ldots,\ra_{n}  }\brac{ a_1, a_2, \ldots, a_n}\\
+&  =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_{2} } \brac{a_3 \cnd  a_2} p_{ \ra_{4} \cnd  \ra_{3} } \brac{a_4 \cnd  a_3} \ldots } \\
+ \uncover<5->{&  =  p_{ \ra_{1} } \brac{a_1} p_{\op{cond}} \brac{a_2 \cnd a_1}  p_{\op{cond}} \brac{a_3 \cnd  a_2} p_{\op{cond}}  \brac{a_4 \cnd  a_3} \ldots } 
+\end{align*} $ $ \\
+\uncover<6->{Number of parameters:} \uncover<7->{3} 
+}
+
+\frame{
+\frametitle{Empirical probabilities (2015)}
+{\footnotesize
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   }
+     \textbf{Marginal probabilities}  & \uncover<2->{\textbf{1-step conditional probabilities} } \vspace{5pt}\\ 
+     & \hspace{9pt}      \uncover<2->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+       \begin{tabular}{ |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}  | }
+     %\hspace{0.28cm}  
+     % Counts   
+      \hline
+    \textbf{No} & 88.7   \\
+      \hline
+    \textbf{Yes} & 11.3   \\
+      \hline 
+    \end{tabular} 
+    }
+     & 
+     \uncover<2->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    }\\ \\
+       % \uncover<4->{Test accuracy (2016):  \blue{83.4\%}} &     \uncover<5->{Test accuracy (2016):  \blue{87.3\%}}
+    \end{tabular} \vspace{12pt}\\ 
+         \uncover<3->{
+    \textbf{2-step conditional probabilities} \vspace{6pt}\\ 
+     \begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}  >{\centering\arraybackslash}m{0.36\linewidth}   }
+     \emph{No precipitation at} $h-1$  \vspace{5pt}& \emph{Precipitation at} $h-1$  \vspace{5pt} \\
+     \hspace{9pt}\emph{Hour} $h$  &  \hspace{9pt}\emph{Hour} $h$  \\
+\rotatebox[origin=c]{90}{\emph{Hour} $h+1$}
+{
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 97.1 &  49.4  \\
+      \hline
+    \textbf{Yes} & 2.9 & 50.6   \\
+      \hline 
+    \end{tabular}
+    }
+     & 
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 70.6 & 23.0   \\
+      \hline
+    \textbf{Yes} & 29.4 & 77.0   \\
+      \hline 
+    \end{tabular}
+    }
+    \end{tabular}
+    } \vspace{0.5cm}\\ 
+        % \uncover<6->{Test accuracy (2016):  \blue{87.3\%}}
+  \end{center}
+}
+}
+
+\frame{
+\frametitle{Task: Predict precipitation in 2016}
+{\footnotesize
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   }
+     \textbf{Marginal probabilities}  & \uncover<3->{\textbf{1-step conditional probabilities} } \vspace{5pt}\\ 
+     & \hspace{9pt}      \uncover<3->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+       \begin{tabular}{ |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}  | }
+     %\hspace{0.28cm}  
+     % Counts   
+      \hline
+    \textbf{No} & 88.7   \\
+      \hline
+    \textbf{Yes} & 11.3   \\
+      \hline 
+    \end{tabular} 
+    }
+     & 
+     \uncover<3->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    }\\ \\
+        \uncover<2->{Test accuracy (2016):  \blue{83.4\%}} &     \uncover<4->{Test accuracy (2016):  \blue{87.3\%}}
+    \end{tabular} \vspace{12pt}\\ 
+         \uncover<5->{
+    \textbf{2-step conditional probabilities} \vspace{6pt}\\ 
+     \begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}  >{\centering\arraybackslash}m{0.36\linewidth}   }
+     \emph{No precipitation at} $h-1$  \vspace{5pt}& \emph{Precipitation at} $h-1$  \vspace{5pt} \\
+     \hspace{9pt}\emph{Hour} $h$  &  \hspace{9pt}\emph{Hour} $h$  \\
+\rotatebox[origin=c]{90}{\emph{Hour} $h+1$}
+{
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 97.1 &  49.4  \\
+      \hline
+    \textbf{Yes} & 2.9 & 50.6   \\
+      \hline 
+    \end{tabular}
+    }
+     & 
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 70.6 & 23.0   \\
+      \hline
+    \textbf{Yes} & 29.4 & 77.0   \\
+      \hline 
+    \end{tabular}
+    }
+    \end{tabular}
+    } \vspace{0.5cm}\\ 
+        \uncover<6->{Test accuracy (2016):  \blue{87.3\%}}
+  \end{center}
+}
+}
+
+\frame{
+\frametitle{Finite state Markov chain}
+Each entry takes value in finite set of \emph{states} $\keys{s_1,\ldots,s_m}$ \\ $ $ \\
+\uncover<2->{Marginal pmf represented by \blue{state vector}: 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\pi_i & := \MAT{ p_{\ra_{i}} \brac{s_1} \\  p_{\ra_{i}} \brac{s_2} \\ \cdots \\ p_{\ra_{i}} \brac{s_m} }.
+\end{align*}
+\endgroup
+}
+}
+
+
+
+\frame{
+\frametitle{Time homogeneous finite state Markov chain}
+All transition probabilities are the same 
+\begin{align*}
+ &p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} } = p_{\op{cond}}\brac{ a_{ i+1} \cnd a_{i} }  \qquad 1 \leq i \leq n-1
+ \end{align*} $ $ \\
+\uncover<2->{Transition matrix  \\
+\begin{align*} 
+T := \def\arraystretch{1.25}
+\MAT{ 
+p_{\op{cond}}(s_1 \cnd s_1) & p_{\op{cond}}( s_1 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+p_{\op{cond}}( s_2 \cnd s_1) & p_{\op{cond}}( s_2 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+\cdots & \cdots & \cdots & \cdots \\
+p_{\op{cond}}( s_m \cnd s_1) & p_{\op{cond}}( s_m \cnd s_2) & \cdots & p_{\op{cond}}(s_m \cnd s_m) 
+}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Precipitation}
+{ \small
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}   }
+    \uncover<1->{ 1-step conditional probabilities } \vspace{5pt} &  \uncover<2->{ Transition matrix }\\ 
+      \hspace{2pt}      \uncover<1->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+     \uncover<1->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    }
+    }
+     & 
+   \uncover<2->{$
+T :=\def\arraystretch{1.25}
+ \MAT{ 
+0.960 & 0.312 \\
+0.040 & 0.688
+}$}
+\end{tabular}
+  \end{center}
+}
+}
+
+%\frame{
+%\frametitle{Car rental}
+%\blue{Aim}: Model location of cars\\ $ $ \\
+%States: Los Angeles, San Francisco, San Jose \\ $ $ \\
+%\uncover<2->{New cars are uniformly distributed between the 3 states} 
+%}
+
+\frame{
+\frametitle{Car rental}
+\blue{Goal}: Model location of cars\\ $ $ \\
+3 locations (\blue{states}): Los Angeles, San Francisco, San Jose \\ $ $ \\
+\uncover<2->{Transition probabilities: \\ 
+\begin{center}
+\begin{blockarray}{cccc}
+San Francisco & Los Angeles & San Jose & \\
+\begin{block}{(ccc)c}
+  0.6 & 0.1 & 0.3  & San Francisco \\
+  0.2 & 0.8 & 0.3 & Los Angeles \\
+  0.2 & 0.1 & 0.4 & San Jose \\
+\end{block}
+\end{blockarray}
+\end{center}}
+}
+
+\frame{
+\frametitle{Car rental}
+\begin{center}
+\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=5cm,
+                    semithick]
+  \tikzstyle{every state}=[fill=cyan!70!white,draw=none,text=white]
+
+ \node[state] (S)                    { SF};
+  \node[state]         (E) [above right of=S] {LA};
+  \node[state]         (U) [below right of=E] {SJ};
+ 
+  \path (S) edge    [bend left]      node {0.2} (E)
+            edge     [bend right]         node {0.2} (U)
+            edge [loop below] node {0.6} (S)
+        (E) edge  node {0.1} (S)
+              edge [loop above] node  {0.8} (E) 
+              edge   [bend left]       node {0.1} (U)
+        (U) edge          node {0.3} (S)
+            edge node {0.3} (E)
+           edge [loop below] node {0.4} (U);
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{State vector and transition matrix}
+Cars are initially allocated to each location with same probability
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\uncover<2->{\pi_1 & := \MAT{1/3 \\ 1/3 \\ 1/3}} \qquad \qquad \uncover<2->{T := \MAT{0.6 & 0.1 & 0.3 \\  0.2 & 0.8 & 0.3 \\ 0.2 & 0.1 & 0.4}}
+\end{align*}
+\endgroup
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Computing probabilities}
+Probability that a car starts in SF and is in SJ after the 2nd customer 
+\begin{align*}
+p_{\ra_1,\ra_3} \brac{1,3} & = \uncover<2->{  \sum_{i=1}^{3}p_{\ra_1,\ra_2,\ra_3} \brac{1,i,3}}\\
+ \uncover<3->{& = \sum_{i=1}^{3}p_{\ra_1}\brac{1} p_{\ra_2\cnd\ra_1} \brac{i\cnd1} p_{\ra_3\cnd\ra_2}\brac{3\cnd i} }\\
+ \uncover<4->{& = \pi_1[1]  \sum_{i=1}^{3} T_{i1}T_{3i} \\ } \\
+ \uncover<5->{   & = \frac{0.6 \cdot 0.2 + 0.2 \cdot 0.1 + 0.2 \cdot 0.4}{3} \approx 7.33 \, 10^{-2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{State vector and transition matrix}
+\footnotesize
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\hspace{-0.2cm} \pi_{i} & :=\uncover<2->{ \MAT{   p_{\ra_i} \brac{s_1} \\  \uncover<5->{ p_{\ra_i} \brac{s_2}} \\  \uncover<8->{ \cdots \\ p_{\ra_i} \brac{s_m}} } } \uncover<3->{ = \MAT{  \uncover<3->{ \sum_{j=1}^{m} p_{\ra_{i-1}} \brac{s_j}  p_{\ra_i\cnd\ra_{i-1}} \brac{s_1\cnd s_j} } \\  \uncover<6->{  \sum_{j=1}^{m} p_{\ra_{i-1}} \brac{s_j}  p_{\ra_i\cnd\ra_{i-1}} \brac{s_2\cnd s_j} } \\  \uncover<9->{  \cdots \\ \sum_{j=1}^{m} p_{\ra_{i-1}} \brac{s_j}  p_{\ra_i\cnd\ra_{i-1}} \brac{s_m\cnd s_j} }} }\\
+\uncover<4->{ & = \MAT{  \uncover<4->{ p_{\ra_i\cnd\ra_{i-1}} \brac{s_1\cnd s_1} & p_{\ra_i\cnd\ra_{i-1}} \brac{s_1\cnd s_2}  & \cdots & p_{\ra_i\cnd\ra_{i-1}} \brac{s_1\cnd s_m}} \\
+ \uncover<7->{ p_{\ra_i\cnd\ra_{i-1}} \brac{s_2\cnd s_1} & p_{\ra_i\cnd\ra_{i-1}} \brac{s_2\cnd s_2}  & \cdots & p_{\ra_i\cnd\ra_{i-1}} \brac{s_2\cnd s_m} }\\
+ \uncover<10->{ & & \cdots & \\
+p_{\ra_i\cnd\ra_{i-1}} \brac{s_m\cnd s_1} & p_{\ra_i\cnd\ra_{i-1}} \brac{s_m\cnd s_2}  & \cdots & p_{\ra_i\cnd\ra_{i-1}} \brac{s_m\cnd s_m}  }}}
+ \uncover<4->{ \MAT{ p_{\ra_{i-1}} \brac{s_1} \\ p_{\ra_{i-1}} \brac{s_2} \\ \cdots \\ p_{\ra_{i-1}} \brac{s_m} }} \notag \\
+& \uncover<11->{  = T  \pi_{i-1}}
+\end{align*}
+\endgroup
+}
+
+\frame{
+\frametitle{State vector and transition matrix}
+\begin{align*}
+\pi_i & = \uncover<2->{T \, \pi_{i-1} } \\
+& \uncover<3->{= T \,T \, \pi_{i-2} }\\
+ &  \uncover<4->{= T^{i-1} \, \pi_1}
+\end{align*}
+}
+
+\frame{
+\frametitle{5th customer}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\pi_1 & := \MAT{1/3 \\ 1/3 \\ 1/3} \qquad T := \MAT{0.6 & 0.1 & 0.3 \\  0.2 & 0.8 & 0.3 \\ 0.2 & 0.1 & 0.4}
+\end{align*}
+\endgroup 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\pi_{6} & =\uncover<2->{ T^5 \pi_{1} }
+ \uncover<3->{ = \MAT{0.281 \\ 0.534 \\ 0.185} }
+\end{align*}
+\endgroup
+%\uncover<4->{Does this converge as number of passengers $\rightarrow \infty$? }
+}
+
+\frame{
+\frametitle{What we have learned}
+\uncover<2->{Why we use Markov chains to model time series} \\ $ $\\
+\uncover<3->{Basic properties of Markov chains}
+}
+
+\end{document}

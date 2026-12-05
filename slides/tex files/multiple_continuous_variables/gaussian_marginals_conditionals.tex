@@ -1,0 +1,396 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Gaussian Random Vectors: \\ Marginal and Conditional Distributions}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Study marginal and conditional distributions of Gaussian random vectors
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_3D} &
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_contours}   
+\end{tabular}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+}
+
+
+\frame{
+\frametitle{2D Gaussian}
+Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1 
+\end{align*} $ $ \\
+\uncover<2->{Marginal distribution of $\ra$?}\\ $ $ \\
+\uncover<3->{Conditional distribution of $\rb$ given $\ra = a$?}
+}
+
+\frame{
+\frametitle{Correlation coefficient}
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \uncover<2->{\Sigma^{-1} = \frac{1}{1- \rho^2} \MAT{1 & -\rho \\ -\rho & 1}} \\ { } \\
+\uncover<3->{f_{\ra,\rb}(a,b) &:= \frac{1}{\sqrt{ \brac{2 \pi}^2 \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \MAT{a \\ b}^T \Sigma^{-1} \MAT{a \\ b} }} \\
+&\uncover<4->{ =  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{ a^2 - 2 \rho a b + b^2 }{2 (1- \rho^2) } }} \\
+&\uncover<5->{=  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{(1-\rho^2)a^{2} + (b-\rho a)^{2}  }{2 (1- \rho^2) } }} \\
+&\uncover<6->{ =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }}\\
+&\uncover<7->{ = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+\end{align*}
+}
+
+\frame{
+\frametitle{2D Gaussian}
+Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix 
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1  \\ { } \\
+\uncover<3->{f_{\ra,\rb}(a,b) & =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }\\
+& = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+\end{align*} $ $ \\
+\uncover<2->{Marginal distribution of $\ra$?} \\ $ $ \\
+\uncover<4->{\blue{Gaussian with standard deviation 1}}
+}
+
+\frame{
+\frametitle{Marginals are Gaussian}
+\begin{center}
+\pgfplotsset{
+colormap={whitered}{color(0cm)=(white); color(1cm)=(orange!75!red)}
+}
+\begin{tikzpicture}[scale=0.7,
+    declare function={normal(\m,\s)=1/(2*\s*sqrt(pi))*exp(-(x-\m)^2/(2*\s^2));},
+    declare function={bivar(\ma,\sa,\mb,\sb,\rhoab)=
+        1/(2*pi*\sa*\sb * sqrt(1-\rhoab^2)) * exp(-( (x-\ma)^2/\sa^2 + (y-\mb)^2/\sb^2 - 2*\rhoab*(x-\ma)*(y-\mb)/\sa / \sb) /(1-\rhoab^2)/2) ;}]
+\begin{axis}[
+    colormap name=whitered,
+    width=12cm,
+    view={40}{50},
+    enlargelimits=false,
+    grid=major,
+    domain=-3.5:3.5,
+    y domain=-3.5:3.5,
+    samples=27,
+    xlabel=$a$,
+    ylabel=$b$,
+    zlabel={$f_{\ra,\rb}\brac{a,b}$},
+%    colorbar,
+%    colorbar style={
+%        at={(1,0)},
+%        anchor=south west,
+%        height=0.25*\pgfkeysvalueof{/pgfplots/parent axis height},
+%        %title={$P(x_1,x_2)$}
+%    }
+]
+\addplot3 [surf] {bivar(0,1,0,1,0)};
+\addplot3 [domain=-3.5:3.5,samples=51, samples y=0, thick, smooth] (x,3.5,{normal(0,1)});
+\addplot3 [domain=-3.5:3.5,samples=51, samples y=0, thick, smooth] (-3.5,x,{normal(0,1)});
+
+%\draw [black!50] (axis cs:-3.5,0,0) -- (axis cs:3.5,0,0);
+%\draw [black!50] (axis cs:0,-3.5,0) -- (axis cs:0,3.5,0);
+
+\end{axis}
+\node at (2.2,8) {$f_{\rb}(b)$};
+\node at (8,8.2) {$f_{\ra}(a)$};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{2D Gaussian}
+Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix 
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1  \\ { } \\
+\uncover<1->{f_{\ra,\rb}(a,b) & =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }\\
+& = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+\end{align*} $ $ \\
+\uncover<1->{Conditional distribution of $\rb$ given $\ra = a$? \\ $ $ \\ \uncover<2->{\red{Gaussian with mean $\rho a$ and standard deviation $\sqrt{1-\rho^2}$}}}
+}
+
+
+
+\frame{
+\frametitle{$\rho = 0$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0_slice} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$}
+
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$}
+
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\rho = 0.5$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1_slice} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\rho = 0.9$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$}
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2_slice} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{2D Gaussian}
+
+Gaussian random vector $(\ra,\rb)$ with 
+\begin{align*}
+\mu := \MAT{\mu_{\ra} \\ \mu_{\rb}} \qquad \Sigma := \MAT{\sigma_{\ra}^2 & \rho\sigma_{\ra}\sigma_{\rb} \\ \rho\sigma_{\ra}\sigma_{\rb} & \sigma_{\rb}^2}
+\end{align*} $ $ \\ $ $ \\
+\uncover<2->{Marginal distribution of $\ra$?} \\ $ $ \\
+\uncover<3->{\blue{Gaussian}} \uncover<4->{\blue{with mean $\mu_{\ra}$}} \uncover<5->{\blue{and standard deviation $\sigma_{\ra}$} }
+}
+
+\frame{
+\frametitle{2D Gaussian}
+
+Gaussian random vector $(\ra,\rb)$ with 
+\begin{align*}
+\mu := \MAT{\mu_{\ra} \\ \mu_{\rb}} \qquad \Sigma := \MAT{\sigma_{\ra}^2 & \rho\sigma_{\ra}\sigma_{\rb} \\ \rho\sigma_{\ra}\sigma_{\rb} & \sigma_{\rb}^2}
+\end{align*} $ $ \\ $ $ \\
+\uncover<1->{Conditional distribution of $\rb$ given $\ra=a$?} \\ $ $ \\
+\uncover<2->{\red{Gaussian}} \uncover<3->{\red{with}} 
+\begin{align*}
+\uncover<3->{\red{\mu_{\op{cond}}} &\red{=  \mu_{\rb} + \frac{\rho \, \sigma_{\rb} (a-\mu_{\ra}) }{\sigma_{\ra}}}} \\ { } \\
+\uncover<4->{\red{\sigma_{\op{cond}}} &\red{=  \sigma_{\rb} \sqrt{1- \rho^2}}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{$d$-dimensional Gaussian}
+
+Gaussian random vector
+\begingroup
+\addtolength{\jot}{1em}
+\begin{align*}
+\rz :=  \MAT{\rx \\\ry } \qquad \mu :=  \MAT{ \mu_{\rx} \\ \mu_{\ry} } \qquad \Sigma_{\rnd{z} } = \MAT{ \Sigma_{\rx } & \Sigma_{\rx,\ry} \\ \Sigma_{\rx,\ry}^{T} & \Sigma_{\ry }} %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+\endgroup
+$ $ \\
+\uncover<2->{Marginal distribution of $\rx$?}\\ $ $ \\
+\uncover<3->{\blue{Gaussian}} \uncover<4->{\blue{with mean $\mu_{\rx}$}} \uncover<5->{\blue{and covariance matrix $\Sigma_{\rx}$} }
+}
+
+\frame{
+\frametitle{$d$-dimensional Gaussian}
+
+Gaussian random vector
+\begingroup
+\addtolength{\jot}{1em}
+\begin{align*}
+\rz :=  \MAT{\rx \\\ry } \qquad \mu :=  \MAT{ \mu_{\rx} \\ \mu_{\ry} } \qquad \Sigma_{\rnd{z} } = \MAT{ \Sigma_{\rx } & \Sigma_{\rx,\ry} \\ \Sigma_{\rx,\ry}^{T} & \Sigma_{\ry }} %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+\endgroup
+$ $ \\
+\uncover<1->{Conditional distribution of $\ry$ given $\rx = x$?} \\ $ $ \\
+\uncover<2->{\red{Gaussian}} \uncover<3->{\red{with}} 
+\begin{align*}
+\uncover<3->{\red{\mu_{\op{cond}}} &\red{=  \mu_{\ry} +  \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1} (x - \mu_{\rx}) }} \\ { } \\
+\uncover<4->{\red{\Sigma_{\op{cond}}} &\red{= \Sigma_{\ry} - \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1}\Sigma_{\rx,\ry} }}
+\end{align*} 
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+
+\uncover<2->{Marginal and conditional distributions are all Gaussian} \\ $ $ \\
+\uncover<3->{In 2D dependence is governed by correlation coefficient}
+}
+
+\end{document}

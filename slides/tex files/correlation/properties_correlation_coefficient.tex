@@ -1,0 +1,495 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{Properties of the Correlation Coefficient}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Properties of the correlation coefficient}
+\begin{enumerate}
+\item<2->The correlation coefficient is \blue{bounded} between -1 and 1\\ $ $ \\ 
+\item<3->If it equals $\pm 1$, then there is \blue{complete linear dependence} \\ $ $ \\
+\item<4->Its square equals the fraction of variance \blue{explained} by the linear minimum MSE estimator 
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+For random variables $\ra$ and $\rb$ with means $\mu_{\ra}$ and $\mu_{\rb}$, variances $\sigma_{\ra}^2$ and $\sigma_{\rb} $, and correlation coefficient $ \rho_{\ra,\rb}$\\ $ $ \\
+The linear minimum MSE estimator of $\rb$ given $\ra=a$ is
+\begin{align*}
+ \ell_{\op{MMSE}} (a) & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb} \\
+ \uncover<2->{& = \sigma_{\rb} \, \rho_{\ra,\rb} \, s(a) +  \mu_{\rb}}
+ \end{align*}
+ }  
+  
+ \frame{
+\frametitle{Mean squared error}
+
+\begin{align*}
+ & \E\sqbr{ (\ell_{\op{MMSE}} (\ra) - \rb)^2} \\
+ & =  \E\sqbr{ \sbrac{ \sigma_{\rb} \,  \rho_{\ra,\rb} \, s(\ra) + \mu_{\rb} - \rbB}^2} \\
+ \uncover<2->{& =  \sigmabsq \ \E\sqbr{  \sbrac{  \rho_{\ra,\rb} \, s(\ra) - s(\rbB) }^2 } }\\
+ \uncover<3->{& =  \sigmabsq \brac{ \rho_{\ra,\rb}^2\E \ssqbr{ s(\ra)^2 } + \E\ssqbr{s(\rbB)^2 }- 2\rho_{\ra,\rb} \E\sqbr{s(\ra) s(\rbB)  }  } }\\
+ \uncover<4->{&= \blue{ \sigmabsq \brac{1 -\rho_{\ra,\rb}^2}}} 
+ \end{align*}
+% \uncover<7->{Three important consequences }
+ }  
+ 
+ \frame{
+\frametitle{Property 1: $-1 \leq \rho_{\ra,\rb} \leq 1$}
+\begin{align*}
+\sigmabsq \brac{1 - \rho_{\ra,\rb}^2} & =  \E\sqbr{ (\rb -\ell_{\op{MMSE}} (\ra))^2}  \uncover<2->{\geq 0} \\ { } \\
+\uncover<3->{\blue{\rho_{\ra,\rb}^2} & \blue{\leq 1}}
+ \end{align*}
+}   
+  
+\frame{
+\frametitle{Small detour}
+
+If $\E \sqbr{ \ra^2}=0$, then $\ra = 0$ with probability one 
+
+ }   
+
+  \frame{
+\frametitle{Property 2: $\rho_{\ra,\rb} = \pm 1$ implies linear dependence}
+
+If $\abs{\rho_{\ra,\rb} }=1$ 
+ \begin{align*}
+ \E\sqbr{ (\ell_{\op{MMSE}} (\ra) - \rb)^2}& = \brac{1 - \rho_{\ra,\rb}^2}\sigmabsq  \uncover<2->{= 0} \\ { } \\
+ \uncover<3->{\ell_{\op{MMSE}} (\ra) - \rb & = 0}  \end{align*}
+ \begin{align*}
+ \uncover<4->{ \rb & =\ell_{\op{MMSE}} (\ra) =  \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{\ra-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb} } 
+ \end{align*}
+ }   
+
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}  
+\end{center}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.99$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0_diagonal}  
+\end{center}
+ }
+ 
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.999$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_1_diagonal}  
+\end{center}
+ }
+ 
+    \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.9999$}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2_diagonal}  
+\end{center}
+ }
+ 
+   \frame{
+\frametitle{Property 3}
+ \uncover<1->{\blue{Goal:} Quantify how much variance is \emph{explained} by linear MMSE estimator} \\ $ $ 
+ \uncover<2->{
+ \begin{align*}
+\rb = 
+\underbrace{ \ell_{\op{MMSE}} (\ra)}_{\text{Linear MMSE estimate}} + \qquad\underbrace{ \rb - \ell_{\op{MMSE}} (\ra) }_{\text{Residual}} 
+\end{align*}
+}
+ }   
+
+\frame{
+\frametitle{Variance of a sum}
+\begin{align*}
+& \Var \ssqbr{\ra+\rb} \\
+& \uncover<2->{=  \E\sqbr{ \sbrac{ \ra + \rbB - \E\ssqbr{\ra + \rbB} }^2 }}\\
+\uncover<3->{ & = \E\sqbr{ \brac{ \ra- \E\sqbr{\ra}}^2} + \E\sqbr{ \sbrac{ \rbB- \E\ssqbr{\rb}}^2} +2 \E\sqbr{ \brac{ \ra- \E\sqbr{\ra}}\sbrac{ \rbB- \E\ssqbr{\rb}}} } \\
+\uncover<4->{ & =\blue{ \Var \sqbr{\ra} +\Var \ssqbr{\rb} +2 \, \cov \ssqbr{\ra,\rb} } }
+\end{align*}
+ }   
+ 
+    \frame{
+\frametitle{Uncorrelated random variables}
+If $\ra$ and $\rb$ are uncorrelated
+\begin{align*}
+\uncover<2->{\Var \ssqbr{\ra+\rb}  & = \Var \sqbr{\ra} +\Var \ssqbr{\rb} +2 \, \cov \ssqbr{\ra,\rb} } \\
+& \uncover<3->{ = \Var \sqbr{\ra} +\Var \ssqbr{\rb}}
+\end{align*}
+ }   
+
+ \frame{
+\frametitle{Residual}
+{\small
+\begin{align*}
+\E\sqbr{\rb - \ell_{\op{MMSE}} (\ra)} & = \uncover<2->{\E\sqbr{ \rb - \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{\ra-\mu_{\ra}}{\sigma_{\ra}}} -\mu_{\rb} }}\\
+\uncover<3->{& = \mu_{\rb} - \mu_{\rb} -  \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{\mu_{\ra}-\mu_{\ra}}{\sigma_{\ra}}}}
+\uncover<4->{ = \blue{0}}\\ { } \\
+\uncover<5->{\cov\sqbr{ \ra,  \rb -\ell_{\op{MMSE}} (\ra) } & = \E\sqbr{  (\ra  -\mu_{\ra} ) \brac{\rb - \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{\ra-\mu_{\ra}}{\sigma_{\ra}}} - \mu_{\rb}} }} \\
+% & =\sigma_{\ra} \E\sqbr{  s(\ra) \sbrac{ \rbB -  \sigma_{\rb} \, \rho_{\ra,\rb}  s(\ra) - \mu_{\rb} } }\\
+\uncover<6->{& = \sigma_{\ra} \, \sigma_{\rb} \E\sqbr{  s(\ra) (s(\rbB) - \rho_{\ra,\rb} s(\ra) )}}\\
+\uncover<7->{& =\sigma_{\ra} \, \sigma_{\rb} (\rho_{\ra,\rb} - \rho_{\ra,\rb} \E \ssqbr{ s(\ra)^2 })}\\
+\uncover<8->{& = \blue{0}}
+\end{align*}
+
+}
+ }  
+ 
+    \frame{
+\frametitle{Decomposition of variance}
+% \uncover<1->{\blue{Goal:} Quantify how much variance is \emph{explained} by linear MMSE estimator} \\ $ $ 
+ \begin{align*}
+\rb & = 
+\underbrace{ \ell_{\op{MMSE}} (\ra)}_{\text{Linear MMSE estimate}} + \qquad\underbrace{ \rb - \ell_{\op{MMSE}} (\ra) }_{\text{Residual}} 
+\end{align*} $ $ \vspace{0.5cm} \\
+ \uncover<2->{The residual is uncorrelated with $\ra$, so it is uncorrelated with \blue{any affine function of $\ra$}, including $\ell_{\op{MMSE}} (\ra)$}
+% \begin{align*}
+% \uncover<2->{
+%& \cov\ssqbr{ \rb -\ell_{\op{MMSE}} (\ra),\ell_{\op{MMSE}} (\ra) } \\
+%&= \E\sqbr{ (\rbB -\ell_{\op{MMSE}} (\ra)) \brac{ \linearconst_{\op{MMSE}} \ra +\addconst_{\op{MMSE}}} }}\\
+%  \uncover<3->{&= \linearconst_{\op{MMSE}} \E\sqbr{ (\rbB -\ell_{\op{MMSE}} (\ra))   \ra} + \addconst_{\op{MMSE}} \E\sqbr{ \rb -\ell_{\op{MMSE}}(\ra) } } \\
+% \uncover<4->{& = \linearconst_{\op{MMSE}}\cov\ssqbr{ \rb -\ell_{\op{MMSE}} (\ra), \ra }}
+% \uncover<5->{ = \blue{0} } \\ { } \\
+%\uncover<6->{\var\sqbr{\rb} & = \var\sqbr{ \ell_{\op{MMSE}} (\ra) } + \var\sqbr{\rb - \ell_{\op{MMSE}} (\ra) } }
+%\end{align*}
+ }   
+
+  \frame{
+\frametitle{Property 3: Explained variance}
+ \begin{align*}
+ \var\sqbr{\rb} & = \var\sqbr{ \ell_{\op{MMSE}} (\ra) } + \var\sqbr{\rb - \ell_{\op{MMSE}} (\ra) } \\ { } \\
+ \uncover<2->{ \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } &=}\uncover<3->{ \E\sqbr{(\rb - \ell_{\op{MMSE}} (\ra)  )^2}}\\
+ &\uncover<4->{ =  \blue{(1-\rho_{\ra,\rb}^2)}\var\sqbr{\rb} }\\ { } \\
+\uncover<5->{ \var \sqbr{\ell_{\op{MMSE}} (\ra) } &=}\uncover<6->{  \var\ssqbr{\rb} - \var\ssqbr{ \rb -\ell_{\op{MMSE}} (\ra) }} \\
+& \uncover<7->{ =  \blue{\rho_{\ra,\rb}^2} \var\sqbr{\rb}}
+\end{align*}
+ }   
+
+ 
+  \frame{
+\frametitle{Coefficient of determination}
+\begin{align*}
+R^2 & := \frac{ \var \sqbr{ \ell_{\op{MMSE}} (\ra) } }{ \var \ssqbr{ \rbB }} \\
+ \uncover<2->{& = \blue{\rho_{\ra,\rb}^2}}\\ { } \\
+% \uncover<3->{& = \frac{\var\sqbr{\rb} - \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } }{ \var\ssqbr{\rbB} }} \\
+ %\uncover<4->{& = 1 - \frac{ \var\ssqbr{ \rb - \ell_{\op{MMSE}} (\ra)  } }{ \var\ssqbr{\rbB} } }\\
+ %\uncover<5->{& = 1- \frac{\E \sqbr{ \sbrac{ \rb - \ell_{\op{MMSE}}  (\ra) }^2} }{ \var \ssqbr{ \rbB }} }  \uncover<6->{=1- \frac{\blue{\op{MSE}}}{ \var \ssqbr{ \rbB }}}\\ { } \\
+&  \uncover<3->{ 0 \leq R^2 \leq 1}
+\end{align*} 
+ }
+   
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.75$\uncover<5->{, $R^2 = 0.56$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0.56} &  \uncover<6->{Variance: 0.44}
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$\uncover<5->{, $R^2 = 0.90$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0.90} &  \uncover<6->{Variance: 0.10}
+\end{tabular}
+ }
+ 
+
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0$\uncover<5->{, $R^2 = 0$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0} &  \uncover<6->{Variance: 1}
+\end{tabular}
+ } 
+
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.75$\uncover<5->{, $R^2 = 0.56$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0.56} &  \uncover<6->{Variance: 0.44}
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.95$\uncover<5->{, $R^2 = 0.90$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{ Linear estimate}  &  \uncover<3->{Residual} \\ 
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0}} \\
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0_histogram} }  &
+ \uncover<5->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0_histogram} }&
+ \uncover<6->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0_histogram} }\\
+  \uncover<4->{Variance: 1} &  \uncover<5->{Variance: 0.90} &  \uncover<6->{Variance: 0.10}
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+  \frame{
+\frametitle{Rebounds and height}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Scatterplot&  \uncover<2->{Density estimate}  &  \uncover<3->{OLS estimator} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_0}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_rebounds}}
+\end{tabular}
+ }
+ 
+%   \frame{
+%\frametitle{Rebounds and height}
+%
+%\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+% & Linear estimate  & Residual \\ \\
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized}   &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds_standardized_linear} &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized_diff}
+%\end{tabular}
+% }
+ 
+    \frame{
+\frametitle{Rebounds and height\uncover<2->{: $R^2 = 0.176$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<2->{OLS estimator}  &  \uncover<3->{Residual} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_rebounds_histogram}   &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_rebounds_linear_histogram}} &
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_rebounds_diff_histogram}} \\
+ Variance: 6.19 &  \uncover<2->{Variance: 1.10} &  \uncover<3->{Variance: 5.09}
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{Assists and height}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Scatterplot& \uncover<2->{Density estimate}  &\uncover<3->{ OLS estimator} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_0} }&
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_assists}}
+\end{tabular}
+ }
+ 
+%   \frame{
+%\frametitle{Assists and height}
+%
+%\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+% & Linear estimate  & Residual \\ \\
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized}   &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists_standardized_linear} &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized_diff}
+%\end{tabular}
+% }
+ 
+    \frame{
+\frametitle{Assists and height\uncover<2->{: $R^2 = 0.212$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{OLS estimator}  & \uncover<3->{Residual} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_assists_histogram}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_assists_linear_histogram}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_assists_diff_histogram}} \\
+ Variance: 3.21 & \uncover<2->{Variance: 0.67} & \uncover<3->{Variance: 2.54 }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{Points and height}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Scatterplot& \uncover<2->{Density estimate}  & \uncover<3->{OLS estimator} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_0}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_points} }
+\end{tabular}
+ }
+ 
+%   \frame{
+%\frametitle{Points and height}
+%
+%\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+% & Linear estimate  & Residual \\ \\
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized}   &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points_standardized_linear} &
+%\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized_diff}
+%\end{tabular}
+% }
+ 
+    \frame{
+\frametitle{Points and height\uncover<2->{: $R^2 = 0.036$}}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{OLS estimator}  & \uncover<3->{Residual} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_points_histogram}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_points_linear_histogram}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_points_diff_histogram}} \\
+ Variance: 35.47 & \uncover<2->{Variance: 0.13} & \uncover<3->{Variance: 35.34}
+\end{tabular}
+ }
+
+\frame{
+\frametitle{What have we learned}
+
+\begin{enumerate}
+\item<2->The correlation coefficient is \blue{bounded} between -1 and 1\\ $ $ \\ 
+\item<3->If it equals $\pm 1$, this implies \blue{complete linear dependence} \\ $ $ \\
+\item<4->Its square equals the fraction of variance \blue{explained} by the linear minimum MSE estimator 
+\end{enumerate}
+}
+
+\end{document}

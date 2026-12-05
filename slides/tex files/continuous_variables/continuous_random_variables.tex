@@ -1,0 +1,410 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Mathematical Definition of\\ Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+Physical quantities such as length, mass, or time are usually modeled as being \blue{continuous}\\ $ $ \\
+\uncover<2->{\blue{Goal:} Define \blue{continuous} random variables to represent uncertain continuous quantities}
+}
+
+\frame{
+\frametitle{Notation}
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Discrete random variables}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Discrete random variables}
+
+Probability space $\brac{\Omega, \ml{C}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $\keys{a_1,a_2,\ldots}$ \\ $ $\\
+\uncover<2->{The function $\ra$ is a discrete random variable if the sets
+\begin{align*}
+A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i} \qquad i = 1,2,\ldots
+\end{align*}
+are in the collection $\ml{C}$ so that the probability
+\begin{align*}
+\P(\ra = a_i) := \P( A_i) \qquad i = 1,2,\ldots
+\end{align*}
+is well defined}
+}
+
+\frame{
+\frametitle{Key question}
+Can we describe an uncertain continuous quantity $\ra$ through probabilities of the form 
+\begin{align*}
+\P\brac{\ra = a}?
+\end{align*}
+\uncover<2->{\red{No!}} \\ $ $ \\
+\uncover<3->{\blue{Intuitive reason:} } \uncover<4->{Individual points should have zero probability}\\ $ $\\
+\uncover<3->{\blue{Mathematical reason:}} \uncover<5->{If we assign nonzero probability to an uncountable set of points, the probability of the set explodes to $\infty$}
+}
+
+\frame{
+\frametitle{Strategy}
+Describe continuous random variables using the probability that they belong to \blue{intervals} 
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.7}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<2->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.8}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.8}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Continuous random variable}
+Probability space $\brac{\Omega, \mathcal{F}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$  \\ $ $\\
+\uncover<2->{The function $\ra$ is a valid random variable if for any interval $\ml{I}:=[a,b] \subseteq \R$, $a \leq b$
+\begin{align*}
+\ml{I}^{-1}:=\set{\omega}{\rnd{a}(\omega) \in \ml{I} }
+\end{align*}
+is in the collection $\mathcal{C}$, so 
+\begin{align*}
+\P(\ra \in \ml{I}) = \P( \ml{I}^{-1}) \quad \text{is well defined}
+\end{align*}
+} 
+\uncover<3->{Such functions are called \blue{measurable}}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+We say that a random variable $\ra$ is \blue{continuous} if for any individual real value $a \in \R$ \\ $ $ 
+ \begin{align*}
+\P(\ra =a) = 0
+\end{align*}
+}
+
+
+\frame{
+\frametitle{$\P(\ra \in \ml{I}_1 \cup \ml{I}_2 ) = \P(\ra \in \ml{I}_1) +  \P(\ra \in \ml{I}_2 ) $?}
+ \def \zoomscale{0.8}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<2->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\end{tikzpicture}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Unions of intervals}
+Let $\ml{I}_1$, $\ml{I}_2$, \ldots, $\ml{I}_n$ be disjoint intervals of $\R$ \\ $ $\\
+\begin{align*}
+\P( \ra \in \cup_{i=1}^{n} \ml{I}_i) & = \P( \set{\omega}{ \ra\brac{\omega} \in \cup_{i=1}^{n} \ml{I}_i} ) \\
+\uncover<2->{& = \P( \set{\omega}{ \omega \in (\cup_{i=1}^{n} \ml{I}_i )^{-1}}) }\\
+\uncover<3->{& = \P( \set{\omega}{ \omega \in \cup_{i=1}^{n} \ml{I}_i^{-1}}) }\\
+\uncover<4->{& = \sum_{i=1}^{n} \P( \set{\omega}{ \omega \in  \ml{I}_i^{-1}}) }\\
+\uncover<5->{& = \sum_{i=1}^{n} \P(\ra \in  \ml{I}_i) }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Intervals}
+\uncover<2->{
+For any $[a,b] \subseteq \R$, $a \leq b$, \\ $ $ \\
+\begin{align*}
+\P(\ra \in [a,b]) & = \uncover<3->{\P(\ra =a) + \P(\ra \in (a,b)) + \P(\ra =b) }\\
+& \uncover<4->{=  \P(\ra \in (a,b))}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Borel sets}
+Technically, the probability that $\ra \in S$ is only well defined if $S$ is a \blue{union of countable intervals} \\ $ $ \\
+\uncover<2->{These sets are called \blue{Borel sets}}\\ $ $ \\
+%\uncover<2->{They form a $\sigma$-algebra}\\ $ $ \\
+\uncover<3->{Non-Borel sets exist!} \\ $ $ \\
+\uncover<4->{\emph{Do we care?}}  \uncover<5->{No}
+}
+
+
+\frame{
+\frametitle{Conclusion}
+We describe continuous random variables in terms of the probability that they belong to \blue{any interval}\\ $ $ \\
+\uncover<2->{How do we encode this information?} \\ $ $ \\
+\uncover<3->{Using the \blue{cumulative distribution function} or the \blue{probability density function} } 
+}
+
+
+
+\end{document}

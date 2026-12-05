@@ -1,0 +1,482 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Joint Probability Density Function}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Define probability density for multiple random variables
+}
+
+\frame{
+\frametitle{Probability density function}
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -1.2, xmax=0.8, ymin=-3, ymax=1.5, 
+legend entries={\footnotesize{$P\brac{\ra \in [a-\epsilon,a] }\approx \epsilon f_{\ra}(a)$}},
+    legend pos=south west,
+    legend style={draw=none},
+    xtick style={draw=none},
+   xticklabels={$a$,\footnotesize $-$,$\epsilon$,$a$}, xtick={-0.2,-0.15,-0.1,0},
+yticklabels={0,$f_{\ra}(a)$}, ytick={-3,1},
+xticklabel style={yshift=-2pt},width=\textwidth,
+        height=0.55\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal,very thick, domain=-1.2:0.8, samples=201,name path=pdf] {(1 - x^2 + x^3};
+\path[name path=axispdf] (axis cs:-0.2,-3) -- (axis cs:0.2,-3);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=-0.2:0}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Probability density $f_{\ra,\rb}\brac{a,b}$ at $\MAT{a \\ b}$}
+\vspace{-0.6cm}
+\uncover<2->{ \begin{center}
+  \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde_copy}
+  \begin{align*}
+& \P\brac{ \MAT{\ra \\ \rb} \in [a-\epsilon,a]\times[b-\epsilon,b] } \approx \epsilon^2 f_{\ra,\rb}\brac{a,b}
+\end{align*}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Probability density as a derivative}
+{\scriptsize
+\begin{align*}
+%\\ { } \\
+\uncover<1->{ & f_{\ra,\rb}\brac{a,b} \\
+& := \lim_{\epsilon \rightarrow 0} \frac{\P \brac{ a -\epsilon < \ra \leq a,  b- \epsilon < \rb \leq b }}{ \epsilon^2}}\\
+\uncover<2->{ & =  \lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b ) - F_{\ra,\rb}(a-\epsilon,b ) - F_{\ra,\rb}(a,b -\epsilon) + F_{\ra,\rb}(a-\epsilon,b-\epsilon ) }{ \epsilon^2} } \\
+\uncover<4->{ & =  \lim_{\epsilon \rightarrow 0}  \frac{1}{\epsilon} \brac{\lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b ) - F_{\ra,\rb}(a-\epsilon,b ) }{ \epsilon} - \lim_{\epsilon \rightarrow 0} \frac{ F_{\ra,\rb}(a,b -\epsilon) - F_{\ra,\rb}(a-\epsilon,b-\epsilon ) }{ \epsilon}} } \\
+\uncover<4->{ & =  \lim_{\epsilon \rightarrow 0}  \frac{1}{\epsilon} \brac{ \frac{ \partial F_{\ra,\rb}(a,b )  }{ \partial a} - \frac{ \partial F_{\ra,\rb}(a,b-\epsilon )  }{ \partial a} }}\\
+\uncover<5->{ & =  \blue{\frac{\partial^2 F_{\ra,\rb}\brac{a,b}  }{\partial a \, \partial b} } } 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Joint pdf}
+
+The joint pdf of $\ra $ and $\rb$ is 
+\begin{align*}
+f_{\ra,\rb}\sbrac{a,b} & := \frac{\partial^2 F_{\ra,\rb}\brac{a,b}  }{\partial a \partial  b}
+\end{align*}  $ $ \\
+\uncover<2->{
+The joint pdf of a $d$-dimensional vector $\rx$ is
+\begin{align*}
+f_{\rx}\brac{x} & := \frac{\partial^d F_{\rx}\brac{ x }  }{\partial x[1] \, \partial x[2] \, \cdots \, \partial x[d] }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Using the joint pdf to compute probabilities}
+For any 2D Borel set $B\subseteq \R^2$ 
+\begin{align*}
+\P \brac{ \sbrac{\ra,\rb} \in B } = \int_{ \brac{a,b}  \in B } f_{\ra,\rb}\brac{a,b} \diff{a} \diff{b} 
+\end{align*} 
+\uncover<2->{
+For any $d$-dimensional Borel set $B \subseteq \R^d$  
+\begin{align*}
+\P \brac{ \rx \in B } = \int_{ x \in B } f_{\rx }\brac{x} \diff{x }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Properties}
+
+\begin{align*}
+\int_{ a=-\infty }^{\infty} \int_{ b=-\infty }^{\infty} f_{\ra,\rb}\brac{a,b} \diff{a} \diff{b} & =  \uncover<2->{1 }\\ { } \\
+ \uncover<3->{\int_{ x[1]=-\infty }^{\infty} \cdots \int_{ x[d]=-\infty }^{\infty} f_{\rx}\brac{x} \diff{x} & = }\uncover<4->{1 }
+\end{align*} $ $ \\
+ \uncover<5->{Nonnegative?} \uncover<6->{Yes, because joint cdf $F_{\ra,\rb}$ is non-decreasing in $a$ and $b$} \\ $ $ \\
+% \uncover<7->{The same properties hold in $d$ dimensions} \\ $ $ \\
+ \uncover<7->{Any nonnegative function that integrates to 1 is a valid joint pdf} 
+}
+
+\frame{
+\frametitle{Triangle lake: Joint pdf?}
+\begin{center}
+\begin{tikzpicture}[scale=0.85]
+\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xtick={0,0.5,1}]
+\addplot[fill, teal] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake}
+%
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.65,0.3) [anchor=north east] {\scriptsize $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.1,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture}
+%\begin{tikzpicture}[scale=0.6]
+%\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,grid=major,xtick={0,0.5,1}]
+%\addplot[fill, teal] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\end{axis}
+%\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{\P( \skeys{ \ra \geq 0.6, \rb \leq 0.2}) & =}%\uncover<2->{ \int_{ \keys{a \geq 0.6} \cap  \keys{b \leq 0.2} \cap \keys{ (a,b) \in \text{Lake} }} 2 \diff{a} \diff{b}}\\
+   \uncover<2->{  \int_{b=0}^{0.2} \int_{a=0.6}^{1-b}  2 \diff{a} \diff{b} } \\
+& \uncover<3->{ =  \int_{b=0}^{0.2}2 \brac{0.4-b} \diff{b }}  \uncover<4->{= 0.12}
+\end{align*}
+}
+
+\frame{
+\frametitle{Joint cdf for $(a,b) \in B$}
+%
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.5\textwidth,xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot[fill, gray!70] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\addplot[ black, dashed, domain=0:1.5, samples=2] {1};
+\addplot[ black, dashed, domain=0:1.5, samples=2] {1};
+\addplot[black, dashed,  samples=2] coordinates {(0,0)(0,1.25)};
+\addplot[black, dashed, samples=2] coordinates {(0,0)(1.25,0)};
+\addplot[black, dashed, samples=2] coordinates {(1,0)(1,1.25)};
+\addplot[black, dashed, samples=2] coordinates {(1,0)(0,1)};
+\node at (axis cs:-0.05,-0.05) [anchor=north east] {{{A}}};
+\node at (axis cs:0.4,0.4) [anchor=north east] {{{B}}};
+\node at (axis cs:0.8,0.8) [anchor=north east] {{{C}}};
+\node at (axis cs:1.2,0.6) [anchor=north east] {{{D}}};
+\node at (axis cs:0.6,1.2) [anchor=north east] {{{E}}};
+\node at (axis cs:1.18,1.2) [anchor=north east] {{{G}}};
+\end{axis}
+\end{tikzpicture}
+%\begin{tikzpicture}[scale=0.6]
+%\begin{axis}[xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,grid=major,xtick={0,0.5,1}]
+%\addplot[fill, teal] coordinates
+%{(0,0) (0,1) (1,0) } --cycle;
+%\end{axis}
+%\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{F_{\ra,\rb}\brac{a,b} & =}%\uncover<2->{ \int_{ \keys{a \geq 0.6} \cap  \keys{b \leq 0.2} \cap \keys{ (a,b) \in \text{Lake} }} 2 \diff{a} \diff{b}}\\
+   \uncover<2->{  \int_{u=0}^{b} \int_{v=0}^{a} 2 \diff{v} \diff{u} } \\
+& \uncover<3->{ =   2ab}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Joint cdf}
+\begin{align*}
+F_{\ra,\rb}\brac{a,b} =
+\begin{cases}
+0 \quad & \text{if $a < 0$ or $b < 0$,}\\
+ 2ab, \quad  & \text{if }  a \geq 0, b \geq 0, a + b \leq 1, \\
+ 2a + 2b - b^2 - a^2 -1 , \quad & \text{if } a \leq 1, b \leq 1, a + b \geq 1, \\
+ 2b - b^2 , \quad & \text{if } a \geq 1, 0 \leq b \leq 1, \\
+ 2a - a^2 , \quad & \text{if } 0 \leq a \leq 1, b \geq 1, \\
+ 1, \quad & \text{if } a \geq 1, b \geq 1.
+  \end{cases} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Estimating a pdf from data}
+We need it to be nonnegative and integrate to one\\ $ $ \\
+\uncover<2->{We cannot use empirical probabilities, probability of each data point is zero!}%\\ $ $ \\
+%\uncover<3->{We need to make some assumption about the density}
+}
+
+\frame{
+\frametitle{Kernel density estimation (KDE)}
+%Assumption: density is \blue{smooth}\\ $ $ \\
+%Density at point $a$ is a \blue{local weighted average} of points close to $a$\\ $ $ \\
+
+Data $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $\\ 
+Kernel density estimate with bandwidth $h$ is
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{n \, h}\sum_{i=1}^{n} K\brac{\frac{a - x_i }{h}}
+\end{align*}
+\uncover<2->{where $K$ is a kernel that satisfies
+\begin{align*}
+& K\brac{a}  \geq 0 \quad \text{for all } a \in \R, \\
+ \int_{\R} &  K\brac{a} \diff{x}  = 1
+\end{align*}}
+%\uncover<3->{Estimate is composed of copies of the kernel \blue{centered at each data point}} %\\ $ $ \\
+}
+
+\frame{
+\frametitle{Gaussian kernel, $n=3$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -1.5, xmax=5, ymin=-0.1, ymax=0.7, xlabel=$x$,width=\textwidth,
+        height=0.4\textwidth, xticklabels={$x_1$,$x_2$,$x_3$},xtick={0.5,2,2.5},xlabel=$a$,ytick=\empty]
+% xticklabels={a,b}, xtick={0,1},
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[gray,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[brown,very thick, domain=-1.5:5, samples=201] {exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[olive,very thick, domain=-1.5:5, samples=201] {exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[violet,very thick, domain=-1.5:5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3 +exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3+ exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\legend{$\frac{K_{h}(a-x_1)}{3}$,$\frac{K_{h}(a-x_2)}{3}$,$\frac{K_{h}(a-x_3)}{3}$,$f_{X,h}(a)$}
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} \end{center}
+\vspace{-0.3cm}
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{3h}K\brac{\frac{a - x_1 }{h}} +  \frac{1}{3h}K\brac{\frac{a - x_2 }{h}}+ \frac{1}{3h}K\brac{\frac{a - x_3 }{h}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Multidimensional KDE}
+
+\begin{center}
+  \includegraphics[width=0.6\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z3}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_2) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z2}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_3) }{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_z1}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{$\frac{K(a-x_1) + K(a-x_2) +K(a-x_3)}{3}$}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kernel_2D_scatterplot} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/kde_2D/kde_2D_contours}
+\end{center}
+}
+
+\frame{
+\frametitle{Multidimensional KDE}
+Data $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $\\ 
+Kernel density estimate with bandwidth $h$ is
+\begin{align*}
+f_{X,h}\brac{a} := \frac{1}{n \, h^d}\sum_{i=1}^{n} K\brac{\frac{a - x_i }{h}}
+\end{align*}
+\uncover<2->{where $K$ is a \blue{kernel} that satisfies
+\begin{align*}
+& K\brac{a}  \geq 0 \quad \text{for all } a \in \R^d, \\
+ \int_{\R^d} &  K\brac{a} \diff{x}  = 1
+\end{align*}}
+
+\uncover<3->{Estimate is composed of copies of the kernel \blue{centered at each data point}} %\\ $ $ \\
+}
+
+
+\frame{
+\frametitle{Temperature}
+
+\begin{center}
+   \includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.1)}
+
+\begin{center}
+   \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_0}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.25)}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+ \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_1}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE (h = 0.5)}
+
+\begin{center} \includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_scatterplot_manhattan_versailles} 
+\includegraphics[width=0.45\linewidth]{../figs/multiple_continuous_variables/temperature/temperature_joint_pdf_manhattan_versailles_2}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Definition and properties of joint pdf} \\ $ $ \\
+\uncover<3->{How to estimate it from data}
+}
+
+\end{document}

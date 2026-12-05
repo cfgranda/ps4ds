@@ -1,0 +1,329 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Binomial Distribution}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+
+Derive the Bernoulli and binomial distributions \\ $ $ \\
+\uncover<2->{Analyze the empirical-probability estimator}
+}
+
+\frame{
+\frametitle{Bernoulli distribution}
+
+Coin flip such that probability of heads is $\theta$ \\ $ $ \\
+\uncover<2->{Bernoulli random variable with parameter $\theta$} \\ $ $ 
+\begin{align*}
+& \uncover<2->{p_{\theta}\brac{1} = }  \uncover<3->{ \theta} \\ { } \\
+&  \uncover<2->{p_{\theta}\brac{0} =}  \uncover<4->{1-\theta}
+\end{align*}
+}
+
+\frame{
+\frametitle{Coin flips}
+
+We flip a coin with bias $\theta$ independently $n$ times, probability of $a$ heads?\\ $ $\\
+\uncover<2->{\blue{Strategy:} Decompose into union of events} \\ 
+{%\footnotesize
+\begin{align*}
+\uncover<3->{\keys{\text{$a$ heads}} =
+& } \uncover<4->{ \keys{H_1,H_2,\ldots,H_a,T_{a+1},T_{a+2},\ldots,T_n}} \\ 
+&\uncover<5->{\cup\keys{H_1,T_2,H_3,\ldots,H_{a+1},T_{a+2},\ldots,T_{n}} \\
+& \cup \ldots }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Coin flips}
+\begin{align*}
+& \P \brac{\keys{H_1,H_2,\ldots,H_a,T_{a+1},T_{a+2},\ldots,T_n} } \\
+\uncover<2->{& = \P \brac{H_1} \cdots \P \brac{H_a} \P \brac{T_{a+1}}\cdots \P \brac{T_n}} \\
+\uncover<3->{& = \theta^{a} \brac{1-\theta}^{n-a}}
+\end{align*}\\ $ $ \\
+ \uncover<4->{What about $\keys{H_1,T_2,H_3,\ldots,H_{a+1},T_{a+2},\ldots,T_{n}}$?}
+}
+
+\frame{
+\frametitle{Example: Coin flips}
+\uncover<1->{How many possible orders are there?} \\ 
+ \uncover<2->{
+ \begin{align*}
+\binom{n}{a} := \frac{n!}{a! \brac{n-a}!}
+\end{align*}
+}
+ \begin{align*}
+\uncover<3->{\P(\keys{\text{$a$ heads}}) =} \uncover<4->{\binom{n}{a} \, \theta^a \brac{1-\theta}^{n-a}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Binomial distribution}
+The pmf of a binomial random variable $\ra$ with parameters $n$ and $\theta$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \binom{n}{a} \, \theta^a \brac{1-\theta}^{\brac{n-a}} \qquad a = 0, 1, \ldots, n
+\end{align*}
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.2$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ylabel=$p_{\ra}(a)$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.2)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n=20$, $\theta = 0.8$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.25,
+    samples at={0,...,20},
+    xlabel=$a$,
+    ybar=0pt, bar width=4
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,20,0.8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical probability}
+Statistical estimator for the probability of an event\\ $ $ \\
+\uncover<2->{
+Let $A$ be an event in a sample space $ \Omega$\\ $ $ \\ 
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be a set of data with values in $\Omega$} \\ $ $ \\
+\uncover<3->{The empirical probability of $A$ is 
+\begin{align*}
+\P_X(A) &:= \frac{ \sum_{i=1}^{n} 1_{x_i \in A} }{n} 
+\end{align*}}
+ \uncover<3->{where $1_{x_i \in A}$ is one if $x_i \in A$ and zero otherwise} \\ $ $\\
+ \uncover<4->{We can use the binomial distribution to \blue{analyze this estimator}} 
+}
+
+\frame{
+\frametitle{Coin flip}
+We simulate a fair coin flip twenty times \\ $ $ \\
+\begin{center}
+{\scriptsize
+\begin{tabular}{  |>{\arraybackslash}m{0.215\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} |  >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | }
+\hline
+ \uncover<2->{Heads (out of 20) & 15 & 13 & 10 & 9 & 9 & 8 & 9 & 9 & 12 & 8 }\\ 
+\uncover<3->{Empirical prob. & 0.75 & 0.65 & 0.5 & 0.45 & 0.45 & 0.4 & 0.45 & 0.45 & 0.6 & 0.4}\\
+\hline
+\end{tabular}
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{Analysis of empirical probability}
+Assume $\P(A)= \theta_{\op{true}}$ \\ $ $\\
+ \uncover<2->{$B_i$ := \emph{data point i belongs to A} } \\ $ $ \\
+ \uncover<3->{Data are independent}\\ $ $ \\
+ \uncover<3->{$S_1$, $S_2$, \ldots, $S_n$ (where $S_i$ is $B_i$ or $B_i^c$) are all mutually independent}\\ $ $ \\ 
+ \uncover<4->{We model number of data in $A$ by random variable $\rnd{c}$ } \\ $ $ \\
+ \uncover<5->{Distribution of $\rnd{c}$? } 
+ }
+
+\frame{
+\frametitle{Distribution of empirical probability}
+ \uncover<1->{\blue{Binomial} with parameters $n$ and $\theta_{\op{true}}$!} \\ 
+\uncover<1->{
+\begin{align*}
+p_{\rnd{c}} (c) =  \binom{n}{ c } \, \theta_{\op{true}}^{c} \brac{1-\theta_{\op{true}}}^{\brac{n-c}} \quad c = 0, 1,2, \ldots, n
+\end{align*}} $ $ \\ $ $ \\
+\uncover<2->{The empirical probability estimator is $\rnd{\theta}:=\frac{\rnd{c}}{n}$ so} \\
+\uncover<3->{
+\begin{align*}
+p_{\rnd{\theta}} (t) &= \uncover<4->{\P(\rnd{c} = nt)}\\
+& \uncover<5->{=  \binom{n}{ nt } \, \theta_{\op{true}}^{nt} \brac{1-\theta_{\op{true}}}^{n-nt} \quad t = 0, \frac{1}{n},\frac{2}{n}, \ldots, 1}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Coin flip}
+We simulate a fair coin flip twenty times \\ $ $ \\
+\begin{center}
+{\scriptsize
+\begin{tabular}{  |>{\arraybackslash}m{0.215\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} |  >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | >{\centering\arraybackslash}m{0.035\linewidth} | }
+\hline
+ \uncover<1->{Heads (out of 20) & 15 & 13 & 10 & 9 & 9 & 8 & 9 & 9 & 12 & 8 }\\ 
+\uncover<1->{Empirical prob. & 0.75 & 0.65 & 0.5 & 0.45 & 0.45 & 0.4 & 0.45 & 0.45 & 0.6 & 0.4}\\
+\hline
+\end{tabular}
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{Distribution of empirical probability}
+
+\begin{center}
+\includegraphics[width=.85\linewidth]{../figs/discrete_variables/empirical_probability/empirical_probability_distribution} \\ 
+\uncover<2->{$\P( \abss{\blue{\rnd{\theta} - \theta_{\op{true}}}} \leq 0.1 )$?}\\ $ $ \\ \uncover<3->{0.737 ($n=20$)} \qquad \uncover<4->{0.846 ($n=40$)} \qquad \uncover<5->{0.943 ($n=80$)}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+Definition of the Bernoulli and binomial distributions \\ $ $ \\
+\uncover<2->{How to analyze the empirical-probability estimator}
+}
+
+\end{document}

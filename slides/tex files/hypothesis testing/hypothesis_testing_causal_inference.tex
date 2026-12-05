@@ -1,0 +1,309 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Hypothesis Testing\\ And Causal Inference}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Goal}
+Discuss relationship between hypothesis testing and causal inference
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<2->{\blue{Conjecture:}} \uncover<2->{Free throw percentage is higher at home than away}\\ $ $ \\
+\uncover<3->{\blue{Null hypothesis:}} \uncover<3->{Percentage is the same} \\ $ $ \\
+\uncover<4->{\blue{Test statistic:} 
+\begin{align*}
+\uncover<4->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*}
+} $ $ \\
+\uncover<5->{\blue{Significance level:}} \uncover<5->{$\alpha:=0.05$} \\ $ $ \\
+\uncover<6->{\blue{P value:}} \uncover<6->{$0.011 < \alpha$} 
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<1->{\blue{P value:}} \uncover<1->{$0.011 < \alpha$} \\ $ $ \\
+\uncover<2->{What does this mean?} \\ $ $ \\
+\uncover<3->{Free-throw outcome: $\ry$} \\ $ $ \\
+\uncover<4->{Fans taunting: $\rnd{t}$} \\ $ $ \\
+\uncover<5->{We're pretty sure that} 
+\begin{align*}
+\uncover<5->{
+p_{\ry \cnd \rnd{t}}( \op{made} \cnd \text{no taunt} ) > p_{\ry \cnd \rnd{t}}( \op{made} \cnd \op{taunt} )
+}
+\end{align*} $ $ \\
+\uncover<6->{Does this mean taunting \blue{causes} free-throw \% to decrease?} \uncover<7->{\blue{No!}} \\ $ $ \\
+\uncover<8->{Could be due to confounding factors}
+}
+
+\frame{
+\frametitle{Evaluating NBA players}
+\blue{Goal:} Evaluate impact of a player on team performance\\ $ $ \\
+\uncover<2->{\blue{Statistic:} Difference of mean point differential with/without player}
+\uncover<2->{\begin{align*}
+t_{\op{data}} := m_{\op{with}} - m_{\op{without}}
+\end{align*}} $ $\\
+\uncover<3->{Permutation test with Bonferroni's correction}
+}
+
+\frame{
+\frametitle{\uncover<2->{What does this mean?}}
+\vspace{-0.5cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.3\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$ & 36.6 \\
+\textbf{\textbf{B. Caboclo (TOR)}} & 16.4 & $<10^{-7}$ & 4.6 \\
+\textbf{N. Mirotic (CHI)}& 10.3 & $3\cdot10^{-7}$ & 23.1 \\
+\textbf{C. Anthony (NY)}& 8.1 & $5\cdot10^{-7}$ & 36.3 \\
+\textbf{Ricky Rubio (MIN)}& 7.6 & $7\cdot10^{-7}$ & 31.4 \\
+\textbf{James Jones (MIA)}& 8.2 & $6\cdot10^{-6}$ & 7.8 \\
+\textbf{Brandon Rush (GS)}& 6.7 & $6\cdot10^{-6}$ & 12.6 \\
+\textbf{Joel Embiid (PHI)}& 8.7 & $2\cdot10^{-5}$ & 28.7 \\
+%Kevin Durant (OKC) & 6.9 & $1\cdot 10^{-4}$ & 37.3 \\
+%Kevin Garnett (MIN)& 9.2 & $2\cdot10^{-4}$ & 15.3 \\
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\uncover<3->{We're pretty sure that }\\ $ $\\
+\uncover<3->{Conditional mean with > Conditional mean without }\\ $ $ \\
+\uncover<4->{Does this mean the player \blue{causes} the increase?}
+}
+
+\frame{
+\frametitle{No!}
+\vspace{-0.5cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.25}
+{\small
+\begin{tabular}{  >{\arraybackslash}m{0.3\textwidth} |>{\centering\arraybackslash}m{0.15\textwidth}|  >{\centering\arraybackslash}m{0.2\textwidth} |  >{\centering\arraybackslash}m{0.15\textwidth} | }
+%\cline{3-4}
+& Mean point diff.  &  P value & Mins per game \\ 
+\hline
+\textbf{L. James (CLE)} & 16.7 & $<10^{-7}$ & 36.6 \\
+\red{\textbf{B. Caboclo (TOR)}} & 16.4 & $<10^{-7}$ & 4.6 \\
+\textbf{N. Mirotic (CHI)}& 10.3 & $3\cdot10^{-7}$ & 23.1 \\
+\textbf{C. Anthony (NY)}& 8.1 & $5\cdot10^{-7}$ & 36.3 \\
+\textbf{Ricky Rubio (MIN)}& 7.6 & $7\cdot10^{-7}$ & 31.4 \\
+\textbf{James Jones (MIA)}& 8.2 & $6\cdot10^{-6}$ & 7.8 \\
+\textbf{Brandon Rush (GS)}& 6.7 & $6\cdot10^{-6}$ & 12.6 \\
+\textbf{Joel Embiid (PHI)}& 8.7 & $2\cdot10^{-5}$ & 28.7 \\
+%Kevin Durant (OKC) & 6.9 & $1\cdot 10^{-4}$ & 37.3 \\
+%Kevin Garnett (MIN)& 9.2 & $2\cdot10^{-4}$ & 15.3 \\
+\end{tabular}
+}
+\endgroup
+\end{center} $ $ \\
+\uncover<2->{Played 24 games over 4 years (missing 200)}\\ $ $\\
+\uncover<3->{Were Raptors winning \emph{because} Caboclo was playing?}\\ $ $ \\
+\uncover<4->{Caboclo was playing \blue{because Raptors were winning}}
+}
+
+
+\frame{
+\frametitle{Causal inference}
+\uncover<2->{To identify causal effect, outcome and treatment must be \blue{independent}}\\ $ $ \\
+\uncover<3->{How can we achieve this?} \uncover<4->{Randomizing the treatment}
+}
+
+\frame{
+\frametitle{COVID-19 vaccine}
+\uncover<2->{43,448 patients randomly divided into} \\ $ $ \\
+\begin{itemize}
+\item<3-> Treatment group of 21,720 patients: \uncover<5->{8 cases (\blue{0.037}\%) } \\ $ $ \\
+\item<4-> Control group of 21,728 patients: \uncover<6->{162 (\red{0.746}\%) }
+\end{itemize}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$\\ $ $ \\
+\uncover<2->{
+Test statistic: Infection rate without vaccine - Infection rate with} \\ 
+\begin{align*}
+%\uncover<2->{
+%& \text{Infection rate without vaccine} - \text{Infection rate with}
+%} \\ { } \\
+%\end{align*}
+%\uncover<3->{Distribution of $\rnd{t}_{\op{1-tail}}$?} \\ $ $ \\ 
+%\uncover<4->{$\approx$ Gaussian with mean $0$ and variance 
+%\begin{align*}
+%\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}} \\
+%& = 5.99\cdot 10^{-4} \\ { } \\
+&\uncover<3->{\pval(t_{\op{data}} ) =  \P\brac{ \rnd{t}_{\op{null}} \geq t_{\op{data}} } < \blue{10^{-23}}}
+\end{align*} %$ $ \\
+%\uncover<4->{The vaccine works}
+}
+
+\frame{
+\frametitle{Causal inference vs hypothesis testing}
+\uncover<2->{Causal inference and hypothesis testing have \blue{complementary} roles}\\ $ $\\
+\uncover<3->{\emph{Is there a difference between control and treatment groups?}} \\ $ $ \\
+\uncover<4->{Yes, the difference is statistically significant by the hypothesis test}\\ $ $ \\
+\uncover<5->{\emph{Is the difference due to a causal effect?}} \\ $ $ \\
+\uncover<6->{Yes, because the trial is randomized} %so treatment and outcome are independent 
+}
+
+\frame{
+\frametitle{A/B testing}
+\blue{Goal:} Comparing two options (A/B) when designing a product\\ $ $\\
+\begin{itemize}
+\item<2-> Users are \blue{randomly} assigned to each option, so that differences reveal causal effect\\ $  $ 
+\item<3-> Hypothesis testing is applied to determine whether differences are \blue{statistically significant}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Obama's presidential campaign}
+\uncover<2->{\blue{Options:} Image or video on website}\\ $ $\\
+\uncover<3->{\blue{Metric:} Sign-up rate}\\ $ $ \\ 
+\begin{itemize}
+\item<4-> \blue{Images:} 14,016 out of 155,280 (9.02\%)\\ $  $ 
+\item<5-> \blue{Videos:} 10,337 out of 155,102 (6.66\%)
+\end{itemize}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\uncover<2->{\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$}\\ $ $ \\
+\uncover<3->{Test statistic: $ \abs{\text{sign-up rate images} - \text{sign-up rate videos}}$} \\ %$ $ \\
+\begin{align*}
+%& \uncover<3->{\rnd{t}_{\op{2-tail}}  = \abs{\text{sign-up rate images} - \text{sign-up rate videos}}} \\ { } \\
+%\abs{\frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i } \\ { } \\
+%\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}} \\
+%& = 5.99\cdot 10^{-4} \\ { } \\
+& \uncover<4->{\pval(t_{\op{data}} ) =  \P\brac{ \rnd{t}_{\op{null}} \geq t_{\op{data}} } < 10^{-80}}
+\end{align*} $ $ \\
+\uncover<5->{Definitely statistically significant!} \\ $ $ \\
+\uncover<6->{Difference reveals causal effect thanks to randomization}\\ $ $\\
+\uncover<7->{Does this imply \blue{practical significance}?} \uncover<8->{Not necessarily!}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Statistical significance does \blue{not} imply a causal effect}\\ $ $ \\
+\uncover<3->{Randomization and hypothesis testing have complementary roles } 
+}
+
+\end{document}

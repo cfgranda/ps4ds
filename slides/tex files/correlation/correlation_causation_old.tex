@@ -1,0 +1,538 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+\usetikzlibrary{positioning} 
+\usetikzlibrary{arrows,automata,quotes,angles,decorations.pathreplacing,}
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+\pgfplotsset{compat=1.16}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{Correlation (Usually) Does Not Imply Causation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+\uncover<2->{Correlation coefficient: -0.21} \vspace{0.3cm} \\ 
+\uncover<3->{Would an increase in temperature decrease unemployment?}
+}
+
+\frame{
+\frametitle{Causal inference}
+\blue{Key question:} Does a treatment $\rnd{t}$ \blue{cause} a certain outcome?\\ $ $ \\
+\uncover<2->{\blue{Potential outcome:} $\po_t$} \\ $ $ \\
+  \uncover<3->{ Observed data:
+\begin{align*}
+\rnd{y} := \po_{t} \qquad \text{if } \qquad \rnd{t} = t
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+\addlegendentry{Observed}
+ \addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Potential outcomes}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,legend pos=outer north east,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+\addlegendentry{Observed outcome}
+ \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.55\textwidth,ticks=none,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.55\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Linear causal effect}
+For some constant $\beta \in \R$ \\ 
+\begin{align*}
+\E\sqbr{ \po_{t}} & = \beta t 
+\end{align*} $ $ \\
+\uncover<2->{Key question: Can we estimate linear causal effects \blue{from data}?}
+}
+
+\frame{
+\frametitle{Idea}
+Use covariance between observed outcome $\ry$ and the treatment $\rnd{t}$ \\ $ $ \\
+\uncover<2->{Necessary condition: $\po_{t}$ and $\rnd{t}$ are \blue{independent} for all $t$}
+}
+
+\frame{
+\frametitle{Iterated expectation}
+Assuming $\E\ssqbr{\rnd{t}}=0$ and $\E\ssqbr{\rnd{t}^2}=1$
+\begin{align*}
+\uncover<2->{ \cov\sqbr{ \rnd{y},\rnd{t} \, } = \E\sqbr{ \rnd{y}\rnd{t}\,  } & = \E\sqbr{ \mu_{\ry \rnd{t} \cnd \rnd{t} } (\rnd{t}) }} \\
+\uncover<8->{ & = \E\sqbr{\beta \rnd{t}^{\, 2}} }\\
+\uncover<9->{ & = \beta \E\sqbr{ \rnd{t}^{\, 2}}} \uncover<10->{  = \blue{\beta} }\\ { } \\
+\uncover<3->{ \mu_{\ry \rnd{t} \cnd \rnd{t} } (t) & = \int_{y = - \infty}^{\infty} yt \,f_{ \rnd{y} \cnd \rnd{t} } (y \cnd t ) \diff{y}} \\
+\uncover<4->{& = \int_{y = - \infty}^{\infty} yt\, f_{ \po_t \cnd \rnd{t} } (y \cnd t ) \diff{y}} \\
+\uncover<5->{& = t \int_{y = - \infty}^{\infty} y \,f_{ \po_t }(y)\diff{y}} \\
+\uncover<6->{& = t \E\sqbr{ \po_{t}}} \\
+\uncover<7->{& = \beta t^2 }
+\end{align*}
+}
+
+\frame{
+\frametitle{Why do we need independence?}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\arraybackslash}m{0.4\linewidth} 
+  }
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.5)(1,0.5)};
+%\addlegendentry{Observed outcome}
+% \addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,legend pos=outer north east,font=\small,
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.75)(1,0.75)};
+%\addlegendentry{Observed}
+ %\addlegendentry{Counterfactual}
+\end{axis}
+\end{tikzpicture} \\
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       %legend style={at={(0.5,-0.1)},anchor=north},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Potential outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+       \addplot[black,dashed, very thick, samples=2] coordinates {(0,0.25)(1,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+&
+\uncover<2->{
+\begin{tikzpicture}
+\begin{axis}[width=0.4\textwidth,ticks=none,font=\small,%legend pos=outer north,
+       legend style={at={(0.5,1.1)},anchor=south},
+       height=0.4\textwidth,xmin= 0, xmax=1, ymin=0, ymax=1,xlabel=Treatment,ylabel=Observed outcome]
+       \addplot[ only marks, black, very thick] coordinates  {(0.5,0.5)};
+       \addplot[ only marks, black, very thick] coordinates  {(0.75,0.75)};
+      \addplot[ only marks, black, very thick] coordinates  {(0.25,0.25)};
+%\addlegendentry{Observed outcome}
+ %\addlegendentry{Potential outcome}
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature}
+\end{center}
+}
+
+\frame{
+\frametitle{Unemployment and temperature in Spain (2015-2022)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/correlation/unemployment_spain/unemployment_temperature_tourists} 
+\end{center}
+}
+
+\frame{
+\frametitle{Guinea-pig rescue}
+\blue{Goal:} Fatten the guinea pigs\\ $ $ \\
+\uncover<2->{\blue{Question:} Does a nutritional supplement help?}
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\uncover<2->{Covariance = 0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\uncover<2->{Covariance = -0.8}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{Randomized supplement}
+\uncover<2->{Covariance = 0}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{What's going on?}
+Weight change depends on food intake
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement mixed with food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0} 
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1}  
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Randomized supplement}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2_allblack} 
+\end{center}
+}
+
+\frame{
+\frametitle{Randomized supplement}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2}  
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Unobserved confounder}
+Potential outcome $\po_{t,c}$ depends on treatment $\rnd{t}$ \blue{and on confounder $\rnd{c}$}\\ $ $ \\ 
+  \uncover<2->{ Observed data:
+\begin{align*}
+\rnd{y} := \po_{t,c} \qquad \text{if } \qquad \rnd{t} = t, \rnd{c}=c
+\end{align*} $ $ \\
+}
+\uncover<3->{For some constants $\beta,\gamma \in \R$ 
+\begin{align*}
+\E\sqbr{ \po_{t,c}} & = \beta t + \gamma c
+\end{align*}} $ $ \\
+\uncover<4->{Can we still estimate \blue{$\beta$} from covariance between $\rnd{t}$ and $\rnd{y}$?}
+}
+
+\frame{
+\frametitle{Assumptions}
+$\rnd{t}$ and $\rnd{c}$ are standardized \\ $ $ \\
+\uncover<2->{No additional confounders: $ \po_{t,c}$ is independent from $(\rnd{t},\rnd{c})$}
+}
+
+\frame{
+\frametitle{Iterated expectation}
+\begin{align*}
+ \cov\sqbr{ \rnd{y},\rnd{t} \, } = \E\sqbr{ \rnd{y}\rnd{t}\,  } & = \E\sqbr{ \mu_{\ry \rnd{t} \cnd \rnd{t}, \rnd{c} } (\rnd{t}, \rnd{c}) } \\
+ \uncover<7->{& = \E\sqbr{\beta \rnd{t}^{\, 2}+ \gamma \rnd{t} \rnd{c}}} \\
+ \uncover<8->{& = \beta \E\sqbr{ \rnd{t}^{\, 2}} + \gamma \E\sqbr{ \rnd{t} \rnd{c} }}\\
+ \uncover<9->{& = \blue{\beta + \gamma \rho_{\rnd{t},\rnd{c} }}} \\ { } \\
+\uncover<2->{\mu_{\ry \rnd{t} \cnd \rnd{t}, \rnd{c} } (t,c) & = \int_{y = - \infty}^{\infty} y t \, f_{ \rnd{y} \cnd \rnd{t}, \rnd{c} } (y \cnd t,c ) \diff{y}} \\
+\uncover<3->{& = \int_{y = - \infty}^{\infty} y t  \, f_{ \po_{t,c} \cnd \rnd{t}, \rnd{c} } (y \cnd t,c ) \diff{y}} \\
+\uncover<4->{& = t \int_{y = - \infty}^{\infty} y  \, f_{ \po_{t,c} }(y)\diff{y} }\\
+\uncover<5->{& = t \E\sqbr{ \po_{t,c}} }\\
+\uncover<6->{& =\beta t^2 + \gamma ct}
+\end{align*}
+}
+
+\frame{
+\frametitle{Guinea pigs}
+Treatment $\rnd{t}$: Supplement intake\\ $ $ \\
+\uncover<2->{Confounder $\rnd{c}$: Food intake} \\ $ $ \\
+\uncover<3->{Potential outcome $\po_{t,c}$: Weight change }
+\begin{align*}
+\uncover<4->{\E\sqbr{ \po_{t,c}} & = c}
+\end{align*} $ $ \\
+\uncover<5->{Covariance between observed weight change and supplement?}
+\begin{align*}
+\uncover<6->{ \cov\sqbr{ \rnd{y},\rnd{t} \, } = \rho_{\rnd{t},\rnd{c}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Supplement mixed with food:  $\rho_{\rnd{t},\rnd{c}}:= 0.8$}
+\uncover<1->{Assuming $\rnd{t}$ and $\rnd{c}$ are jointly Gaussian}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_tc_0} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement mixed with food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } = 0.8$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_ty_0} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Supplement mixed with food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  0.8$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_0} 
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food:  $\rho_{\rnd{t},\rnd{c}}:= -0.8$}
+\uncover<1->{Assuming $\rnd{t}$ and $\rnd{c}$ are jointly Gaussian}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_tc_1} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Supplement after the food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  -0.8$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_ty_1} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Supplement after the food:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  -0.8$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_1} 
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Randomized supplement:  $\rho_{\rnd{t},\rnd{c}}:= 0$}
+\uncover<1->{Assuming $\rnd{t}$ and $\rnd{c}$ are jointly Gaussian}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_tc_2} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Randomized supplement:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  0$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_ty_2} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Randomized supplement:  $\cov\sqbr{ \rnd{y},\rnd{t} \, } =  0$}
+\uncover<1->{Assuming $\po_{t,c}$ is Gaussian with mean $c$ and unit variance}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/guinea_pigs/guineapigs_samples_2} 
+\includegraphics[width=0.14\linewidth]{../figs/correlation/guinea_pigs/guineapigs_cbar_2}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Correlation does not imply causation} \\ $ $ \\
+\uncover<3->{However, it does if the treatment is \blue{randomized}} \\ $ $ \\
+\uncover<4->{Otherwise, unobserved \blue{confounders} produce \blue{spurious correlation}}
+}
+
+\end{document}

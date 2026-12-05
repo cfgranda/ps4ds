@@ -1,0 +1,44 @@
+\def \zoomscale{0.5}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+$\lambda := 10 $ & $ \lambda := 20 $ & $\lambda := 30$ \\   
+\begin{tikzpicture}[scale=\zoomscale, font=\LARGE,
+declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    xlabel near ticks,
+    ylabel=$p_{\tilde{a}}(a)$,scaled y ticks={base 10:2},
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,10)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale, font=\LARGE,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,ylabel near ticks,
+    samples at={0,...,50},
+    xlabel=$a$,
+    xlabel near ticks,scaled y ticks={base 10:2},
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture} 
+&
+\begin{tikzpicture}[scale=\zoomscale, font=\LARGE,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    xlabel near ticks,scaled y ticks={base 10:2},
+    ybar=0pt, bar width=2
+    ]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,30)};
+\end{axis}
+\end{tikzpicture}
+\end{tabular}

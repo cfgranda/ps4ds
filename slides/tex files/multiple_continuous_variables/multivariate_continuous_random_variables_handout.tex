@@ -1,0 +1,443 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Multivariate Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Model interactions between multiple uncertain continuous quantities
+}
+
+\frame{
+\frametitle{Notation}
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.7}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Continuous random variable}
+Probability space $\brac{\Omega, \mathcal{C}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$  \\ $ $\\
+\uncover<2->{The function $\ra$ is a valid random variable if for any interval $\ml{I}:=[a,b] \subseteq \R$, $a \leq b$
+\begin{align*}
+\ml{I}^{-1}:=\set{\omega}{\rnd{a}(\omega) \in \ml{I} }
+\end{align*}
+is in the collection $\mathcal{C}$, so 
+\begin{align*}
+\P(\ra \in \ml{I}) = \P( \ml{I}^{-1}) \quad \text{is well defined}
+\end{align*}
+} 
+% \uncover<3->{Such functions are called \blue{measurable}}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+We describe continuous random variables in terms of the probability that they belong to \blue{any interval}\\ $ $ \\
+\uncover<2->{What about multiple continuous random variables defined on the \blue{same} probability space?} 
+}
+
+\frame{
+\frametitle{Two continuous random variables}
+\def \zoomscale{0.45}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\node at (2.5,2.5) { $A^{-1}$ };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<5->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (3.5,3.5) circle (2); % node {A};
+\draw[very thick] (3.5,3.5) circle (2);  % node {A};
+\node at (3.5,3.5) { $B^{-1}$ };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<6->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\begin{scope}
+  \clip  (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+  \fill[gray!30]  (3.5,3.5) circle (2);
+  \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (2,2) circle (2); % node {A};
+\end{scope}
+\draw[very thick] (3.5,3.5) circle (2); % node {A};
+\draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\node at (3,3.25) { \tiny{$A^{-1} \cap B^{-1}$} };
+\node at (3.75,2) { $\bullet$ $\omega$ };
+\end{tikzpicture} 
+}
+ \\
+%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (2.5,1) -- (5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(2.5,1) -- (5,1) node [black,midway,yshift=-0.4cm] 
+{$A$};
+\node at (3,1) { $\bullet$ };
+\node at (3,1.75) { $\rnd{a}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\uncover<4->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.4,5.5) { $\R$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\draw[very thick] (1,2) -- (1,4);
+\draw [decorate,decoration={brace,amplitude=5pt},xshift=-6pt,yshift=0pt]
+(1,2) -- (1,4) node [black,midway,xshift=-0.4cm] 
+{ $B$};
+\node at (2,3) { $\bullet$ $\rnd{b}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (5.5,5.5) { $\R^2$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\draw[very thick] (1,2) -- (1,4);
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (2.5,1) -- (5,1);
+\fill[gray!30]  (2.5,2) rectangle (5,4);
+\draw[very thick] (2.5,2) rectangle (5,4);
+\node at (3.75,4.5) { $A \times B$ };
+\draw [decorate,decoration={brace,amplitude=5pt},xshift=-6pt,yshift=0pt]
+(1,2) -- (1,4) node [black,midway,xshift=-0.4cm] 
+{ $B$};
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(2.5,1) -- (5,1) node [black,midway,yshift=-0.4cm] 
+{$A$};
+\node at (3,3) { $\bullet$ };
+\node at (4,2.75) { \tiny{$\MAT{\ra(\omega) \\ \rb(\omega)}$} };
+\end{tikzpicture} % \\
+%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Two continuous random variables}
+{\renewcommand{\arraystretch}{1.25}
+\begin{align*}
+\P\brac{\MAT{\ra \\ \rb} \in A \times B}% &:= \P\sbrac{\ra \in A, \rb \in B} \\
+&:= \uncover<2->{\P\brac{\set{\omega}{ \ra (\omega) \in A \text{ and } \rb(\omega) \in B}} } \\
+& \uncover<3->{= \P\brac{ A^{-1} \cap B^{-1}}}
+\end{align*}
+}
+\uncover<3->{where 
+\begin{align*}
+A^{-1} & := \set{\omega}{ \ra (\omega) \in A},\\
+B^{-1} & := \set{\omega}{ \rb (\omega) \in B}.
+\end{align*}}
+}
+
+\frame{
+\frametitle{Higher dimensions}
+ Let $\rx: \Omega \rightarrow \R^d$ be a $d$-dimensional vector containing $d$ continuous random variables $\rx[1]$, $\rx[2]$, \ldots, $\rx[d]$\\ $ $ \\
+ Defined on the \blue{same} probability space $\brac{\Omega, \mathcal{C}, \P}$\\ $ $ \\
+\uncover<2->{For any $d$ Borel sets $X_1$, $X_2$, \ldots, $X_d \subseteq \R$, the probability of the event}
+\begin{align*}
+\uncover<2->{\set{\omega}{ \rx(\omega) \in X_1 \times X_2 \times \cdots \times X_d} }\uncover<3->{= \cap_{i=1}^{d} \set{\omega}{ \rx[i] (\omega) \in X_i}  }
+\end{align*}
+\uncover<4->{is well defined}
+}
+
+\frame{
+\frametitle{Cumulative distribution function}
+
+The cumulative distribution function (cdf) of a random variable $\ra$ is 
+\begin{align*}
+F_{\ra}\brac{a} & := \P( \rnd{a} \leq a ) %\P \brac{ X \leq x }.
+\end{align*}
+It encodes the probability that $\ra$ is less than or equal to $a$
+}
+
+\frame{
+\frametitle{Joint cdf}
+
+The joint cdf of $\ra$ and $\rb$ is  
+\begin{align*}
+F_{\ra,\rb}\brac{a,b} & := \P \brac{ \ra \leq a, \rb \leq b }
+\end{align*} $ $ \\
+ \uncover<2>{The joint cdf of a $d$-dimensional vector $\rx$ is  
+\begin{align*}
+F_{\rx} \brac{x} & := \P \brac{ \rx[1] \leq x[1], \rx[2] \leq x[2], \ldots, \rx[d] \leq x[d] }
+\end{align*}}
+}
+
+\frame{
+\frametitle{Properties of the joint cdf}
+\begin{align*}
+ \lim_{a \rightarrow -\infty} F_{\ra,\rb}\brac{a,b} & = \uncover<2->{0} \\
+\uncover<3->{\lim_{b \rightarrow -\infty} F_{\ra,\rb}\brac{a,b} &  =} \uncover<4->{0} \\
+ \uncover<5->{\lim_{a \rightarrow \infty, b \rightarrow \infty} F_{\ra,\rb}\brac{a,b} & =} \uncover<6->{1} 
+\end{align*} $ $ \\
+\uncover<7->{Can $ F_{\ra,\rb}\brac{a_1,b_1} >  F_{\ra,\rb}\brac{a_2,b_2} $  if  $a_2 \geq a_1$, $b_2 \geq b_1$ ?} \quad \uncover<8->{No}
+}
+
+\frame{
+\frametitle{Triangle lake}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.6\linewidth,
+       height=0.6\linewidth,xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot[fill, gray!70] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.6\textwidth,
+       height=0.6\textwidth,xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot[fill, gray!70] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\addplot[ black, dashed, domain=0:1.5, samples=2] {1};
+\addplot[ black, dashed, domain=0:1.5, samples=2] {1};
+\addplot[black, dashed,  samples=2] coordinates {(0,0)(0,1.25)};
+\addplot[black, dashed, samples=2] coordinates {(0,0)(1.25,0)};
+\addplot[black, dashed, samples=2] coordinates {(1,0)(1,1.25)};
+\addplot[black, dashed, samples=2] coordinates {(1,0)(0,1)};
+\node at (axis cs:-0.05,-0.05) [anchor=north east] {{{A}}};
+\node at (axis cs:0.4,0.4) [anchor=north east] {{{B}}};
+\node at (axis cs:0.8,0.8) [anchor=north east] {{{C}}};
+\node at (axis cs:1.2,0.6) [anchor=north east] {{{D}}};
+\node at (axis cs:0.6,1.2) [anchor=north east] {{{E}}};
+\node at (axis cs:1.18,1.2) [anchor=north east] {{{G}}};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake}
+\begin{align*}
+F_{\ra,\rb}\brac{a,b} =
+\begin{cases}
+0 \quad & \text{if $a < 0$ or $b < 0$,}\\
+ 2ab, \quad  & \text{if }  a \geq 0, b \geq 0, a + b \leq 1, \\
+ 2a + 2b - b^2 - a^2 -1 , \quad & \text{if } a \leq 1, b \leq 1, a + b \geq 1, \\
+ 2b - b^2 , \quad & \text{if } a \geq 1, 0 \leq b \leq 1, \\
+ 2a - a^2 , \quad & \text{if } 0 \leq a \leq 1, b \geq 1, \\
+ 1, \quad & \text{if } a \geq 1, b \geq 1.
+  \end{cases} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Computing probabilities}
+\begin{align*}
+& \P \brac{ a_1 < \ra \leq a_2, b_1 < \rb \leq b_2 }  \\
+ %& =\uncover<2>{ \P \brac{ \keys{\ra \leq a_2,  \rb \leq b_2} \cap \keys{\ra > a_1} \cap \keys{\rb > b_1} } \\
+& \uncover<2->{ =  \P \brac{ \ra \leq a_2, \rb \leq b_2 } - \P \brac{ \ra \leq a_1, \rb \leq b_2} \\
+& \quad  - \P \brac{\ra \leq a_2, \rb \leq b_1 } + \P \brac{ \ra \leq a_1, \rb \leq b_1 } }\\
+&\uncover<3->{ = F_{\ra,\rb}\brac{a_2,b_2} - F_{\ra,\rb}\brac{a_1,b_2} - F_{\ra,\rb}\brac{a_2,b_1} + F_{\ra,\rb}\brac{a_1,b_1}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to jointly model multiple continuous quantities} \\ $ $ \\
+\uncover<3->{Definition and properties of joint cdf}
+}
+
+\end{document}

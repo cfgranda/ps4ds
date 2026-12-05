@@ -1,0 +1,277 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{The Financial Crisis and the Central Limit Theorem}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Central limit theorem}
+If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n & := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+\uncover<2->{ \E \sqbr{\rnd{m}_n} & =  \mu } \\ { } \\
+\uncover<3->{ \Var \sqbr{\rnd{m}_n}  & = \frac{ \sigma^2 }{n}} 
+\end{align*} $ $ \\
+\uncover<4->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges in distribution to a Gaussian with mean $\mu$ and variance $\frac{ \sigma^2 }{n}$} 
+}
+
+\frame{
+\frametitle{Central limit theorem}
+If $\rx_1$, $\rx_2$, \ldots are \blue{independent} random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n & := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+\uncover<1->{ \E \sqbr{\rnd{m}_n} & =  \mu } \\ { } \\
+\uncover<1->{ \Var \sqbr{\rnd{m}_n}  & = \frac{ \sigma^2 }{n}} 
+\end{align*} $ $ \\
+\uncover<1->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges in distribution to a Gaussian with mean $\mu$ and variance $\frac{ \sigma^2 }{n}$} 
+}
+
+\frame{
+\frametitle{Mortgages}
+\uncover<2->{We have $n$ \blue{subprime} mortgages} \\ $ $ \\
+\uncover<3->{Probability that each borrower defaults:} \uncover<4->{\blue{2/3}} \\ $ $ \\
+\uncover<5->{Can we build a \blue{low-risk} investment out of this?}
+}
+
+\frame{
+\frametitle{Collaterized mortgage obligation}
+\uncover<2->{\blue{Idea:} We divide the mortgages into ten \emph{tranches}, that suffer losses \blue{sequentially}}\\ $ $ \\
+\uncover<3->{If < $10\%$ default: Only tranche 1 is affected} \\ $ $ \\
+\uncover<4->{If between $10\%$ and $20\%$ default: Tranches 1 and 2 are affected} \\ $ $ \\
+\uncover<5->{Tranche 10 (\blue{senior tranche}) only loses money if $90\%$ default} \\ $ $\\
+\uncover<6->{\blue{Goal:} Estimate risk of the senior tranche}
+}
+
+\frame{
+\frametitle{Borrowers default independently}
+\uncover<2->{Number of defaults $\rnd{d}$?} \uncover<3->{Binomial with parameters $n$ and $\theta := 2/3$} \\ $ $ \\
+\uncover<4->{Probability that senior tranche loses money?} \uncover<8->{\blue{Essentially zero}}
+\begin{align*}
+\uncover<4->{\P\brac{\rnd{d} > 0.9 n } & =} \uncover<5->{\P\brac{ \frac{\rnd{d} - \theta n }{\sqrt{\theta (1-\theta) n}}  > \frac{0.9 n - \theta n}{\sqrt{\theta (1-\theta) n}}} }  \\
+% & = \P\brac{ \frac{\rnd{d}_1 - \theta n }{\sqrt{\theta (1-\theta) n}} > 0.49 \sqrt{n} }\\
+\uncover<6->{& \approx \P\brac{ \rnd{z} > 0.49 \sqrt{n} } }\\
+\uncover<7->{& \blue{< 10^{-7}!} \qquad \text{for } n:=100 }
+\end{align*}
+\uncover<6->{where $\rnd{z}$ is Gaussian with zero mean and unit variance}
+}
+
+\frame{
+\frametitle{Borrowers default independently}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/financial_crisis/financial_crisis_just_gaussian.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Awesome}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/financial_crisis/Subprime_Mortgage_Offer}
+\end{center}
+}
+
+\frame{
+\frametitle{Awesome}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/financial_crisis/Subprime_mortgage_originations}
+\end{center}
+}
+
+\frame{
+\frametitle{What could go wrong?}
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/financial_crisis/wsj}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Alternative model}
+\uncover<2->{Defaults depend on the economic context} \\ $ $ \\ 
+\uncover<3->{Random variable $\rnd{r}$ represents whether we are in recession} \\ $ $ \\ 
+\uncover<4->{$\rnd{r}=0$: economy is strong} \\ $ $ \\ 
+\uncover<5->{$\rnd{r}=1$: economic disaster} %\\ $ $ \\ 
+\uncover<6->{
+\begin{align*}
+f_{\rnd{r}}(r) := 2r \qquad 0 \leq r \leq 1
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Defaults depend on economic context}
+\uncover<2->{Conditioned on $\rnd{r}=r$, each borrower defaults with probability $r$} \\ $ $ \\
+\uncover<3->{Bernoulli random variable $\rnd{b}$ with parameter $r$ }
+\begin{align*}
+\uncover<4->{\P \brac{\text{borrower defaults}} = p_{\rb}(1)& = \int_{r=-\infty}^{\infty}p_{\rb \cnd \rnd{r}}(1\cnd r) f_{\rnd{r}}(r) \diff{r}} \\
+\uncover<5->{& = \int_{r=0}^{1}2r^2 \diff{r} } \\
+\uncover<6->{& = \blue{\frac{2}{3}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Defaults depend on economic context}
+\uncover<2->{Assumption: Defaults are conditionally independent given economic context}\\ $ $ \\
+\uncover<3->{Conditioned on $\rnd{r}=r$, number of defaults is binomial with parameter $n$ and $r$ }
+\begin{align*}
+\uncover<4->{p_{\rnd{d}}(d) & = \int_{r=-\infty}^{\infty}f_{\rnd{r}}(r) p_{\rnd{d} \cnd \rnd{r}} ( d \cnd r) \diff{r}  }\\
+\uncover<5->{& = \int_{r=0}^{1}2r \binom{n}{d} r^d(1-r)^{n-d} \diff{r} }\\
+\uncover<6->{& = 2\binom{n}{d} \int_{r=0}^{1} r^{d+1}(1-r)^{n-d} \diff{r} }\\
+\uncover<7->{& = \frac{2 n!}{d!(n-d)!} \frac{(d+1)!(n-d)!}{(n+2)!} } \\
+\uncover<8->{& = \frac{2(d+1)}{(n+1)(n+2)} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Defaults depend on economic context}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/financial_crisis/financial_crisis.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Probability that senior tranche loses money?}
+\uncover<2->{For $n:=100$}
+\begin{align*}
+\uncover<1->{\P \brac{ \rnd{d} > 0.9n} & =} \uncover<2->{0.187}
+\end{align*}
+\uncover<3->{As $n \rightarrow \infty$}
+\begin{align*}
+\uncover<3->{\lim_{n \rightarrow \infty }\P \brac{ \rnd{d} > 0.9n} & = 0.19}
+\end{align*}
+}
+
+\frame{
+\frametitle{Defaults depend on economic context}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/financial_crisis/financial_crisis.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{So 20\% of the time...}
+
+\uncover<1->{
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/financial_crisis/wsj}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Independence assumptions can have enormous influence on risk estimates} 
+}
+
+\end{document}

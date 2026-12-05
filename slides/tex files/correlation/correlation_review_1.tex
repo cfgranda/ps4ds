@@ -1,0 +1,1068 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{Correlation Review 1}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+Define correlation coefficient\\ $ $ \\
+Define covariance \\ $ $ \\
+Explain how to estimate them from data \\ $ $ \\
+Simple linear regression
+}
+
+\frame{
+\frametitle{Goal}
+Quantify dependence between two quantities \blue{with a single number} \vspace{1cm} \\
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_5} }
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3} }
+\uncover<1->{\includegraphics[width=0.3\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0} } \\ $ $ \\
+\uncover<2->{\blue{Idea:} Focus on \emph{linear} dependence}
+}
+
+\frame{
+\frametitle{Linear dependence}
+
+How can we quantify \blue{linear dependence} between random variables $\ra$ and $\rb$?  \\ $ $ \\
+\uncover<2->{Approximate $\rb$ using linear function of $\ra$} \\ $ $ \\
+\uncover<2->{We first focus on random variables with \blue{zero mean} and
+\blue{unit variance}}
+%  \\ $ $ \\
+%\uncover<2->{To standardize a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+%\begin{align*}
+%\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} 
+%\end{align*}
+%} 
+}
+
+\frame{
+\frametitle{Linear estimator}
+
+\blue{Goal:} Find best linear estimate $\blue{\beta} \ra$ of $\rb$ given $\ra$\\ $ $ \\
+\uncover<1->{Assumption: $ \E\ssqbr{\ra} =  \E\ssqbr{\rb} = 0$,  $ \var\ssqbr{\ra} =  \var\ssqbr{\rb} = 1$} \\ $ $ \\
+\uncover<1->{We minimize the mean squared error}  
+\begin{align*}
+\uncover<1->{\op{MSE}(\beta) := \E \sqbr{ (\rb - \beta \ra)^2}} & \uncover<2->{= \E \sqbr{ \rb^2 -2 \beta\ra \rb + \beta^2 \ra^2} }\\
+& \uncover<2->{= \E\ssqbr{\rb^2} + \beta^2 \E\ssqbr{\ra^2} - 2\beta \E\ssqbr{\ra\rb} } \\
+& \uncover<2->{= 1 + \beta^2- 2\beta \E\ssqbr{\ra\rb} }
+ \end{align*}
+ }
+ 
+ \frame{
+\frametitle{Linear minimum MSE estimator}
+
+\begin{align*}
+\op{MSE}(\beta) & = 1 + \beta^2- 2\beta \E\ssqbr{\ra\rb} \\ { } \\
+ \uncover<2->{\op{MSE}'(\beta) & =}  \uncover<2->{2\beta - 2 \E\ssqbr{\ra\rb}} \\ { } \\
+ \uncover<2->{\op{MSE}''(\beta) & =}  \uncover<2->{2 } \\ { } \\
+ \uncover<1->{\beta_{\op{MMSE}} & =}  \uncover<2->{\blue{\E\ssqbr{\ra\rb} } }\uncover<2->{:= \blue{ \rho_{\ra,\rb}}} 
+ \end{align*}
+ }
+ 
+ \frame{
+\frametitle{Decomposition}
+
+\begin{align*}
+\rb & = \underbrace{\rho_{\ra,\rb} \; \ra}_{\text{Best linear estimate given $\ra$}} + \qquad\underbrace{ \rb -\rho_{\ra,\rb} \; \ra }_{\text{Residual}} 
+\end{align*}
+ \\ $ $  \\ $  $ \\
+\begin{align*}
+\uncover<1->{ -1 \leq \rho_{\ra,\rb} \leq 1 } 
+\end{align*}
+ }
+ 
+ \frame{
+\frametitle{$\rho_{\ra,\rb} = 0$}
+
+If $ \blue{\rho_{\ra,\rb}  = 0 }$, $\ra$ and $\rb$ are \blue{uncorrelated}  \\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<1->{Linear MMSE estimator}  &  \uncover<1->{Residual}  \\
+ &  \uncover<1->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3}  } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3} } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3} }
+\end{tabular}
+ } 
+ 
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.75$}
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<1->{Linear MMSE estimator}  &  \uncover<1->{Residual}  \\
+ &  \uncover<1->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}  } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4} } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.95$}
+
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<1->{Linear MMSE estimator}  &  \uncover<1->{Residual}  \\
+ &  \uncover<1->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_6}  } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_6} } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_6} }
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.75$}
+If $\blue{ \rho_{\ra,\rb}   < 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<1->{Linear MMSE estimator}  &  \uncover<1->{Residual}  \\
+ &  \uncover<1->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_2}  } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_2} } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_2} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.95$}
+
+If $\blue{ \rho_{\ra,\rb}   > 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ &  \uncover<1->{Linear MMSE estimator}  &  \uncover<1->{Residual}  \\
+ &  \uncover<1->{$b = \rho_{\ra,\rb} \; a$}  & \\
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0}  } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0} } &
+ \uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0} }
+\end{tabular}
+ }
+ 
+% \frame{
+%\frametitle{Gaussian random vector}
+%A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+%\begin{align*}
+%f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+%\end{align*}
+%where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+%$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+%% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+%}
+%
+%
+%\frame{
+%\frametitle{2D Gaussian}
+%Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+%\begin{align*}
+%\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1 \\ { } \\
+%%\uncover<2->{\Sigma^{-1} &= \frac{1}{1- \rho^2} \MAT{1 & -\rho \\ -\rho & 1}}
+%\uncover<2->{f_{\ra,\rb}(a,b) &:= \frac{1}{\sqrt{ \brac{2 \pi}^2 \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \MAT{a \\ b}^T \Sigma^{-1} \MAT{a \\ b} }} \\
+%%&\uncover<4->{ =  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{ a^2 - 2 \rho a b + b^2 }{2 (1- \rho^2) } }} \\
+%%&\uncover<5->{=  \frac{1}{ 2 \pi \sqrt{1-\rho^2} } \exp \brac{- \frac{(1-\rho^2)a^{2} + (b-\rho a)^{2}  }{2 (1- \rho^2) } }} \\
+%&\uncover<3->{ =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }}\\
+%&\uncover<4->{ = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Marginal and conditional distributions}
+%%Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+%\begin{align*}
+%%\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad \qquad -1 < \rho < 1 \\ { } \\
+%\uncover<1->{f_{\ra,\rb}(a,b)} %&:= \frac{1}{\sqrt{ \brac{2 \pi}^2 \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \MAT{a \\ b}^T \Sigma^{-1} \MAT{a \\ b} }} \\
+%&\uncover<1->{ =  \blue{\frac{1}{\sqrt{ 2 \pi } } \exp \brac{- \frac{a^{2}   }{2 }} } \red{\frac{1}{\sqrt{ 2 \pi (1 - \rho^2) } } \exp \brac{- \frac{(b-\rho a)^{2}  }{2 (1- \rho^2) }} }}\\
+%&\uncover<1->{ = \blue{f_{\ra}(a)} \, \red{ f_{\rb \cnd \ra}(b \cnd a) }}
+%\end{align*} $ $ \\
+%\uncover<2->{Marginal distribution of $\ra$?}  \\ $ $ \\
+%\uncover<3->{\blue{Gaussian: mean = 1, standard deviation = 1}} \\ $ $ \\
+%\uncover<4->{Conditional distribution of $\rb$ given $\ra = a$?\\ $ $ \\
+% \uncover<5->{\red{Gaussian: mean = $\rho a$, standard deviation = $\sqrt{1-\rho^2}$}}}
+%}
+
+%\frame{
+%\frametitle{$\rho = 0$}
+%%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+%\uncover<2->{$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+%%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_0_slice} 
+%\end{center}}
+%}
+%
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+%$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_0} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0$}
+%$\mu = \rho a = 0$, $\sigma = \sqrt{1-\rho^2} = 1$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_0} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\rho = 0.5$}
+%%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+%\uncover<2->{$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_1_slice} 
+%\end{center}}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+%$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_1} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.5$}
+%$\mu =  0.5 a $, $\sigma = \sqrt{1-\rho^2} = 0.87$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_1} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\rho = 0.9$}
+%%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+%\uncover<2->{$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+%%\vspace{0.5cm}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_3D_2_slice} 
+%\end{center}}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+%$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditionals_contours_2} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Conditional distribution of $\rb$ given $\ra = 1$ if $\rho=0.9$}
+%$\mu =  0.9 a $, $\sigma = \sqrt{1-\rho^2} = 0.44$
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_conditional_2} 
+%\end{center}
+%}
+% 
+%\frame{
+%\frametitle{$\rho$ dictates dependence between $\ra$ and $\rb$}
+%\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+% $\rho =0$ & \uncover<2->{$\rho = 0.95$}  & \uncover<3->{$\rho = -0.75$} \\ \\
+%\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2}   &
+%\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_4} } &
+%\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_1} }
+%\end{tabular}
+% }
+% 
+%\frame{
+%\frametitle{Correlation coefficient of $\ra$ and $\rb$?}
+%\uncover<2->{Marginal distribution of $\ra$ and $\rb$?}  \\ $ $ \\
+%\uncover<3->{\blue{Gaussian: mean = 1, variance = 1}} \\ $ $ \\
+%\begin{align*}
+%\uncover<4->{\rho_{\ra, \rb } & = \E\sqbr{\ra \rb}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Correlation coefficient of $\ra$ and $\rb$}
+%\uncover<1->{We apply iterated expectation}\\ $ $ \\
+%\uncover<3->{Conditional distribution of $\rb$ given $\ra = a$\\ $ $ \\
+% \uncover<3->{\red{Gaussian: mean = $\rho a$, standard deviation = $\sqrt{1-\rho^2}$}}} \\ 
+%\begin{align*}
+% \uncover<4->{\mu_{\ra \rb \cnd \ra} (a) & = \int_{a =-\infty}^{\infty} ab\, f_{\rnd{b}\cnd \ra}(b \cnd a)\diff{b}} \\
+% \uncover<5->{& = a \,\mu_{\rb \cnd \ra} (a) } \\
+% \uncover<6->{& =  \rho a^2 } \\ { } \\
+% \uncover<2->{\rho_{\ra,\rb}  = \E\sqbr{\ra \rb}} &   \uncover<2->{= \E\sqbr{ \mu_{\ra \rb \cnd \ra} (\ra) } }\\
+% \uncover<7->{& = \E\sqbr{\rho \ra^2}}\\
+% \uncover<8->{& = \rho \E \sqbr{\ra^2}}\\
+% \uncover<9->{& = \rho}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Correlation coefficient}
+What about random variables with non-zero mean or non-unit variance?
+}
+
+\frame{
+\frametitle{Standardized variable}
+To \blue{standardize} a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+\begin{align*}
+\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \\ { } \\
+\uncover<1->{\E\sqbr{\op{s}(\ra)}  =}\uncover<2->{ \E\sqbr{\frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}}} } &\uncover<2->{ = \frac{ \E\sqbr{ \ra } -\mu_{\ra} }{ \sigma_{\ra}}} \uncover<2->{= 0}\\{ } \\
+\uncover<1->{\var\sqbr{ \op{s}(\ra)}  =} \uncover<2->{\E\sqbr{\op{s}(\ra)^2} }& \uncover<2->{= \E\sqbr{\frac{ (\ra -\mu_{\ra})^2 }{ \sigma_{\ra}^2}}} \\
+ \uncover<2->{& = \frac{ \E\sqbr{(\ra -\mu_{\ra})^2} }{ \sigma_{\ra}^2}}\uncover<2->{ = 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear dependence between random variables}
+Affine approximation of $\rb$ given $\ra$?
+\uncover<2->{The best linear approximation of $s(\rb)$ given $s(\ra)$ is $\blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} s(\ra)$} \\ $ $ \\
+\begin{align*}
+\uncover<2->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<2->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<2->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+\uncover<2->{This turns out to be optimal! }\\ $ $ \\
+\uncover<2->{$\rho_{ \op{s}(\ra),\op{s}(\rb)}$ quantifies affine dependence between $\ra$ and $\rb$ }
+}
+
+\frame{
+\frametitle{Correlation coefficient}
+\begin{align*}
+\rho_{\ra,\rb} & : =  \rho_{ s(\ra), s(\rb) } \\
+\uncover<2->{&= \E\sqbr{ s(\ra) s(\rb) }} \\
+\uncover<2->{& =  \E\sqbr{ \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \cdot \frac{ \rb - \mu_{\rb} }{ \sigma_{\rb}} } }\\
+\uncover<2->{&  =  \frac{   \blue{\E\sqbr{ \sbrac{ \ra -\mu_{\ra} } \sbrac{ \rb - \mu_{\rb} }}} }{ \sigma_{\ra} \, \sigma_{\rb} }}
+\end{align*} $ $ \\
+\uncover<1->{Invariant to positive scaling and shifts?} \\ $ $ \\
+\uncover<2->{For any $\linearconst_1 > 0$, $\linearconst_2>0$, $\addconst_1$, $\addconst_2$, correlation coefficient between $\linearconst_1 \ra + \addconst_1$ and $\linearconst_2 \rb + \addconst_2$ is the same}
+}
+
+
+\frame{
+\frametitle{Covariance}
+
+The covariance between $\ra$ and $\rb$ is \\ $ $ 
+\begin{align*}
+\cov \ssqbr{\ra,\rb} & := \E \sqbr{\brac{\ra- \mu_{\ra} }\sbrac{\rb-\mu_{\rb} }}\\
+&  \uncover<2->{ = \E \ssqbr{\ra\rb} -\E \ssqbr{\ra} \mu_{\rb} - \mu_{\ra} \E \ssqbr{\rb} + \mu_{\ra} \, \mu_{\rb} } \\ 
+&  \uncover<2->{ = \E \ssqbr{\ra\rb} - \mu_{\ra} \, \mu_{\rb} } \\ { } \\
+ \uncover<1->{\rho_{\ra,\rb} & : =  \frac{ \cov \ssqbr{\ra,\rb} }{\sigma_{\ra} \, \sigma_{\rb} }} 
+\end{align*}
+ } 
+ 
+ \frame{
+\frametitle{Correlation}
+
+If $\cov \ssqbr{\ra,\rb}\; \blue{  > 0 }$, $\ra$ and $\rb$ are \blue{positively} correlated\\ $ $ \\
+\uncover<1->{If $\cov \ssqbr{\ra,\rb}\; \blue{  = 0 }$, $\ra$ and $\rb$ are \blue{uncorrelated} } \\ $ $ \\
+\uncover<1->{If $\cov \ssqbr{\ra,\rb} \;\blue{ < 0 }$, $\ra$ and $\rb$ are \blue{negatively} correlated}
+ } 
+ 
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<2->{& \E\ssqbr{\rnd{c} \,\rnd{d}}  := \sum_{c=0}^{3}\sum_{d=0}^{2} c\,d\, p_{\rnd{c},\rnd{d}}(c,d)} \uncover<2->{= 1\cdot 0.05 + 2 (0.03+0.02) }\uncover<2->{ = 0.15}\\
+&\uncover<2->{ \E\ssqbr{\rnd{c}}  =} % \sum_{c=0}^{3}\sum_{d=0}^{2} c\, p_{\rnd{c},\rnd{d}}(c,d)} % 0.22 + 0.26+0.15 \\
+ \uncover<2->{ 0.63}\qquad
+\uncover<2->{\E\ssqbr{\rnd{d}}  =} % \sum_{c=0}^{3}\sum_{d=0}^{2} d\, p_{\rnd{c},\rnd{d}}(c,d)} % 0.28 + 0.14 \\
+ \uncover<2->{ 0.42}\\ { } \\
+ &\uncover<1->{ \cov\ssqbr{\rnd{c},\rnd{d}}  = \E\ssqbr{\rnd{c}\,\rnd{d}}  - \E\ssqbr{\rnd{c}}\E\ssqbr{\rnd{d}}} \uncover<2->{ = \blue{-0.115}}
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<2->{& \cov\ssqbr{\rnd{c},\rnd{d}}  =  -0.115} \\
+\uncover<2->{&  \var\ssqbr{\rnd{c}} =  0.793} \qquad \uncover<2->{\var\ssqbr{\rnd{d}} = 0.383} \\ { } \\
+\uncover<1->{& \rho_{\rnd{c},\rnd{d}}  := \frac{ \cov\ssqbr{\rnd{c},\rnd{d}}}{ \sqrt{ \var\ssqbr{\rnd{c}} \var\ssqbr{\rnd{d}} }}  }\uncover<2->{=  \blue{ -0.208}}
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Estimating covariance from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<1->{The \blue{sample covariance} equals}
+ \begin{align*}
+c( X,Y)  &:= \uncover<2->{\frac{ \sum_{i=1}^{n} (x_i - m(X)) (y_i - m(Y))}{n-1}}
+\end{align*}
+\uncover<1->{where $m(X)$ and $m(Y)$ are the sample means of $X$ and $Y$}
+ } 
+ 
+\frame{
+\frametitle{Sample correlation coefficient}
+ The \blue{sample correlation coefficient} equals
+\begin{align*}
+\rho_{X,Y}  &:= \uncover<2->{\frac{ c( X,Y)}{ \sqrt{v(X) v(Y)}}}
+\end{align*}
+\uncover<2->{where $v(X)$ and $v(Y)$ are the sample variances of $X $ and $Y$} %\\ $ $ \\
+% \uncover<2->{Correlation coefficient is optimal linear scaling between standardized random variables}
+ } 
+
+ \frame{
+\frametitle{Standardized data}
+Data: $X := \keys{x_1, x_2, \ldots, x_n}$\\ $ $ \\
+ \uncover<1->{Standardized data:}
+ \begin{align*}
+ \uncover<1->{s(x_i) & := \frac{x_i - m(X)}{\sqrt{v(X)}} \qquad 1 \leq i \leq n }\\ { } \\
+ \uncover<1->{\rho_{X,Y}  & = \frac{1}{n-1}\sum_{i=1}^{n}\frac{(x_i-m(X))(y_i-m(Y))}{ \sqrt{v(X) v(Y)}}} = \uncover<2->{   \frac{1}{n-1}\sum_{i=1}^{n}s(x_i)s(y_i)}
+\end{align*} 
+ \uncover<2->{For standardized data, sample mean = 0, sample variance = 1, so
+  \begin{align*}
+  \frac{1}{n-1}\sum_{i=1}^{n} s(x_i)^2 =1
+  \end{align*}
+ }
+ } 
+ 
+\frame{
+\frametitle{Residual sum of squares}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{\blue{Goal:} Approximate $s(y_i)$ by scaling $s(x_i)$} \\ $ $ \\
+\begin{align*}
+ \uncover<1->{\op{RSS}(\beta )& := 
+\sum_{i=1}^{n} (s(y_i) - \linearconst s(x_i))^2}\\
+ \uncover<2->{ & = \sum_{i=1}^{n} s(y_i)^2 + \linearconst^2 \sum_{i=1}^{n} s(x_i)^2  -2 \linearconst \sum_{i=1}^{n} s(x_i)s(y_i) }\\
+ \uncover<2->{ & =(n-1)( 1 + \linearconst^2 - 2 \linearconst \rho_{X,Y})} \\ { } \\
+%  \uncover<5->{ \rho_{X,Y} & = \frac{ \sum_{i=1}^{n} (x_i - m(X)) (y_i - m(Y))}{(n-1) \sqrt{v(X) v(Y)}} }\uncover<6->{= \frac{1}{n-1}\sum_{i=1}^{n} s(x_i)s(y_i)  }
+\end{align*}
+ }  
+ 
+  \frame{
+\frametitle{Linear estimator}
+
+\begin{align*}
+\op{RSS}(\beta) & = (n-1)( 1 + \linearconst^2 - 2 \linearconst \rho_{X,Y}) \\ { } \\
+ \uncover<2->{\op{RSS}'(\beta) & =}  \uncover<2->{2 (n-1)( \linearconst - \rho_{X,Y}) } \\ { } \\
+ \uncover<2->{\op{RSS}''(\beta) & =}  \uncover<2->{ 2(n-1) } \\ { } \\
+\beta_{\op{OLS}} & =  \uncover<2->{\blue{ \rho_{X,Y}}} 
+ \end{align*}
+ }
+
+ \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+  \frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and rebounds}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_0}
+}
+\end{center}
+ } 
+ 
+   \frame{
+\frametitle{Height and rebounds}
+\uncover<1->{$\rho_{\,\text{height},\text{rebounds}} =0.42 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_rebounds_standardized_diff} }
+\end{tabular}
+ }
+ 
+  \frame{
+\frametitle{Height and assists}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and assists}
+ 
+%\uncover<2->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_0}
+}
+\end{center}
+ } 
+ 
+    \frame{
+\frametitle{Height and assists}
+\uncover<1->{$\rho_{\,\text{height},\text{assists}} =-0.46 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_assists_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_assists_standardized_diff} }
+\end{tabular}
+ }
+ 
+   \frame{
+\frametitle{Height and points}
+ \begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points}
+}
+\end{center}
+ } 
+  
+ \frame{
+\frametitle{Height and points}
+ 
+ %\uncover<2->{$\rho_{\,\text{height},\text{points}}=-0.06 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_0}
+}
+\end{center}
+ } 
+ 
+     \frame{
+\frametitle{Height and points}
+\uncover<1->{$\rho_{\,\text{height},\text{points}} =-0.06 }$ \vspace{1cm}\\ 
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ Standardized & \uncover<1->{Linear estimate}  & \uncover<1->{Residual} \\
+ & \uncover<1->{$b = \rho_{X,Y} \; a$}  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_points_standardized_linear} }&
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_points_standardized_diff} }
+\end{tabular}
+ }
+ 
+ \frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate quantity of interest (\blue{response}) from observed \blue{features}
+}
+
+\frame{
+\frametitle{Simple linear regression}
+\uncover<1->{Single feature} \\ $ $ \\
+\uncover<1->{Affine estimator}\\ $ $ \\
+\uncover<1->{We model the feature $\ra$ and the response $\rb$ as random variables
+\begin{align*}
+\rb \approx \beta \ra + \alpha
+\end{align*}
+}
+}
+
+ 
+ \frame{
+\frametitle{Linear dependence between random variables}
+Affine approximation of $\rb$ given $\ra$? \\ $ $ \\
+\uncover<2->{The best linear approximation of $s(\rb)$ given $s(\ra)$ is $\blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} s(\ra)$} \\ $ $ \\
+\begin{align*}
+\uncover<2->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<2->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<2->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+%
+\begin{align*}
+\uncover<1->{\beta_{\op{MMSE}} ,  \alpha_{\op{MMSE}} := \arg \min_{\alpha,\beta} \E \sqbr{ (  \rb - \beta  \ra -  \alpha  )^2}}
+ \end{align*}
+ }  
+ 
+ \frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\rnd{x}$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\rnd{x})^2} \uncover<2->{ = \E \ssqbr{ \rx } } 
+\end{align*}
+}
+ 
+\frame{
+\frametitle{Additive constant}
+\begin{align*}
+\addconst^{\ast}(\beta) &:= \arg \min_{\addconst}  \E\sqbr{ ( \rb - \linearconst  \ra - \addconst )^2 }\\
+\uncover<2->{& = \E \sqbr{ \rb - \linearconst \ra} } \\
+\uncover<2->{& = \E \sqbr{ \rb} - \linearconst \E\sqbr{\ra} } \\
+\uncover<2->{& = \mu_{\rb} - \linearconst \mu_{\ra} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear coefficient}
+ For any $\beta$ and any $\alpha$, $\op{MSE}(\beta,\alpha) \geq \op{MSE}(\beta,\alpha^{\ast}(\beta))$
+\begin{align*}
+\beta_{\op{MMSE}} & =  \arg \min_{\beta }\op{MSE}(\beta,\alpha^{\ast}(\beta)) 
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+& \op{MSE}(\beta,\alpha^{\ast}(\beta))\\
+ & = \E \sqbr{ \sbrac{ \rb - \linearconst  \ra -  \alpha^{\ast}(\beta) }^2} \\
+\uncover<1->{ & = \E \sqbr{ \sbrac{ \rb - \linearconst  \ra -  \mu_{\rb} + \linearconst \mu_{\ra} }^2}} \\
+\uncover<2->{& =  \E \sqbr{ \sbrac{ \rb -\mu_{\rb}}^2 } +  \linearconst^2 \E \sqbr{ \sbrac{ \ra -\mu_{\ra} }^2} -2 \linearconst \E \sqbr{ \brac{ \ra -\mu_{\ra} } \sbrac{ \rb -\mu_{\rb}}  } }\\
+\uncover<2->{& =  \sigmabsq +  \sigma_{\ra}^2\linearconst^2 - 2\cov \ssqbr{\ra,\rb}\linearconst }
+\end{align*}
+} 
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+\op{MSE}(\beta,\alpha^{\ast}(\beta)) & =  \sigmabsq +  \sigma_{\ra}^2\linearconst^2 - 2\cov \ssqbr{\ra,\rb}\linearconst \\ { } \\
+\uncover<2->{\der{\beta}{\op{MSE}(\beta,\alpha^{\ast}(\beta))} & = }\uncover<2->{ 2 \brac{\sigma_{\ra}^2 \linearconst - \cov \ssqbr{\ra,\rb} }} \\ { } \\
+\uncover<2->{\derTwo{\beta}{\op{MSE}(\beta,\alpha^{\ast}(\beta))} & =}\uncover<2->{  2\sigma_{\ra}^2 \geq 0} \\ { } \\
+\beta_{\op{MMSE}} & = \uncover<2->{ \frac{\cov \ssqbr{\ra,\rb}}{\sigma_{\ra}^2}} 
+\uncover<2->{ = \frac{ \rho_{\ra,\rb} \, \sigma_{\rb}  }{\sigma_{\ra}}}
+\end{align*}
+} 
+
+\frame{
+\frametitle{Linear MMSE estimator}
+%
+\begin{align*}
+ \ell_{\op{MMSE}} (a) & := \beta_{\op{MMSE}}a + \alpha_{\op{MMSE}}\\
+  \uncover<1->{ & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb}}
+ \end{align*}
+ }  
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<2->{&  \E\ssqbr{\rnd{c}} =  0.63} \qquad \uncover<2->{\E\ssqbr{\rnd{d}} = 0.42} \qquad
+\uncover<2->{  \var\ssqbr{\rnd{c}} =  0.793} \qquad \uncover<2->{\var\ssqbr{\rnd{d}} = 0.383} \\ { } \\
+\uncover<2->{& \cov\ssqbr{\rnd{c},\rnd{d}}  =  -0.115} \qquad
+\uncover<2->{ \rho_{\rnd{c},\rnd{d}}  := \frac{ \cov\ssqbr{\rnd{c},\rnd{d}}}{ \sqrt{ \var\ssqbr{\rnd{c}} \var\ssqbr{\rnd{d}} }}  }\uncover<2->{=  -0.208} \\ { } \\
+& \uncover<1->{  \ell_{\op{MMSE}} (d) =   \sigma_{\rnd{c}} \, \rho_{\rnd{c},\rnd{d}}\brac{\frac{d-\E\ssqbr{\rnd{d}} }{ \sqrt{ \var\ssqbr{\rnd{d}}  }}}+  \E\ssqbr{\rnd{c} }} \uncover<2->{ = \blue{ -0.3 d + 0.756}} 
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<1->{
+& \ell_{\op{MMSE}} (d)  = -0.3 d + 0.756} \\ { } \\
+&\uncover<1->{ \ell_{\op{MMSE}} (0)  = 0.756} \qquad 
+\uncover<1->{\ell_{\op{MMSE}} (1)  =  0.456} \qquad 
+\uncover<1->{\ell_{\op{MMSE}} (2)  =  0.156} \\ { } \\
+&\uncover<1->{ \E\sqbr{ \brac{\rnd{c} - \ell_{\op{MMSE}} (\rnd{d}) }^2}  =}\uncover<2->{ \sum_{c=0}^{3}\sum_{d=0}^{2} p_{\rnd{c},\rnd{d}}(c,d) \brac{c + 0.3 d - 0.756 }^2} 
+%& = (0- 0.756)^2 0.35 + (0-0.456)^2 0.2 + (0-0.156)^2 0.05 
+% +(1- 0.756)^2 0.15 + (1-0.456)^2 0.05 + (1-0.156 )^2 0.02 \\
+% +(2- 0.756)^2 0.1 + (2-0.456)^2 0.03 \\
+% +(3- 0.756)^2 0.05 \\
+\uncover<2->{ = \blue{0.759} }
+ \end{align*}
+}
+}
+
+\frame{
+\frametitle{Minimum MSE estimator? \uncover<2->{Conditional mean}}
+\uncover<2->{
+\begin{center}
+$p_{\rnd{c}\cnd \rnd{d}}(c \cnd d)$ \hspace{0.3cm}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs (d)
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats (c) \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.54 &  0.23  & 0.15 & 0.08\\ 
+      \hline
+    \textbf 1 & 0.71 & 0.18  & 0.11  & 0 \\     
+      \hline 
+     \textbf 2 & 0.71 & 0.29 & 0 & 0 \\     
+     % \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+}
+\begin{align*}
+& \uncover<3->{\mu_{\rnd{c} \cnd \rnd{d} } (0)  =} %\uncover<4->{\sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 0)}
+\uncover<3->{ 0.77}\qquad \quad
+\uncover<3->{\mu_{\rnd{c} \cnd \rnd{d} } (1)  = %\sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 1) =} \uncover<6->{
+0.4}\qquad \quad
+\uncover<3->{\mu_{\rnd{c} \cnd \rnd{d} } (2)  = % \sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 2) =}\uncover<8->{ 
+0.29} \\ { } \\
+&\uncover<4->{ \ell_{\op{MMSE}} (0)  = 0.756} \qquad 
+\uncover<4->{\ell_{\op{MMSE}} (1)  =  0.456} \qquad 
+\uncover<4->{\ell_{\op{MMSE}} (2)  =  0.156} \\ { } \\
+\uncover<5->{& \E\sqbr{ \brac{\rnd{c} - \mu_{\rnd{c} \cnd \rnd{d} } (\rnd{d}) }^2} } % = \sum_{c=0}^{3}\sum_{d=0}^{2} p_{\rnd{c},\rnd{d}}(c,d) \brac{c - \mu_{\rnd{c} \cnd \rnd{d} } (d) }^2 }
+%\uncover<3->{& = 0.35 (0-0.77)^2  + \ldots +  0.02(1-0.29 )^2  } \\ % + (0-0.4)^2 0.2 + (0-0.29 )^2 0.05 
+% +(1-0.77)^2 0.15 + (1-0.4)^2 0.05 + (1-0.29 )^2 0.02 \\
+% +(2-0.77)^2 0.1 + (2-0.4)^2 0.03 \\
+ % +(3-0.77)^2 0.05 \\
+\uncover<5->{ =\blue{ 0.76} } \uncover<5->{ < 0.79 = \E\sqbr{ \brac{\rnd{c} - \ell_{\op{MMSE}} (\rnd{d}) }^2}}
+\end{align*} 
+}
+
+%\frame{
+%\frametitle{Gaussian random variables}
+%Gaussian random vector $\MAT{\ra \\ \rb}$ with mean $\MAT{\mu_{\ra} \\ \mu_{\rb}}$ and covariance matrix
+%\begin{align*}
+%\Sigma &:= \MAT{\sigma_{\ra}^2 & \rho\sigma_{\ra}\sigma_{\rb} \\ \rho\sigma_{\ra}\sigma_{\rb} & \sigmabsq}
+%\end{align*} $ $ \\
+%\uncover<2->{Minimum MSE estimator of $\rb$ given $\ra = a$?} \\ $ $ \\
+%\uncover<3->{Conditional mean function}
+%\begin{align*}
+%\uncover<4->{\mu_{ \rb \cnd \ra}(a) =   \frac{\rho \sigma_{\rb} (a-\mu_{\ra}) }{\sigma_{\ra}} + \mu_{\rb} }
+%\end{align*}
+%\uncover<5->{Equal to linear MMSE estimator}
+% } 
+
+\frame{
+\frametitle{Simple linear regression from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}
+}\\
+\end{center}
+ \uncover<1->{
+\blue{Goal:} Estimate response $y$ from features $x$}
+} 
+ 
+ \frame{
+\frametitle{First idea}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<1->{
+  Interpret $x_i$ as sample from $\ra$, and $y_i$ as sample from $\rb$
+  }
+  \begin{align*}
+  \uncover<1->{ \ell_{\op{MMSE}} (a) & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb}}\\
+   \uncover<2->{ & \approx \sqrt{ v(Y)} \rho_{X,Y} \brac{ \frac{x - m\sbrac{X}}{\sqrt{v(X)}}} +  m(Y)}
+ \end{align*}
+ }
+ 
+  \frame{
+\frametitle{Second idea}
+  \uncover<2->{Equivalent!}
+\begin{align*}
+ \ell_{\op{OLS}} (x_i) & := \beta_{\op{OLS}} \,x_i + \alpha_{\op{OLS}} \\
+ &   \uncover<2->{ = \sqrt{ v(Y)} \rho_{X,Y} \brac{ \frac{x - m\sbrac{X}}{\sqrt{v(X)}}} +  m(Y) }
+ \\ { } \\
+   \uncover<1->{ \beta_{\op{OLS}}, \alpha_{\op{OLS}}  & = \arg \min_{ \linearconst,\addconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst x_i - \addconst }^2}
+\end{align*}
+ }
+ 
+  \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+
+\frame{
+\frametitle{Height and rebounds}
+
+ $\rho_{\,\text{height},\text{rebounds}} =\uncover<1->{0.42 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_rebounds}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Height and assists}
+
+ $\rho_{\,\text{height},\text{assists}} =\uncover<1->{-0.46 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_assists}
+}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Height and points}
+
+ $\rho_{\,\text{height},\text{points}} =\uncover<1->{ -0.06 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_points}
+}
+\end{center}
+ } 
+
+\frame{
+\frametitle{Best nonlinear estimate}
+
+Best estimate of $\rb$ given $\ra=a$ in mean squared error? \\ $ $\\
+\uncover<2->{Conditional mean function of $\rb$ given $\ra=a$}
+}
+
+\frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_rebounds}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Height and assists}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_assists}
+}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Height and points}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_points}
+}
+\end{center}
+ } 
+
+\end{document}

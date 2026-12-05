@@ -1,0 +1,577 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepackage{blkarray}
+\usetikzlibrary{arrows,automata}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Convergence of Markov Chains}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Markov property}
+
+%\emph{The future is conditionally independent of the past, given the present}\\ $ $ \\
+\uncover<1->{
+$\ra_1$, $\ra_2$, \ldots, $\ra_n$ satisfy the Markov property if: \\ $ $ \\ 
+$\ra_{i+1}$ is \blue{conditionally independent} of $\ra_1 ,\ldots,\ra_{i-1}$ given $\ra_{i}$ \\
+}
+\begin{align*}
+ \uncover<2->{
+\hspace{-0.3cm}& p_{ \ra_{ i+1} \cnd \ra_1 ,\ldots,\ra_{i}  }\brac{ a_{i+1} \cnd a_1, a_2, \ldots, a_i } =  p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} }} \\ { } \\
+ \uncover<3->{
+& p_{ \ra_1 ,\ra_2, \ldots,\ra_{n}  }\brac{ a_1, a_2, \ldots, a_n}} 
+% \uncover<5->{& =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_1,\ra_{2} } \brac{a_3 \cnd a_1, a_2} \\
+%& \quad \; p_{ \ra_{4} \cnd  \ra_1,\ra_{2},\ra_{3} } \brac{a_4 \cnd \blue{a_1, a_2,a_3}}\ldots} \\
+ \uncover<4->{ =  p_{ \ra_{1} } \brac{a_1}p_{ \ra_{2} \cnd \ra_1 } \brac{a_2 \cnd a_1} p_{ \ra_{3} \cnd  \ra_{2} } \brac{a_3 \cnd  a_2} ... }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Finite state Markov chain}
+Each entry takes value in finite set of \emph{states} $\keys{s_1,\ldots,s_m}$ \\ $ $ \\
+\uncover<2->{Marginal pmf represented by \blue{state vector}: 
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\pi_i & := \MAT{ p_{\ra_{i}} \brac{s_1} \\  p_{\ra_{i}} \brac{s_2} \\ \cdots \\ p_{\ra_{i}} \brac{s_m} }
+\end{align*}
+\endgroup
+}
+}
+
+
+\frame{
+\frametitle{Time homogeneous finite state Markov chain}
+All transition probabilities are the same 
+\begin{align*}
+ &p_{ \ra_{i+1}  \cnd \ra_i  }\brac{ a_{ i+1} \cnd a_{i} } = p_{\op{cond}}\brac{ a_{ i+1} \cnd a_{i} }  \qquad 1 \leq i \leq n-1
+ \end{align*} $ $ \\
+\uncover<2->{Transition matrix  
+\begin{align*} 
+T := \def\arraystretch{1.25}
+\MAT{ 
+p_{\op{cond}}(s_1 \cnd s_1) & p_{\op{cond}}( s_1 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+p_{\op{cond}}( s_2 \cnd s_1) & p_{\op{cond}}( s_2 \cnd s_2) & \cdots & p_{\op{cond}}(s_1 \cnd s_m) \\
+\cdots & \cdots & \cdots & \cdots \\
+p_{\op{cond}}( s_m \cnd s_1) & p_{\op{cond}}( s_m \cnd s_2) & \cdots & p_{\op{cond}}(s_m \cnd s_m) 
+}
+\end{align*}$ $ \\
+}
+\uncover<3->{State vector  
+\begin{align*} 
+\pi_i = T \pi_{i-1} = T^{i-1} \pi_1
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Precipitation data}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/multiple_discrete_variables/precipitation_markov_chain/markov_chain_precipitation}
+\end{center}
+}
+
+\frame{
+\frametitle{Markov-chain model}
+{\footnotesize
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   }
+     Marginal probabilities  & \uncover<3->{1-step conditional probabilities } \vspace{2pt}\\ 
+     & \hspace{9pt}      \uncover<3->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+       \begin{tabular}{ |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}  | }
+     %\hspace{0.28cm}  
+     % Counts   
+      \hline
+    \textbf{No} & 88.7   \\
+      \hline
+    \textbf{Yes} & 11.3   \\
+      \hline 
+    \end{tabular} 
+    }
+     & 
+     \uncover<3->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    } \\\\
+     \uncover<2->{State vector} &  \uncover<4->{Transition matrix} \\ \\
+    \uncover<2->{$  \pi_1 := \MAT{0.887 \\ 0.113}$ } &  
+       \uncover<4->{$
+T :=\def\arraystretch{1.25}
+ \MAT{ 
+0.960 & 0.312 \\
+0.040 & 0.688
+}$}
+ \end{tabular}
+      \end{center}
+}
+
+\begin{align*} 
+\uncover<5->{  \pi_2& = T \, \pi_{1} }\uncover<6->{  =  \blue{\pi_1} !} \\ { } \\
+\uncover<7->{  \pi_i &= T^{i-1}\, \pi_{1}  = \pi_1}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Car rental}
+%\blue{Aim}: Model location of cars\\ $ $ \\
+%States: Los Angeles, San Francisco, San Jose \\ $ $ \\
+%\uncover<2->{New cars are uniformly distributed between the 3 states} 
+%}
+
+\frame{
+\frametitle{Car rental}
+\blue{Goal}: Model location of cars\\ $ $ \\
+3 locations (\blue{states}): Los Angeles, San Francisco, San Jose \\ $ $ \\
+\uncover<2->{Transition probabilities: \\ 
+\begin{center}
+\begin{blockarray}{cccc}
+San Francisco & Los Angeles & San Jose & \\
+\begin{block}{(ccc)c}
+  0.6 & 0.1 & 0.3  & San Francisco \\
+  0.2 & 0.8 & 0.3 & Los Angeles \\
+  0.2 & 0.1 & 0.4 & San Jose \\
+\end{block}
+\end{blockarray}
+\end{center}}
+}
+
+\frame{
+\frametitle{Car rental}
+\begin{center}
+\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=5cm,
+                    semithick]
+  \tikzstyle{every state}=[fill=cyan!70!white,draw=none,text=white]
+
+ \node[state] (S)                    { SF};
+  \node[state]         (E) [above right of=S] {LA};
+  \node[state]         (U) [below right of=E] {SJ};
+ 
+  \path (S) edge    [bend left]      node {0.2} (E)
+            edge     [bend right]         node {0.2} (U)
+            edge [loop below] node {0.6} (S)
+        (E) edge  node {0.1} (S)
+              edge [loop above] node  {0.8} (E) 
+              edge   [bend left]       node {0.1} (U)
+        (U) edge          node {0.3} (S)
+            edge node {0.3} (E)
+           edge [loop below] node {0.4} (U);
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Realization}
+
+\begin{center}
+ \includegraphics[width=0.55\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_realization_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{State vector and transition matrix}
+Cars are initially allocated to each location with same probability
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\uncover<2->{\pi_1 & := \MAT{1/3 \\ 1/3 \\ 1/3}} \qquad \qquad \uncover<2->{T := \MAT{0.6 & 0.1 & 0.3 \\  0.2 & 0.8 & 0.3 \\ 0.2 & 0.1 & 0.4}}
+\end{align*}
+\endgroup
+\uncover<3->{
+\begin{align*}
+\pi_i & =  T^{i-1} \, \pi_1
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Evolution of the state vector}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_conv_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Different initial state vectors}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+%p0 = [ np.array([1./3,1./3,1./3]), np.array([1,0,0]),np.array([0.1,0.2,0.7]) ]
+  $\pi_1: = \MAT{1/3 \\ 1/3 \\ 1/3}$ & $ \pi_1: = \MAT{1 \\ 0 \\ 0 }$  \\ \\
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_conv_0.pdf} &
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_conv_1.pdf} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Different initial state vectors}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+%p0 = [ np.array([1./3,1./3,1./3]), np.array([1,0,0]),np.array([0.1,0.2,0.7]) ]
+  $\pi_1: = \MAT{1/3 \\ 1/3 \\ 1/3}$ & $ \pi_1: = \MAT{0.1 \\ 0.2 \\0.7}$ \\ \\
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_conv_0.pdf} &
+\includegraphics[width=\linewidth]{../figs/multiple_discrete_variables/car_rental/rental_car_conv_2.pdf} 
+\end{tabular}
+}
+
+\frame{
+\frametitle{Asymptotic analysis}
+\begin{align*}
+\lim_{i \rightarrow \infty} \pi_i & = \uncover<2->{ \lim_{i \rightarrow \infty} T^{i-1} \pi_1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Eigendecomposition of the transition matrix}
+{\footnotesize
+\begin{align*}
+T & = \underbrace{ \MAT{0.27 & 0.37 & 0.37 \\
+ 0.55 &  -0.50 & 0.13 \\
+ 0.18 & 0.13 & -0.50}}_{Q} \underbrace{ \MAT{1 & 0 &0\\
+ 0 &  0.57 & 0 \\
+ 0 & 0 &  0.23}}_{\Lambda} \underbrace{ \MAT{1 & 1 &1\\
+ 1.28 &  -0.87 & 0.70 \\
+ 0.70 & 0.13 &  -1.44}}_{Q^{-1}}
+%T & = \underbrace{ \MAT{0.273 & 0.367 & 0.367 \\
+% 0.545 &  -0.502 & 0.134 \\
+% 0.182 & 0.134 & -0.502}}_{Q} \underbrace{ \MAT{1 & 0 &0\\
+% 0 &  0.573 & 0 \\
+% 0 & 0 &  0.227}}_{\Lambda} \underbrace{ \MAT{1 & 1 &1\\
+% 1.275 &  -0.871 & 0.700 \\
+% 0.704 & 0.129 &  -1.443}}_{Q^{-1}}.
+ \end{align*}
+ } \\ $ $ \\
+ \begin{align*}
+\uncover<2->{T^{i-1} =}\uncover<3->{ (Q \Lambda Q^{-1} )^{i-1} & = Q \Lambda Q^{-1} Q \Lambda Q^{-1} \cdots Q \Lambda Q^{-1}}\\
+\uncover<4->{& = \blue{Q \Lambda^{i-1}  Q^{-1}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Asymptotic analysis}
+\vspace{-0.5cm}
+\begin{align*}
+ & \lim_{i \rightarrow \infty} \pi_i \\
+ & =\uncover<2->{ \lim_{i \rightarrow \infty} T^{i-1} \pi_1} \uncover<3->{ =  \lim_{i \rightarrow \infty} Q \Lambda^{i-1}  Q^{-1} \pi_1} \\
+%& = \lim_{i \rightarrow \infty} Q \Lambda Q^{-1} Q \Lambda Q^{-1} \cdots Q \Lambda Q^{-1}  \pi_1 \\
+%& = \lim_{i \rightarrow \infty} Q \Lambda^{i-1}  Q^{-1}  \pi_1 \\
+\uncover<4->{& = \lim_{i \rightarrow \infty} 
+%\MAT{0.273 & 0.367 & 0.367 \\
+% 0.545 &  -0.502 & 0.134 \\
+% 0.182 & 0.134 & -0.502}
+Q
+ \MAT{1^{i-1} & 0 &0\\
+ 0 &  0.57^{i-1} & 0 \\
+ 0 & 0 &  0.23^{i-1}}
+Q^{-1}
+%  \MAT{1 & 1 &1\\
+% 1.275 &  -0.871 & 0.700 \\
+% 0.704 & 0.129 &  -1.443} 
+ \pi_1 } \\
+ & \uncover<5->{= %\MAT{0.273 & 0.367 & 0.367 \\
+% 0.545 &  -0.502 & 0.134 \\
+% 0.182 & 0.134 & -0.502}
+Q
+ \MAT{1 & 0 &0\\
+ 0 &  \lim_{i \rightarrow \infty}0.57^{i-1} & 0 \\
+ 0 & 0 &  \lim_{i \rightarrow \infty}0.23^{i-1}} 
+ Q^{-1}
+ \pi_1 } \\
+ &% \uncover<6->{= Q\MAT{1 & 0 &0\\
+ %0 &  0 & 0 \\
+ %0 & 0 &  0} 
+ %Q^{-1} \pi_1 } 
+  \uncover<6->{=   \MAT{0.27 & 0.37 & 0.37 \\
+ 0.55 &  -0.50 & 0.13 \\
+ 0.18 & 0.13 & -0.50}  \MAT{1 & 0 &0\\
+ 0 &  0 & 0 \\
+ 0 & 0 &  0}  \MAT{1 & 1 &1\\
+ 1.28 &  -0.87 & 0.70 \\
+ 0.70 & 0.13 &  -1.44}  \pi_1} \\
+  \uncover<7->{ &= \MAT{0.27  \\
+ 0.55  \\
+ 0.18 } \sum_{j=1}^{3} \pi_1[j] }\uncover<8->{= \blue{\MAT{0.27  \\
+ 0.55  \\
+ 0.18 }}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Stationary distribution}
+$\pi_{\ast} $ is a \blue{stationary distribution} of a finite-state time-homogeneous Markov chain with transition matrix $T$ if \\ \begin{align*}
+T\pi_{\ast}=\pi_{\ast}
+\end{align*}
+}
+
+\frame{
+\frametitle{Precipitation}
+{\footnotesize
+\begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth}   }
+     Marginal probabilities  & \uncover<1->{1-step conditional probabilities } \vspace{5pt}\\ 
+     & \hspace{9pt}      \uncover<1->{ \emph{Hour} $h$} \\
+          { \def\arraystretch{1.25}
+       \begin{tabular}{ |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}  | }
+     %\hspace{0.28cm}  
+     % Counts   
+      \hline
+    \textbf{No} & 88.7   \\
+      \hline
+    \textbf{Yes} & 11.3   \\
+      \hline 
+    \end{tabular} 
+    }
+     & 
+     \uncover<1->{
+     \rotatebox[origin=c]{90}{\emph{Hour} $h+1$}  
+     {
+     \def\arraystretch{1.25}
+       \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf{No} & \textbf{Yes}   \\
+      \hline
+    \textbf{No} & 96.0 & 31.2   \\
+      \hline
+    \textbf{Yes} & 4.0 & 68.8   \\
+      \hline 
+    \end{tabular}
+    }
+    } \\\\
+     \uncover<1->{State vector} &  \uncover<1->{Transition matrix} \\ \\
+    \uncover<1->{$  \pi_1 := \MAT{0.887 \\ 0.113}$ } &  
+       \uncover<1->{$
+T :=\def\arraystretch{1.25}
+ \MAT{ 
+0.960 & 0.312 \\
+0.040 & 0.688
+}$}
+ \end{tabular}
+      \end{center}
+} \uncover<2->{
+\begin{align*}
+T & = \underbrace{ \MAT{ \blue{0.887} & -0.632 \\
+ \blue{0.113} &  -0.632 }}_{Q} \underbrace{ \MAT{ \blue{1} & 0 \\
+ 0  &  0.648}}_{\Lambda} \underbrace{ \MAT{1 & 1 \\
+ - 0.179 &  1.40}}_{Q^{-1}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Another example}
+\begin{center}
+\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=3.5cm, semithick]
+  \tikzstyle{every state}=[text=black]
+
+ \node[state] (A)  {A};
+  \node[state] (B) [ right  of=A] {B};
+   \node[state] (C) [ right  of=B] {C};
+  \path (A) edge    [bend left]      node {1} (B)
+           (B) edge    [bend left]      node {0.1} (A)  
+                 edge [bend left] node {0.9} (C)
+          (C) edge [bend left]       node {1} (B);
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<2->{T & = \MAT{0 & 0.1 & 0 \\  1 & 0 & 1 \\ 0 & 0.9 & 0} }\\ 
+& \uncover<3->{=
+\underbrace{ \MAT{0.05 & 0.05 & 0.477 \\
+ 0.5 &  - 0.5 & 0 \\ 0.45 & 0.45 & - 0.477}}_{Q} \underbrace{ \MAT{1 & 0 & 0 \\ 
+ 0  &  -1 & 0 \\ 0 & 0 & 0}}_{\Lambda} \underbrace{ \MAT{1 & 1  & 1 \\ 1 & -1  & 1 \\
+1.89 &  0 & -0.21}}_{Q^{-1}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$\pi[2]=0$}
+\vspace{-0.5cm}
+\begin{align*}
+ \pi_i & = T^{i-1}\,  \pi_1 =  \uncover<2->{Q \Lambda^{i-1}  Q^{-1}  \pi_1} \\
+&  \uncover<3->{= Q
+ \MAT{1^{i-1} & 0 &0\\
+ 0 &  (-1)^{i-1} & 0 \\
+ 0 & 0 &  0}
+Q^{-1} \pi_1} \\
+&  \uncover<4->{= \brac{ \MAT{0.05  \\
+ 0.5 \\ 0.45}\MAT{1 & 1  & 1}  + (-1)^{i-1} \MAT{0.05  \\
+ -0.5 \\ 0.45}\MAT{1 & -1  & 1}}\pi_1}  \\
+& \uncover<5->{ =\MAT{0.05  \\
+ 0.5 \\ 0.45} + (-1)^{i-1} \MAT{0.05  \\
+ -0.5 \\ 0.45} } \uncover<6->{= \begin{cases}
+\MAT{0.1  \\
+ 0 \\ 0.9}  \quad \text{if $i$ is even} \\
+ \MAT{0  \\
+ 1 \\ 0 } \quad \text{if $i$ is odd}
+ \end{cases}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Periodic Markov chain}
+\begin{center}
+\begin{tikzpicture}[->,>=stealth',shorten >=1pt,auto,node distance=3.5cm, semithick]
+  \tikzstyle{every state}=[text=black]
+
+ \node[state] (A)  {A};
+  \node[state] (B) [ right  of=A] {B};
+   \node[state] (C) [ right  of=B] {C};
+  \path (A) edge    [bend left]      node {1} (B)
+           (B) edge    [bend left]      node {0.1} (A)  
+                 edge [bend left] node {0.9} (C)
+          (C) edge [bend left]       node {1} (B);
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{What we have learned}
+\uncover<2->{To analyze the convergence of Markov chains} \\ $ $\\
+\uncover<3->{Definition of stationary distribution}
+}
+
+
+\end{document}

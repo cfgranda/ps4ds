@@ -1,0 +1,29 @@
+\begin{figure}[tp]
+\begin{center}
+{\footnotesize
+Marginal \\
+ \includegraphics[width=0.2\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1}\vspace{0.3cm} \\
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.2\linewidth}   >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth} }
+ Corvallis = 0  & Corvallis = 1  & John Day = 0  & John Day = 1 \\ 
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0}
+ &
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1}
+&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq0}
+&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_3eq1} \\ \\
+Corvallis = 0  & Corvallis = 0  & Corvallis = 1  & Corvallis = 1 \\ 
+John Day = 0  & John Day = 1  & John Day = 0  & John Day = 1 \\
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq0}
+ &
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_3eq1}&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq0}
+&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_3eq1} \\
+\end{tabular}
+}
+\end{center}
+\caption{\textbf{Conditional pmfs for precipitation data.} The graph on the top shows the marginal pmf of precipitation in Coos Bay in Example~\ref{ex:precipitation_oregon}. The second row shows the conditional pmf of precipitation in Coos Bay given different values of the random variable representing precipitation in Corvallis (first and second column), and also given different values of the random variable representing precipitation in John Day (third and fourth column). The third row shows the pmf conditioned on both random variables representing Corvallis and John Day. All pmfs are computed from the empirical joint pmf in Figure~\ref{fig:empirical_joint_pmf_precipitation}.
+}
+\label{fig:conditional_precipitation}
+\end{figure}

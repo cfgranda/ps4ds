@@ -1,0 +1,341 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow,pifont}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\newcommand{\tick}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Independence}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional probability given an event $A$}
+
+\def \zoomscale{0.6}
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-1.5,-1.5) rectangle (6.5,6.5);
+\node at (-0.5,5.5) { $\Omega$ };
+\draw[very thick] (-1,-1) rectangle (6,6);
+  \fill[gray!30]  (2.75,3.25) circle (2.2);
+\draw[very thick] (2.75,3.25) circle (2.2); % node {A};
+\draw[very thick]  (0,0) rectangle (3.5,3.5);
+\node at (0.5,0.5) { \normalsize{$A$} };
+\node at (3,4.5) { \normalsize{$B$} };
+\end{tikzpicture}  
+\def \zoomscale{0.6}
+\begin{tikzpicture}[scale=\zoomscale]
+ \clip (-0.5,-0.5) rectangle (7.5,7.5);
+ \begin{scope}
+  \clip  (0,0) rectangle (7,7);
+  \fill[gray!30]  (5.5,6.5) circle (4.4);
+  \draw[very thick] (5.5,6.5) circle (4.4);
+\end{scope}
+\draw[very thick]  (0,0) rectangle (7,7);
+\node at (4.2,5) { \normalsize{$\P(B \cnd A)= \frac{ \P \brac{ B \cap A} }{ \P\brac{A} }$} };
+\node at (1,1) { \normalsize{$A$} };
+\end{tikzpicture}  
+}
+
+\frame{
+\frametitle{Independence of two events}
+Two events $A,B$ are independent if
+\begin{align*}
+\P \brac{B \cnd A} = \P \brac{B}
+\end{align*}
+\uncover<2->{or equivalently
+\begin{align*}
+\P\brac{A \cap B} = \P \brac{A} \P \brac{B \cnd A} = \P \brac{A} \P \brac{B}
+\end{align*}}  % $ $ \\
+%\uncover<3->{What about multiple events?}
+%A collection of sets $S_1, S_2, \ldots \in \mathcal{F}$ is independent if
+%\begin{align*}
+%\P\brac{\cap_i S_i} = \prod_i \P \brac{S_i}
+%\end{align*}
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\vspace{1.5cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{cc|c|c|l}
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Duty-free exports} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Budget} } &
+\multicolumn{1}{ |c| }{Yes} & 151 & 88      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 21 & 140  \\ \cline{1-4}
+\end{tabular} 
+\endgroup
+\end{center}
+\begin{align*}
+\P(D) & = \uncover<2->{\frac{172}{400} = 0.43}\\[10pt] 
+\P(D \cnd B)  & = \uncover<2->{\frac{151}{239} = 0.632}
+\end{align*}
+}
+
+\frame{
+\frametitle{House of Representatives 1984}
+\vspace{2cm}
+\begin{center}
+\begingroup
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.08\linewidth} >{\centering\arraybackslash}m{0.06\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | >{\centering\arraybackslash}m{0.1\linewidth} | }
+\cline{3-4}
+& & \multicolumn{2}{ c| }{Immigration} \\ \cline{3-4}
+& & Yes & No \\ \cline{1-4}
+\multicolumn{1}{ |c  }{\multirow{2}{*}{Anti-satellite test ban} } &
+\multicolumn{1}{ |c| }{Yes} & 124 & 113      \\ \cline{2-4}
+\multicolumn{1}{ |c  }{}                        &
+\multicolumn{1}{ |c| }{No} & 89 & 93  \\ \cline{1-4}
+\end{tabular}
+\endgroup
+\end{center}
+\begin{align*}
+\P(A) & = \uncover<2->{\frac{237}{419} = 0.566} \uncover<7->{\quad  \blue{\approx} } \quad \uncover<6->{\P(A \cnd I) }   \uncover<7->{=\frac{124}{213}   = 0.582 }\\
+\P( I) & = \uncover<3->{\frac{213}{419} = 0.508}\\
+\P(A, I) & = \uncover<4->{\frac{124}{419} = 0.296}\uncover<5->{ \quad  \blue{\approx} \quad 0.288 = \P(A)\P(I) }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Brady and Hurricanes}
+% \vspace{1.5cm}
+Events of interest: \\$ $ \\
+Tom Brady wins Super Bowl (\blue{$T$}) \\ $ $ \\
+Category 5 hurricane in the North Atlantic Ocean (\blue{$H$}) \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/brady_hurricanes}
+\end{center}
+}
+\begin{align*}
+\uncover<3->{\P(H) & =}  \uncover<4->{\frac{8}{20} = 0.4} \\[10pt]
+\uncover<3->{\P(H \cnd T) & =} \uncover<5->{\frac{4}{7} = 0.571}
+\end{align*}
+}
+
+\frame{
+\frametitle{Brady and Hurricanes}
+% \vspace{1.5cm}
+Events of interest: \\$ $ \\
+Tom Brady wins Super Bowl (\blue{$T$}) \\ $ $ \\
+Category 5 hurricane in the North Atlantic Ocean (\blue{$H$}) \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/brady_hurricanes}
+\end{center}
+}
+\begin{align*}
+\uncover<3->{\P(H) & =}  \uncover<4->{\frac{8}{20} = 0.4} \\[10pt]
+\uncover<3->{\P(H \cnd T) & =} \uncover<5->{\frac{4}{7} = 0.571}
+\end{align*}
+}
+
+\frame{
+\frametitle{Brady and Hurricanes}
+% \vspace{1.5cm}
+What if Brady had won in 2011 and lost in 2016? \\ $ $ \\
+\uncover<1->{
+\begin{center}
+\includegraphics[width=\textwidth]{../figs/probability/brady_hurricanes_mod}
+\end{center}
+}
+\begin{align*}
+\uncover<1->{\P(H) & =}  \uncover<2->{\frac{8}{20} = 0.4} \\[10pt]
+\uncover<1->{\P(H \cnd T) & =} \uncover<3->{\frac{3}{7} = 0.43}
+\end{align*}
+}
+
+\frame{
+\frametitle{Multiple events}
+If $A$, $B$ and $C$ are pairwise independent, then
+\begin{align*}
+\P\brac{C \cnd A,B} = \P\brac{C } \text{?}
+\end{align*}
+}
+
+\frame{
+\frametitle{Two coin flips}
+
+Probability space for two fair coin flips\\ $ $ \\
+Outcomes:  \uncover<2->{\emph{heads-heads}, \emph{heads-tails}, \emph{tails-heads}, \emph{tails-tails}}\\ $ $ \\
+% \uncover<2->{Collection: Power set}\\ $ $\\
+\uncover<3->{Probability measure:
+{\small
+\begin{align*}
+\P( \keys{\text{h-h}}) = \P( \keys{\text{h-t}}) = \P( \keys{\text{t-h}})  = \P( \keys{\text{t-t}})  = \frac{1}{4}
+\end{align*}
+} } \\
+\uncover<4->{Events of interest:}
+\begin{alignat*}{2}
+\uncover<4->{A&:=  \uncover<5->{\keys{\text{h-h},\text{h-h}}} \qquad &&\text{(first flip is heads)} }\\
+\uncover<4->{B&:=\uncover<6->{\keys{\text{h-h},\text{t-h}} }\qquad &&\text{(second flip is heads)}} \\
+\uncover<4->{C&:=\uncover<7->{\keys{\text{h-h},\text{t-h}} }\qquad &&\text{(flips are the same)}}
+\end{alignat*}
+}
+
+\frame{
+\frametitle{Two coin flips}
+
+\begin{align*}
+\P(A) & =\uncover<2->{ \P( \keys{\text{h-h}} \cup \keys{\text{h-t}}) }\uncover<3->{= \frac{1}{2} }\\
+\P(B) & = \uncover<4->{ \P( \keys{\text{h-h}} \cup \keys{\text{t-h}})} \uncover<5->{ = \frac{1}{2} }\\
+\P(C) & = \uncover<6->{ \P( \keys{\text{h-h}} \cup \keys{\text{t-t}}) }\uncover<7->{= \frac{1}{2} }
+\end{align*}
+\begin{alignat*}{2}
+\uncover<8->{\P(A,B) & = } \uncover<9->{\P( \keys{\text{h-h}} ) }\uncover<10->{&&= \frac{1}{4} }\uncover<11->{= \P(A) \P(B)} \\
+\uncover<8->{\P(A,C)  & = } \uncover<12->{\P( \keys{\text{h-h}} ) }\uncover<13->{&&= \frac{1}{4} }\uncover<14->{= \P(A) \P(C) } \\
+\uncover<8->{\P(B,C)  & = } \uncover<15->{\P( \keys{\text{h-h}} )}\uncover<16->{ &&= \frac{1}{4} }\uncover<17->{= \P(B) \P(C) }
+\end{alignat*}
+}
+
+
+\frame{
+\frametitle{Two coin flips}
+$A$, $B$ and $C$ are pairwise independent\\ $ $\\
+\uncover<2->{If the three events are truly independent we should have $\P(C \cnd A,B) = \P(C)$} \\$ $ \\
+\begin{align*}
+\uncover<3->{\P(C \cnd A,B) & = \frac{\P(A,B,C) }{\P(A,B) }}\\
+\uncover<4->{& = \frac{ \P( \keys{\text{h-h}} )}{ \P( \keys{\text{h-h}} )} } \\
+\uncover<5->{&= 1} \uncover<5->{ \quad \blue{\neq} \quad \frac{1}{2} = \P(C)}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Independence of multiple events}
+
+The events $A_1, A_2, \ldots, A_n \in \mathcal{F}$ are \blue{mutually independent}\\ if and only if for any %\emph{possible subset} %$A_{i_1}$, $A_{i_2}$, \ldots, $A_{i_m}$ where 
+$\keys{i_1,i_2,\ldots,i_m} \subseteq \keys{1,2,\ldots,n}$
+\begin{align*}
+\P\brac{ \cap_{j=1}^{m} A_{i_j}} = \prod_{j=1}^{m} \P \brac{A_{i_j}}
+\end{align*}
+\uncover<2->{Then any conditional probability of $A_i$ equals $\P(A_i)$}
+\begin{align*}
+\uncover<3->{\P(A_3 \cnd A_1, A_2) & = \frac{\P(A_1,A_2,A_3)}{\P(A_1,A_2)} }\\
+\uncover<4->{& = \frac{\P(A_1)\P(A_2)\P(A_3)}{\P(A_1)\P(A_2)}}\\
+\uncover<5->{& = \P(A_3 )}
+\end{align*}
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+
+Definition of independence \\ $ $ \\
+\uncover<2->{Pairwise independence does not imply mutual independence}
+}
+
+\end{document}

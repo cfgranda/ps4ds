@@ -1,0 +1,350 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{{How To Not Predict An Election}}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+In probabilistic modeling\\ $ $ \\
+\begin{itemize}
+\item<2-> Independence assumptions are \blue{unavoidable} \\ $ $ \\
+\item<3-> Ignoring some dependencies can be \blue{catastrophic}
+\end{itemize}
+}
+
+\frame{
+\frametitle{United States presidential election}
+
+\begin{itemize}
+\item<2-> Indirect election, citizens of the US cast ballots for \emph{electors}\\ 
+in the Electoral College \\ $ $ \\
+\item<3-> These electors vote for the President and Vice President \\ $ $ \\
+\item<4-> Number of electors per state = members of Congress\\ (Washington D.C. gets 3) \\ $ $ \\
+\item<5-> All electors in a state are assigned to candidate who wins the state (except in Maine and Nebraska)
+\end{itemize} $ $\\
+\uncover<6->{\blue{Cartoon election}: 51 states, one elector each}
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+\uncover<2->{Result in state $i$ modeled by Bernoulli random variable
+\begin{align*}
+\rnd{s}_i = \begin{cases}
+1 \qquad \text{if Republican candidate wins} \\
+0 \qquad \text{otherwise}
+\end{cases}
+\end{align*}} $ $ \\
+\uncover<3->{Election is determined by the sum
+\begin{align*}
+ \sum_{i=1}^{51} \rnd{s}_i
+\end{align*}}
+\uncover<4->{If it is larger than \blue{25}, the Republican wins}
+}
+
+
+\frame{
+\frametitle{Joint pmf}
+\uncover<1->{To compute the probability 
+\begin{align*}
+\P\brac{\text{Republican wins} } = \P\brac{ \sum_{i=1}^{51} \rnd{s}_i > 25}
+\end{align*}
+we need the \blue{joint pmf} of $\rnd{s}_1$, $\rnd{s}_2$, ..., $\rnd{s}_{\,51}$} \\ $ $ \\
+\uncover<2->{Number of entries?} \uncover<3->{\red{$2^{51}-1\geq 10^{15}$!}} \\ $  $ \\
+%Modeling dependence between variables is crucial \\ $  $\\ 
+%(Conditional) independence assumptions are \red{unavoidable} \\ $ $ \\
+%\uncover<3->{If outcomes in each state are \blue{independent}?} \uncover<4->{\blue{51} parameters} \\ $ $ \\
+%\uncover<5->{What could go wrong?}
+\uncover<4->{We need assumptions!}
+}
+
+\frame{
+\frametitle{Independence}
+If states are independent, what do we need to estimate?\\ $ $ \\
+\uncover<2->{Only \blue{51} marginal pmfs} \\ $ $ \\
+\uncover<3->{Plan:} \\ $ $ \\
+\begin{enumerate}
+\item<4-> Estimate marginal pmf of each state \\ $ $\\ 
+\item<5-> Aggregate them 
+\end{enumerate}
+%In cartoon election, they are all the same \\ $ $ \\
+}
+
+\frame{
+\frametitle{Toy model}
+\uncover<2->{Probability of Republican winning state $i$ depends only on \blue{rural turnout} $\rnd{r}_i$}
+\begin{align*}
+\uncover<3->{& \P\brac{\text{Republican wins state $i$} \cnd \text{Rural turnout } = r}\\
+& =
+p_{\rnd{s}_i \cnd \rnd{r}_i}(1 \cnd r)  := 0.6 \blue{r}+ 0.1 \blue{(1-r)}}
+\end{align*}
+\uncover<4->{If $\rnd{r}_i = 0$:} \\ $ $\\
+\uncover<4->{Urban voters dominate $\implies$ $p_{\rnd{s}_i \cnd \rnd{r}_i}(1 \cnd r) = 0.1$}\\ $ $ \\
+\uncover<5->{If $\rnd{r}_i = 1$:}\\ $ $ \\
+\uncover<5->{Rural voters dominate $\implies$ $p_{\rnd{s}_i \cnd \rnd{r}_i}(1 \cnd r) = 0.6$}%\\ $ $ \\
+%\uncover<5->{We model it by a uniform random variable $\rnd{r}_i$ in [0,1]} %\\ $ $ \\
+%\uncover<6->{Assumption: $\rnd{r}_1$, $\rnd{r}_2$, \ldots, $\rnd{r}_{51}$ are \blue{independent}}
+}
+
+\frame{
+\frametitle{Important}
+\uncover<2->{Probability of winning a state is \textbf{not} equal to fraction of voters in that state!} 
+}
+
+\frame{
+\frametitle{Real poll (Pennsylvania 2020)}
+
+\blue{Data}: 281 people intend to vote for Trump, 300 for Biden\\ $ $ \\
+\uncover<2->{Fraction of Biden voters: $51.6\%$} \\ $ $ \\
+ \uncover<3->{Probability that Biden wins in Pennsylvania?\\ (if data are truly i.i.d.)}
+  }
+  
+   \frame{
+\frametitle{Bayesian parametric model}
+Posterior pmf of fraction of Trump voters given 581 data points
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a5}
+\end{center}
+}
+\begin{align*}
+ \uncover<3->{\P\brac{\text{Biden wins} } = \blue{78.3\%}} \uncover<4->{\neq \blue{51.6\%} = \text{Fraction of Biden voters} }
+\end{align*}
+ } 
+
+\frame{
+\frametitle{Back to cartoon election}
+\begin{align*}
+& \P\brac{\text{Republican wins} \cnd \text{Rural turnout } = r}\\
+& =
+p_{\rnd{s}_i \cnd \rnd{r}_i}(1 \cnd r)  := 0.6 \blue{r}+ 0.1 \blue{(1-r)}
+\end{align*} $ $ \\
+\uncover<4->{Marginal pmf of rural turnout in every state is \blue{uniformly distributed} between 0 and 1}
+\begin{align*}
+\uncover<2->{ \P\brac{\text{Republican wins state $i$}} & = p_{\rnd{s}_i }(1) }\\
+  &  \uncover<3->{= \int_{r=0}^{1} f_{\rnd{r}_i}(r) p_{\rnd{s}_i \cnd \rnd{r}_i}(1 \cnd r) \diff{r}}\\
+ \uncover<5->{& = \int_{r=0}^{1} (0.5r + 0.1) \diff{r}}\\
+ \uncover<6->{&= \blue{0.35}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Aggregating probabilities}
+\uncover<2->{Under our assumptions, \\ $ $\\
+$p_{\rnd{s}_1}(1) = p_{\rnd{s}_2}(1) = \cdots = p_{\rnd{s}_{51}}(1) = 0.35 $}\\ $ $ \\
+\uncover<3->{$\rnd{s}_1$, $\rnd{s}_2$, ..., $\rnd{s}_{\,51}$ are independent}\\ $ $ \\
+\uncover<4->{What is the distribution of $\sum_{i=1}^{51} \rnd{s}_i $?}\\ $ $ \\
+ \uncover<5->{\blue{Binomial} with parameters $n=51$ and $\theta=0.35$}
+\begin{align*}
+\uncover<6->{\P\brac{\text{Republican wins} } & = \P\brac{ \sum_{i=1}^{51} \rnd{s}_i > 25} } \\
+ \uncover<7->{& = \sum_{i=26}^{51} {51 \choose i} 0.35^i (1-0.35)^{51-i}} \\
+\uncover<8->{& = \blue{0.014}} 
+\end{align*}
+%\uncover<8->{Is the independence assumption reasonable?}
+}
+
+\frame{
+\frametitle{Independent turnouts: $\P\brac{\text{Republican wins} } = $ $1.4\%$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/election_turnout_blue_red_independent} 
+\end{center}
+}
+
+\frame{
+\frametitle{What could go wrong?}
+
+\uncover<2->{
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/hillary_trump} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Fictitious ground truth}
+\uncover<2->{Rural turnout is \blue{highly dependent}, it is the \blue{same} in every state}\\ $ $ \\
+\uncover<3->{Probabilistically, modeled as a single random variable $\rnd{r}$} \\ $ $ \\
+\uncover<4->{\textbf{Same} marginal distribution as before: Uniform in $[0,1]$} \\ $ $ \\
+%\uncover<2->{ $\rnd{s}[1]$, $\rnd{s}[2]$, \ldots, $\rnd{s}[51]$ are conditionally independent given $\rnd{r}$}\\ $ $ \\
+\uncover<5->{\textbf{Same} conditional probability for each state}%Conditioned on $\rnd{r} = r$, Republican candidate wins state i with probability
+\begin{align*}
+\uncover<5->{p_{\rnd{s}_i \cnd \rnd{r} }(1 \cnd r)  & := 0.6 r+ 0.1 (1-r)} \\ { } \\
+%\end{align*} $ $ \\
+%\uncover<4->{Marginal pmf of rural turnout in every state is \blue{uniformly distributed} between 0 and 1}
+%\begin{align*}
+\uncover<6->{ \P\brac{\text{Republican wins state $i$}} & = p_{\rnd{s}_i }(1) }\\
+  &  \uncover<7->{= \int_{r=0}^{1} f_{\rnd{r}}(r) p_{\rnd{s}_i \cnd \rnd{r}}(1 \cnd r) \diff{r}}\\
+% \uncover<5->{& = \int_{r=0}^{1} (0.5r + 0.1) \diff{r}}\\
+ \uncover<8->{&= \blue{0.35}}
+\end{align*}
+\uncover<9->{\textbf{Same} as before!}
+}
+
+
+\frame{
+\frametitle{Election results}
+\begin{align*}
+\uncover<2->{&\P\brac{\text{Republican wins} }\\ & = \P\brac{ \sum_{i=1}^{51} \rnd{s}_i > 25}} \\
+%\uncover<1->{p_{\rnd{e}}(1) & =} \uncover<2->{\int_{r=0}^{1} f_{\rnd{r}}(r) p_{\rnd{e} \cnd \rnd{r}}(1 \cnd r) \diff{r}}\\
+\uncover<3->{& =\int_{r=0}^{1}  f_{\rnd{r}}(r) \P\brac{\sum_{i=1}^{51} \rnd{s}_i  > 25 \cnd \rnd{r}=r} \diff{r}}\\
+\uncover<4->{& =\int_{r=0}^{1} \sum_{i=26}^{51} {51 \choose i} (0.6r + 0.1) ^i (1-(0.6r + 0.1))^{51-i}\diff{r} }%\\
+%\uncover<6->{& = 0.204}}
+\end{align*} $ $ \\
+\uncover<5->{What if we don't know how to compute the integral?}
+}
+
+
+
+\frame{
+\frametitle{Monte Carlo method}
+%\vspace{1cm}
+%To approximate result from the election we\\ $ $ \\
+\begin{enumerate}
+\item<2-> Simulate $n$ elections:\\ $ $ \\
+\begin{enumerate}
+\item<3-> Generate rural turnout $r$ \\ $ $ \\
+\item<4-> Generate result in each state conditioned on $r$ \\ $ $ \\
+\item<5-> Check what candidate wins \\ $ $ \\
+\end{enumerate}
+\item<6-> Probability estimate = fraction of times each candidate wins  \\ $ $
+\end{enumerate} 
+\uncover<7>{Many real election forecasts are more complicated versions of this}
+}
+
+\frame{
+\frametitle{Independent turnouts: $\P\brac{\text{Republican wins} } = $ $1.4\%$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/election_turnout_blue_red_independent} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Dependent turnouts: $\P\brac{\text{Republican wins} } = $ $20.4\%$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/election_turnout_blue_red} 
+\end{center}
+}
+
+ 
+\frame{
+\frametitle{What have we learned?}
+In probabilistic modeling\\ $ $ \\
+\begin{itemize}
+\item<2-> Independence assumptions are \blue{unavoidable} \\ $ $ \\
+\item<3-> Ignoring some dependencies can be \blue{catastrophic}
+\end{itemize}
+}
+
+\end{document}

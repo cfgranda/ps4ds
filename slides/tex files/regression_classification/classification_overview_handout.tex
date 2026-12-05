@@ -1,0 +1,1339 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue,menucolor=black,
+       linkcolor=black,    % Set the default hyperlink color to black
+       citecolor=black }
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepackage{diagbox}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage[absolute,overlay]{textpos}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+\usepackage{forest}
+
+\forestset{
+nice empty nodes/.style={
+    for tree={calign=fixed edge angles},
+    delay={where content={}{shape=coordinate,for siblings={anchor=north}}{}}
+},
+}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Classification (overview)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Classification}
+%Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$\\ $ $ \\
+%\uncover<2->{Each \blue{feature} $x_i$ is a $d$-dimensional vector (e.g. MRI scan)}\\ $ $ \\ 
+%\uncover<3->{The label $y_i$ indicates the \blue{class} (e.g. \emph{Alzheimer's} or \emph{healthy})} \\ $ $ \\
+\uncover<1->{\blue{Goal:} Assign class to data based on features}
+}
+
+\frame{
+\frametitle{Alzheimer's diagnostics}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+
+\frame{
+\frametitle{Identification of wheat varieties}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+  }
+
+\frame{
+\frametitle{U.S. House of Representatives in 1984}
+Predict political affiliation (Republican or Democrat) from voting record on 16 issues
+}
+
+\frame{
+\frametitle{Probabilistic modeling}
+\uncover<2->{\blue{Class}: Random variable $\ry$ with range $Y$}\\ $ $ \\
+\uncover<3->{\blue{Features}: Random vector $\rx$ with range $\mathcal{X}}$ \\ $ $ \\
+\uncover<4->{Maximum a posteriori (MAP) estimator of $\ry$ given $\rx=x \in \mathcal{X}$ \\ 
+\begin{align*}
+\op{MAP}(x) & := \arg \max_{y \in Y} p_{\ry \cnd \rx} (y \cnd x)
+\end{align*} }
+}
+
+\frame{
+\frametitle{MAP estimation is optimal}
+\uncover<2->{For any other estimator $h$}\\ 
+\begin{align*}
+\uncover<2->{\P\brac{  \ry = h(\rx) } }&\uncover<3->{ = \sum_{x \in \mathcal{X}} \P\brac{\rx = x, \ry = h\brac{\rx} }}  \\
+&\uncover<4->{ = \sum_{x \in \mathcal{X}} \P\brac{\rx = x} \P\brac{ \ry = h\brac{x} \cnd \rx = x}}  \\
+\uncover<5->{& = \sum_{x \in \mathcal{X}} p_{ \rx} ( x) p_{\ry \cnd \rx} (h\brac{x} \cnd x)}  \\ 
+&\uncover<2->{ \leq}\uncover<6->{  \sum_{x \in \mathcal{X}} p_{ \rx} ( x) p_{\ry \cnd \rx} (\op{MAP}\brac{x} \cnd x)} \\
+\uncover<7->{& =  \sum_{x \in \mathcal{X}} \P\brac{\rx = x} \P\brac{ \ry = \op{MAP}\brac{x} \cnd \rx = x}  \\
+& =}\uncover<2->{ \P\brac{ \ry = \op{MAP}(\rx) }}
+\end{align*} 
+\uncover<8->{Are we done here?}
+}
+
+\frame{
+\frametitle{Prediction of political affiliation}
+16 binary features (Yes/No votes) \\ $ $ \\
+\uncover<2->{Can we estimate \blue{$p_{\ry \cnd \rx}(\cdot \cnd x)$} for any $x$? } \uncover<6->{\textbf{No}} \\ $ $ \\
+\uncover<3->{Possible values of $x$?} \uncover<4->{\red{$2^{16}=$ 65,536}}\\ $ $\\
+ \uncover<5->{We have 425 training examples...} \\ $ $ \\
+ \uncover<7->{We need assumptions to build tractable approximations} 
+}
+
+\begin{frame}
+\frametitle{Plan} 
+\tableofcontents
+\end{frame}
+
+\section{Generative Models}
+
+\frame{
+\frametitle{Generative classification models}
+\blue{Goal:} Estimate conditional pmf $p_{\ry \cnd \rx} $ of class given features \\ $ $ \\
+\begin{enumerate}
+\item<2-> Use data to approximate  \\ $ $\\ 
+\begin{itemize}
+\item<3-> Pmf  $p_{\ry} $ of class   \\ $ $\\ 
+\item<4-> Conditional pmf $p_{\rx \cnd \ry} $ or conditional pdf $f_{\rx \cnd \ry} $ of features given class 
+\end{itemize} $ $\\ 
+\item<5->Apply Bayes' rule
+ \begin{align*} 
+\uncover<5->{ p_{\ry \cnd \rx} (y \cnd x) & = \frac{p_{\ry} (y) p_{\rx \cnd \ry}(x \cnd y)}{p_{ \rx} ( x) } \quad \text{or} \quad   \frac{p_{\ry} (y) f_{\rx \cnd \ry}(x \cnd y) }{f_{ \rx} ( x) }}
+ \end{align*}
+ \end{enumerate}
+ }
+
+\frame{
+\frametitle{Challenge}
+Approximating conditional (joint) pmf / pdf  of features given class\\ $ $ \\ 
+\begin{itemize}
+\item<2-> \blue{Naive Bayes:}\\ Features are \textbf{conditionally independent} given class \\ $ $\\ 
+\item<3-> \blue{Gaussian discriminant analysis:}\\ Features are conditionally \textbf{Gaussian} given class  
+\end{itemize}
+ }
+ 
+ \frame{
+\frametitle{Prediction of political affiliation}
+\uncover<2->{Class  
+\begin{align*}
+\ry  = \begin{cases}
+R \qquad \text{Republican} \\
+D \qquad \text{Democrat}
+\end{cases}
+\end{align*} }$ $ \\ 
+\uncover<3->{Features ($1 \leq i \leq 16$)
+\begin{align*}
+\rx[i]  = \begin{cases}
+1 \qquad \text{voted Yes on issue $i$} \\
+0 \qquad \text{otherwise}
+\end{cases}
+\end{align*} }
+}
+
+\frame{
+\frametitle{Naive Bayes}
+\uncover<2->{We assume votes are conditionally independent given affiliation}\\ 
+\begin{align*}
+\uncover<3->{p_{ \rx \cnd \ry} (x \cnd R) & =} \uncover<3->{
+ \prod_{i=1}^{d} p_{ \rx[i] \cnd \ry} (x[i] \cnd R)  
+ } \\
+ \uncover<4->{p_{ \rx \cnd \ry} (x \cnd D) & =} \uncover<4->{
+ \prod_{i=1}^{d} p_{ \rx[i] \cnd \ry} (x[i] \cnd D)   
+ }
+\end{align*} 
+}
+
+
+\frame{
+\frametitle{Bayes rule}
+\begin{align*}
+ &p_{\ry \cnd \rx} (R \cnd x) \\
+ & =\uncover<2->{ \frac{p_{\ry , \rx} (R , x) }{p_{ \rx} ( x) } } \\
+ & \uncover<3->{=   \frac{p_{\ry } (R) p_{ \rx \cnd \ry } ( x \cnd R) }{p_{ \ry, \rx} (R, x) + p_{\ry, \rx} (D, x) } } \\
+ & \uncover<4->{=   \frac{p_{\ry } (R)  \prod_{i=1}^{d} p_{ \rx[i] \cnd \ry} (x[i] \cnd R)  }{p_{\ry } (R)  \prod_{i=1}^{d} p_{ \rx[i] \cnd \ry} (x[i] \cnd R) + p_{\ry } (D)  \prod_{i=1}^{d} p_{ \rx[i] \cnd \ry} (x[i] \cnd D) } }
+\end{align*} $ $ \vspace{0.5cm}\\
+%\uncover<5->{How many parameters do we need to estimate?} 
+}
+
+\frame{
+\frametitle{Estimated probabilities}
+$p_{\ry}(R)= 0.381$ \hspace{0.3cm} ($p_{\ry}(D)= 0.619$) \vspace{0.5cm}\\ 
+\uncover<2->{\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.5}
+{\begin{tabular}{ |c|c|c|c|c|c|c|c|c|  } 
+ \hline
+i & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8  \\
+ \hline 
+$p_{\rx[i] \cnd \ry}(1 \cnd R)$ &  0.19 & 0.50 & 0.14 & 0.99 & 0.95 & 0.90 & 0.24 & 0.15  \\
+$p_{\rx[i] \cnd \ry}(1 \cnd D)$ & 0.61 & 0.50 & 0.89 & 0.05 & 0.22 & 0.47 & 0.78 & 0.83  \\
+ \hline
+\end{tabular} \vspace{0.2cm}\\
+\begin{tabular}{ |c|c|c|c|c|c|c|c|c| } 
+ \hline
+i &  9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 \\
+ \hline 
+$p_{\rx[i] \cnd \ry}(1 \cnd R)$ &  0.11 & 0.55 & 0.14 & 0.87 & 0.86 & 0.98 & 0.09 & 0.66  \\
+$p_{\rx[i] \cnd \ry}(1 \cnd D)$ & 0.76 & 0.47 & 0.51 & 0.15 & 0.29 & 0.35 & 0.64 & 0.94 \\
+ \hline
+\end{tabular}
+}
+\endgroup
+} %$ $ \vspace{0.5cm}\\
+%\uncover<3->{Parameters:} \uncover<4>{$16 \cdot 2 +1 = 33$}
+}
+
+
+\frame{
+\frametitle{Applying the model}
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.5}
+{\begin{tabular}{ |c|c|c|c|c|c|c|c|c|  } 
+ \hline
+i & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8  \\
+ \hline 
+$p_{\rx[i] \cnd \ry}(1 \cnd R)$ &  0.19 & 0.50 & 0.14 & 0.99 & 0.95 & 0.90 & 0.24 & 0.15  \\
+$p_{\rx[i] \cnd \ry}(1 \cnd D)$ & 0.61 & 0.50 & 0.89 & 0.05 & 0.22 & 0.47 & 0.78 & 0.83  \\
+ \hline
+ \uncover<1->{Example  & N & -- &  \textbf{Y} & \textbf{N} &  \textbf{N} &  Y &  \textbf{Y} & \textbf{Y} }\\
+ %Misclassified D & Y &  Y &  -- & \textbf{Y} &  \textbf{Y} &  \textbf{Y} &  \textbf{N} & \textbf{N}  \\
+ \hline
+\end{tabular} \vspace{0.2cm}\\
+\begin{tabular}{ |c|c|c|c|c|c|c|c|c| } 
+ \hline
+i &  9 & 10 & 11 & 12 & 13 & 14 & 15 & 16 \\
+ \hline 
+$p_{\rx[i] \cnd \ry}(1 \cnd R)$ &  0.11 & 0.55 & 0.14 & 0.87 & 0.86 & 0.98 & 0.09 & 0.66  \\
+$p_{\rx[i] \cnd \ry}(1 \cnd D)$ & 0.76 & 0.47 & 0.51 & 0.15 & 0.29 & 0.35 & 0.64 & 0.94 \\
+ \hline
+\uncover<1->{ Example  & N & Y & N & \textbf{N} &  \textbf{N} &  \textbf{N} &  \textbf{Y} &  -- }\\
+ %Misclassified D & Y &  Y &  -- & \textbf{Y} &  \textbf{Y} &  \textbf{Y} &  \textbf{N} & \textbf{N} \\
+ \hline
+\end{tabular}
+}
+\begin{align*}
+ & \uncover<2->{p_{\ry \cnd \rx} ( D \cnd x) }\\
+ \uncover<2->{ & =\frac{p_{\ry}(D) \prod\limits_{i \in \keys{1,3,\ldots,15}} p_{ \rx[i] \cnd \ry} (x[i] \cnd D) }{p_{\ry}(D) \prod\limits_{i \in \keys{1,3,\ldots,15}} p_{ \rx[i] \cnd \ry} (x[i] \cnd D) + p_{\ry}(R) \prod\limits_{i \in \keys{1,3,\ldots,15}} p_{ \rx[i] \cnd \ry} (x[i] \cnd R)}} \\
+% & = {\scriptsize
+% \frac{  0.619 \cdot 0.49 \cdot 0.89 \cdot 0.95 \cdot 0.78 \cdot 0.47 \cdot 0.78 \cdot 0.83 \cdot 0.24 \cdot 0.47 \cdot 0.49 \cdot 0.85 \cdot 0.71 \cdot 0.65 \cdot 0.64
+% }{0.619 \cdot 0.49 \cdot 0.89 \cdot 0.95 \cdot 0.78 \cdot 0.47 \cdot 0.78 \cdot 0.83 \cdot 0.24 \cdot 0.47 \cdot 0.49 \cdot 0.85 \cdot 0.71 \cdot 0.65 \cdot 0.64 + 
+%  0.381\cdot 0.81 \cdot  0.14 \cdot 0.01 \cdot 0.05 \cdot 0.90 \cdot 0.24 \cdot 0.15 \cdot  0.89 \cdot 0.55 \cdot 0.86 \cdot 0.13 \cdot 0.14 \cdot 0.02 \cdot 0.09 }.
+%  } \\
+%  & = \frac{8.45 10^{-4}}{8.45 10^{-4} +9.65 10^{-12} }\\
+  & \uncover<3->{= 1 -1.4 10^{-8} } %\qquad \qquad \text{\blue{9/10} correct predictions on test data}
+\end{align*} 
+\endgroup
+}
+
+%\frame{
+%\frametitle{Gaussian discriminant analysis}
+%
+%\blue{Idea:} Use Gaussian mixture model for classification  
+%%\\ $ $ \\
+%%\begin{enumerate}
+%%\item <2-> \blue{$f_{\rx \cnd \ry}$}: \uncover<3->{For class $y$, fit Gaussian to training examples with label $y$ to obtain $\mu_y$ and $\Sigma_y$} \\ $ $ \\
+%%\item <4-> \blue{$p_{ \ry}$}: \uncover<5->{ Set $p_{\ry}(y)$ to fraction of examples in class $y$} \\ $ $ \\
+%%\item <6-> Classify test data based on \blue{$p_{\ry \cnd \rx}( \cdot \cnd x_{\op{test}})$}
+%%\end{enumerate} $ $ \\
+%%\uncover<7->{Number of parameters scales \blue{quadratically} with number of features}
+%}
+
+\frame{
+\frametitle{Gaussian discriminant analysis}
+
+%Alzheimer's Disease Neuroimaging Initiative 
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_data} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian parametric model of features given class}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_gaussians} 
+\end{center}
+}
+
+\frame{
+\frametitle{Bayes' rule}
+{\footnotesize
+ \begin{align*}
+ %& \arg \max_{y \in \keys{1,2,\ldots,c}}
+  p_{\ry \cnd \rx} (y \cnd x) & %\uncover<2->{= \arg \max_{y \in \keys{1,2,\ldots,c}} \frac{p_{\ry}(y)  f_{ \rx  \cnd \ry} (x  \cnd y) }{f_{ \rx} ( x)}} \\
+ \uncover<1->{=   \frac{p_{\ry}(y)  f_{ \rx  \cnd \ry} (x  \cnd y) }{ \sum_{k \in \keys{1,2,\ldots,c}}  p_{\ry}(k) f_{ \rx  \cnd \ry} (x  \cnd k)} } \\
+& \uncover<2->{=  \frac{  \frac{p_{\ry}(y)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_y} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_y}^T \Sigma_y^{-1} \brac{x - \mu_y} } }{ \sum_{k \in \keys{1,2,\ldots,c}}   \frac{p_{\ry}(k)}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_k} } } \exp \brac{- \frac{1}{2} \brac{x - \mu_k}^T \Sigma_k^{-1} \brac{x - \mu_k} }}}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{$p_{\ry \cnd \rx}$}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_QDA_probability} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear discriminant analysis}
+We fit $\Sigma_a = \Sigma_b = \Sigma$
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_LDA_gaussians} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear discriminant analysis}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/alzheimers/AD_LDA_probability} 
+\end{center}
+}
+
+
+\section{Discriminative Models}
+
+\frame{
+\frametitle{Discriminative models}
+\blue{Goal:} Directly approximate conditional pmf $p_{\ry \cnd \rx} $ of class given features \\ $ $ \\
+\uncover<2->{Different assumptions lead to different models $p_{\Theta}$} \\ $ $ \\
+\begin{itemize}
+\item<3-> \textbf{Linear:} Logistic / softmax regression \\ $ $\\ 
+\item<4-> \textbf{Nonlinear:} Neural networks / classification trees  
+\end{itemize}
+% Parameters $\Theta$ are learned from data
+}
+
+\frame{
+\frametitle{Parameters $\Theta$ are learned from data}
+\uncover<2->{Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}\\ $ $ \\
+\uncover<3->{Model the $i$th feature and label as the random variables $\rx_i$ and $\ry_i$}  \\ $ $ \\
+\uncover<4->{Maximize the \blue{conditional} likelihood of the labels given the features}
+}
+
+\frame{
+\frametitle{Conditional likelihood and log-likelihood}
+\uncover<2->{\blue{Assumption 1:}\\
+ Labels are conditionally independent given the features} \\ $ $ \\
+\uncover<3->{\blue{Assumption 2:}\\
+ $\ry_i$ is conditionally independent from $\keys{\rx_m}_{m \neq i }$ given $\rx_i$} \\
+\begin{align*}
+\ml{L}_{XY}(\Theta) & :=  \P\brac{\ry_1=y_1,...,\ry_n=y_n \cnd \rx_1=x_1,...,\rx_n=x_n} \\
+%\uncover<3->{& = \prod_{i=1}^{n}  \P\brac{\ry_i=y_i \cnd \rx_1=x_1,...,\rx_n=x_n}} \\
+\uncover<4->{&=  \prod_{k=1}^{c} \prod_{\set{i}{\blue{y_i=k}}}  p_{\Theta}\brac{x_i}_k}\\ 
+\uncover<5->{ \log  \ml{L}_{XY}(\Theta) &= \sum_{k=1}^{c} \sum_{\set{i}{y_i=k}}  \log p_{\Theta}\brac{x_i}_k} %\\
+%& = \prod_{\set{i}{y_i=0}}  \brac{1-p_{\alpha,\beta}(x_i)} \prod_{\set{l}{y_l=1}} p_{\alpha,\beta}(x_l),
+\end{align*}
+\uncover<6->{Can be difficult to maximize!}
+}
+
+
+\frame{
+\frametitle{Generalized linear models}
+\uncover<1->{\blue{Idea:} Approximate $p_{\ry \cnd \rx} $ as a linear function of the features}\\ $ $ \\
+\uncover<2->{\blue{Problem:} Linear functions are \emph{not valid probabilities}} \\ $ $ \\
+\uncover<3->{\blue{Solution:} Map linear function to [0,1] using \blue{link function}: } \\ $ $ \\
+\begin{itemize}
+\item<4-> Logistic function for binary classification \\ $ $\\ 
+\item<5-> Softmax function for multiclass classification  
+\end{itemize}
+}
+
+\frame{
+\frametitle{Logistic function}
+\begin{align*}
+\lgf(\ell) :=  \frac{\exp(\ell)}{1+\exp(\ell)} \uncover<1->{=
+  \frac{1}{1+\exp(-\ell)} }
+\end{align*} \\ $ $ 
+\uncover<1->{\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -8, ymin=-0.05, xmax = 8, ymax=1.05,xlabel=$\ell$,
+ylabel=$\lgf(\ell)$,width=0.9\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-8:8, samples=401] {1/(1+exp(-x))};
+\end{axis}
+\end{tikzpicture}
+\end{center}}
+}
+
+\frame{
+\frametitle{Logistic regression}
+%\uncover<1->{Generalized linear model } \\ 
+\begin{align*}
+\P\brac{\ry = 1 \cnd \rx = x} \approx   p_{\blue{\Theta}}\brac{x} := \lgf(\blue{\beta}^Tx + \blue{\alpha})
+\end{align*} $ $\\
+\uncover<2->{Concave log-likelihood maximized via iterative methods}
+}
+
+%\frame{
+%\frametitle{Classification according to height}
+% \begin{center}
+% \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_no_prob}
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Log-likelihood}
+% \begin{center}
+% \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_likelihood}
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{Logits}
+% \begin{center}
+% \includegraphics[width=0.8\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_logits}
+%   \end{center}
+%}
+%
+%\frame{
+%\frametitle{$\alpha_1 := -15$, $\beta_1:= 0.1 $}
+%\begin{center}
+% \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_1}  
+%  \end{center}
+%}
+%
+%\frame{
+%\frametitle{$\alpha_2 := -90$, $\beta_2:= 0.5$}
+%\begin{center}
+% \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_2_no_legend}  
+%  \end{center}
+%}
+%
+%\frame{
+%\frametitle{$\alpha_{\op{ML}} := -48.6$, $\beta_{\op{ML}}:= 0.29$}
+%\begin{center}
+% \includegraphics[width=0.6\linewidth]{../figs/regression_classification/height_logistic_reg/stature_logistic_reg_prob_ml}  
+%  \end{center}
+%}
+
+
+\frame{
+\frametitle{Alzheimer's diagnosis}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_data_classification} 
+  \end{center}
+  }
+  
+  \frame{
+\frametitle{$ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9$}
+\begin{center}
+ \includegraphics[width=0.9\linewidth]{../figs/regression_classification/alzheimers/AD_logits_3D} 
+  \end{center}
+  }
+  
+ \frame{
+\frametitle{$\lgf\brac{ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9}$}
+\begin{center}
+ \includegraphics[width=0.9\linewidth]{../figs/regression_classification/alzheimers/AD_probs_3D} 
+  \end{center}
+  }
+  
+   \frame{
+\frametitle{$\lgf\brac{ -11.9 \, x_{\op{hippocampus}} - 10.5 \, x_{\op{entorhinal}} + 5.9}$}
+\begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/alzheimers/AD_logistic_reg_probability} 
+  \end{center}
+  }
+  
+  \frame{
+\frametitle{Softmax}
+\begin{align*}
+\P\brac{\ry = k \cnd \rx = x} \approx   p_{\blue{\Theta}}\brac{x} %& :=\P\brac{\ry = k \cnd \rx = x} & = \frac{ \exp\brac{\ell_k}}{ \sum_{l=1}^{c} \exp\brac{\ell_l} } \\
+\uncover<2->{& :=  \frac{ \exp\brac{\blue{\beta_k}^Tx + \blue{\alpha_{k}}}}{ \sum_{l=1}^{c} \exp\brac{\blue{\beta_l}^Tx + \blue{\alpha_l}} } \quad 1 \leq k \leq c}
+\end{align*} $ $ \\
+%\uncover<3->{Maps linear functions of features to probability vector} \\ $ $ \\
+%\uncover<3->{Differentiable} \\ $ $ \\
+%\uncover<4->{For $c:=2$ equivalent to logistic regression} \\ $ $ \\
+ \uncover<3->{Concave log-likelihood maximized via iterative methods}\\
+%\uncover<5->{Acts like a \blue{soft maximum}}
+
+}
+
+\frame{
+\frametitle{Wheat varieties}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+  \end{center}
+}
+
+\frame{
+\frametitle{Softmax acts like a soft maximum}
+%\uncover<2->{Logits:}
+$x_{\op{area}}:= -1$, $x_{\op{asym}}:= 2$\\  
+\begin{align*}
+\uncover<1->{
+\MAT{
+\uncover<1->{\text{Canadian} }\\ 
+\uncover<1->{\text{Kama} }\\
+\uncover<1->{\text{Rosa} }
+} 
+\uncover<1->{=} 
+\MAT{
+\uncover<1->{-7.7 \, x_{\op{area}} +0.9 \, x_{\op{asym}} -2.9 } \\
+\uncover<1->{0.4 \, x_{\op{area}} - 1.2\, x_{\op{asym}} +2.7} \\
+\uncover<1->{7.3 \, x_{\op{area}} +0.4 \, x_{\op{asym}} +0.2 }} 
+\uncover<1->{=} \MAT{
+\uncover<1->{6.6} \\ \uncover<1->{-0.1} \\ \uncover<1->{-6.3}
+}
+}
+\end{align*} 
+\begin{align*}
+\uncover<2->{ \exp\brac{6.6}=735} \quad \uncover<2->{\exp\brac{-0.1}= 0.905} \quad \uncover<2->{\exp\brac{-6.3}= 0.002}
+ \end{align*}  
+\uncover<3->{Softmax:}
+\begin{align*}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{
+\uncover<3->{
+\MAT{
+\uncover<3->{\P \brac{\text{Canadian} \cnd x_{\op{area}} , x_{\op{asym}}} }\\ 
+\uncover<3->{\P \brac{\text{Kama} \cnd x_{\op{area}} , x_{\op{asym}}}} \\
+\uncover<3->{\P \brac{\text{Rosa} \cnd x_{\op{area}} , x_{\op{asym}}}}
+} = 
+\MAT{
+\uncover<3->{\frac{735}{735 +0.905 + 0.002 }}\\
+\uncover<3->{\frac{0.905}{735 +0.905 + 0.002 }}\\
+\uncover<3->{\frac{0.002}{735 +0.905 + 0.002 }}
+}
+= \MAT{
+\uncover<4->{\blue{0.999}} \\ \uncover<4->{\blue{0.001}} \\ \uncover<4->{\blue{0.000}}
+}
+}
+}
+\endgroup
+\end{align*}  
+}
+
+\frame{
+\frametitle{Canadian: $ -7.7 \, x_{\op{area}} +0.9 \, x_{\op{asym}} -2.9$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_2} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Canadian: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Kama: $ 0.4 \, x_{\op{area}} - 1.2\, x_{\op{asym}} +2.7$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_0} 
+  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+
+\frame{
+\frametitle{Kama: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_0} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Rosa: $ 7.3 \, x_{\op{area}} +0.4 \, x_{\op{asym}} +0.2$}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_logits_1} 
+  &  %\includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+
+\frame{
+\frametitle{Rosa: Estimated probability}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_probabilities_1_no_legend} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Neural network}
+\begin{center}
+\begin{tikzpicture}
+	\node (xday) at (-1,-1) {$x[2]$};
+	\node (xhour) at (-1,2) {$x[1]$};
+	%\node (bias2) at (0,-2) {10.1};
+	%\node (bias1) at (0,3) {13.0};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h12) at (2,-1) {$h[2]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (h11) at (2,2) {$h[1]$};
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu2) at (3.5,-1) {};
+	\draw[line width=1.5pt] (3.15,-1.1)--(3.5,-1.1) -- (3.8,-0.8);
+	\node[draw,circle,minimum size=1cm,inner sep=0pt] (relu1) at (3.5,2) {};
+	\draw[line width=1.5pt] (3.15,1.9)--(3.5,1.9) -- (3.8,2.2);
+	%\node (bias3) at (5,3) {0.22};
+	\node (nl) at (6,2) {$n\ell_{\op{nnet}}(x)[1]$};
+	\node (nl2) at (6,-1) {$n\ell_{\op{nnet}}(x)[2]$};
+	\draw [thick, ->] (xday) -- (h11) node[near start,left] {};
+	\draw [thick, ->] (xhour) -- (h11) node[midway,below] {};
+	%\draw [thick, ->] (bias1) -- (h11) node[midway,below] {};
+	%\draw [thick, ->] (bias2) -- (h12) node[midway,below] {};
+	\draw [thick, ->] (xday) -- (h12) node[midway,above] {};
+	\draw [thick, ->] (xhour) -- (h12) node[near start,left] {};
+	\draw [thick, ->] (h11) -- (relu1) node[midway,below] {};
+	\draw [thick, ->] (h12) -- (relu2) node[midway] {};
+	\draw [thick, ->] (relu1) -- (nl) node[near start,above right] {};
+	\draw [thick, ->] (relu2) -- (nl) node[near start,below right] {};
+	\draw [thick, ->] (relu1) -- (nl2) node[near start,above right] {};
+	\draw [thick, ->] (relu2) -- (nl2) node[near start,below right] {};
+	%\draw [thick, ->] (bias3) -- (nl) node[midway,below] {};
+\end{tikzpicture} 
+\end{center}
+\uncover<2->{ 
+\begin{align*}
+\P\brac{\ry = k \cnd \rx = x} \approx  p_{\Theta}\brac{x}_k &:= \frac{ \exp\brac{\blue{n\ell_{\op{nnet}}\brac{x}[k]}}}{ \sum_{l=1}^{c} \exp\brac{\blue{n\ell_{\op{nnet}}\brac{x}[l]} }} %\\
+%\Theta  & := \keys{\beta_1,...,\beta_c,\alpha_1,...,\alpha_c},
+\end{align*}
+} $ $ \\
+\uncover<3->{Non-concave log likelihood maximized via stochastic gradient descent on batches}
+}
+
+%\frame{
+%\frametitle{Neural network}
+%\uncover<2->{Softmax regression 
+%\begin{align*}
+%p_{\Theta}\brac{x}_k &:= \frac{ \exp\brac{\beta_k^Tx + \alpha_{k}}}{ \sum_{l=1}^{c} \exp\brac{\beta_l^Tx + \alpha_l} } \qquad 1 \leq k \leq c%\\
+%%\Theta  & := \keys{\beta_1,...,\beta_c,\alpha_1,...,\alpha_c},
+%\end{align*}
+%}$ $ \\
+%\uncover<3->{Neural network 
+%\begin{align*}
+%p_{\Theta}\brac{x}_k &:= \frac{ \exp\brac{\blue{n\ell_{\op{nnet}}\brac{x}[k]}}}{ \sum_{l=1}^{c} \exp\brac{\blue{n\ell_{\op{nnet}}\brac{x}[l]} }} \qquad 1 \leq k \leq c%\\
+%%\Theta  & := \keys{\beta_1,...,\beta_c,\alpha_1,...,\alpha_c},
+%\end{align*}
+%}
+% %$ $ \\ $ $\\
+%%\uncover<3->{Model the $i$th feature and label as the random variables $\rx_i$ and $\ry_i$}  \\ $ $ \\
+%%\uncover<3->{Maximize the \blue{conditional} likelihood of the labels given the features}
+%}
+
+\frame{
+\frametitle{2-layer neural network with 100 hidden variables}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+ &
+      \end{tabular} % \\ $ $ \\
+%\uncover<2->{2-layer neural network with 100 hidden variables}
+  \end{center}
+}
+
+\frame{
+\frametitle{Nonlinear output: Canadian}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_logits_2} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Estimated probability: Canadian}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_probabilities_2} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+
+\frame{
+\frametitle{Nonlinear output: Kama}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_logits_0} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Estimated probability: Kama}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_probabilities_0} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+\frame{
+\frametitle{Nonlinear output: Rosa}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_logits_1} 
+  & % \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{Estimated probability: Rosa}
+\begin{center}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.65\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+% Canadian & Kama & Rosa \\
+%$ 2.69 \, x_{\op{area}} +0.17 \, x_{\op{asym}} -2.86$ &xx & xx & \\ 
+ \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_probabilities_1} 
+  &  \includegraphics[width=\linewidth]{../figs/regression_classification/wheat_nn/wheat_nn_colorbar}   %\\
+ % & Estimated probabilities 
+     \end{tabular}
+      \end{center}
+}
+
+%\frame{ 
+%\frametitle{Classification tree for wheat varieties}
+%  \begin{textblock*}{12cm}(0.5cm,1.5cm)
+%    Features: area ($a$), asymmetric coefficient (c)
+%  \end{textblock*}
+%  \vspace{0.5cm}
+%%Features: area ($a$), asymmetric coefficient (c) \\ $ $ 
+%\begin{center} 
+%{ \footnotesize
+%\begin{forest}
+%    for tree={s sep=22mm,l sep = 8 mm}
+%    [{},nice empty nodes
+%    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.18$}}
+%    [{},edge label={node[midway,left,font=\footnotesize]{$a \leq -0.50$}}
+%    [
+%    {},edge label={node[midway,left,font=\footnotesize]{$c \leq 0.31$}}]
+%    [ {},edge label={node[midway,right,font=\footnotesize]{$c > 0.31$}}]
+%    ]
+%    [ {},edge label={node[midway,right,font=\footnotesize]{$a > -0.50$}}]
+%    ]
+%    [{},edge={black},edge label={node[midway,right,font=\footnotesize]{$a > 0.18$}}
+%    [ {},edge={black},edge label={node[midway,left,font=\footnotesize]{$a \leq 0.78$}}
+%    [
+%    {},edge label={node[midway,left,font=\footnotesize]{$c \leq -0.83$}}]
+%    [ {},edge={black},edge label={node[midway,right,font=\footnotesize]{$c > -0.83$}}]
+%]
+%    [ {},edge label={node[midway,right,font=\footnotesize]{$a > 0.78$}}]
+%    ]
+%    ]
+%\end{forest}
+%}
+%  \end{center}   
+%}
+
+\frame{ 
+\frametitle{Classification tree}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+$ $\\ $ $ \\Area ($a$) \\ $ $\\ Asymmetric coefficient (c)  \vspace{1cm}\\
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.35\textwidth}
+\vspace{-4.5cm}
+ \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+    \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{$ \P \brac{ \rnd{y}= \text{Canadian} \cnd \ra = -1,\rnd{c} = -1}$}
+\begin{columns}
+\begin{column}{0.4\textwidth}
+$ $\vspace{0.2cm}\\ Probability estimates assigned to leaves\\$ $ \\  \uncover<2->{Fraction within region in training set}\\
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {$\blue{\frac{21}{35} = 0.6}$},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.45\textwidth}
+\vspace{-4.5cm}
+\uncover<2->{\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.8\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=1.02\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_2} 
+  &  \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}        \end{tabular}}
+    \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{$ \P \brac{ \rnd{y}= \text{Kama} \cnd \ra = -1,\rnd{c} = -1}$}
+\begin{columns}
+\begin{column}{0.4\textwidth}
+$ $\vspace{0.2cm}\\ Probability estimates assigned to leaves\\$ $ \\  Fraction within region in training set  \\
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {$\blue{\frac{14}{35} = 0.4}$},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.45\textwidth}
+\vspace{-4.5cm}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.8\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=1.02\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_0} 
+  &  \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}        \end{tabular}
+    \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{$ \P \brac{ \rnd{y}= \text{Rosa} \cnd \ra = -1,\rnd{c} = -1}$}
+\begin{columns}
+\begin{column}{0.4\textwidth}
+$ $\vspace{0.2cm}\\ Probability estimates assigned to leaves\\$ $ \\  Fraction within region in training set\\
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {$\blue{\frac{0}{35} = 0}$},edge={black,very thick},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.45\textwidth}
+\vspace{-4.5cm}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.8\linewidth} >{\centering\arraybackslash}m{0.12\linewidth}   }
+ \includegraphics[width=1.02\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_probabilities_1} 
+  &  \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_tree/wheat_tree_colorbar}        \end{tabular}
+    \end{column}
+\end{columns}
+}
+
+\frame{ 
+\frametitle{Classification tree}
+\begin{columns}
+\begin{column}{0.5\textwidth}
+$ $\\ $ $ \\ Tree built iteratively, adding bifurcation that most increases the log likelihood  \vspace{1cm}\\
+ { \scriptsize
+\begin{forest}
+    for tree={s sep=16mm,l sep = 10 mm}
+    [{},nice empty nodes
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq 0.18$}}
+    [{},edge label={node[midway,left,font=\scriptsize]{$a \leq -0.50$}}
+    [
+    {},edge label={node[midway,left,font=\scriptsize]{$c \leq 0.31$}}]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$c > 0.31$}}]
+    ]
+    [ {},edge label={node[near end,right,font=\scriptsize]{$a > -0.50$}}]
+    ]
+    [{},edge={black},edge label={node[midway,right,font=\scriptsize]{$a > 0.18$}}
+    [ {},edge={black},edge label={node[near start,left,font=\scriptsize]{$a \leq 0.78$}}
+    [
+    {},edge label={node[near end,left,font=\scriptsize]{$c \leq -0.83$}}]
+    [ {},edge={black},edge label={node[midway,right,font=\scriptsize]{$c > -0.83$}}]
+]
+    [ {},edge label={node[near start,right,font=\scriptsize]{$a > 0.78$}}]
+    ]
+    ]
+\end{forest}
+}
+ \end{column}
+\begin{column}{0.35\textwidth}
+\vspace{-4.5cm}
+ \includegraphics[width=1.1\linewidth]{../figs/regression_classification/wheat_softmax/wheat_softmax_no_probabilities} 
+    \end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{Ensembles}
+\blue{Problem:} Simple trees underfit / Complex trees overfit \\ $ $ \\
+\uncover<2->{\blue{Solution:} Combine multiple simple trees} \\ $ $ \\
+\uncover<3->{Three main strategies to obtain individual trees:} \\ $ $
+\begin{enumerate}
+\item<4-> \blue{Bagging}: Train on resampled datasets generated via \emph{bootstrapping} \\ $ $ 
+\item<5->  \blue{Random forests}: Train \emph{randomized} trees on resampled datasets generated via bootstrapping \\ $ $
+\item<6-> \blue{Boosting}: Train \emph{complementary} trees that fit residuals of previous trees (scaled down to avoid overfitting)
+\end{enumerate}  
+}
+
+\section{Evaluation}
+
+\frame{
+\frametitle{Probability estimates}
+\begin{center}
+ \includegraphics[width=0.75\linewidth]{../figs/regression_classification/alzheimers/AD_logistic_reg_probability} 
+  \end{center}
+  How should we evaluate them?
+}
+
+\frame{
+\frametitle{Evaluation}
+We focus on binary classification (2 classes) \\ $ $ \\
+\begin{itemize}
+\item<2-> Threshold  probabilities and evaluate binary classification estimates \\ $ $\\ %true/false positives/negatives\\ $ $ \\
+\item<3-> Assess discrimination ability of the probabilities \\ $ $ \\
+\item<4-> Assess calibration of probabilities
+\end{itemize}
+}
+
+
+% \frame{
+%\frametitle{Binary classification (2 classes)}
+%\uncover<2->{$\op{P}$ examples with positive labels}\\ $ $ \\
+%\uncover<2->{$\op{N}$ examples with negative labels}\\ $ $ \\
+%{\small
+%\begin{center}
+%\begingroup
+%\renewcommand*{\arraystretch}{1.75}
+%{
+%%Covariance matrix \vspace{0.2cm} \\ 
+%\uncover<3->{
+%\begin{tabular}{ |c|c|c| } 
+%\hline \diagbox[width=4em]{\small Est.}{\small True} & Negative & Positive\\
+% \hline
+% Negative & \uncover<3->{\textbf{True Negatives} $(\op{TN})$} & \uncover<3->{\textbf{False Negatives} $(\op{FN})$}  \\ 
+% \hline
+% Positive & \uncover<3->{\textbf{False Positives} $(\op{FP})$} & \uncover<3->{\textbf{True Positives} $(\op{TP})$}   \\ 
+% \hline
+%\end{tabular}
+%}
+%}
+%\endgroup
+%\end{center}
+%}
+%%\begin{align*}
+%%\uncover<9->{\op{TP}+\op{FN}& =\op{P}} \\ 
+%%\uncover<10->{\op{TN}+\op{FP}& =\op{N}}
+%%\end{align*}
+%}
+
+\frame{
+\frametitle{Metrics for binary classification estimates}
+\uncover<2->{\blue{Accuracy}: Fraction of \blue{total} examples that are \blue{correctly classified}}\\ $ $ \\
+\uncover<3->{\blue{True positive rate} (TPR): Fraction of \blue{positive} examples that are correctly classified}\\ $ $ \\
+\uncover<4->{\blue{False positive rate} (FPR): Fraction of \blue{negative} examples that are incorrectly classified}\\ $ $ \\
+\uncover<5->{\blue{Precision}: Fraction of examples \blue{predicted as positive} that are correctly classified} \\ $ $ \\
+\uncover<6->{\blue{F1 score}: Harmonic mean of TPR and precision}
+}
+
+\frame{
+\frametitle{Alzheimer's diagnostics}
+\begin{center}
+  \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/estimated_probabilities_nacc}
+  \end{center}
+ }
+  
+    \frame{
+\frametitle{Metrics}    
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<1->{Threshold = 0.05} & \uncover<1->{Threshold = 0.2} & \uncover<1->{Threshold = 0.5}   
+ \end{tabular} 
+%    \vspace{-0.2cm}\\
+%   {\footnotesize
+%\begin{tabular}{  
+% >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+%\begingroup
+%\renewcommand*{\arraystretch}{1.5}
+%{
+%\uncover<4->{\begin{tabular}{ |l|c|c| } 
+%\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+% \hline
+% H & 774 & 31  \\ 
+% \hline
+% AD & 829 &  411  \\ 
+% \hline
+%\end{tabular}}
+%}
+%\endgroup
+%& 
+%\begingroup
+%\renewcommand*{\arraystretch}{1.5}
+%{
+%\uncover<2->{\begin{tabular}{ |l|c|c| } 
+%\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+% \hline
+% H & 1399 & 173  \\ 
+% \hline
+% AD & 204 &  269  \\ 
+% \hline
+%\end{tabular}}
+%}
+%\endgroup
+%&
+%\begingroup
+%\renewcommand*{\arraystretch}{1.5}
+%{
+%\begin{tabular}{ |l|c|c| } 
+%\hline \diagbox[width=3.2em]{\tiny Est.}{\tiny True} & H & AD\\
+% \hline
+% H & 1579 & 356  \\ 
+% \hline
+% AD & 24 &  86  \\ 
+% \hline
+%\end{tabular}
+%}
+%\endgroup
+%    \end{tabular}
+%    } \vspace{-0.05cm}\\
+    {%\small
+    \begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<1->{\parbox{0.3\linewidth}{\begin{align*}
+\uncover<2->{\text{Accuracy} & = 0.58 } \\
+\uncover<3->{\text{TPR} &= 0.93 } \\
+\uncover<4->{\text{FPR} &= 0.52 } \\
+\uncover<5->{\text{Precision} & = 0.33} \\
+\uncover<6->{\text{F1 score} & = 0.49}
+\end{align*}
+}}
+ & 
+\uncover<1->{ \parbox{0.3\linewidth}{\begin{align*}
+\uncover<2->{\text{Accuracy} & = 0.82 } \\
+\uncover<3->{\text{TPR} &= 0.61 } \\
+\uncover<4->{\text{FPR} &= 0.13 } \\
+\uncover<5->{\text{Precision} & = 0.57} \\
+\uncover<6->{\text{F1 score} & = 0.59}
+\end{align*}
+} }
+& 
+\uncover<1->{\parbox{0.3\linewidth}{\begin{align*}
+\uncover<2->{\text{Accuracy} & = 0.81 } \\
+\uncover<3->{\text{TPR} &= 0.19 } \\
+\uncover<4->{\text{FPR} &= 0.01 } \\
+\uncover<5->{\text{Precision} & = 0.78} \\
+\uncover<6->{\text{F1 score} & = 0.31}
+\end{align*}
+}}
+ \end{tabular} 
+ }
+ }
+ 
+     \frame{
+\frametitle{TPR - FPR tradeoff}    
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+Threshold = 0.05 & Threshold = 0.2 & Threshold = 0.5   
+ \end{tabular} 
+    {%\small
+    \begin{tabular}{  
+>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth}  }
+\parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.58 \\
+\blue{\text{TPR}} &\blue{= 0.93} \\
+\blue{\text{FPR} } &\blue{= 0.52} \\
+\text{Precision} & = 0.33\\
+\text{F1 score} & = 0.49
+\end{align*}
+}
+ & 
+ \parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.82 \\
+\blue{\text{TPR} } &\blue{= 0.61 } \\
+\blue{\text{FPR} } &\blue{= 0.13} \\
+\text{Precision} & = 0.57\\
+\text{F1 score} & = 0.59
+\end{align*}
+} 
+& \parbox{0.3\linewidth}{\begin{align*}
+\text{Accuracy} & = 0.81 \\
+\blue{\text{TPR} } & \blue{ = 0.19} \\
+\blue{\text{FPR} } & \blue{ = 0.01} \\
+\text{Precision} & = 0.78\\
+\text{F1 score} & = 0.31
+\end{align*}
+}
+ \end{tabular} 
+ }
+ }
+ 
+\frame{
+\frametitle{Receiver operating characteristic (ROC) curve}
+ \begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/alzheimers_auc_curve_nacc}
+ \end{center}
+} 
+ 
+\frame{
+\frametitle{Area under ROC curve (AUROC or AUC) = 0.847}
+ \begin{center}
+ \includegraphics[width=0.5\linewidth]{../figs/regression_classification/alzheimers/alzheimers_auc_curve_nacc}
+ \end{center}
+ \uncover<2->{Fraction of negative - positive examples such that estimated probability is \blue{higher for positive example}}
+} 
+
+\frame{
+\frametitle{Estimated probabilities vs empirical probabilities}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/regression_classification/alzheimers/alzheimers_reliability_diagram_nacc_counts}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Calibration}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/regression_classification/alzheimers/alzheimers_reliability_diagram_nacc}\vspace{0.3cm}\\
+ \uncover<2->{\blue{Brier score} evaluates both discrimination and calibration}
+  \end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+\begin{itemize}
+\item Generative models: \\ $ $ \\
+\begin{itemize}
+\item<2->Naive Bayes \\ $ $\\
+ \item<3->Gaussian discriminant analysis
+ \end{itemize} $ $ \\
+\item<4->Discriminative models: \\ $ $ \\
+\begin{itemize}
+\item<5->Linear: Logistic regression / Softmax regression \\ $ $\\
+ \item<6->Nonlinear: Neural networks / Classification trees
+ \end{itemize} $ $ \\ 
+ \item<7->Evaluation
+\end{itemize}
+}
+
+\end{document}

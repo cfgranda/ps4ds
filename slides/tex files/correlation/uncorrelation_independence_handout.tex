@@ -1,0 +1,400 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{Uncorrelation and Independence}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Explain the difference between uncorrelation and independence
+}
+
+%\frame{
+%\frametitle{Uncorrelation}
+%Two random variables $\ra$ and $\rb$ are uncorrelated if their covariance and correlation coefficient equal zero \\ $ $ 
+%\begin{align*}
+%\cov \ssqbr{\ra,\rb} & = 0 } \\ { } \\
+% \uncover<1->{\rho_{\ra,\rb} & =  0 } 
+%\end{align*}
+% } 
+
+   \frame{
+\frametitle{$\rho_{\ra,\rb} = 0.75$}
+
+If $\rho_{\ra,\rb}$ and $\cov \ssqbr{\ra,\rb}$ are positive, $\ra$ and $\rb$ are positively correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & Linear estimate  & Residual \\
+ & $b = \rho_{\ra,\rb} \; a$  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_4}   &
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_4} &
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_4}
+\end{tabular}
+ }
+ 
+ \frame{
+\frametitle{$\rho_{\ra,\rb} = -0.95$}
+
+If $\rho_{\ra,\rb}$ and $\cov \ssqbr{\ra,\rb}$ are negative, $\ra$ and $\rb$ are negatively correlated\\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & Linear estimate  & Residual  \\
+ & $b = \rho_{\ra,\rb} \; a$  &  \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_0}   &
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_0} &
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_0}
+\end{tabular}
+ }
+ 
+\frame{
+\frametitle{$\rho_{\ra,\rb} = 0$}
+
+If $\rho_{\ra,\rb}$ and $\cov \ssqbr{\ra,\rb}$ are \blue{zero}, $\ra$ and $\rb$ are \blue{uncorrelated}  \\ $ $ \\
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ & \uncover<2->{Linear estimate}  & \uncover<3->{Residual}  \\
+ & \uncover<2->{$b = \rho_{\ra,\rb} \; a$}  & \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_samples_3}   &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_linear_3}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_correlation_diffs_3}}
+\end{tabular}
+ } 
+
+\frame{
+\frametitle{Independence implies uncorrelation}
+If $\ra$ and $\rnd{b}$ are independent, then
+\begin{align*}
+\cov \ssqbr{\ra,\rb} & = \uncover<2->{\E \ssqbr{\ra\rb} - \E \sqbr{\ra} \E \ssqbr{\rb}}\\
+&\uncover<3->{ = \E \sqbr{\ra} \E \ssqbr{\rb} - \E \sqbr{\ra} \E \ssqbr{\rb}}\\
+&\uncover<4->{ = 0 }
+\end{align*}
+}
+
+
+%\frame{
+%\frametitle{Gaussian random variables}
+%Covariance matrix for uncorrelated Gaussian random variables $\ra$ and $\rb$
+%\begin{align*}
+%\Sigma &:= \MAT{\sigma_{\ra}^2 & \rho\sigma_{\ra}\sigma_{\rb} \\ \rho\sigma_{\ra}\sigma_{\rb} & \sigmabsq}  \uncover<2->{ = \MAT{\sigma_{\ra}^2 &0 \\ 0 & \sigmabsq} } \qquad
+% \uncover<3->{\Sigma^{-1} = \MAT{ \frac{1}{\sigma_{\ra}^2}  & 0  \\0 & \frac{1}{\sigmabsq}}} \\ { } \\
+% \uncover<4->{f_{\ra,\rb}(a,b) &=  \frac{1}{ 2 \pi \sqrt{ \abs{\Sigma}  }} \exp \brac{- \frac{1}{2} \MAT{a - \mu_{\ra} \\ b - \mu_{\rb}}^T\Sigma^{-1} \MAT{a - \mu_{\ra} \\ b- \mu_{\rb}} }} \\
+% \uncover<5->{&=  \frac{1}{ 2 \pi \sigma_{\ra}\sigma_{\rb}  } \exp \brac{- \frac{ s(a)^2 + s(b)^2 }{2  } }} \\
+% \uncover<6->{&=  \frac{1}{ 2 \pi \sigma_{\ra}  } \exp \brac{- \frac{ s(a)^2  }{2  } }
+% \frac{1}{ 2 \pi \sigma_{\rb}  } \exp \brac{- \frac{  s(b)^2 }{2  } } }\\
+%  \uncover<7->{& = f_{\ra}(a)f_{\rb}(b)} \qquad  \uncover<8->{\blue{\text{Independent}}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Gaussian random variables}
+Covariance matrix for uncorrelated Gaussian random variables with zero mean and unit variance
+\begin{align*}
+\Sigma &:= \MAT{1 & \rho \\ \rho & 1}  \uncover<2->{ = \MAT{ 1&0 \\ 0 & 1 } } \qquad
+ \uncover<3->{\Sigma^{-1} = \MAT{ 1  & 0  \\0 & 1 }} \\ { } \\
+ \uncover<4->{f_{\ra,\rb}(a,b) &=  \frac{1}{ 2 \pi \sqrt{ \abs{\Sigma}  }} \exp \brac{- \frac{1}{2} \MAT{a   \\ b  }^T\Sigma^{-1} \MAT{a   \\ b } }} \\
+ \uncover<5->{&=  \frac{1}{ 2 \pi   } \exp \brac{- \frac{ a^2 + b^2 }{2  } }} \\
+ \uncover<6->{&=  \frac{1}{ 2 \pi    } \exp \brac{- \frac{ a^2  }{2  } }
+ \frac{1}{ 2 \pi   } \exp \brac{- \frac{  b^2 }{2  } } }\\
+  \uncover<7->{& = f_{\ra}(a)f_{\rb}(b)} \qquad  \uncover<8->{\blue{\text{Independent}}}
+\end{align*}
+}
+ 
+%   \frame{
+%\frametitle{Gaussian random variables}
+%
+%Gaussian random vector $(\ra,\rb)$ with zero mean and covariance matrix \\
+%\begin{align*}
+%\Sigma &:= \MAT{1 & \rho \\ \rho & 1} \qquad -1 < \rho < 1 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Gaussian random variables}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} }
+ $\rho = -0.75$ & \uncover<1->{$\rho = 0$}  & \uncover<1->{$\rho = 0.95$} \\ \\
+\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_1}   &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_4} }
+\end{tabular}
+ }
+
+\frame{
+\frametitle{$\rho = 0$}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+ &\includegraphics[width=\linewidth]{../figs/correlation/gaussian_correlation/gaussian_rho_contours_2} &\\
+\uncover<2->{$a =-1$ }& \uncover<3->{$a=0$} & \uncover<4->{$a = 2$} \\ 
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_1_uncorrelated}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_2_uncorrelated} }  &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditionals_contours_4_uncorrelated} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Conditional distribution given $\ra=a$}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+& \includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_3D_0_uncorrelated}  & \\ \\
+\uncover<2->{$a =-1$ }& \uncover<3->{$a=0$} & \uncover<4->{$a = 2$} \\ 
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_3D_1_slice_uncorrelated}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_3D_2_slice_uncorrelated} }  &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_3D_4_slice_uncorrelated} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Conditional distribution given $\ra = a $}
+
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+\uncover<2->{$a =-1$ }& \uncover<3->{$a=0$} & \uncover<4->{$a = 2$} \\  \\
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_1_uncorrelated}} &
+\uncover<3->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_2_uncorrelated} }  &
+ \uncover<4->{\includegraphics[width=\linewidth]{../figs/correlation/uncorrelated_gaussian/gaussian_conditional_4_uncorrelated} }
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[xmin=-3,   xmax=3,
+	ymin=-3,   ymax=3,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot [only marks,mark=*,mark options={scale=1.414}] coordinates { (0,0) };
+\node at (axis cs:-0.25,0) [anchor=east] {$p_{\ra,\rb}(0,0)=\frac{1}{2}$};
+\addplot [only marks,mark=*] coordinates { (1,-1) };
+\node at (axis cs:1,1.25) [anchor=south] {$p_{\ra,\rb}(1,1)=\frac{1}{4}$};
+\addplot [only marks,mark=*] coordinates { (1,1) };
+\node at (axis cs:1,-1.25) [anchor=north] {$p_{\ra,\rb}(1,-1)=\frac{1}{4}$};
+\end{axis}
+\end{tikzpicture}
+\end{center} 
+\begin{align*}
+\uncover<2->{ \E\ssqbr{\rb}} &\uncover<3->{  = \sum_{a=0}^{1}\sum_{b=-1}^{1}b\, p_{\ra,\rb}(a,b) }  \uncover<4->{= 0\cdot \frac{1}{2} - 1 \cdot \frac{1}{4}+ 1 \cdot \frac{1}{4}} \uncover<5->{ = 0}\\ 
+\uncover<6->{ \cov \ssqbr{\rnd{a},\rnd{b}} & = \E \ssqbr{\rnd{a}\rnd{b}} - \E \ssqbr{\rnd{a}} \E \ssqbr{\rnd{b}}} \uncover<7->{= \E \ssqbr{\rnd{a}\rnd{b}}} \uncover<10->{  \qquad \text{\blue{Uncorrelated}}}\\
+\uncover<8->{  &  = \sum_{a=0}^{1}\sum_{b=-1}^{1}ab\, p_{\ra,\rb}(a,b)} 
+\uncover<9->{   = 0\cdot \frac{1}{2} - 1 \cdot \frac{1}{4}+ 1 \cdot \frac{1}{4} }\uncover<10->{   = \blue{0}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[xmin=-3,   xmax=3,
+	ymin=-3,   ymax=3,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+\addplot [only marks,mark=*,mark options={scale=1.414}] coordinates { (0,0) };
+\node at (axis cs:-0.25,0) [anchor=east] {$p_{\ra,\rb}(0,0)=\frac{1}{2}$};
+\addplot [only marks,mark=*] coordinates { (1,-1) };
+\node at (axis cs:1,1.25) [anchor=south] {$p_{\ra,\rb}(1,1)=\frac{1}{4}$};
+\addplot [only marks,mark=*] coordinates { (1,1) };
+\node at (axis cs:1,-1.25) [anchor=north] {$p_{\ra,\rb}(1,-1)=\frac{1}{4}$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Conditional pmf of $\rb$ given $\ra=0$? 
+\begin{align*}
+\uncover<2->{ p_{\rb\cnd \ra}(0\cnd 0) & =1} \qquad \qquad \qquad \qquad \qquad 
+\end{align*}
+\uncover<3->{Conditional pmf of $\rb$ given $\ra=1$?}
+\begin{align*}
+\uncover<4->{  p_{\rb\cnd \ra}(1\cnd 1) & =\frac{1}{2} \qquad
+p_{\rb\cnd \ra}(-1\cnd 1)  =\frac{1}{2} } \uncover<5->{  \qquad \text{\blue{Not independent}}}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{MMSE estimate of $\rb$ given $\ra$?}
+%\begin{tikzpicture}[scale=0.7]
+%\begin{axis}[xmin=-3,   xmax=3,
+%	ymin=-3,   ymax=3,xlabel=$a$,ylabel=$b$,ylabel style={rotate=-90}]
+%\addplot [only marks,mark=*,mark options={scale=1.414}] coordinates { (0,0) };
+%\node at (axis cs:-0.25,0) [anchor=east] {$p_{\ra,\rb}(0,0)=\frac{1}{2}$};
+%\addplot [only marks,mark=*] coordinates { (1,-1) };
+%\node at (axis cs:1,1.25) [anchor=south] {$p_{\ra,\rb}(1,1)=\frac{1}{4}$};
+%\addplot [only marks,mark=*] coordinates { (1,1) };
+%\node at (axis cs:1,-1.25) [anchor=north] {$p_{\ra,\rb}(1,-1)=\frac{1}{4}$};
+%\end{axis}
+%\end{tikzpicture}\\
+%Conditional pmf of $\rb$ given $\ra=0$? 
+%\begin{align*}
+%\uncover<1->{ p_{\rb\cnd \ra}(0\cnd 0) & =1} \qquad \qquad \qquad \qquad \qquad 
+%\end{align*}
+%\uncover<1->{Conditional pmf of $\rb$ given $\ra=1$?}
+%\begin{align*}
+%\uncover<1->{  p_{\rb\cnd \ra}(1\cnd 1) & =\frac{1}{2} \qquad
+%p_{\rb\cnd \ra}(-1\cnd 1)  =\frac{1}{2} } \uncover<1->{  \qquad \text{\blue{Not independent}}}
+%\end{align*}
+%}
+
+ \frame{
+\frametitle{Uncorrelated residual}
+Let $ \ell_{\op{MMSE}} (\ra)$ be the linear MMSE estimate of $\rb$ given $\ra$
+\begin{align*}
+\cov\sqbr{ \ra,  \rb -\ell_{\op{MMSE}} (\ra) } & = \uncover<2->{\blue{0}}
+\end{align*}
+ }  
+
+  \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+
+\frame{
+\frametitle{Rebounds and height}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+  OLS estimator  & \uncover<2->{Residual} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_rebounds} &
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_residual_rebounds}}
+\end{tabular}
+\\ $ $ \vspace{0.5cm}\\
+\uncover<3->{Correlation coefficient between residual and height:} \uncover<4->{0} 
+\end{center}
+ }
+ 
+ \frame{
+\frametitle{Independent?}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth} }
+ Residual & \uncover<2->{Joint pdf}\\ 
+\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_scatterplot_height_residual_rebounds} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_joint_pdf_height_residual_0}} 
+\end{tabular}
+}
+
+ \frame{
+\frametitle{Conditional distribution of residual given height}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth} }
+ \uncover<1->{Height = 185 cm} & \uncover<2->{Height = 211 cm} \\ 
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_histogram_residual_1}} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/correlation/nba/nba_histogram_residual_2}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{What have we learned}
+
+\begin{itemize}
+\item<2->Independence implies uncorrelation\\ $ $ \\ 
+\item<3->Uncorrelation does not imply independence \\ $ $ \\
+\item<4->But it does for Gaussian random variables 
+\end{itemize}
+}
+
+\end{document}

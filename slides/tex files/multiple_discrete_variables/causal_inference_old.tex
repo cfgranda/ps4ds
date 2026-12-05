@@ -1,0 +1,359 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pifont,wasysym}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Causal Inference}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivating example}
+Observational study to evaluate new drug\\ $ $ \\
+\uncover<2->{Treatment $\rnd{t}$: if patient received drug $\rnd{t}=1$, if not $\rnd{t}=0$} \\ $ $ \\
+\uncover<3->{Recovery $\rnd{y}$: if patient recovered $\rnd{y}=1$, if not $\rnd{y}=0$}\\ $ $ \\
+\uncover<4->{From observed data
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*}} 
+}
+
+\frame{
+\frametitle{What this means}
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*} $ $ \\
+\uncover<2->{68\% of treated patients recover} \\ $ $ \\
+\uncover<3->{38\% of untreated patients recover} 
+}
+
+\frame{
+\frametitle{What this does \red{not} mean}
+\begin{align*}
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 )  = 0.38 \\ { } \\
+p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 )  = 0.68
+\end{align*} $ $ \\
+\uncover<2->{If we had given the drug to the untreated patients, 68\% instead of 38\% would have recovered} \\ $ $ \\
+\uncover<3->{Untreated and treated patients can be \blue{very different}!} 
+}
+
+\frame{
+\frametitle{Potential outcomes}
+\blue{$\po_0$}: Outcome if \blue{untreated} \\ $ $ \\
+ \uncover<2->{$\po_0 = 1$ patient recovers, $\po_0 = 0$ they don't} \\ $ $ \\
+ \uncover<3->{\blue{$\po_1$}: Outcome if \blue{treated} } \\ $ $ \\
+ \uncover<4->{$\po_1 = 1$ patient recovers, $\po_1 = 0$ they don't}\\ $ $ \\
+  \uncover<5->{ What we actually observe:
+\begin{align*}
+\rnd{y} := 
+\begin{cases}
+\po_0 \quad \text{if } \quad \rnd{t}= 0 \\ { }\\
+\po_1 \quad \text{if } \quad \rnd{t} = 1
+\end{cases}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Causal effect}
+\begin{align*}
+\P\brac{\po_0 = 1} \neq \P\brac{\po_1 = 1}
+\end{align*} $ $ \\
+\uncover<2->{\blue{Challenge:} We cannot observe them simultaneously!}
+}
+
+\frame{
+\frametitle{Observed data}
+\begin{center}
+\begin{tabular}{  | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} | >{\centering\arraybackslash}m{0.15\linewidth} |  }
+Treatment & Observed outcome & Outcome if not treated & Outcome if treated \\
+$\rnd{t}$ & $\rnd{y}$ & $\po_{0}$ & $\po_{1}$  \\
+\hline
+\uncover<2->{\xmark} & \vspace{0.1cm}\huge \uncover<3->{\frownie{}} &\vspace{0.1cm}  \huge\uncover<4->{ \frownie{} }&  \uncover<5->{\large \textbf{?}}  \\
+\uncover<6->{\xmark}  & \uncover<6->{\huge \smiley{}} & \uncover<6->{\huge \smiley{}} &\uncover<6->{\large \textbf{?}}   \\
+\uncover<7->{\tick} & \uncover<8->{\huge \smiley{}} & \uncover<9->{\large \textbf{?}} &   \uncover<10->{\huge \smiley{}}  \\
+\uncover<11->{\tick} &\huge \uncover<11->{\frownie{}} & \uncover<11->{\large \textbf{?}}  &  \huge \uncover<11->{\frownie{}} \\
+\uncover<12->{\tick} & \uncover<12->{\huge \smiley{}}  &  \uncover<12->{\large \textbf{?}}  & \uncover<12->{\huge \smiley{}}   \\
+\end{tabular}\\ $ $ \\  $ $ \\
+\uncover<13->{? are \blue{counterfactuals}}
+\end{center}
+}
+
+\frame{
+\frametitle{Back to our example}
+Ground truth efficacy depends on whether patient has a specific gene\\ $ $ \\
+\uncover<2->{Random variable $\rnd{g}$: if patient has the gene $\rnd{g}=1$, if not $\rnd{g}=0$} \\ $ $ \\
+\uncover<3->{Prevalence of gene is 50\%: $p_{\rnd{g}}(1) := 0.5$}\\ $ $ \\
+\uncover<4->{For patients without the gene, the drug is useless 
+\begin{align*}
+p_{\po_0 \cnd \rnd{g} }(1 \cnd 0 ) = p_{\po_1 \cnd \rnd{g} }(1 \cnd 0 )  := 0.8
+\end{align*}
+}
+\uncover<5->{For patients with the gene, the drug is quite effective 
+\begin{align*}
+p_{\po_0 \cnd \rnd{g} }(1 \cnd 1 ) := 0.2 \qquad
+p_{\po_1 \cnd \rnd{g} }(1 \cnd 1 ) := 0.4  
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Treatment}
+Patients with the gene are less likely to be treated \\ $ $ 
+\begin{align*}
+p_{\rnd{t} \cnd \rnd{g} }(1 \cnd 0 ) := 0.7 \qquad p_{\rnd{t} \cnd \rnd{g} }(1 \cnd 1 ) := 0.3
+\end{align*}
+}
+
+\frame{
+\frametitle{True efficacy}
+\begin{align*}
+p_{\po_{0} }(1) & = \uncover<2->{\sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_0 \cnd \rnd{g}}(1 \cnd g )}  \\
+& \uncover<3->{= 0.5 \cdot 0.8 + 0.5 \cdot 0.2}  \uncover<4->{= \blue{0.5} } \\ { } \\
+p_{\po_{1} }(1) & = \uncover<5->{\sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_1 \cnd \rnd{g}}(1 \cnd g ) }  \\
+& \uncover<6->{= 0.5 \cdot 0.8 + 0.5 \cdot 0.4 }  \uncover<7->{= \blue{0.6}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Observed efficacy}
+Assumption: $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{g}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0 ) & =}\uncover<3->{ p_{\po_0 \cnd \rnd{t} }(1 \cnd 0 ) }\\
+& \uncover<4->{= \frac{ p_{\po_0 , \rnd{t} }(1 , 0 ) }{ p_{\rnd{t}} (0 )}} \\
+&\uncover<5->{ =   \frac{ \sum_{g=0}^{1} p_{\rnd{g},\po_0 , \rnd{t} }(g, 1 , 0 ) }{ \sum_{g=0}^{1} p_{\rnd{g}, \rnd{t} }(g, 0 )} }\\
+& \uncover<6->{=   \frac{ \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_0 \cnd \rnd{g}}(1 \cnd g ) \red{p_{\rnd{t} \cnd \rnd{g} }(0 \cnd g ) }}{ \sum_{g=0}^{1} p_{\rnd{g} }(g )  p_{\rnd{t} \cnd \rnd{g} }(0 \cnd g ) }} \\
+&\uncover<7->{ =  \frac{ 0.5 \cdot 0.8 \cdot 0.3 + 0.5 \cdot 0.2 \cdot 0.7 }{ 0.5 \cdot 0.3 + 0.5 \cdot 0.7 } }\\
+&\uncover<8->{ =   0.8 \cdot  \red{0.3}  +  0.2 \cdot \red{0.7} }\\
+&\uncover<9->{ = \blue{0.38} } \\
+ &\uncover<10->{\mathbf{ \neq  p_{\po_{0} }(1) = 0.5}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Observed efficacy}
+Assumption: $\po_1$ and $\rnd{t}$ are conditionally independent given $\rnd{g}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1 ) & =}\uncover<3->{ p_{\po_1 \cnd \rnd{t} }(1 \cnd 1 ) }\\
+& \uncover<4->{= \frac{ p_{\po_1 , \rnd{t} }(1 , 1 ) }{ p_{\rnd{t}} (1 )}} \\
+&\uncover<5->{ =   \frac{ \sum_{g=0}^{1} p_{\rnd{g},\po_1 , \rnd{t} }(g, 1 , 1 ) }{ \sum_{g=0}^{1} p_{\rnd{g}, \rnd{t} }(g, 1 )} }\\
+& \uncover<6->{=   \frac{ \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_1 \cnd \rnd{g}}(1 \cnd g ) \red{p_{\rnd{t} \cnd \rnd{g} }(1 \cnd g )} }{ \sum_{g=0}^{1} p_{\rnd{g} }(g )  p_{\rnd{t} \cnd \rnd{g} }(1 \cnd g ) }} \\
+&\uncover<7->{ =  \frac{ 0.5 \cdot 0.8 \cdot  0.7  + 0.5 \cdot 0.4 \cdot 0.3 }{ 0.5 \cdot 0.7  + 0.5 \cdot 0.3  } }\\
+&\uncover<8->{ =   0.8 \cdot  \red{0.7}  +  0.4 \cdot \red{0.3} }\\
+&\uncover<9->{ = \blue{0.68} } \\
+ &\uncover<10->{\mathbf{ \neq  p_{\po_{1} }(1) = 0.6}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{How can we correct for the confounding factor?}
+\uncover<2->{We gather sequencing data, so we know what patients have the gene}\\ 
+\uncover<3->{
+\begin{align*}
+p_{ \po_0}(1) = \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_0 \cnd \rnd{g}}(1 \cnd g )  
+\end{align*} 
+} $ $ \\
+\uncover<4->{Do we know $p_{\rnd{g} }$?}  \\ $ $ \\
+\uncover<5->{Do we know $p_{\po_0 \cnd \rnd{g} }$ and $p_{\po_1 \cnd \rnd{g} }$?}  
+}
+
+\frame{
+\frametitle{$p_{\po_0 \cnd \rnd{g} }$}
+Assumption:  $\po_0$ and $\rnd{t}$ are conditionally independent given $\rnd{g}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{g} ,\rnd{t} }(1 \cnd 0,0) &=} \uncover<3->{p_{\po_0 \cnd \rnd{g} ,\rnd{t}}(1 \cnd 0,0)}\\
+\uncover<4->{&=p_{ \po_0 \cnd \rnd{g}}(1 \cnd 0 )}\uncover<5->{=0.8}\\ { } \\
+\uncover<6->{p_{\rnd{y} \cnd \rnd{g} ,\rnd{t} }(1 \cnd 1,0) &=} \uncover<7->{p_{\po_0 \cnd \rnd{g} ,\rnd{t}}(1 \cnd 1,0)}\\
+\uncover<8->{&=p_{ \po_0 \cnd \rnd{g}}(1 \cnd 1 )}\uncover<9->{=0.2}
+\end{align*} 
+}
+
+\frame{
+\frametitle{$p_{\po_1 \cnd \rnd{g} }$}
+Assumption:  $\po_1$ and $\rnd{t}$ are conditionally independent given $\rnd{g}$
+\begin{align*}
+\uncover<2->{p_{\rnd{y} \cnd \rnd{g} ,\rnd{t} }(1 \cnd 0,1) &=} \uncover<3->{p_{\po_1 \cnd \rnd{g} ,\rnd{t}}(1 \cnd 0,1)}\\
+\uncover<4->{&=p_{ \po_1 \cnd \rnd{g}}(1 \cnd 0 )}\uncover<5->{=0.8}\\ { } \\
+\uncover<6->{p_{\rnd{y} \cnd \rnd{g} ,\rnd{t} }(1 \cnd 1,1) &=} \uncover<7->{p_{\po_1 \cnd \rnd{g} ,\rnd{t}}(1 \cnd 1,1)}\\
+\uncover<8->{&=p_{ \po_1 \cnd \rnd{g}}(1 \cnd 1 )}\uncover<9->{=0.4}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Correcting for a confounding factor}
+\begin{align*}
+p_{\po_{0} }(1) 
+& = \uncover<1->{\sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_0 \cnd \rnd{g}}(1 \cnd g ) } \\
+& \uncover<2->{= \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{\rnd{y} \cnd \rnd{g} ,\rnd{t}}(1 \cnd g,0)}  \\
+&\uncover<3->{ = 0.5 \cdot 0.8 + 0.5 \cdot 0.2 = 0.5}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Correcting for a confounding factor}
+\begin{align*}
+\uncover<1->{p_{\po_{1} }(1) }
+& =  \uncover<1->{ \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{ \po_1 \cnd \rnd{g}}(1 \cnd g ) }  \\
+&  \uncover<2->{= \sum_{g=0}^{1} p_{\rnd{g} }(g ) p_{\rnd{y} \cnd \rnd{g} ,\rnd{t} }(1 \cnd g,1) }  \\
+& \uncover<3->{ = 0.5 \cdot 0.8 + 0.5 \cdot 0.4 = 0.6 }
+\end{align*}  
+}
+
+
+\frame{
+\frametitle{Problem}
+Impossible to identify all confounders\\ $ $\\
+\uncover<2->{What can we do?} \\ $ $ \\
+\uncover<3->{Neutralize them!} 
+}
+
+\frame{
+\frametitle{What do we want?}
+\begin{align*}
+ p_{\po_0}(1) & \, \red{=} \,  p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0)  \uncover<2->{ = p_{\po_0 \cnd \rnd{t}}(1 \cnd 0)  }\\ { } \\
+  p_{\po_1}(1) & \, \red{=} \, p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1)  \uncover<3->{ = p_{\po_1 \cnd \rnd{t}}(1 \cnd 1)  } 
+\end{align*} $ $ \vspace{1cm} \\
+\uncover<4->{True if $\rnd{t}$ and $\po_0$ / $\po_1$ are \blue{independent}!}
+}
+
+\frame{
+\frametitle{Randomized experiment}
+Assign treatment \blue{at random} and \blue{independently}\\ $ $ \\
+\uncover<2->{Guarantees independence} \\ $ $ \\
+\uncover<3->{In our example?} \\ 
+\uncover<4->{
+\begin{align*}
+ p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 0) &= p_{\po_0 \cnd \rnd{t}}(1 \cnd 0)  = p_{\po_0}(1)  =  0.5\\
+p_{\po_1}(1) & =  p_{\rnd{y} \cnd \rnd{t} }(1 \cnd 1)  = p_{\po_1 \cnd \rnd{t}}(1 \cnd 1) =0.6
+\end{align*}
+}
+\uncover<5->{Confounder is \blue{neutralized}, \emph{even if we don't know about it!}}
+}
+
+\frame{
+\frametitle{COVID-19 vaccine}
+43,448 patients randomly divided into \\ $ $ \\
+\begin{itemize}
+\item Treatment group of 21,720 patients: \uncover<2->{8 cases (\blue{0.037}\%) } \\ $ $ \\
+\item Control group of 21,728 patients: \uncover<3->{162 (\red{0.746}\%) }
+\end{itemize}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Causal inference from observational studies is very challenging}\\ $ $ \\
+\uncover<3->{To adjust for known confounders}\\ $ $ \\
+\uncover<4->{Why randomization allows us to perform causal inference}
+}
+
+\end{document}

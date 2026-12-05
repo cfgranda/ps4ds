@@ -1,0 +1,955 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{fillbetween}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{Continuous Random Variables (Review)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Plan}
+ \begin{itemize}
+ \item The exponential distribution \\ $ $ \\
+ \item<1-> The Gaussian distribution \\ $ $ \\
+ \item<1-> Maximum-likelihood \\ $ $ \\
+ \item<1-> Inverse-transform sampling
+ \end{itemize}
+ }
+
+\frame{
+\frametitle{Earthquake}
+\blue{Goal:} Model time until next earthquake $\rnd{t}$\\ $ $ \\
+\uncover<1->{\blue{Assumption:} Probability of earthquake in period of length $\epsilon$ is $\blue{\lambda} \epsilon$} \\ $ $ \\
+\uncover<1->{If no earthquake up to $t$, probability of earthquake between $t$ and $t+\epsilon$ is $\lambda \epsilon$}
+\begin{align*}
+\uncover<1->{
+\P\brac{t \leq \rnd{t} \leq t + \epsilon \cnd \rnd{t} > t} \approx \lambda \epsilon
+}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Earthquake}
+
+\uncover<1->{$S(t):=1-F_{\rnd{t}}(t)$}
+\begin{align*}
+\P\brac{t < \rnd{t} \leq t + \epsilon \cnd \rnd{t} > t} & = \uncover<2->{\frac{\P\brac{t < \rnd{t} \leq t + \epsilon , \rnd{t} > t} }{ \P\brac{ \rnd{t} > t} } }\\ 
+& \uncover<2->{ =\frac{\P\brac{t < \rnd{t} \leq t + \epsilon } }{ \P\brac{ \rnd{t} > t} } }\\
+& \uncover<2->{=  \frac{ F_{\rnd{t}}(t+\epsilon) - F_{\rnd{t}}(t)}{1 - F_{\rnd{t}}(t)}}\\
+& \uncover<2->{=  \frac{S(t) - S(t+\epsilon)}{S(t)}}\uncover<2->{ \approx \lambda \epsilon} 
+\end{align*} 
+\begin{align*}
+\uncover<2->{- \lambda & = \frac{1}{S(t)} \lim_{\epsilon \rightarrow 0} \frac{  S(t+\epsilon) -  S(t) }{\epsilon}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Earthquake}
+\begin{align*}
+- \lambda & = \frac{1}{S(t)} \lim_{\epsilon \rightarrow 0} \frac{  S(t+\epsilon) -  S(t) }{\epsilon} \qquad \qquad \qquad \qquad \qquad \qquad { } \\
+\uncover<2->{& = \frac{1}{S(t)} \frac{\diff S(t)}{ \diff{t}} }\\
+\uncover<2->{& = \frac{\diff{ \log S(t) }}{\diff{t}}} \\ { } \\
+\uncover<2->{-\lambda t + c & = \log S(t)} \\ { } \\
+\uncover<2->{c' \exp (-\lambda t) & =  S(t)}  \uncover<2->{ = 1 - \blue{F_{\rnd{t}}(t)}}\\ { } \\
+ \uncover<2->{F_{\rnd{t}}(t)  & = 1 - c'\exp (-\lambda t) }  \uncover<2->{= 1 - \exp (-\lambda t)}\\
+ \uncover<2->{f_{\rnd{t}}(t)  & =  \frac{\diff{ F_{\rnd{t}}(t) }}{\diff{t}} =  \blue{\lambda \exp (-\lambda t) }}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Exponential distribution}
+The pdf of an exponential random variable $\rnd{t}$ with parameter $\lambda$ is 
+\begin{align*}
+f_{\rnd{t}}\brac{t} = 
+\begin{cases} 
+\lambda e^{- \lambda t} \qquad & \text{if } t \geq 0\\
+0 \qquad & \text{otherwise}
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{$\lambda = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {0.5*exp(-0.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda = 1.5$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.75,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black, very thick, domain=0:10, samples=101] {1.5 *exp(-1.5*x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1.5)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model time between calls (6 am-7 am on weekdays) \\ $ $ \\
+\uncover<1->{\blue{Training set:} Calls from January-June 1999} \\ $ $ \\
+\uncover<1->{\blue{Test set:} Calls from July-December 1999} 
+}
+
+\frame{
+\frametitle{KDE estimate}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde}
+\end{center}
+}
+
+\frame{
+\frametitle{Exponential model}
+
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_test}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional probabilities}
+If $\rnd{t} > t_0$ how does the distribution change? \\ $ $ \\
+We look at calls between 9 and 10 am on weekdays
+}
+
+\frame{
+\frametitle{Histogram $t_0=0$}
+\begin{center}
+
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional0}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0=0$}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional0}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 25 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional1}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 25 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional1}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 50 s}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional2}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 50 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional2}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram $t_0$ = 75 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional3}
+\end{center}
+}
+
+\frame{
+\frametitle{KDE $t_0$ = 75 s}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_conditional3}
+\end{center}
+}
+
+\frame{
+\frametitle{Densities are similar}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_kde_all}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional pdf given $\rnd{t} > t_0$}
+\begin{align*}
+F_{\rnd{t} \cnd \rnd{t}  > t_0 } \brac{t} & = \P\brac{ \rnd{t} \leq t \cnd \rnd{t}  > t_0 } \qquad \qquad \qquad \qquad \qquad\\
+\uncover<2->{& = \frac{\P\brac{ t_0 < \rnd{t} \leq t }}{\P\brac{  \rnd{t}  > t_0 }} } \\
+\uncover<2->{& = \frac{F_{\rnd{t}}(t) - F_{\rnd{t}(t_0)} }{ 1- F_{\rnd{t}}(t_0)} } \\
+\uncover<2->{& = \frac{e^{-\lambda t_0} - e^{-\lambda t} }{ e^{-\lambda t_0}} } \\
+\uncover<2->{& = 1 - e^{-\lambda \brac{t-t_0}} }
+\end{align*}
+\uncover<2->{ $f_{\rnd{t}|\rnd{t} > t_0 } \brac{t} = \lambda e^{-\lambda \brac{t-t_0}}$, \blue{exponential} pdf  starting at $t_0$!}\\ $ $\\
+\uncover<2->{Exponential random variables are \blue{memoryless}}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(0,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t}$ truncated at 2,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=2:10, samples=401] {exp(-x)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,0.1353)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(2,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Graphical explanation}
+
+\begin{center}\begin{tikzpicture}
+\begin{axis}[xmin= -0.5, ymin=-0.05, xmax = 6, ymax=1.1,xlabel=$t$,
+ylabel=$f_{\rnd{t}}\brac{t \cnd t > 2}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=2:10, samples=401] {exp(-(x-2))};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,1)};
+\addplot[black, very thick,  samples=2] coordinates {(-0.5,0)(2,0)};
+% \legend{$\lambda=1.0$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian distribution}
+
+\blue{Motivation:} Sum of independent quantities is approximately Gaussian\\ $ $ \\
+\uncover<1->{The Gaussian or normal parametric pdf with mean $\mu$ and standard deviation $\sigma$ is
+\begin{align*}
+f_{\ra}\brac{a} = 
+\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}
+\end{align*}}
+}
+
+\frame{
+\frametitle{$\mu = 3$, $\sigma=1$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+ylabel=$f_{\ra}\brac{a}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x-3)^2/1^2))/sqrt(2 * pi ) / 1};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = -2$, $\sigma=2$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x+2)^2/2^2))/sqrt(2 * pi ) / 2};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = 0$, $\sigma=4$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-(x^2/4^2))/sqrt(2 * pi ) / 4};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Shifting and scaling a Gaussian}
+$\ra$ is a standard Gaussian\\ $ $ \\
+What is the pdf of $\rb :=\blue{ \sigma \ra + \mu}$?\\ 
+\begin{align*}
+\uncover<2->{F_{\rb}\brac{b} & = \P \brac{ \sigma \ra + \mu \leq b }} \\
+\uncover<2->{& = \P \brac{  \ra  \leq \frac{b - \mu}{\sigma} }} \\
+\uncover<2->{& = \int_{-\infty}^{ \frac{b-\mu}{\sigma} } \frac{1}{\sqrt{2 \pi}} e^{- \frac{a^2}{2}} \diff{a} } \\ { } \\
+\uncover<2->{f_{\rnd{b}}\brac{b} & =} \uncover<2->{\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{(b-\mu)^2}{2 \sigma^2}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{$ \mu_1 := 174 $, $\sigma_1 := 9$}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_2 := 177 $, $\sigma_2 := 6$}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{One data point}
+Given a data point $a$ and a parametric pdf $f_{\theta}$, how should we choose $\theta$?\\ $  $\\
+ \uncover<2->{Change of perspective: Interpret $f_{\theta}(a)$ as \blue{a function of $\theta$}}\\ $ $ \\
+ \uncover<2->{Assign the \emph{highest possible density} to $a$}\\ $ $ \\
+\uncover<2->{What if we have more data?}
+}
+
+\frame{
+\frametitle{Assumptions}
+Let $\ra_1$, $\ra_2$, \ldots, $\ra_n$ be continuous random variables defined on the same probability space\\ $ $ \\
+\uncover<1->{They are \blue{identically distributed} if they have the \blue{same pdf}} \\$ $ \\
+\uncover<1->{They are \blue{independent}, if events involving $\ra_1$, $\ra_2$, \ldots, $\ra_n$ are mutually independent} \\ $ $ \\
+\uncover<1->{We often model data as \blue{i.i.d.}}
+}
+\frame{
+\frametitle{Likelihood}
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $\\
+Under i.i.d. assumptions the \emph{joint density} of the data under the parametric model is $\prod_{i=1}^{n} f_{\theta}\brac{x_i}$\\ $ $\\ 
+\uncover<2->{The likelihood of a model $f_{\theta}$ given a dataset $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+\mathcal{L}_{X}(\theta) := \prod_{i=1}^{n} f_{\theta}\brac{x_i}
+\end{align*}
+} $ $ \\
+\uncover<2->{The log-likelihood is 
+\begin{align*}
+\log \mathcal{L}_{X}(\theta) = \sum_{i=1}^{n} \log f_{\theta}\brac{x_i}
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+Given $f_{\theta}: A \rightarrow \R^{+}$ and a dataset $X := \keys{x_1, x_2, \ldots, x_n}$, the ML estimate of $\theta$ is 
+\begin{align*}
+\theta_{\op{ML}} & := \arg \max_{\theta} \mathcal{L}_{X}(\theta)\\
+& =  \arg \max_{\theta} \log \mathcal{L}_{X}(\theta)
+\end{align*}
+}
+
+\frame{
+\frametitle{Exponential distribution}
+The pdf of an exponential random variable $\rnd{t}$ with parameter $\lambda$ is 
+\begin{align*}
+f_{\rnd{t}}\brac{t} = 
+\begin{cases} 
+\lambda e^{- \lambda t} \qquad & \text{if } t \geq 0\\
+0 \qquad & \text{otherwise}
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\uncover<2->{\log \ml{L}_{X}(\lambda) & = \sum_{i=1}^{n} \log f_{\lambda}(x_i)}\\
+\uncover<2->{& = \sum_{i=1}^{n}  \log \lambda \exp(-\lambda x_i)}\\
+\uncover<2->{& = n \log \lambda - \lambda \sum_{i=1}^{n} x_i} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model time between calls (6 am-7 am on weekdays)
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \lambda :=  4 \cdot 10^{-3} $}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate of exponential}
+\begin{align*}
+\uncover<1->{\log \ml{L}_{X}(\lambda) & = n \log \lambda - \lambda \sum_{i=1}^{n} x_i}\\ { } \\
+ \uncover<2->{\der{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}} & =\frac{n}{\lambda} - \sum_{i=1}^{n} x_i}\\
+\uncover<2->{\derTwo{\lambda}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\lambda}}  &=} \uncover<2->{ - \frac{n}{\lambda^2}<0 \quad \text{for all $\lambda >0$}} \\ { } \\
+\uncover<2->{\lambda_{\op{ML}}& =} \uncover<2->{ \blue{\frac{1}{\frac{1}{n}\sum_{i=1}^{n}x_i}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (call center data)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimate}
+$ \lambda_{\op{ML}}: =  2.5 \, 10^{-3} $
+\vspace{1.25cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_parametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian distribution}
+The Gaussian or normal parametric pdf with mean $\mu$ and standard deviation $\sigma$ is
+\begin{align*}
+f_{\ra}\brac{a} = 
+\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\uncover<2->{\log \ml{L}_{X}(\mu,\sigma) & = \sum_{i=1}^{n} \log f_{\mu,\sigma}(x_i)}\\
+\uncover<2->{& =  \sum_{i=1}^{n} \log \frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}} }\\
+\uncover<2->{& = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{2\sigma^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (height data)}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/continuous_variables/stature/gaussian_stature_likelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_1 := 174 $, $\sigma_1 := 9$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$ \mu_2 := 177 $, $\sigma_2 := 6$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate of Gaussian}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$
+\begin{align*}
+\uncover<1->{\log \ml{L}_{X}(\mu,\sigma) & = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{2\sigma^2}}
+\end{align*}\\ 
+\begin{align*}
+ \uncover<2->{\pder{\mu}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =} \uncover<2->{\sum_{i=1}^n \frac{ x_i - \mu}{ \sigma^2}}\\
+ \uncover<2->{ \pderTwo{\mu}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =}\uncover<2->{  - \frac{ n }{ \sigma^2}} \end{align*}\\ 
+\begin{align*}
+% \uncover<4->{\pder{\sigma}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu , \sigma}} & =} \uncover<5->{-\frac{n}{\sigma} + \sum_{i=1}^n \frac{\brac{x_i - \mu}^2}{\sigma^3}}\\
+ \uncover<2->{\mu_{\text{ML}} & =} \uncover<2->{\blue{ \frac{1}{n}\sum_{i=1}^n x_i} }%\\
+ %\uncover<8->{\sigma_{\text{ML}}^2 & =} \uncover<9->{ \blue{ \frac{1}{n}\sum_{i=1}^n \brac{x_i - \mu_{\text{ML}}}^2 } }
+\end{align*}
+}
+
+\frame{
+\frametitle{ML estimate of Gaussian}
+\begin{align*}
+\log \ml{L}_{X}(\mu_{\text{ML}},\sigma) & = - \frac{n \log \brac{2\pi}}{2} - n \log \sigma - \sum_{i=1}^n \frac{\brac{x_i - \mu_{\text{ML}}}^2}{2\sigma^2}
+\end{align*}\\ 
+\begin{align*}
+ \uncover<2->{\pder{\sigma}{\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\mu_{\text{ML}} , \sigma}} & =} \uncover<2->{-\frac{n}{\sigma} + \sum_{i=1}^n \frac{\brac{x_i - \mu_{\text{ML}}}^2}{\sigma^3}}\end{align*}\\ 
+\begin{align*}
+ \uncover<2->{\sigma_{\text{ML}}^2 & =} \uncover<2->{ \blue{ \frac{1}{n}\sum_{i=1}^n \brac{x_i - \mu_{\text{ML}}}^2 } }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Log likelihood (height data)}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/continuous_variables/stature/gaussian_stature_likelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Maximum-likelihood estimate}
+$ \mu_{\op{ML}} := 177 $, $\sigma_2 := 6$
+\vspace{1cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_ml} 
+\end{center}
+}
+
+\frame{
+\frametitle{Inverse-transform sampling}
+Simulation is crucial for probabilistic modeling
+}
+
+\frame{
+\frametitle{Strategy}
+\begin{enumerate}
+\item Generate uniform samples in $[0,1]$  \\ $ $ \\
+\item<1-> Transform them so that they have the desired distribution
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Histogram of uniform samples}
+
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/inverse_transform/uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Strategy}
+Given an arbitrary random variable $\ra$ \\ $ $\\
+\uncover<1->{\blue{Input:} Uniform random variable $\rnd{u}$} \\ $ $ \\
+\uncover<1->{\blue{Goal:} Design $h$ so that $h(\rnd{u})$ has the same distribution as $\ra$}\\ $ $ \\
+\uncover<1->{For any interval $(x,y]$, we want
+\begin{align*}
+ \P(x < h(\rnd{u}) \leq y) = \P(x < \ra \leq y)
+ \end{align*}
+ }
+}
+
+\frame{
+\frametitle{Mystery function}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$, xlabel near ticks,
+ylabel=$h(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+%\draw [thick,decoration={brace,raise=5pt},decorate] 
+%  (axis cs:0.632,2) --
+%    node[above=2pt] { {{\footnotesize $P$($x < \ra \leq y$)}}} 
+%  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+ \\ $ $ \\
+\uncover<2->{Length of interval mapped to $(x,y]$?}
+\end{center}
+}
+
+\frame{
+\frametitle{Length of interval mapped to $(x,y]$?}
+\uncover<1->{
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=0, xmax=1.2, ymin=0, ymax=1.5, xlabel near ticks,
+ width=0.8\textwidth, height=0.4\textwidth, 
+  xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+   xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+      yticklabels={0,1}, ytick={0,1},
+    ]
+    % \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal, very thick, samples=2,name path=pdf] coordinates {(0,1)(1,1)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1,1)(1,0)};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0.632:0.865}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{$\P(x < \ra \leq y)$ }
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=0, xmax=1.2, ymin=0, ymax=1.5,  xlabel near ticks,
+ width=0.8\textwidth, height=0.4\textwidth, 
+  xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+   xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+      yticklabels={0,1}, ytick={0,1},
+    ]
+    % \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal, very thick, samples=2,name path=pdf] coordinates {(0,1)(1,1)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1,1)(1,0)};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0.632:0.865}];
+ \draw [thick,decoration={brace},decorate] 
+  (axis cs:0.632,1.04) --
+    node[above=2pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,1.04);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{What we want}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},xlabel near ticks,
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$,
+ylabel=$h(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+\draw [thick,decoration={brace,raise=2pt},decorate] 
+  (axis cs:0.632,2) --
+    node[above=5pt] { {{\scriptsize $P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Flipping the axes}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray}, ylabel near ticks,xlabel near ticks,
+xmin= 0, xmax=4, ymin=0, ymax=1, xlabel=$h(u)$,
+ylabel=$u$,xtick ={1,2}, xticklabels={x,y}, ytick = {0,0.632,0.865,1},
+yticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:5, samples=201] {1-exp(-x)};
+\addplot[ only marks, purple, very thick] coordinates  {(1,0.632)};
+\addplot[ only marks, purple, very thick] coordinates  {(2,0.865)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(1,0.632)(2.5,0.632)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(2,0.865)(2.5,0.865)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2,0.632) --
+    node[right=7pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:2,0.865);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\uncover<1->{What is this function?}
+}
+
+\frame{
+\frametitle{Cumulative distribution function of $\ra$}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray}, ylabel near ticks,
+xmin= 0, xmax=4, ymin=0, ymax=1, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,xtick ={1,2}, xticklabels={x,y}, ytick = {0,0.632,0.865,1},
+yticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:5, samples=201] {1-exp(-x)};
+\addplot[ only marks, purple, very thick] coordinates  {(1,0.632)};
+\addplot[ only marks, purple, very thick] coordinates  {(2,0.865)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(1,0.632)(2.5,0.632)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(2,0.865)(2.5,0.865)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2,0.632) --
+    node[right=7pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:2,0.865);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Inverse cdf of $\ra$}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$,
+ylabel=$F_{\ra}^{-1}(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+\draw [thick,decoration={brace,raise=2pt},decorate] 
+  (axis cs:0.632,2) --
+    node[above=5pt] { {{\scriptsize $P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,2);
+%\draw [thick,decoration={brace,raise=5pt},decorate] 
+%  (axis cs:0.632,2) --
+%    node[above=2pt] { {{\footnotesize $P$($x < \ra \leq y$)}}} 
+%  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Inverse-transform sampling}
+\blue{Aim}: Simulate sample from random variable $\ra$ with cdf $F_{\ra}$ using\\ 
+sample from uniform random variable $\rnd{u}$ \\ $ $ \\ $ $ \\
+\uncover<1->{\blue{Algorithm}: } \\ $ $ 
+\begin{enumerate}
+\item<1-> Obtain a sample $u$ of $\rnd{u}$ \\ $ $ \\
+\item<1-> Set $ a := F_{\rnd{a}}^{-1}\brac{u}$
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Does this work?}
+\begin{align*}
+\uncover<2->{F_{\rb}\brac{y} & = \P \brac{ \rb \leq y}} \\
+\uncover<2->{& =   \P \brac{  F_{\ra}^{-1}\brac{\rnd{u}} \leq y} } \\
+\uncover<2->{& = \P \brac{  \rnd{u} \leq F_{\ra}\brac{y}} } \\
+\uncover<2->{& = \int_{u=0}^{F_{\ra}\brac{y}}\diff{u}} \\
+\uncover<2->{& = \blue{F_{\ra}\brac{y}}  \qquad Yes!}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Exponential distribution}
+\blue{Aim}: Sample from exponential random variable $\ra$ with parameter $\lambda $\\ 
+\begin{align*}
+F_{\ra}\brac{a} & :=1-e^{-\lambda a} \\ { } \\
+\uncover<2->{F_{\ra}^{-1}\brac{u} & =} \uncover<3->{\frac{1}{\lambda} \log \brac{ \frac{1}{1-u}}}
+\end{align*}
+$ $ \\
+\uncover<4->{$F_{\ra}^{-1}\brac{\rnd{u}}$ is an exponential random variable with parameter $\lambda$}
+}
+
+\frame{
+\frametitle{Exponential distribution}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1.1, xlabel=$u$,
+ylabel=$F_{\ra}^{-1}(u)$,ytick ={},xtick = {0,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram of uniform samples}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/inverse_transform/uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram of transformed samples}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{$\lambda_{\op{ML}}=0.9986$}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples_exponential}
+\end{center}
+}
+
+\end{document}

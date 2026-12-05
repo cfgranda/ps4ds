@@ -1,0 +1,570 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Conditional Mean And Iterated Expectation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+We are interested in the mean of $\rb$ \\ $ $ \\
+\uncover<2->{We have access to the \blue{conditional mean function} of $\rb$ given $\ra$}
+}
+
+\frame{
+\frametitle{Conditional mean function}
+The conditional mean function of a discrete random variable $\rb$ given $\ra$ is
+\begin{align*}
+\mu_{\rb \cnd \ra} (a) &: = \sum_{b \in B} b\, p_{\rb \cnd \ra }\brac{b \cnd a} 
+\end{align*}
+\uncover<2->{The conditional mean function of a continuous random variable $\rb$ given $\ra$ is
+\begin{align*}
+\mu_{\rb \cnd \ra} (a) &: = \int_{b=- \infty}^{\infty} b\, f_{\rb \cnd \ra }\brac{b \cnd a} \diff{b}% \\ { } \\
+%\uncover<2->{\mu_{\rb \cnd \ra} (a)  & = \frac{1-a}{2}}
+\end{align*}}
+$ $ \vspace{0.4cm}\\
+\uncover<3->{\blue{Goal:} Compute $\E\ssqbr{\rb}$ from $\mu_{\rb \cnd \ra}$}
+}
+
+
+\frame{
+\frametitle{Intuitive definition of mean}
+Data: $y_1$, $y_2$, \ldots, $y_n$ \\ $ $ \\
+Interpreted as samples from $\rb$ \\ $ $ 
+\begin{align*}
+\uncover<2->{\E\ssqbr{\rb} & \approx \frac{1}{n} \sum_{i=1}^{n} y_i }
+\end{align*}
+}
+
+\frame{
+\frametitle{Intuitive definition of conditional mean}
+Dataset $\ml{D}$: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$, where $x_i \in A$ \\ $ $ \\
+Data interpreted as samples from random variables $\ra$ (range $A$) and $\rb$
+\begin{align*}
+\uncover<2->{Y_{a} & := \set{y}{(a,y)\in \ml{D}}} \\ { } \\
+\uncover<3->{\mu_{\rb \cnd \ra} (a)  & \approx \frac{1}{n_a}  \sum_{y \in Y_a} y }
+\end{align*}
+\uncover<3->{
+$n_a$ = number of elements of $Y_{a} $
+}
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\uncover<1->{
+\begin{align*}
+\P( \rnd{a} = a) = \frac{ n_a}{ n}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Mean and conditional mean function}
+\begin{align*}
+\E\ssqbr{\rb} & \approx \frac{1}{n} \sum_{i=1}^{n} y_i \\
+\uncover<2->{& = \frac{1}{n}  \sum_{a \in A}  \sum_{y \in Y_a} y } \\
+\uncover<3->{ & =   \sum_{a \in A}  \frac{n_a}{n}  \frac{1}{n_a}  \sum_{y \in Y_a} y } \\
+\uncover<4->{&  \approx \sum_{a \in A}  \frac{n_a}{n}\mu_{\rb \cnd \ra} (a) } \\
+\uncover<5->{&  \approx \blue{\sum_{a \in A} p_{\rnd{a}} (a) \mu_{\rb \cnd \ra} (a)} } \\
+\uncover<6->{&  = \sum_{a \in A} p_{\rnd{a}} (a) h (a) \qquad \text{for } h:=  \mu_{\rb \cnd \ra}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+The mean of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \sum_{a \in A} h\brac{a} p_{\ra}\brac{a}
+\end{align*}
+if $\ra$ is discrete and the sum converges
+}
+
+\frame{
+\frametitle{Iterated expectation}
+\begin{align*}
+\E\ssqbr{\rb} & \approx   \sum_{a \in A} p_{\rnd{a}} (a) \mu_{\rb \cnd \ra} (a)  \\
+\uncover<2->{&  = \blue{\E \sqbr{ \mu_{\rb \cnd \ra} (\ra) } }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean and conditional mean function}
+If $\ra$ is continuous, a similar argument yields
+\begin{align*}
+\E\ssqbr{\rb} & \approx  \blue{ \int_{a = -\infty}^{ \infty} f_{\rnd{a}} (a) \mu_{\rb \cnd \ra} (a) \diff{a} }\\
+\uncover<2->{&  =  \int_{a = -\infty}^{ \infty} f_{\rnd{a}} (a) h(a) \diff{a} \qquad \text{for } h:=  \mu_{\rb \cnd \ra} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+The mean of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \int_{a = -\infty}^{\infty} h\brac{a} f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if $\ra$ is continuous and the integral converges
+}
+
+\frame{
+\frametitle{Iterated expectation}
+\begin{align*}
+\E\ssqbr{\rb} & \approx   \int_{a = -\infty}^{ \infty} f_{\rnd{a}} (a) \mu_{\rb \cnd \ra} (a) \diff{a}   \\
+\uncover<2->{&  = \blue{\E \sqbr{ \mu_{\rb \cnd \ra} (\ra) } }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Conditional mean}
+The conditional mean function $\mu_{\rb \cnd \ra} (a)$ is a \blue{deterministic function} of $a$\\ $ $\\
+\uncover<2->{If we plug $\ra$ into it we obtain a \blue{random variable}}\\ $ $ \\
+\uncover<3->{We call \blue{$\mu_{\rb \cnd \ra} (\ra)$} the conditional mean}
+}
+
+\frame{
+\frametitle{Joint pmf}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional mean function}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_colors}
+\end{center}
+\begin{align*}
+\uncover<2->{\mu_{\rb \cnd \ra} (1) & =  \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 1)  = \frac{15}{7}} \\ 
+\uncover<3->{\mu_{\rb \cnd \ra} (2) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 2)   =  \frac{16}{7} }\\ 
+\uncover<4->{\mu_{\rb \cnd \ra} (3) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd a)  
+%& = 1 \cdot \frac{1}{6} + 2 \cdot \frac{1}{6} +3 \cdot \frac{2}{3} \\
+ =   2}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Conditional mean}
+\uncover<1->{Distribution of \blue{$\mu_{\rb \cnd \ra} (\ra)$}?}
+\begin{align*}
+\uncover<2->{\mu_{\rb \cnd \ra} (1) & =  \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 1)  =  \frac{15}{7} } \\ 
+\uncover<2->{\mu_{\rb \cnd \ra} (2) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd 2)   =  \frac{16}{7} }\\ 
+\uncover<2->{\mu_{\rb \cnd \ra} (3) & = \sum_{b \in B}b\, p_{\rb \cnd \ra} (b \cnd a)  
+%& = 1 \cdot \frac{1}{6} + 2 \cdot \frac{1}{6} +3 \cdot \frac{2}{3} \\
+ =   2}
+\end{align*}
+ \uncover<3->{We need the marginal pmf of $\ra$}
+}
+
+\frame{
+\frametitle{Marginal pmf of the conditional mean}
+% \begin{center}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.35\linewidth}   >{\centering\arraybackslash}m{0.5\linewidth}   }
+$p_{\ra}(a) = \sum\limits_{b =1}^{3} p_{ \ra,\rb} (a,b)$ & \includegraphics[width=\linewidth]{../figs/averaging/joint_pmf_colors/marginal_pmf}
+\end{tabular}
+\begin{align*}
+% \\ { } \\
+\uncover<2->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ \frac{15}{7}} &= } \uncover<3->{ \P\brac{ \ra  = 1}}  \uncover<4->{= 0.35} \\ 
+\uncover<5->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ \frac{16}{7}} & =}  \uncover<5->{  \P\brac{ \ra  = 2}}  \uncover<6->{= 0.35}\\
+\uncover<7->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ 2} }  \uncover<7->{& = \P\brac{ \ra  = 2}}  \uncover<8->{  = 0.3}
+\end{align*}
+}
+
+\frame{
+\frametitle{Triangle lake: Conditional mean function}
+\begin{align*}
+\uncover<1->{\mu_{\rb \cnd \ra} (a) &=} \uncover<2->{ \int_{b = -\infty}^{\infty} b f_{\rb \cnd \ra}( b \cnd a) \diff{b} } \\
+\uncover<3->{& = \frac{1-a}{2}}
+\end{align*}
+$ $ \\
+\begin{center}
+\uncover<1->{
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.45\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture} \hspace{0.5cm}
+\uncover<3->{
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.45\textwidth,xmin= -0.1, xmax=1.1, ymin=-0.1, ymax=1.1,xlabel=$a$,title=$\mu_{\rb \cnd \ra}(a)$]
+\addplot[black, very thick, samples=2] coordinates {(0,0.5)(1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangle lake: Conditional mean}
+\begin{align*}
+\uncover<1->{\mu_{\rb \cnd \ra} (\ra) &=} \uncover<2->{ \frac{1-\ra}{2}} \\ 
+\uncover<3->{F_{\mu_{\rb \cnd \ra} (\ra)} (x) & = \P\brac{ \mu_{\rb \cnd \ra} (\ra) \leq x }} \\
+\uncover<4->{& =  \P\brac{ \frac{1-\ra}{2} \leq x }} \\
+\uncover<5->{& = \P\brac{  \ra \geq 1-2x }}\\
+\uncover<6->{& = \int_{1-2x}^{1} f_{\ra}(t)\diff{t}} \\
+\uncover<7->{& = \int_{1-2x}^{1} 2 (1-t)\diff{t} }\\
+\uncover<8->{& = 4x^2 \qquad \text{for } 0 \leq x \leq 0.5}  \\ 
+\uncover<9->{f_{\mu_{\rb \cnd \ra} (\ra)} (x) & = \blue{8x}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Triangle lake}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} 
+  }
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.45\textwidth,xmin= -0.1, xmax=1.1, ymin=-0.1, ymax=1.1,xlabel=$a$,title=Conditional mean function]
+\addplot[black, very thick, samples=2] coordinates {(0,0.5)(1,0)};
+%\addlegendentry{ $f_{\ra,\rb}(a,b)=2$}
+% \addlegendentry{$\mu_{\rb \cnd \ra}(a)$}
+%\node at (axis cs:0.75,0.3) [anchor=north east] {\footnotesize $f_{\ra,\rb}(a,b)=2$};
+%\node at (axis cs:1.18,1) [anchor=north east] {\footnotesize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}
+\begin{axis}[width=0.5\textwidth,
+       height=0.45\textwidth,
+       xmin= -0.25, xmax=0.75, ymin=-0.25, ymax=4.5,ytick={0,1,2,3,4},
+xtick={0,0.5}, xlabel=$x$,title=Pdf of conditional mean]
+\addplot[black, very thick, samples=2] coordinates {(-0.25,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,0)(0.5,4)};
+\addplot[black, very thick, samples=2,dashed] coordinates {(0.5,4)(0.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(0.5,0)(0.75,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+\frame{
+\frametitle{What is the mean of the conditional mean?}
+\begin{align*}
+\E \ssqbr{  \mu_{ \rb \cnd \ra} (\ra) } & = \uncover<2->{\int_{a = -\infty}^{\infty} f_{\ra}\brac{a}  \mu_{ \rb \cnd \ra} ( a) \diff{a} }\\
+\uncover<3->{& = \int_{a = -\infty}^{\infty} \int_{b = -\infty}^{\infty} f_{\ra}\brac{a}  f_{\rb\cnd\ra}\brac{b\cnd a} b \diff{b}  \diff{a} }\\
+\uncover<4->{& = \int_{a = -\infty}^{\infty} \int_{b = -\infty}^{\infty} f_{\ra,\rb }\brac{a,b}b\diff{b}  \diff{a}} \\
+\uncover<5->{& = \E \ssqbr{ \rb }}
+\end{align*} $ $ \\
+\uncover<6->{Same for mean of function $h(\ra,\rb)$} \\ $ $ \\
+\uncover<7->{Same for discrete random variables}
+}
+
+\frame{
+\frametitle{Iterated expectation}
+For any random variables $\ra$ and $\rb$ belonging to the same probability space
+\begin{align*}
+\E \sqbr{ \mu_{\rb \cnd \ra} (\ra) } = \E \ssqbr{ \rb } 
+\end{align*} $ $ \\
+\uncover<2->{For any function $h:\R^2\rightarrow \R$
+\begin{align*}
+\E \ssqbr{  \mu_{ h(\ra,\rb) \cnd \ra} (\ra) } = \E \sqbr{ h(\ra,\rb) }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Example}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/joint_pmf_colors/joint_pmf_blue}
+\end{center}
+\begin{align*}
+\uncover<2->{p_{ \rb} (b) & =} \uncover<3->{\sum_{a=1}^{3}p_{\ra,\rb}(a,b) } \\ 
+\uncover<4->{\E \ssqbr{\rb}  & =}\uncover<5->{ \sum_{b =1}^{3} b p_{ \rb} (b)}  
+\uncover<6->{ = 1 \cdot 0.25 + 2 \cdot 0.35 + 3 \cdot 0.4} 
+\uncover<7->{ = 2.15}
+\end{align*}
+}
+
+\frame{
+\frametitle{Iterated expectation}
+\begin{align*}
+% \\ { } \\
+\uncover<1->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ \frac{15}{7}} &= 0.35} \quad  
+\uncover<1->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ \frac{16}{7}}  = 0.35} \quad  
+\uncover<1->{p_{\mu_{\rb \cnd \ra} (\ra)} \brac{ 2}  = 0.3} \\ { } \\
+\uncover<2->{\E \sqbr{ \mu_{\rb \cnd \ra} (\ra)  } & =} \uncover<3->{\sum_{x \in \keys{2,15/7,16/7}}
+x \, p_{\mu_{\rb \cnd \ra} (\ra)} \brac{x}} \\
+\uncover<4->{& = 2 \cdot 0.3 +  \frac{15}{7} \cdot 0.35 +  \frac{16}{7} \cdot 0.35} \\
+\uncover<5->{& = 2.15 }\uncover<6->{ \blue{ \, = \E \ssqbr{\rb}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Triangle lake: Conditional mean function}
+\begin{center}
+\uncover<1->{
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.45\textwidth,
+       xmin= -0.25, xmax=1.25, ymin=-0.25, ymax=1.25, ytick={0,0.5,1},
+xtick={0,0.5,1}, xlabel=$b$,ylabel=$a$,ylabel style={rotate=-90}
+   ]
+% \pgfplotsset{major grid style={gray}}
+%\addplot[purple, very thick, samples=2] coordinates {(-1.25,0.75)(1.25,0.75)};
+\addplot[very thick] coordinates
+{(0,0) (0,1) (1,0) } --cycle;
+\node at (axis cs:0.75,0.3) [anchor=north east] {\tiny $f_{\ra,\rb}(a,b)=2$};
+\node at (axis cs:1.18,1) [anchor=north east] {\scriptsize$f_{\ra,\rb}(a,b)=0$};
+\end{axis}
+\end{tikzpicture} \hspace{0.5cm}
+\uncover<3->{
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[width=0.4\textwidth,
+        height=0.4\textwidth,
+ xmin= -0.25, xmax=1.25, ymin=-0.1, ymax=2.1, xlabel=$b$,
+ylabel=$f_{\rb}(b)$,
+xtick={0,0.5,1},
+ytick={0,1,2}]
+%\addplot+[ycomb, teal, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[very thick,dashed, samples=2] coordinates {(0,0)(0,2)};
+\addplot[very thick,  samples=2] coordinates {(0,2)(1,0)};
+\addplot[very thick, samples=2] coordinates {(1,0)(1.5,0)};
+\end{axis}
+\node [anchor=south west,inner sep=0]  at (1,-2) {\phantom{a}};
+\end{tikzpicture}
+}
+}
+\end{center}
+\begin{align*}
+\uncover<2->{f_{\rb}(b) & = \int_{a=-\infty}^{\infty} f_{\ra,\rb}(a,b) \diff{a}} \uncover<3->{= 2 (1-b) }\\ { } \\
+\uncover<1->{\E \ssqbr{\rb}  & =} \uncover<4->{\int_{b = -\infty}^{\infty} b f_{ \rb} (b) \diff{b}} 
+\uncover<5->{ = \int_{b=0}^{ 1 } 2 b(1-b) \diff{b}} 
+\uncover<6->{ = \frac{1}{3}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Iterated expectation}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=0.45\textwidth,
+       height=0.4\textwidth,
+       xmin= -0.25, xmax=0.75, ymin=-0.25, ymax=4.5,ytick={0,1,2,3,4},
+xtick={0,0.25,0.5}, xlabel=$x$,ylabel=$f_{\mu_{\rb \cnd \ra} (\ra)} (x)$ ,title=Pdf of conditional mean]
+\addplot[black, very thick, samples=2] coordinates {(-0.25,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,0)(0.5,4)};
+\addplot[black, very thick, samples=2,dashed] coordinates {(0.5,4)(0.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(0.5,0)(0.75,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+\E \sqbr{ \mu_{\rb \cnd \ra} (\ra)  } & = \int_{x = -\infty}^{\infty} xf_{\mu_{\rb \cnd \ra} (\ra)} (x) \diff{x} \\
+\uncover<2->{& = \int_{x=0}^{\frac{1}{2}} 8x^2 \diff{x}}\uncover<3->{  = \frac{1}{3}} \uncover<4->{=\E \ssqbr{\rb} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Computer}
+
+Model for time $\rnd{t}$ until computer breaks down \\${}$\\ 
+\uncover<2->{Exponential random variable with parameter
+\begin{align*}
+\frac{1}{\rnd{o} + \rnd{c}}
+\end{align*}
+$\rnd{o}$: fraction of time computer is off \\ $ $ \\
+$\rnd{c}$: how careful owner is}\\ $ $ \\
+\uncover<3->{Both uniform in $[0,1]$}
+}
+
+\frame{
+\frametitle{Computer}
+Conditioned on $\rnd{o}=o$ and $\rnd{c}=c$, $\rnd{t}$ is exponential with parameter $\lambda := \frac{1}{o+c}$
+\begin{align*}
+\mu_{\rnd{t} \cnd \rnd{o}, \rnd{c}} (o,c) & = \uncover<2->{\frac{1}{\lambda}}\\
+&\uncover<3->{ = o+c} \\ { } \\
+\uncover<4->{\E\sqbr{\rnd{t}} & = \E\sqbr{ \mu_{\rnd{t} \cnd \rnd{o}, \rnd{c}} (\rnd{o}, \rnd{c})  } }\\
+\uncover<5->{& = \E\sqbr{  \rnd{o} + \rnd{c}}}  \\
+\uncover<6->{& = 0.5 + 0.5} \\
+\uncover<7->{& = 1}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Gaussian mixture model}
+\blue{Height}: Continuous random variable $\rnd{h}$ \\ $ $ \\
+\uncover<1->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<2->{Conditional distribution of $\rnd{h}$ given $\rnd{s}$ is Gaussian}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{s}$}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$}
+\uncover<1->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm} \\ $ $ \\
+\uncover<2->{Conditional mean function } \uncover<3->{$\mu_{\rnd{h} \cnd \rnd{s} } (0)  =163$}
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$}
+\uncover<1->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}\\ $ $ \\
+\uncover<2->{Conditional mean function } \uncover<3->{$\mu_{\rnd{h} \cnd \rnd{s} } (1)  =176$}
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Iterated expection}
+\begin{align*}
+\E\ssqbr{\rnd{h}} & = \uncover<2->{\E\ssqbr{ \mu_{\rnd{h} \cnd \rnd{s} } (\rnd{s})  } } \\
+%& = \sum_{s=0}^{1} p_{\rnd{s}}(s) \mu_{\rnd{h} \cnd \rnd{s} } (s) \\
+\uncover<3->{& =   p_{\rnd{s}}(0)\mu_{\rnd{h} \cnd \rnd{s} } (0)+  p_{\rnd{s}}(1)\mu_{\rnd{h} \cnd \rnd{s} } (1) }\\
+\uncover<4->{& = 171.7 \text{ cm} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Definition of conditional mean as a random variable} \\ $ $ \\
+\uncover<3->{Iterated expectation} 
+}
+
+
+\end{document}

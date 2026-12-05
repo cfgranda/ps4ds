@@ -1,0 +1,406 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{P-Value Abuse}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+\frame{
+\frametitle{New England Journal of Medicine}
+\begin{center}
+\uncover<2->{\includegraphics[width=\linewidth]{../figs/hypothesis_testing/nejm/nejm_title}} \\ $ $\vspace{0.8cm} \\
+\uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/nejm/nejm_p}}
+\end{center} 
+}
+
+\frame{
+\frametitle{P values in science}
+\uncover<2->{Often a \blue{requisite} for publication} \\ $ $ \\
+\uncover<3->{Should not be the \blue{only} criterion, because they}\\ $ $ \\
+\begin{itemize}
+\item<4-> Do \blue{not} imply causal effects\\ $ $ \\
+\item<5-> Do \blue{not} imply practical significance
+\end{itemize}  $ $ \\
+\uncover<6->{Also encourages publication bias / p-hacking}
+}
+
+\frame{
+\frametitle{Randomized control trial}
+\uncover<2->{\blue{Goal:} Evaluate cure rate of two expensive drugs with side effects}\\ $ $ \\
+\uncover<3->{\blue{Drug 1:}} \\ $ $ \\
+\uncover<4->{\emph{Control group:}  30 out of 100} \\ $ $\\
+\uncover<5->{\emph{Treatment group:} 52 out 100} \\ $ $ \\
+\uncover<6->{\blue{Drug 2:}} \\ $ $ \\
+\uncover<7->{\emph{Control group:} 30,000 out of 100,000}  \\ $ $\\
+\uncover<8->{\emph{Treatment group:} 30,650 out of 100,000 }
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\uncover<2->{\blue{Null hypothesis:} All data are i.i.d. Bernoulli with cure rate $\theta_{\op{null}}$} \\ $ $\\
+\uncover<3->{\blue{Test statistic:} Difference in cure rate between treatment and control groups} \\ $ $ \\
+%\begin{align*}
+%\uncover<3->{
+%&\rnd{t}_{\op{1-tail}}  = \text{Cure rate treatment} - \text{Cure rate control}
+%} %\\ { } \\
+%\end{align*}
+\uncover<4->{Under null hypothesis, Gaussian with mean $0$ and variance }
+\begin{align*}
+\uncover<4->{\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_{\op{treatment}}} + \frac{1}{n_{\op{control}}}}} \\ { } \\
+%& = 5.99\cdot 10^{-4} \\ { } \\
+\uncover<5->{\pval(t_{\op{data}} ) & =  \P\brac{ \rnd{t}_{\op{null}} \geq t_{\op{data}} } }
+\end{align*} $ $\\
+\uncover<6->{Drug 1: $t_{\op{data}}  = 0.220 \qquad \sigma_{\op{null}} = 6.96 \cdot 10^{-2}} \qquad \uncover<7->{\blue{\pval(t_{\op{data}} ) = 7.8 \cdot 10^{-4}}$} \\ $ $ \\
+\uncover<8->{Drug 2: $t_{\op{data}}  = 0.007  \qquad \sigma_{\op{null}} = 2.06 \cdot 10^{-3}} \qquad \uncover<9->{\blue{\pval(t_{\op{data}} ) = 7.8 \cdot 10^{-4}} $ }
+}
+
+%\frame{
+%\frametitle{}
+%\begin{align*}
+%\uncover<2->{
+%t_{\op{data}} & = \text{Cure rate treatment} - \text{Cure rate control}} =  0.22\\ { } \\
+%\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_{\op{treatment}}} + \frac{1}{n_{\op{control}}}} = 6.96 \cdot 10^{-2} \\ { } \\
+%\uncover<3->{\blue{\pval(t_{\op{data}} ) &=  \P\brac{ \rnd{t}_{\op{1-tail}} \geq t_{\op{data}} }= 7.8 \cdot 10^{-4}}}
+%\end{align*} 
+%}
+
+\frame{
+\frametitle{What does this mean?}
+\uncover<2->{Both results are \blue{equally unlikely} under null hypothesis}\\ $ $\\
+\uncover<3->{We're pretty sure both drugs increase cure rate}\\ $ $\\
+\uncover<4->{Is this all we care about?} \uncover<5->{\blue{No!}} \\ $ $ \\
+\uncover<6->{How can we quantify by \blue{how much} they increase it?}\\ $ $ \\
+\uncover<7->{Confidence interval for difference in cure rate}
+}
+
+\frame{
+\frametitle{Difference in cure rate}
+\uncover<2->{True control cure rate: $\theta_C$}\\ $ $\\
+\uncover<3->{Number of cured control subjects $\rnd{k}_C$:\\ $ $ \\
+Binomial with parameters $n_C$ and $\theta_C$} \\ $ $ \\
+\uncover<4->{$\approx$ Gaussian with mean $n_C\theta_C$ and variance $n_C\theta_C(1-\theta_C)$} \\ $ $\\
+\uncover<5->{Observed control cure rate $\rnd{k}_C / n_C$:\\ $ $ \\
+$\approx$ Gaussian with mean $\theta_C$ and variance $\theta_C(1-\theta_C)/n_C$}
+}
+
+\frame{
+\frametitle{Difference in cure rate}
+\uncover<1->{True treatment cure rate: $\theta_T$} \\ $ $\\
+\uncover<2->{Observed treatment cure rate: $\rnd{k}_T / n_T$: \\ $ $ \\
+$\approx$ Gaussian with mean $\theta_T$ and variance $\theta_T(1-\theta_T)/n_T$} \\ $ $ \\
+\uncover<3->{Difference: $\rnd{k}_T / n_T - \rnd{k}_C / n_C$: \\ $ $ \\
+$\approx$ \blue{Gaussian} with mean $\blue{\theta_T-\theta_C}$ and variance 
+\begin{align*}
+\sigma^2 := \frac{\theta_T(1-\theta_T)}{n_T} + \frac{\theta_C(1-\theta_C)}{n_C}
+\end{align*}  }
+}
+
+\frame{
+\frametitle{Confidence interval for a Gaussian}
+Let $\rnd{a}$ be Gaussian with mean $\mu$ and variance $\sigma^2$ \\ 
+\begin{align*}
+\uncover<2->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{a} - c_{\alpha} \sigma, \rnd{a} + c_{\alpha} \sigma}} \qquad \uncover<2->{c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ { } \\
+\uncover<3->{\widetilde{\ml{I}}_{0.95} & := \sqbr{\rnd{a} - 1.96 \sigma, \rnd{a} + 1.96 \sigma}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Drug 1: $[8.71\% ,35.2\%]$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/statistical_vs_practical_significance/statistical_vs_practical_significance_2}
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Drug 2: $[0.25\% ,1.05\%]$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/statistical_vs_practical_significance/statistical_vs_practical_significance_1}
+\end{center} 
+}
+
+\frame{
+\frametitle{Statistical vs practical significance}
+In large-scale trials, tiny differences can be statistically significant 
+}
+
+\frame{
+\frametitle{COVID-19 vaccine}
+\uncover<2->{43,448 patients randomly divided into} \\ $ $ \\
+\begin{itemize}
+\item<3-> Treatment group of 21,720 patients: \uncover<5->{8 cases (\blue{0.037}\%) } \\ $ $ \\
+\item<4-> Control group of 21,728 patients: \uncover<6->{162 (\red{0.746}\%) }
+\end{itemize}
+\begin{align*}
+&\uncover<7->{\pval(t_{\op{data}} ) < \blue{10^{-23}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Fictitious vaccine trial}
+\uncover<2->{43,448 patients randomly divided into} \\ $ $ \\
+\begin{itemize}
+\item<3-> Treatment group of 21,720 patients: \uncover<5->{120 cases (\blue{0.552}\%) } \\ $ $ \\
+\item<4-> Control group of 21,728 patients: \uncover<6->{162 (\red{0.746}\%) }
+\end{itemize}
+\begin{align*}
+&\uncover<7->{\pval(t_{\op{data}} ) =  \blue{0.006}}
+\end{align*}
+\uncover<8->{Ratio of positive cases is 3/4, \blue{not practically significant}! (Real data: 1/20)}
+}
+
+\frame{
+\frametitle{Actual vaccine trial}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/statistical_vs_practical_significance/practical_significance_covid19}
+\end{center} 
+}
+
+\frame{
+\frametitle{Obama's presidential campaign}
+\uncover<2->{\blue{Options:} Image or video on website}\\ $ $\\
+\uncover<3->{\blue{Metric:} Sign-up rate}\\ $ $ \\ 
+\begin{itemize}
+\item<4-> \blue{Images:} 14,016 out of 155,280\\ $  $ 
+\item<5-> \blue{Videos:} 10,337 out of 155,102
+\end{itemize}
+\begin{align*}
+& \uncover<6->{\pval(t_{\op{data}} )  < 10^{-80}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Fictitious experiment}
+\uncover<2->{\blue{Options:} Image or video on website}\\ $ $\\
+\uncover<3->{\blue{Metric:} Sign-up rate}\\ $ $ \\ 
+\begin{itemize}
+\item<4-> \blue{Images:} 14,016 out of 155,280\\ $  $ 
+\item<5-> \blue{Videos:} 13,650 out of 155,102
+\end{itemize}
+\begin{align*}
+& \uncover<6->{\pval(t_{\op{data}} )  < 0.027}
+\end{align*} 
+\uncover<7->{Difference in sign-up rate is 0.0002, \blue{not practically significant}!!
+}}
+
+\frame{
+\frametitle{Actual experiment}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/hypothesis_testing/statistical_vs_practical_significance/practical_significance_obama}
+\end{center} 
+}
+
+\frame{
+\frametitle{Pizza and COVID-19}
+100 studies to determine whether pizza cures COVID-19\\ $ $ \\
+\uncover<2->{P-value distribution? (Test statistic is continuous)} \\ $ $ \\
+\uncover<3->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=-0.1, ymax=1.1, xlabel=P values,
+ylabel=Probability density function,%extra x ticks={0.5, 2.5},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3] {1};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Significance level $\alpha:=0.05$}
+Probability of a single false positive? \uncover<3->{0.05}\\ $ $ \\
+\uncover<2->{\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Significance level $\alpha:=0.05$}
+Under null hypothesis, fraction of false positives among many tests? \uncover<2->{\blue{0.05}}\\ $ $ \\
+\uncover<1->{
+\begin{center}
+ \begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= 0, xmax=1, ymin=0, ymax=1.1, xlabel=P values,
+ylabel=Probability density function, xtick={0.05},xticklabels={$\alpha$},
+width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=0:1, samples=3,name path=pdf] {1};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [very thick, color=black, fill=red,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0:0.05}];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Pizza and COVID-19}
+100 studies to determine whether pizza cures COVID-19\\ $ $ \\
+\uncover<2->{$\approx 95$ true negatives} \\ $ $ \\
+\uncover<3->{$\approx 5$ false positives} \\ $ $ \\
+\uncover<4->{If \blue{all} results are published no problem}\\ $  $\\
+\uncover<5->{Unfortunately, \blue{much easier} to publish if result is statistically significant!} \\  $ $ \\
+\uncover<6->{\blue{Publication bias:} You only hear about the false positives!}
+}
+
+
+\frame{
+\frametitle{Food additives}
+We test many food additives on mice \\ $ $ \\
+\uncover<2->{One of them yields small p value} \\ $ $ \\
+\uncover<3->{But not significant after Bonferroni's correction} \\ $ $ \\
+\uncover<4->{Two options} \\ $  $\\
+\begin{enumerate}
+\item<5-> Gather additional data \\ $ $ 
+\item<6-> Publish result \uncover<7->{(\blue{p hacking}!)}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Does p hacking occur in practice?}
+\uncover<1->{Distribution of p values in PubMed\footnote{Head, M. L, Holman, L., Lanfear, R., Kahn, A. T, and Jennions, M. D. \emph{The extent and consequences of p-hacking in science}. PLoS biology}} \\ $ $ 
+\uncover<2->{\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/p_hacking/p_hacking_rounding}
+\end{center} }
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{P values are very useful, but should \blue{not} be the \blue{only} criterion to evaluate a finding!} \\ $ $ \\
+\begin{itemize}
+\item<3-> They do \blue{not} imply practical significance\\ $ $ \\
+\item<4-> Publication bias / p-hacking
+\end{itemize}
+}
+
+\end{document}

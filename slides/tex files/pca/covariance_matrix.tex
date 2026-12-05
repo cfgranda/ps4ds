@@ -1,0 +1,535 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Covariance Matrix}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Motivation}
+Describe data with multiple features\\ $ $\\
+\uncover<2->{Model: $d$-dimensional random vector
+\renewcommand{\arraystretch}{1.25}
+\begin{align*}
+\rx := \MAT{ \rx[1] \\ \rx[2] \\ \cdots \\ \rx[d]}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Mean of a random vector}
+\uncover<2->{The $d$-dimensional mean of a random vector $\rx$ is 
+\begin{align*}
+{\renewcommand*{\arraystretch}{1.25}
+\E \sqbr{ \rx } := \MAT{ \E \sqbr{ \rx[1]} \\ \E \sqbr{\rx[2]} \\ \cdots \\ \E \sqbr{\rx[d]} }
+}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+A $d$-dimensional Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean parameter and $\Sigma \in \R^{d \times d }$ the covariance-matrix parameter  
+\begin{align*}
+\uncover<2->{\E \sqbr{ \rx } =} \uncover<3->{\mu}
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Sample mean}
+Dataset with $d$ features: $X := \keys{x_1, x_2, \ldots, x_n}$ \\ 
+\uncover<2->{\begin{align*}
+m(X) &:= \frac{ 1 }{n}\sum_{i=1}^{n}  x_i
+\end{align*}}
+}
+
+\frame{
+\frametitle{Canadian cities}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/pca/canada/canada}
+\end{center}
+}
+
+\frame{
+\frametitle{Canadian cities}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/pca/canada/canada_mean}
+\end{center}
+}
+
+\frame{
+\frametitle{Faces}
+$64 \times 64$ images from 40 subjects \\ $ $ \\
+Vectorized images interpreted as vectors in $\R^{4096}$ \\ $ $
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_22.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_28.pdf}  \\ 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_8.pdf}   &  \uncover<3->{\includegraphics[width=.4\linewidth]{../figs/pca/faces/pca/mean_face.pdf}}\\
+& \uncover<2->{Sample mean} 
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Mean of a random matrix}
+The mean of a $d_1 \times d_2$ matrix with random entries $\wrnd{M}$ is 
+\uncover<2->{\begin{align*}
+{
+\renewcommand*{\arraystretch}{1.75}
+\E \ssqbr{ \wrnd{M} } := \MAT{ \E \sqbr{ \wrnd{M}[1,1]} & \E \sqbr{\wrnd{M}[1,2]} & \cdots & \E \sqbr{\wrnd{M}[1,d_2]} \\ 
+ \E \sqbr{ \wrnd{M}[2,1]} & \E \sqbr{\wrnd{M}[2,2]} & \cdots & \E \sqbr{\wrnd{M}[2,d_2]} \\
+& & \cdots \\ 
+  \E \sqbr{ \wrnd{M}[d_1,1]} & \E \sqbr{\wrnd{M}[d_1,2]} & \cdots & \E \sqbr{\wrnd{M}[d_1,d_2]}  } 
+  }
+\end{align*}}
+}
+
+\frame{
+\frametitle{Linearity of expectation}
+For any random vector $\rx$ and deterministic matrix $A$ and vector $b$
+\begin{align*}
+\E \sqbr{A \rx + b } & = \uncover<7->{\blue{A\E\sqbr{\rx} + b}}
+\end{align*}
+
+\uncover<8->{
+For any random matrix $\wrnd{M}$ and deterministic matrices $A$ and $B$}
+\begin{align*}
+\uncover<8->{\E \ssqbr{A \wrnd{M} + B}& =} \uncover<9->{\blue{A \E\ssqbr{\wrnd{M}} + B}}
+\end{align*}
+\begin{align*}
+\uncover<2->{\E \sqbr{A \rx + b}[i] & =} \uncover<3->{\E\sqbr{ (A \rx + b)[i] } } \\
+\uncover<4->{& = \E\sqbr{ \sum_{j=1}^{d}A[i,j] \rx[j] + b[i]} }\\
+\uncover<5->{& = \sum_{j=1}^{d}A[i,j] \E\sqbr{  \rx[j] } + b[i]  } \\
+\uncover<6->{& = (A\E\sqbr{\rx} + b)[i] }
+\end{align*}
+}
+
+\frame{
+\frametitle{Variance}
+The variance characterizes average variation of a random variable\\ $ $\\
+\uncover<2->{How can we characterize fluctuations of a random vector?}\\ $ $\\
+\uncover<3->{Variance of \blue{linear combinations} of the entries}
+}
+
+\frame{
+\frametitle{Variance of linear combination $a^T\rx$?}
+For any deterministic vector $a$ 
+\begin{align*}
+\Var \sqbr{ a^T\rx } & =  \uncover<2->{\E\sqbr{ \brac{ a^T\rx - \E\sqbr{ a^T\rx } }^2}} \\
+\uncover<3->{& =  \E\sqbr{ \brac{ a^T\brac{\rx - \E\sqbr{\rx}} }^2 }} \\
+\uncover<4->{& =  \E\sqbr{ (a^T\cnt{\rx} )^2 }} \\
+\uncover<5->{& = \E \sqbr{ a^T \cnt{\rx}\cnt{\rx}^Ta}  } \\
+\uncover<6->{& = a^T \blue{\E \sqbr{ \cnt{\rx}\cnt{\rx}^T} }a }
+\end{align*}
+\uncover<4->{where $\cnt{\rx}:= \rx -\E\sqbr{\rx}$}
+}
+
+\frame{
+\frametitle{$\E \sqbr{ \cnt{\rx}\cnt{\rx}^T}$}
+Diagonal entries
+\begin{align*}
+\E \sqbr{ \brac{\cnt{\rx}\cnt{\rx}^T}[i,i] } &=\uncover<2->{ \E \sqbr{ \cnt{\rx[i]}^2 }}\\
+ \uncover<3->{& =  \blue{\Var \sqbr{ \rx[i]}} }%\qquad 1 \leq i \leq d}
+\end{align*} $ $\\ 
+\uncover<4->{Off-diagonal entries}
+\begin{align*}
+\uncover<4->{\E \sqbr{ \brac{\cnt{\rx}\cnt{\rx}^T}[i,j] } &=}\uncover<5->{\E \sqbr{ \cnt{\rx[i]}\cnt{\rx[j]} } }\\
+\uncover<6->{& = \blue{ \Cov \sqbr{\rx[i], \rx[j]} }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix}
+The covariance matrix of a random vector $\rv{x}$ is  
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+\begin{align*}
+\Sigma_{ \rv{x} } & := \E \sqbr{ \cnt{\rx}\cnt{\rx}^T } \\
+\uncover<2->{& = \MAT{ \Var \sqbr{ \rx[1]} & \Cov \sqbr{\rx[1], \rx[2]} & \cdots & \Cov \sqbr{\rx[1], \rx[d]} \\ \Cov \sqbr{\rx[1], \rx[2]} & \Var \sqbr{ \rx[2]} & \cdots  & \Cov \sqbr{\rx[2], \rx[d]} \\ 
+ \vdots & \vdots & \ddots & \vdots  \\  \Cov \sqbr{\rx[1], \rx[d]} & \Cov \sqbr{\rx[2], \rx[d]} & \cdots &  \Var \sqbr{ \rx[d]} }}
+\end{align*}
+\endgroup
+}
+
+\frame{
+\frametitle{Variance of linear combination $a^T\rx$}
+For any deterministic vector $a$ 
+\begin{align*}
+\Var \sqbr{ a^T\rx } & = a^T \blue{\Sigma_{ \rv{x} } }a
+\end{align*}
+}
+
+\frame{
+\frametitle{Cheese sandwich}
+Ingredients: Bread, local cheese, and imported cheese \\ $ $ \\
+\uncover<2->{
+Prices: Random vector $\rx$ (cents/gram) with covariance matrix 
+\begin{align*}
+\Sigma_{\rx} & = \MAT{1 & 0.8 & 0 \\ 0.8 & 1 & 0 \\ 0 & 0 & 1.2}
+\end{align*}
+}
+\uncover<3->{Two recipes:} \\ $ $
+\begin{enumerate}
+\item<4-> 100g bread, 50g local cheese, and 50g imported cheese \\ $ $
+\item<5-> 100g bread, 100g local cheese, and no imported cheese
+\end{enumerate} $ $ \\
+\uncover<6->{Which has higher standard deviation?}
+}
+
+\frame{
+\frametitle{Recipe 1}
+\begin{align*}
+\sigma_{100\rx[1] + 50 \rx[2] + 50 \rx[3]} & = \uncover<2->{\sqrt{\MAT{ 100 & 50 & 50 } \Sigma_{\rx} \MAT{ 100 \\ 50 \\ 50 }}}\\
+& \uncover<3->{ = \sqrt{\MAT{ 100 & 50 & 50 } \MAT{1 & 0.8 & 0 \\ 0.8 & 1 & 0 \\ 0 & 0 & 1.2} \MAT{ 100 \\ 50 \\ 50 }}}\\
+&  \uncover<4->{= 153 \text{ cents} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Recipe 2}
+\begin{align*}
+\sigma_{100\rx[1] + 100 \rx[2] }  & = \uncover<2->{ \sqrt{\MAT{ 100 & 100 & 0 } \Sigma_{\rx} \MAT{ 100 \\ 100 \\ 0 }} }\\
+& \uncover<3->{= \sqrt{\MAT{ 100 & 100 & 0 } \MAT{1 & 0.8 & 0 \\ 0.8 & 1 & 0 \\ 0 & 0 & 1.2}\MAT{ 100 \\ 100 \\ 0 }} }\\
+&  \uncover<4->{= 190 \text{ cents} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+A $d$-dimensional Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean parameter and $\Sigma \in \R^{d \times d }$ the covariance-matrix parameter  
+\begin{align*}
+\uncover<2->{\Sigma_{ \rv{x} } =} \uncover<3->{ \Sigma }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Gaussian random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<1->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+\end{tabular}
+\begin{align*}
+\uncover<2->{ \Sigma_{\rx} := \MAT{0.5 & -0.3 \\ -0.3 & 0.5}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\uncover<2->{ After centering by subtracting the mean \\ $ $
+\begin{align*}
+\rx = \underbrace{(b^T \rx) b}_{\text{collinear with $b$}} \quad + \quad\underbrace{ \rx -(b^T \rx) b }_{\text{orthogonal to $b$}} 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Pdf of $b^T\rx$}
+\vspace{-0.9cm}
+\begin{align*}
+\uncover<2->{\Var \ssqbr{ b^T\rx } & =}\uncover<3->{ b^T \Sigma_{\rx}b}\uncover<4->{ =0.5}
+\end{align*} 
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a = \Var \ssqbr{ a^T\rx }$}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{$a^T\Sigma_{\rx}a$ on the unit circle}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Covariance matrix of a dataset}
+Data with $d$ features: $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $\\ 
+\uncover<2->{$j$th feature: $X[j] := \keys{x_1[j],\ldots,x_n[j]}$}\\ $ $ \\
+\uncover<2->{$v\sbrac{ X[j] } $: sample variance of $X[j]$} \\ $ $ \\
+\uncover<2->{$c\sbrac{X[j], X[k]}$: sample covariance of $X[j]$ and $X[k]$ }
+}
+
+\frame{
+\frametitle{Covariance matrix of a dataset}
+Data with $d$ features: $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $\\ 
+\uncover<1->{\blue{Sample covariance matrix} of $X$:}
+\begin{align*}
+ &\uncover<1->{\Sigma_{ X } : =
+{
+\renewcommand*{\arraystretch}{1.5}
+ \MAT{ v\sbrac{ X[1] } & c\sbrac{X[1], X[2]} & \cdots & c\sbrac{X[1], X[d]}\\ c\sbrac{X[1], X[2]} & v\sbrac{ X[2] }& \cdots  & c\sbrac{X[2], X[d]}\\ 
+  \vdots & \vdots & \ddots & \vdots  \\  c\sbrac{X[1], X[d]} & c\sbrac{X[2], X[d]} & \cdots &  v\sbrac{ X[d] } }
+  }}\\
+ \uncover<2->{ & =  \frac{1}{n-1} \sum_{i=1}^{n} \cnt{x_i}\cnt{x_i}^T \qquad \cnt{x_i} := x_i - m(X) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Cities in Canada}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/pca/canada/canada}
+\end{center}   
+ \uncover<2->{Sample covariance matrix:
+\begin{align*}
+\Sigma_{X} & = \MAT{ 524.9 & -59.8 \\ -59.8 & 53.7 }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Sample covariance matrix of temperature data}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{\footnotesize
+\begin{tabular}{ |c|c|c|c|c| } 
+\hline & Tucson, AZ & Hilo, HI & Durham, NC & Ithaca, NY\\
+ \hline
+ Tucson, AZ & 78.6 & 14.7 & 54.8 & 65.0 \\ 
+ \hline
+ Hilo, HI & 14.7 &  8.4 &  9.5 & 11.8  \\ 
+ \hline
+ Durham, NC & 54.8 &  9.5 & 89.4 & 97.4 \\ 
+ \hline
+ Ithaca, NY& 65.0  & 11.8 & 97.4 & 137.3 \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center}   
+}
+
+\frame{
+\frametitle{Sample correlation matrix}
+\begin{center}
+\begingroup
+\renewcommand*{\arraystretch}{1.5}
+{\footnotesize
+\begin{tabular}{ |c|c|c|c|c| } 
+\hline & Tucson, AZ & Hilo, HI & Durham, NC & Ithaca, NY\\
+ \hline
+ Tucson, AZ & 1  & 0.57& 0.65& 0.63 \\ 
+ \hline
+ Hilo, HI & 0.57& 1&   0.35& 0.35 \\ 
+ \hline
+ Durham, NC & 0.65 &0.35& 1&   0.88 \\ 
+ \hline
+ Ithaca, NY&0.63 &0.35& 0.88& 1 \\ 
+ \hline
+\end{tabular}
+}
+\endgroup
+\end{center}   
+}
+
+\frame{
+\frametitle{Sample variance of linear combination}
+Dataset: $X = \keys{x_1, \ldots, x_n}$ 
+\begin{align*}
+X_{a} & := \keys{ a^Tx_1, \ldots, a^Tx_n} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample variance of linear combination}
+\vspace{-0.5cm}
+\begin{align*}
+v\brac{X_{a}} %& = \frac{1}{n} \sum_{i=1}^{n} \brac{a^{T}x_i - \mu_{X_{a} } }^2 \\
+\uncover<2->{& =  \frac{1}{n-1} \sum_{i=1}^{n} \brac{ a^{T}x_i - \frac{1}{n} \sum_{j=1}^{n}a^{T}x_j }^2 } \\
+\uncover<3->{& =  \frac{1}{n-1} \sum_{i=1}^{n} \brac{a^{T}\brac{x_i - \frac{1}{n} \sum_{j=1}^{n}x_j }}^2 } \\
+\uncover<4->{&  = \frac{1}{n-1} \sum_{i=1}^{n} (a^{T}   \cnt{x_i})^2}\\
+\uncover<5->{&= \frac{1}{n-1} \sum_{i=1}^{n} a^{T}   \cnt{x_i}\cnt{x_i}^T a }\\
+\uncover<6->{& = a^{T} \brac{ \frac{1}{n-1} \sum_{i=1}^{n} \cnt{x_i}\cnt{x_i}^T} a } \\
+\uncover<7->{& =  a^{T} \Sigma_{X} a}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_0}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Estimated pdf in the direction of $b$}
+\begin{center}
+$ \uncover<2->{ v(X_{b})    =  b^T \Sigma_{X} b }
+\uncover<3->{  = 229}$ \\ $ $ \\
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_kde_0}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Variance in a certain direction}
+%\begin{align*}
+%v(X_{b})   & =  \uncover<2->{ b^T \Sigma_{X} b }\\
+%\uncover<3->{&  = 229}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a = v\brac{X_a}$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform}
+\end{center}
+}
+
+\frame{
+\frametitle{$a^{T} \Sigma_{X} a$ on the unit circle}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Mean of vectors and matrices} \\ $ $ \\
+\uncover<3->{Covariance matrix encodes variance of linear combinations }\\ $ $\\
+\uncover<4->{How to estimate covariance matrix from data }\\ $ $ \\
+\uncover<5->{Sample covariance matrix encodes sample variance of linear combinations }
+}
+
+\end{document}

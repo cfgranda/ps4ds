@@ -1,0 +1,471 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Clustering via Gaussian Mixture Models}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}Carlos Fernandez-Granda \\ $ $ }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Explain how to use Gaussian mixture models for clustering
+}
+
+\frame{
+\frametitle{Clustering}
+Separate data into classes\\ $ $\\  
+\uncover<2->{Isn't this classification?} \\ $ $\\
+\uncover<3->{Classification is \blue{supervised}: we have training \blue{labels}} \\ $ $ \\
+\uncover<4->{Clustering is \blue{unsupervised}: we do \red{not} have training labels}   
+}
+
+\frame{
+\frametitle{Example}
+Clustering people according to height 
+%\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_all_data} 
+}
+
+\frame{
+\frametitle{Classification}
+\blue{Supervised} learning: We have training labels \\ $ $\\
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ \uncover<2->{Women} & \uncover<2->{Men}   \\ 
+ \uncover<2->{  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_women_data}}
+&
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_men_data}
+}
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Clustering}
+\blue{Unsupervised} learning: No training labels  \vspace{0.5cm} \\
+\begin{center}
+ \uncover<2->{\includegraphics[width=0.55\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_all_data} }
+\end{center}
+ \uncover<3->{\blue{Strategy:} Fit mixture model to cluster the data}
+}
+
+\frame{
+\frametitle{Parametric mixture model}
+\blue{Assumptions}: \\ $ $ \\
+\uncover<2->{(1) Data can be divided into classes} \\ $ $ \\
+\uncover<3->{(2) Distribution of features given class $y$ is parametric}
+}
+
+\frame{
+\frametitle{Example}
+Gaussian mixture model for height \\ $ $ \\
+\uncover<2->{\blue{Height}: Continuous random variable $\rnd{h}$} \\ $ $ \\
+\uncover<2->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<3->{\blue{Assumption}: Conditional distribution of $\rnd{h}$ given $\rnd{s}=s$ is Gaussian with parameters that depend on $s$}\\ $ $ \\
+\uncover<4->{If we have labels, fitting the model is easy!}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$}
+\uncover<2->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$}
+\uncover<2->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{s}$}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+$f_{\rnd{h}}(h) = p_{\rnd{s}}\brac{\text{woman}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{woman}} + p_{\rnd{s}}\brac{\text{man}} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd\text{man}} $ \vspace{0.5cm}\\
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+\uncover<2->{\blue{Goal:} Fit the model \red{without} labels}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+Data: $x_1$, \ldots, $x_n$\\ $ $ \\
+Modeled as samples from a continuous random vector $\rx$ dependent on a \blue{latent} random variable $\rnd{k}$\\ $ $ \\
+\uncover<2->{Conditional distribution of $\rx$ given $\rnd{k}=k$: Gaussian with parameters $\mu_k$, $\Sigma_k$}\\ $ $ \\
+\uncover<3->{\blue{Challenge}: How to fit the model if we don't observe $\rnd{k}$?}
+}
+
+\frame{
+\frametitle{Parameters}
+
+Number of clusters $m$ is assumed known \\ $  $
+\begin{itemize}
+\item<2-> Pmf of $\rnd{k}$: $\alpha_k$, $1\leq k \leq m$ \\ $ $ \\ 
+\item<3-> Mean $\mu_k$ and covariance matrix $\Sigma_k$, $1 \leq k \leq m$
+\end{itemize}
+}
+
+\frame{
+\frametitle{How do we use the model for clustering?}
+\begin{align*}
+\hat{k}_i &:= \uncover<2->{\arg \max_{k} p_{\rnd{k} \cnd \rnd{x}}\brac{k \cnd x_i}} \\
+& \uncover<3->{=  \arg \max_{k} \gamma_{i,k}}
+\end{align*} $ $ \\
+\uncover<3->{$\gamma_{i,k}:=p_{\rnd{k} \cnd \rnd{x}}\brac{k \cnd x_i}$ are the \blue{membership probabilities} of \\ data point $i$}
+}
+
+\frame{
+\frametitle{Conditional likelihood}
+
+Assuming i.i.d. samples
+\begin{align*}
+\ml{L}_{i,k}( \mu_k,\Sigma_k) & := f_{\rx \cnd \rnd{k} }(x_i \cnd k) \\
+& \uncover<2->{= \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma_k} } } \exp \brac{- \frac{1}{2} \brac{x_i - \mu_k}^T \Sigma_k^{-1} \brac{x_i - \mu_k} }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood}
+
+Assuming i.i.d. samples
+\begin{align*}
+\ml{L}(\theta) &:= \prod_{i=1}^{n} f_{\rx}(x_i) \\
+\uncover<2->{& = \prod_{i=1}^{n} \sum_{k=1}^{m} p_{\rnd{k} }(k) f_{\rx \cnd \rnd{k}}(x_i \cnd k) } \\
+\uncover<3->{& = \prod_{i=1}^{n} \sum_{k=1}^{m} \alpha_k \ml{L}_{i,k}( \mu_k,\Sigma_k) } \\ { } \\
+\uncover<4->{\log \ml{L}(\theta) &= \sum_{i=1}^{n} \log \sum_{k=1}^{m} \alpha_k \ml{L}_{i,k}( \mu_k,\Sigma_k) }
+\end{align*}
+\uncover<5->{No closed-form maximizer!}
+}
+
+%\frame{
+%\frametitle{Membership probabilities}
+%
+%\begin{align*}
+%\gamma_{i,k} &:= p_{\rnd{k} \cnd \rnd{x}}\brac{k \cnd x_i} \\
+%&\uncover<2->{ = \frac{ p_{\rnd{k} }\brac{k }  f_{ \rnd{x_i} \cnd \rnd{k} }\brac{x_i\cnd k } }{ \sum_{l=1}^{m} p_{\rnd{k} }\brac{l }  f_{ \rnd{x_i} \cnd \rnd{k} }\brac{x_i\cnd l }  }} \\
+%&\uncover<3->{ =  \frac{ \alpha_k  \ml{L}_{i,k}( \mu_k,\Sigma_k) }{ \sum_{k=1}^{m} \alpha_l \ml{L}_{i,l}( \mu_l,\Sigma_l)} } \\ { } \\
+%\uncover<4->{n_k & := \sum_{i=1}^{n}\gamma_{i,k} }
+%\end{align*} 
+%}
+
+\frame{
+\frametitle{Expectation maximization}
+
+\blue{Idea:} Jointly estimate parameters and membership probabilities \\ $ $ \\
+\uncover<2->{Initialize model parameters, then repeatedly update} \\ $ $ 
+\begin{enumerate}
+\item<3-> Membership probabilities \emph{assuming fixed model parameters} \\ $ $ 
+\item<4-> Model parameters \emph{assuming fixed membership probabilities}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Update 1}
+
+\begin{align*}
+\gamma_{i,k} &:= p_{\rnd{k} \cnd \rnd{x}}\brac{k \cnd x_i} \\
+&\uncover<2->{ = \frac{ p_{\rnd{k} }\brac{k }  f_{ \rnd{x_i} \cnd \rnd{k} }\brac{x_i\cnd k } }{ \sum_{l=1}^{m} p_{\rnd{k} }\brac{l }  f_{ \rnd{x_i} \cnd \rnd{k} }\brac{x_i\cnd l }  }} \\
+&\uncover<3->{ =  \frac{ \alpha_k  \ml{L}_{i,k}( \mu_k,\Sigma_k) }{ \sum_{k=1}^{m} \alpha_l \ml{L}_{i,l}( \mu_l,\Sigma_l)} } % \\ { } \\
+%\uncover<4->{n_k & := \sum_{i=1}^{n}\gamma_{i,k} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Update 2}
+
+$\alpha_k$ is the probability of belonging to cluster $k$\\ $ $ \\
+\uncover<2->{\emph{Effective} number of points in cluster $k$? }
+\begin{align*}
+\uncover<3->{n_k & := \sum_{i=1}^{n}\gamma_{i,k} }\\ { } \\
+\uncover<4->{\alpha_k & :=\frac{n_k}{n}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Update 2}
+
+Ideally
+\begin{align*}
+ \mu_k := \frac{1}{ \text{number of data in cluster $k$} }\sum_{ x_i \text{ in cluster } k}  x_i
+\end{align*}
+\uncover<2->{But we don't know cluster assignments... }\\ $ $\\
+\uncover<3->{\blue{Idea:} Use membership probabilities as \emph{soft} assignments}
+\begin{align*}
+\uncover<4->{  \mu_k &:=  \frac{1}{ n_k }\sum_{i=1}^{n}  \blue{\gamma_{i,k}}x_i}\end{align*}
+}
+
+\frame{
+\frametitle{Update 2}
+
+Ideally
+\begin{align*}
+ \Sigma_k := \frac{1}{ \text{number of data in cluster $k$} }\sum_{ x_i \text{ in cluster } k} \brac{x_i - \mu_k}\brac{x_i - \mu_k}^T
+\end{align*}
+\uncover<2->{Using membership probabilities as \emph{soft} assignments}
+\begin{align*}
+\uncover<3->{ \Sigma_k &:=\frac{1}{ n_k }\sum_{i=1}^{n} \blue{\gamma_{i,k}} \brac{x_i - \mu_k}\brac{x_i - \mu_k}^T}
+\end{align*}
+}
+
+\frame{
+\frametitle{Expectation maximization}
+
+\uncover<1->{Initialize model parameters, then repeatedly update} \\ $ $ 
+\begin{enumerate}
+\item<1-> Membership probabilities \emph{assuming fixed model parameters} \\ $ $ 
+\item<1-> Model parameters \emph{assuming fixed membership probabilities}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Clustering height data}
+\begin{center}
+ \uncover<1->{\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_all_data} }
+\end{center}
+}
+
+\frame{
+\frametitle{Iterations}
+
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_iterations}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\alpha_1$, $\alpha_2$}
+
+\uncover<2->{Fraction of women/men: 32.7/67.3\%}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_alpha}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\mu_1$, $\mu_2$}
+
+\uncover<2->{Mean height women/men: 163/176 cm} 
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_mu}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\sigma_1$, $\sigma_2$}
+
+\uncover<2->{Standard deviation women/men: 6.4/6.9 cm}
+\begin{center}
+ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_sigma}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 1}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_0}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 1}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_conditional_pmf_gmm_0}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 100}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_100}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 100}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_conditional_pmf_gmm_100}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 1,500}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_mixture_gmm_1499}
+\end{center} 
+}
+
+\frame{
+\frametitle{Iteration 1,500}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height_gmm/height_sex_conditional_pmf_gmm_1499}
+\end{center} 
+}
+
+\frame{
+\frametitle{NBA players 1996 - 2019}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/nba_gmm/nba_assists_rebounds_scatterplot}
+\end{center} 
+}
+
+\frame{
+\frametitle{NBA players 1996 - 2019}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/nba_gmm/nba_assists_rebounds_gmm}
+\end{center} 
+}
+
+
+\frame{
+\frametitle{NBA players 1996 - 2019}
+
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/nba_gmm/nba_assists_rebounds_gmm_height}
+\end{center} 
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+
+How to fit Gaussian mixture models using unlabeled data\\ $ $ \\
+\uncover<2->{Application to clustering}
+}
+
+\end{document}

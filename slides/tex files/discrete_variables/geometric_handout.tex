@@ -1,0 +1,254 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Geometric Distribution}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+
+Design a parametric model for our free-throw data
+}
+
+\frame{
+\frametitle{Free-throw data}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\uncover<2->{\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA}\\ $ $ \\
+\uncover<3->{$X:=\keys{2, 4, 17, 3, 2, \ldots} $ } 
+}
+
+\frame{
+\frametitle{Nonparametric estimator}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf}
+\end{center}
+%To incorporate assumptions we build \blue{parametric} models\\ $ $ \\
+\uncover<2->{\blue{Alternative approach:} Design parametric model}
+}
+
+
+
+
+\frame{
+\frametitle{We need assumptions!}
+\uncover<2->{\blue{Assumption 1:} Probability of making each attempt is fixed and equals $\theta$} \\ ${}$ \\
+\uncover<3->{\blue{Assumption 2:} All attempts are independent} \\ $ $ \\
+\uncover<4->{Is this true?} \uncover<5->{\red{No!}}
+}
+
+\frame{
+\frametitle{Under the assumptions}
+What is the probability of a streak of length $s$?\\ $ $ \\
+{\footnotesize
+\begin{align*}
+p_{\rnd{s}} (s) &= \P( \text{$s$ free throws are made, followed by a miss}) \\
+&\uncover<2->{=  \P( \text{1st made} \cap \text{2nd made} \cap \cdots \cap \text{$s$th made} \cap \text{$s+1$th missed})} \\
+&\uncover<3->{=  \P( \text{1st made} )  \P (\text{2nd made} )   \cdots   \P ( \text{$s$th made} )  \P ( \text{$s+1$th missed})  }\\
+&\uncover<4->{=  \theta^s  ( 1 - \theta) } 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Parametric model}
+
+\begin{center}
+\includegraphics[width=.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_full}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution}
+Flip a coin until we obtain heads (probability of heads = $\alpha$)\\ $ $ \\
+Probability of $a$ flips?\\ $ $ \\
+\uncover<2->{Same situation with $\theta := 1-\alpha$ and $s := a-1$} \\ $ $ \\
+\uncover<3->{The pmf of a geometric random variable $\ra$ with parameter $\alpha$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \brac{1-\alpha}^{a-1} \alpha , \quad a = 1, 2, \ldots
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.2$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ylabel=$p_{\ra}(a)$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.2)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.5$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.8$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+How to design a parametric model \\ $ $ \\
+\uncover<2->{Definition of the geometric distribution}
+}
+
+\end{document}

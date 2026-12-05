@@ -1,0 +1,42 @@
+%\begin{figure}
+\def \zoomscale{0.75}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { \large{$\Omega$} };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\node at (1.75,3) { $A_1:=\keys{\rnd{a}=a_1}$ };
+\node at (5.25,3) { $A_2:=\keys{\rnd{a}=a_2}$ };
+\end{tikzpicture}
+& 
+\begin{tikzpicture}[scale=\zoomscale]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { \large{$\Omega$} };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (3.25,1.5) { $B_2:=\keys{\rnd{b}=b_2}$ };
+\node at (3.25,4) { $B_1:=\keys{\rnd{b}=b_1}$ };
+\end{tikzpicture} \\
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { \large{$\Omega$} };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+\fill[gray!30] (0,0) rectangle (3.5,3);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (1.75,4) { $A_1\cap B_1$ };
+\node at (5.25,4) { $A_2\cap B_1$ };
+\node at (1.75,1.5) { $A_1\cap B_2$ };
+\node at (5.25,1.5) { $A_2\cap B_2$ };
+\end{tikzpicture}
+&
+\includegraphics[width=0.85\linewidth]{figs/probability_space_random_variables/joint_pmf_simple_example}
+\end{tabular}
+%\end{figure}

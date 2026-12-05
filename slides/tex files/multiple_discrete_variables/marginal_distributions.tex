@@ -1,0 +1,483 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Marginal Distributions of Discrete Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Motivation}
+In a model with many variables, how do we characterize behavior of \blue{individual} variables? 
+}
+
+\frame{
+\frametitle{Joint pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//joint_pmf/joint_pmf_blue}
+\end{center}
+}
+
+
+\frame{
+\frametitle{$p_{\ra}$?}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//joint_pmf/joint_pmf_blue}
+\end{center}
+\vspace{-0.3cm}
+\begin{align*}
+p_{\ra}(1) & =  \uncover<2->{ p_{\ra,\rb}(1,1)  + p_{\ra,\rb}(1,2)  +  p_{\ra,\rb}(1,3)  = 0.55}
+\end{align*}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+We have access to $p_{\ra,\rb}$ but are only interested in $\ra$ \\ 
+\begin{align*}
+\uncover<1->{p_{\ra}\brac{a} &= \uncover<2->{\P \brac{\ra=a}}}\\
+\uncover<3->{& = \P \brac{ \cup_{b \in B} \keys{\ra=a, \rb=b}} } \\
+\uncover<4->{& = \sum_{b \in B} \P \brac{\ra=a, \rb=b} }\\
+\uncover<5->{& =  \blue{\sum_{b \in B}} p_{\ra,\rb}\brac{a,b}}
+\end{align*} 
+\uncover<6->{The marginal pmf of $\ra$ is obtained by \blue{summing} the joint pmf over all possible values of $\rb$ }
+}
+
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//joint_pmf/joint_pmf_colors}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables//joint_pmf/marginal_pmf}
+\end{center}
+}
+
+\frame{
+\frametitle{Movie ratings}
+Movielens dataset\\ $ $ \\
+Users give 1-5 ratings to movies \\ $ $ \\
+\blue{Goal:} Model Independence Day and Mission Impossible 
+}
+
+
+\frame{
+\frametitle{Empirical joint pmf (\%)}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+      \hline
+    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+      \hline 
+     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+      \hline
+   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+      \hline
+   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Mission Impossible?}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+      \hline
+    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+      \hline 
+     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+      \hline
+   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+      \hline
+   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//movies/movie_ratings_marginal_pmf_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Independence Day?}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+      \hline
+    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+      \hline 
+     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+      \hline
+   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+      \hline
+   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables//movies/movie_ratings_marginal_pmf_2}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal joint pmf}
+4-dimensional random vector $\rx$ \\ 
+\begin{align*}
+& p_{\rx[1],\rx[4]} (a,d) \\
+& \uncover<2->{=  \P\brac{ \cup_{b \in R_2, c \in R_3} \keys{\rx[1] = a, \rx[2] =b, \rx[3]=c,\rx[4] = d  } } }\\
+&\uncover<3->{  = \sum_{ b \in R_2} \sum_{c \in R_3}  p_{\rx}\brac{a, b,c, d } }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/maps/map_oregon} \\ $ $\\
+\blue{Goal:} Model precipitation in Coos Bay, Corvallis, John Day
+\end{center}
+}
+
+\frame{
+\frametitle{Precipitation in Oregon (\%)}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Coos Bay and Corvallis?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal joint pmf}
+
+\begin{center}
+{%\small
+\hspace{2cm}Corvallis  \vspace{0.5cm} 
+ \\
+%\vspace{0.5cm} 
+% 
+ \rotatebox[origin=c]{90}{Coos Bay}   
+ \hspace{0.4cm}
+    \def\arraystretch{1.25}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1   \\
+      \hline
+    \textbf 0 & 84.70 & 4.02   \\
+      \hline
+    \textbf 1 & 5.62 & 5.72  \\
+      \hline 
+    \end{tabular} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Coos Bay and John Day?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal joint pmf}
+
+\begin{center}
+{%\small
+\hspace{2cm}John Day  \vspace{0.5cm} 
+ \\
+%\vspace{0.5cm} 
+% 
+ \rotatebox[origin=c]{90}{Coos Bay}   
+ \hspace{0.4cm}
+    \def\arraystretch{1.25}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1   \\
+      \hline
+    \textbf 0 & 86.43 & 2.24   \\
+      \hline
+    \textbf 1 & 10.21 & 1.13 \\
+      \hline 
+    \end{tabular} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Corvallis and John Day?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Marginal joint pmf}
+
+\begin{center}
+{%\small
+\hspace{2cm}John Day  \vspace{0.5cm} 
+ \\
+%\vspace{0.5cm} 
+% 
+ \rotatebox[origin=c]{90}{Corvallis}   
+ \hspace{0.4cm}
+    \def\arraystretch{1.25}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.05\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth} |  >{\centering\arraybackslash}m{0.2\linewidth}   }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1   \\
+      \hline
+    \textbf 0 & 88.07 & 2.19   \\
+      \hline
+    \textbf 1 & 8.56 & 1.18 \\
+      \hline 
+    \end{tabular} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Coos Bay?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_1}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Corvallis?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_2}
+\end{center}
+}
+
+
+\frame{
+\frametitle{John Day?}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal pmf}
+\begin{center}
+\includegraphics[width=0.45\linewidth]{../figs/multiple_discrete_variables//precipitation/precipitation_marginal_pmf_3}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+How to compute marginal pmfs
+}
+
+\end{document}

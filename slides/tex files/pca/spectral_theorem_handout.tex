@@ -1,0 +1,486 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Mathematics Behind\\ Principal Component Analysis}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+\frame{
+\frametitle{Principal component analysis}
+Dataset $X = \keys{ x_1,  x_2, \ldots,  x_n }$ with $d$ features \\ $ $
+\begin{enumerate}
+\item<2-> Compute sample covariance matrix $\Sigma_{X}$ \\ $ $ 
+\item<3-> \blue{Eigendecomposition} of $\Sigma_{X}$ yields principal directions\\ $u_1$, \ldots, $u_d$ \\ $ $
+\item<4-> Center the data and compute principal components
+\begin{align*}
+\pc_{j}[i]  := u_j^T\cnt{x_i}, \quad 1 \leq i \leq n,\; 1 \leq j \leq d
+\end{align*}
+where $\cnt{x_i}:=x_i-m(X)$
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Cities in Canada}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/pca/canada/canada}
+\end{center}   
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_0}
+ \end{center}
+ }
+
+
+\frame{
+\frametitle{Sample variance of linear combination}
+Dataset: $X = \keys{x_1, \ldots, x_n}$ \\ $ $ \\
+\begin{align*}
+&X_{a}  := \keys{ a^Tx_1, \ldots, a^Tx_n}  \\ { } \\
+&\uncover<2->{v\brac{X_{a}} %& = \frac{1}{n} \sum_{i=1}^{n} \brac{a^{T}x_i - \mu_{X_{a} } }^2 \\
+ =  a^{T} \Sigma_{X} a} \uncover<2->{= \blue{q(a)}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Cities in Canada}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/pca/canada/canada}
+\end{center}   
+ \uncover<1->{Sample covariance matrix:
+\begin{align*}
+\Sigma_{X} & = \MAT{ 524.9 & -59.8 \\ -59.8 & 53.7 }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_0}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Variance in a certain direction}
+\vspace{-0.5cm}
+\begin{align*}
+\uncover<2->{v(X_{b})   & = q(b) =  b^T \Sigma_{X} b   = 229}
+\end{align*} 
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/pca/canada/scatterplot_proj_kde_0}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Sample variance of linear combination}
+%Dataset: $X = \keys{x_1, \ldots, x_n}$ 
+%\begin{align*}
+%X_{a} & := \keys{ a^Tx_1, \ldots, a^Tx_n}  \\ { } \\
+%\uncover<1->{v\brac{X_{a}} %& = \frac{1}{n} \sum_{i=1}^{n} \brac{a^{T}x_i - \mu_{X_{a} } }^2 \\
+%& =  a^{T} \Sigma_{X} a} \uncover<2->{= \blue{q(a)}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Quadratic form $q(a) := a^{T} \Sigma_{X} a = v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform}
+\end{center}
+}
+
+\frame{
+\frametitle{$q(a)$ for $\normTwo{a} = 1$\uncover<2->{: Maximum?} }
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Is there a maximum? \uncover<6->{Yes!}}
+\begin{itemize}
+\item<2-> The function is continuous (second-order polynomial)\\ $ $ 
+\item<3-> Unit sphere is closed and bounded (contains all limit points)\\ $ $ \\
+\item<4-> Image of unit sphere is also closed and bounded\\ $ $ \\
+\item<5-> Image cannot grow towards limit it does not contain 
+\end{itemize}
+}
+
+\frame{
+\frametitle{Maximum}
+There exists $u_1 \in \R^d$ such that\\$ $\\
+\begin{align*}
+u_1 = \arg \max_{\normTwo{a} = 1 }  q(a)
+\end{align*} 
+}
+
+\frame{
+\frametitle{Gradient $ \nabla q(a)  = 2 \Sigma_{X} a$}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad}
+\end{center}
+}
+
+\frame{
+\frametitle{Directional derivative}
+\begin{align*}
+q'_{h}\brac{b} & := \lim_{ \epsilon \rightarrow 0 } \frac{q\brac{b+ \epsilon h} - q\brac{b}}{ \epsilon}\\
+\uncover<2->{& =    \nabla q \brac{b}^Th}
+\end{align*}  $ $ \\
+\uncover<3->{If $\blue{q'_{h}\brac{b} >0}$, then $q(b + \epsilon h) > q(b)$ for small enough $\epsilon >0$} \\ $ $ \\
+\uncover<4->{At the maximum $u_1$ can we have \blue{$\nabla q \brac{u_1}^Th > 0$} if $u_1 + \epsilon h$ is in constraint set?} \uncover<5->{\blue{No}!}\\ $ $ \\
+\uncover<6->{Wait a minute, \emph{can $u_1 + \epsilon h$ be in the constraint set?}}
+}
+
+\frame{
+\frametitle{No}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/pca/canada/quadform_noarrow}
+\end{center}
+}
+
+\frame{
+\frametitle{Tangent hyperplane}
+Unit sphere is level surface of $s(a) := a^Ta $ \\ $ $ \\
+%\begin{align*}
+%s(a) := a^Ta 
+%\end{align*}
+\uncover<2->{$y$ is in the \blue{tangent plane} at $b$ if
+\begin{align*}
+\nabla s(b)^T(y-b) = 0
+\end{align*} 
+\begin{center}
+\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent_only_grad_s} \\
+ \end{center}
+}
+}
+
+\frame{
+\frametitle{Tangent hyperplane}
+\uncover<1->{If $y-b$ is very small }
+\begin{align*}
+\uncover<1->{s(y) \approx s(b) + \nabla s(b)^T(y-b) } \uncover<2->{= s(b)}
+\end{align*}
+ \begin{center}
+ \vspace{-0.7cm}
+\includegraphics[width=0.6\linewidth]{../figs/pca/canada/quadform_grad_tangent_only_grad_s} \\
+ \end{center}
+ \vspace{-0.4cm}
+ \uncover<3->{If $y$ is in tangent plane it is \blue{almost} in the same level set as $b$}
+}
+
+%\frame{
+%\frametitle{Tangent hyperplane}
+%
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent_only_grad_s} \\
+% \end{center}
+%}
+
+\frame{
+\frametitle{Can this point be a maximum?}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent} \\
+ \end{center}
+}
+
+\frame{
+\frametitle{Can this point be a maximum?}
+For $h$ such that $b+\epsilon h$ is in tangent plane
+\begin{align*}
+\nabla q (b)^Th = q_{h}'(b) > 0 \uncover<2->{\implies q \brac{ b + \epsilon h } \blue{> q \brac{b}}}
+\end{align*}
+\begin{center}
+\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent} \\
+ \end{center}
+ }
+
+\frame{
+\frametitle{Can this point be a maximum? \uncover<4->{No!}}
+$b+\epsilon h$ is in the tangent plane, there is $y$ on unit sphere, such that
+\begin{align*}
+\uncover<2->{q \brac{y } \approx q \brac{ b + \epsilon h } } \uncover<3->{\blue{> q \brac{b}}}
+\end{align*}
+\begin{center}
+\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent} \\
+ \end{center}
+}
+
+\frame{
+\frametitle{What do we need?}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent} \\
+ \end{center}
+}
+
+\frame{
+\frametitle{Where is the maximum?}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad}
+\end{center}
+}
+
+\frame{
+\frametitle{Where's the maximum $u_1$?}
+$\nabla q (u_1)$ and $\nabla s (u_1)$ must be \blue{collinear} \\ $ $\\
+\uncover<2->{For $u_1 + \epsilon h$ in tangent plane }
+\begin{align*}
+\uncover<3->{q_{h}'(u_1) = \nabla  q (u_1)^T\epsilon h}\uncover<4->{ =  0 }
+\end{align*}
+\begin{center}
+\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_grad_tangent_eigenvec}
+\end{center}
+}
+
+\frame{
+\frametitle{Eigenvectors}
+
+At maxima/minima $\nabla q \brac{u}=\blue{\lambda} \nabla s (u)$ for some $\lambda$ \\ 
+\begin{align*}
+\uncover<2->{\nabla q \brac{u}  &= \nabla (u^T \Sigma_{X} u)} \\
+&  \uncover<3->{=2 \Sigma_{X} u} \\ { } \\
+\uncover<4->{\nabla s \brac{u}  &= \nabla (u^Tu) }\\
+&  \uncover<5->{=2 u} \\ { } \\
+\uncover<6->{ \blue{\Sigma_{X} u} & \; \blue{ = \lambda  u}}
+\end{align*}
+\uncover<7>{so $u $ is an \blue{eigenvector}!}
+}
+
+\frame{
+\frametitle{Spectral theorem}
+
+Same argument can be applied to minima\\ $ $ \\
+\uncover<2->{And to maxima in directions orthogonal to $u_1$ }
+}
+
+
+\frame{
+\frametitle{Spectral theorem}
+If $M \in \R^{d\times d}$ is symmetric, then it has an eigendecomposition 
+\begin{align*}
+M= \MAT{ u_1 &  u_2 & \cdots &  u_d} \MAT{\lambda_1 & 0 & \cdots & 0 \\ 0 & \lambda_2 & \cdots & 0 \\  &  & \cdots &  \\0 & 0 & \cdots & \lambda_d } \MAT{ u_1 &  u_2 & \cdots &  u_d}^T,
+\end{align*}
+Eigenvalues $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_d$ are real\\ $ $ \\
+Eigenvectors $u_1$, $u_2$, \ldots, $u_n$ are real and orthogonal 
+}
+
+\frame{
+\frametitle{Spectral theorem}
+\begin{align*}
+\uncover<1->{u_1 & = \arg \max_{\normTwo{a}=1}  a^T M a} \\
+\uncover<2->{\lambda_1 & = \max_{\normTwo{a}=1} a^T M a}\\ 
+ { } \\
+\uncover<3->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  a^T M a, \quad 2 \leq k \leq d-1}\\
+\uncover<3->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  a^T M a, \quad 2 \leq k \leq d-1} \\ 
+ { }\\ 
+\uncover<4->{u_d & = \arg \min_{\normTwo{a}=1  }  a^T M a }\\
+\uncover<4->{\lambda_d & = \min_{\normTwo{a}=1 }  a^T M a} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Principal directions}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors and $\lambda_1> \ldots > \lambda_d$ the eigenvalues of $\Sigma_{X}$
+\begin{align*}
+\uncover<2->{\lambda_1 & =  \max_{\normTwo{a}=1} a^{T} \Sigma_{X} a}\uncover<3->{  =  \max_{\normTwo{a}=1} v(X_a) }\\ 
+\uncover<4->{u_1 & = \arg \max_{\normTwo{a}=1}  v(X_a) }\\ { } \\
+\uncover<5->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}} v(X_a), \quad 2 \leq k \leq d }\\ 
+\uncover<5->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  v(X_a), \quad 2 \leq k \leq d} \\ { } \\
+\uncover<6->{\lambda_d & = \min_{\normTwo{a}=1 } v(X_a) }\\ 
+\uncover<6->{u_d & = \arg \min_{\normTwo{a}=1  }  v(X_a) }
+\end{align*} 
+}
+
+\frame{
+\frametitle{First principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a = v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_u1}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{First principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_kde_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_1d_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^{T} \Sigma_{X} a= v(X_a)$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/quadform_u2}
+\end{center}
+}
+
+\frame{
+\frametitle{Data}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/canada/scatterplot_proj_kde_2} 
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{How to prove the spectral theorem} \\ $ $ \\
+\uncover<3->{Why eigendecomposition of the covariance matrix yields directions of maximum/minimum variance} 
+}
+
+\end{document}

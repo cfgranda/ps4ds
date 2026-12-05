@@ -1,0 +1,24 @@
+\begin{figure}[tp]
+\begin{center}
+{\footnotesize
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.1\linewidth} >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.1\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.1\linewidth} }
+& Hilo& & Kingston& \\
+& \includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_1_indep} & & \includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_marginal_pmf_2_indep}
+ \end{tabular}
+ \vspace{0.3cm} \\
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.2\linewidth}  >{\centering\arraybackslash}m{0.2\linewidth}   >{\centering\arraybackslash}m{0.2\linewidth} }
+ Kingston = 0  & Kingston = 1  & Hilo = 0  & Hilo = 1 \\ 
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq0_indep}
+ &
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_1_given_2eq1_indep}
+&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_2_given_1eq0_indep}
+&
+\includegraphics[width=\linewidth]{figs/multiple_discrete_variables/precipitation/precipitation_cond_pmf_2_given_1eq1_indep} 
+\end{tabular}
+}
+\end{center}
+\caption{\textbf{Precipitation in Hilo and Kingston is approximately independent.} The graph on the top shows the marginal pmf of precipitation in Hilo (left) and Kingston (right) in Example~\ref{ex:precipitation_indep}. The second row shows the conditional pmf of precipitation in Hilo given the precipitation in Kingston (first and second column) and vice versa (third and fourth column). There is barely any change in the distributions when we condition, indicating that precipitation in both stations is approximately independent.
+}
+\label{fig:precipitation_indep}
+\end{figure}

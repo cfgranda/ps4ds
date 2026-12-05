@@ -1,0 +1,80 @@
+\hspace{-1.0cm}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth} >{\centering\arraybackslash}m{0.33\linewidth} >{\centering\arraybackslash}m{0.33\linewidth}  }
+Geometric ($p = 0.2 $) & \hspace{0.2cm} Binomial ($n=20$, $p = 0.5$) & Poisson ($\lambda = 25$) \\ \\   
+\begin{tikzpicture}[scale=0.6,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.225,
+    xlabel=$k$,
+    ylabel=$p_{\ra}(k)$, bar width=5
+]
+\addplot [fill=red, samples at={5}, fill opacity=1,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=red, samples at={1,...,4}, fill opacity=0.2,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=red, samples at={6,...,9}, fill opacity=0.2,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=blue, samples at={10,...,20}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+%\addplot[red, very thick, samples=2] coordinates {(5,0)(5,0.3)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=0.6,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.2,
+    xlabel=$k$,
+    bar width=5
+]
+\addplot [fill=red, samples at={10}, fill opacity=1,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=red, samples at={8,9}, fill opacity=0.2,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=red, samples at={11,12}, fill opacity=0.2,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={0,...,7}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\addplot [fill=blue, samples at={13,...,20}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+&
+\begin{tikzpicture}[scale=0.6,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.09,
+    xlabel=$k$,
+    bar width=3
+    ]
+\addplot [fill=red, samples at={25}, fill opacity=1,ybar=0pt] {poisson(x,25)};
+\addplot [fill=red, samples at={26,...,30}, fill opacity=0.2,ybar=0pt] {poisson(x,25)};
+\addplot [fill=red, samples at={20,...,24}, fill opacity=0.2,ybar=0pt] {poisson(x,25)};
+\addplot [fill=blue, samples at={9,...,19}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\addplot [fill=blue, samples at={31,...,41}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\end{axis}
+\end{tikzpicture}\\ \\
+Uniform $\sqbr{0,1}$& Exponential ($\lambda = 1$) & Gaussian ($\mu = 0$, $\sigma = 1$) \\ \\
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, ymin=0,xmin= -0.5, xmax=1.5, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, scale=0.6]
+\addplot[blue,name path=f, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(1,0)(1,1)};
+%\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0.211:0.789}];
+\addplot[red, very thick, samples=2] coordinates {(0.5,0)(0.5,1)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xlabel=$a$, scale=0.6,ymin=0]
+\addplot[ name path=f, blue,very thick, domain=0:5, samples=201]  {exp(-x)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:2,0);
+\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0:2}];
+\addplot[red, very thick, samples=2] coordinates {(1,0)(1,0.368)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -4, xmax=4, xlabel=$a$, scale=0.6,ymin=0]
+\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:-1,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=-1:1}];
+\addplot[red, very thick, samples=2] coordinates {(0,0)(0,0.399)};
+\end{axis}
+\end{tikzpicture}
+\end{tabular}

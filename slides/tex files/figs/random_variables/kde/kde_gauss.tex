@@ -1,0 +1,18 @@
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -1.5, xmax=4.5, ymin=-0.1, ymax=0.65, xlabel=$x$,width=\textwidth,
+        height=0.35\textwidth, xticklabels={$x_1$,$x_2$,$x_3$},xtick={0.5,2,2.5},xlabel=$a$,ytick=\empty]
+% xticklabels={a,b}, xtick={0,1},
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[gray,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[brown,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[olive,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[violet,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3 +exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3+ exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\legend{$\frac{K_{h}(a-x_1)}{3}$,$\frac{K_{h}(a-x_2)}{3}$,$\frac{K_{h}(a-x_3)}{3}$,$f_{X,h}(a)$}
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}

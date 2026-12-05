@@ -1,0 +1,583 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression: Linear Minimum MSE Estimation}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features\\ $ $ \\
+%\begin{center}
+%{\small
+% Independence Day \vspace{0.1cm}\\
+% \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+%    \def\arraystretch{1.5}
+%    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+%     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+%      \hline
+%    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+%      \hline
+%    \textbf 2 & 3  & 12 &18& 11& 5 \\
+%      \hline 
+%     \textbf 3 &5 &14& 37 &41& 17 \\
+%      \hline
+%   \textbf   4 &6 &15 &20 &47 &19 \\
+%      \hline
+%   \textbf   5 &0 &0 &4& 12 &17 \\
+%      \hline
+%    \end{tabular}
+%   }
+%   \end{center}  $ $ \vspace{0.5cm} \\
+% \red{Previously:} \emph{Estimate rating for Mission Impossible given rating for Independence Day}\\ $ $ \\
+\uncover<2->{ \red{Previously:} Estimate response from \textbf{one} feature}\\ $ $ \\
+%\uncover<2->{ \blue{This video:} \emph{Estimate rating for Mission Impossible given rating for \textbf{100 other movies}} }
+\uncover<3->{ \blue{This video:} Estimate response from \textbf{multiple} features}
+}
+
+
+\frame{
+\frametitle{Probabilistic formulation}
+Find function $h$, such that $h(x)$ approximates the \blue{response} $\rnd{y}$ when the \blue{features} $\rx = x$ \\ $ $ \\ 
+\uncover<2->{How do we evaluate the estimator?} \\ $ $\\
+\uncover<3->{Mean squared error (MSE): $\E \sqbr{ (\ry- h(\rnd{x}))^2} $}
+}
+
+\frame{
+\frametitle{MMSE estimator}
+
+The conditional mean is the minimum MSE estimator \\ $ $
+\begin{align*}
+\mu_{\ry \cnd \rx} (\rx) = \arg \min_{h(\rx)} \E\sqbr{ (\ry - h(\rx) )^2 }
+\end{align*}
+
+}
+
+\frame{
+\frametitle{Movie rating}
+Estimate rating for Independence Day given rating for Mission Impossible\\ 
+ \uncover<2->{
+ \begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/averaging/movie_ratings_conditional_mean}
+   \end{center}
+   }
+}
+
+\frame{
+\frametitle{Are we done here? \uncover<2->{No!}}
+ \uncover<2->{Computing conditional mean is often \red{impossible} due to \blue{curse of dimensionality}} \\ $ $ \\
+ \uncover<3->{To predict from 100 movie ratings, how many conditional averages do we need to estimate?} \\ $ $ \\
+  \uncover<4->{\blue{$5^{100} > 10^{68}$}!}
+}
+
+\frame{
+\frametitle{Linear regression}
+We approximate the response as an affine function of the features \\ 
+\begin{align*}
+\ry \approx \ell (\rx) & := \sum_{i=1}^{d} \beta[i] \rx[i] + \alpha \\
+ \uncover<2->{& = \blue{\beta}^T\rx + \blue{\alpha}}
+\end{align*}
+ \uncover<3->{Linear minimum MSE (MMSE) estimator
+\begin{align*}
+\brac{\beta_{\op{MMSE}},\alpha_{\op{MMSE}}} & =\arg \min_{\beta,\alpha} \E \sqbr{ \brac{  \ry - \beta^T\rx - \alpha  }^2} \\ { } \\
+\blue{\ell_{\op{MMSE}}(\rx)} &:= \blue{\beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{One feature: $\ra$}
+%
+\begin{align*}
+ \ell_{\op{MMSE}} (a) & := \beta_{\op{MMSE}}a + \alpha_{\op{MMSE}}\\
+  \uncover<2->{ & =   \sigma_{\ry} \, \rho_{\ra,\ry}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\ry}}
+ \end{align*} $ $ \\
+   \uncover<2->{$\mu_{\ra}$, $\mu_{\ry}$: means of $\ra$ and $\ry$ \\ $ $ \\
+ $\sigma_{\ra}$, $\sigma_{\ry}$: standard deviations of $\ra$ and $\ry$\\ $ $ \\
+ $\rho_{\ra,\ry}$: correlation coefficient of $\ra$ and $\ry$  }
+ }  
+ 
+\frame{
+\frametitle{Strategy to derive linear minimum MSE estimator}
+\begin{itemize}
+\item<1-> Derive best additive constant $\alpha^{\ast}(\beta)$ as a function of linear coefficients\\ $ $ \\
+\item<2-> Plug in $\alpha^{\ast}(\beta)$ to express MSE as a function of $\beta$\\ $ $ \\
+\item<3-> Minimize MSE to find best linear coefficients
+\end{itemize}
+}
+ 
+
+ \frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\rnd{b}$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\rnd{b})^2} \uncover<2->{ = \E \ssqbr{ \rb } } 
+\end{align*}
+}
+ 
+%\frame{
+%\frametitle{General case}
+%Linear MMSE estimator \\ $ $
+%\begin{align*}
+%\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \blue{\alpha_{\op{MMSE} }}\\ { } \\
+%\brac{\beta_{\op{MMSE}},\alpha_{\op{MMSE}}} & =\arg \min_{\beta,\alpha} \E \sqbr{ \brac{  \ry - \beta^T\rx - \alpha  }^2} 
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Additive constant}
+\begin{align*}
+\addconst^{\ast}(\beta) &:= \arg \min_{\addconst}  \E \sqbr{ \sbrac{ \ry - \beta^T \rx - \blue{\alpha}}^2}\\
+\uncover<2->{& = \E \sqbr{ \ry - \beta^T \rx} } \\
+\uncover<3->{& = \E\sqbr{\ry} - \beta^T \E\sqbr{\rx}} \\
+\uncover<4->{& = \blue{\mu_{\ry} - \beta^T \mu_{\rx}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear coefficients}
+ For any $\beta$ and any $\alpha$, $\op{MSE}(\beta,\alpha) \geq \op{MSE}(\beta,\alpha^{\ast}(\beta))$
+\begin{align*}
+\beta_{\op{MMSE}} & =  \arg \min_{\beta }\op{MSE}(\beta,\alpha^{\ast}(\beta)) 
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+& \op{MSE}(\beta,\alpha^{\ast}(\beta))\\
+ \uncover<2->{& = \E \sqbr{ \sbrac{  \ry - \beta^T \rx - \alpha^{\ast} (\beta) }^2 }=\E \sqbr{ \sbrac{  \ry - \beta^T \rx - ( \blue{\mu_{\ry} - \beta^T \mu_{\rx}}) }^2 }} \\
+\uncover<3->{ & = \E \sqbr{ \sbrac{  \cnt{\ry} - \beta^T \cnt{\rx} }^2} } \\
+\uncover<4->{& =\E \sqbr{ \cnt{\ry}^2 } +  \linearconst^T \E \sqbr{ \cnt{\rx}\cnt{\rx}^T}\linearconst -2 \linearconst^T \E \sqbr{ \cnt{\rx} \cnt{\ry} } } \\
+\uncover<5->{& =   \sigma_{\ry}^2 + \blue{ \linearconst}^T \Sigma_{\rx}\blue{\linearconst}  -2 \blue{\linearconst}^T\Sigma_{\rx\ry} }\uncover<5->{ = \blue{q(\beta)}} \\ { } \\% \\
+% \uncover<5->{& = \blue{q(\beta)}} 
+\uncover<3->{&\cnt{\rx} := \rx - \mu_{\rx} \\
+&\cnt{\ry} := \ry - \mu_{\ry}}
+\end{align*} 
+} 
+
+\frame{
+\frametitle{Cross-covariance}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\Sigma_{\rx\ry} := \E \sqbr{ \cnt{\rx} \cnt{\ry}  } & = \MAT{\cov\sqbr{ \rx [1],\ry} \\\cov\sqbr{ \rx [2],\ry} \\ \cdots \\ \cov\sqbr{ \rx [d],\ry}  }
+%. \Sigma_{\rx\ry}[i] := \cov\sqbr{ \rx [i],\ry}, \quad 1 \leq i \leq d. 
+\end{align*} 
+\endgroup
+}
+
+\frame{
+\frametitle{Is $q(\beta)$ convex?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_pos.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Or concave?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_neg.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Or neither?}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_np.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Gradient and Hessian}
+\begin{align*}
+q(\beta) & := \sigma_{\ry}^2 +  \linearconst^T \Sigma_{\rx} \linearconst  -2  \linearconst^T\Sigma_{\rx\ry} \\ { } \\
+\uncover<2->{\nabla q(\beta)  & = 2\Sigma_{\rv{x}} \beta - 2  \Sigma_{\rx\ry} }\\ { } \\
+ \uncover<3->{\nabla^2 q(\beta)  & =2\Sigma_{\rv{x}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrices are positive semidefinite}
+For any vector $a \in \R^{p}$
+\begin{align*}
+a^T \Sigma_{\rx}a & = \uncover<2->{\var\sqbr{ a^T \rx}} \uncover<2->{\geq 0}
+\end{align*}
+\uncover<2->{If $\Sigma_{\rx}$ is full rank, then positive definite}
+}
+
+\frame{
+\frametitle{Convex!}
+\begin{center}
+\includegraphics[scale=.5]{../figs/regression_classification/quad_forms/quad_pos.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+\begin{align*}
+\nabla q(\beta_{\op{MMSE}})  & = 0 \\ { } \\
+ \uncover<2->{2\Sigma_{\rv{x}} \beta - 2  \Sigma_{\rx\ry} & = 0 }
+ \end{align*}
+ \begin{align*}
+\uncover<3->{\beta_{\op{MMSE}} &  = \Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}} \\ { } \\
+\uncover<4->{\alpha_{\op{MMSE}}& =  \alpha^{\ast} (\beta_{\op{MMSE}})} \\
+\uncover<5->{&=\mu_{ \ry} - \beta_{\op{MMSE}}^T\mu_{ \rx}}\\ { } \\
+\uncover<6->{\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx + \alpha_{\op{MMSE}} \\
+& =  \blue{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{One feature: $\ra$}
+%
+\begin{align*}
+ \ell_{\op{MMSE}} (a) & := \beta_{\op{MMSE}}a + \alpha_{\op{MMSE}}\\
+   \uncover<2->{ & = \Sigma_{\ra\ry}^T \Sigma_{\rv{a}}^{-1} \brac{ \ra - \mu_{\ra} } +  \mu_{\ry} }\\
+   \uncover<3->{ & = \frac{\cov \sqbr{\ra,\ry}}{\sigma_{a}}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+  \mu_{\ry} }\\
+  \uncover<4->{ & =   \sigma_{\ry} \, \rho_{\ra,\ry}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\ry}}
+ \end{align*}
+ }
+
+\frame{
+\frametitle{Uncorrelated features}
+Assuming the mean of the features and the response is zero
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) & = \uncover<2->{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}  \rx} \\
+\uncover<3->{& = \MAT{ \sigma_{\rx[1],\ry} \\ \sigma_{\rx[2],\ry} \\ \cdots \\ \sigma_{\rx[d],\ry} }^T 
+\MAT{ \sigma^{2}_{\rx[1]} & 0 & \cdots & 0 \\ 0 & \sigma^{2}_{\rx[2]} & \cdots & 0 \\
+\cdots& \cdots& \ddots &\cdots \\0 & 0 & \cdots & \sigma^{2}_{\rx[d]}  }^{-1} \rx }\\ 
+\uncover<4->{& = \sum_{i=1}^{d} \frac{\sigma_{\rx[i],\ry}  }{\sigma^{2}_{\rx[i]} } \rx[i] } \\
+\uncover<5->{& = \sum_{i=1}^{d} \frac{\sigma_{\ry} \rho_{\rx[i],\ry}  }{\sigma_{\rx[i]} } \rx[i] } \\
+\uncover<6->{& =\sum_{i=1}^{d} \ell_{\op{MMSE}}(\rx[i]) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Noise cancellation}
+\blue{Goal:} Estimate voice of a pilot $\rnd{y}$ from
+\begin{align*} 
+\rx[1] & = \ry + h \rnd{z} \quad \text{Inside helmet}\\ { } \\
+\rx[2] & = h \ry + \rnd{z} \quad \text{Outside helmet}
+\end{align*} $ $ \\
+ \uncover<2->{$\rnd{z}$ is noise, independent from voice} \\ $ $  \\
+ \uncover<3->{Noise is much louder than voice: $\var[\ry] = 1$, $\var[\rnd{z}] = 100$} \\ $ $\\
+ \uncover<4->{Everything is centered to have zero mean}
+}
+
+\frame{
+\frametitle{Linear minimum MSE estimator}
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) & =  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}  \rx 
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix}
+\begin{align*}
+\var\ssqbr{ \rx[1]} & = \uncover<2->{ \var\ssqbr{ \ry +  h\rnd{z} }}\\
+ \uncover<3->{& = \var\ssqbr{ \ry} +h^2   \var\ssqbr{ \rnd{z} }}\\
+ \uncover<4->{& =  1 +  100h^2}\\ { } \\
+ \uncover<5->{\var \ssqbr{\rx[2]} & =}  \uncover<6->{\var\ssqbr{h \ry +  \rnd{z} }}\\
+ \uncover<7->{& = h^2\var\ssqbr{\rnd{y}} + \var\ssqbr{\rnd{z}}} \\
+ \uncover<8->{& =h^2 + 100}
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix}
+\begin{align*}
+\cov\ssqbr{\rx[1],\rx[2]} & =  \uncover<2->{ \E\sqbr{ \rx[1] \rx[2] } } \\
+ \uncover<3->{& = \E\sqbr{ \brac{\ry +  h\rnd{z}}\brac{h \ry +  \rnd{z}} } }\\
+ \uncover<4->{& = \E\sqbr{ h \ry^2 + h \rnd{z}^2 + (1+h^2)\ry\rz} }\\
+ \uncover<5->{& =  h \E\sqbr{  \ry^2} +h \E\sqbr{\rnd{z}^2} + (1+h^2)\E\sqbr{ \ry}\E\sqbr{\rz} } \\
+ \uncover<6->{& =  101 h }
+\end{align*}
+}
+
+\frame{
+\frametitle{Covariance matrix}
+\begin{align*}
+\Sigma_{\rnd{x}} & = \MAT{1 +  100h^2 & 101 h \\ 101 h & h^2 + 100  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Cross-covariance}
+\vspace{-1cm}
+\begin{align*}
+\cov\ssqbr{\rx[1],\ry} & =  \uncover<2->{\E\sqbr{ \rx[1] \ry } }\\
+ \uncover<3->{& = \E\sqbr{  \brac{\ry +  h\rnd{z}} \ry } }\\
+ \uncover<4->{& = \E\sqbr{\ry^2 + h \ry \rnd{z}} }\\
+ \uncover<5->{& = \E\sqbr{\ry^2} + h \E\sqbr{\ry} \E\sqbr{\rnd{z}} }\\
+ \uncover<6->{& = 1 }\\ 
+ \uncover<7->{\cov\ssqbr{\rx[2],\ry}& = } \uncover<8->{\E\sqbr{ \rx[2] \ry }} \\
+ \uncover<9->{& = \E\sqbr{ \brac{h \ry +  \rnd{z}} \ry } }\\
+ \uncover<10->{& = \E\sqbr{h \ry^2 +  \ry \rnd{z}} }\\
+ \uncover<11->{& = h\E\sqbr{\ry^2} +  \E\sqbr{\ry} \E\sqbr{\rnd{z}} }\\
+ \uncover<12->{& = h } \\ { } \\
+ \uncover<13->{\Sigma_{\rnd{x}\ry} & = \MAT{1 \\ h}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Linear minimum MSE estimator}
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) & =  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}  \rx \\
+\uncover<2->{& =  \MAT{1 & h} \MAT{1 +  100h^2 & 101 h \\ 101 h & h^2 + 100  }^{-1}\rx }\\
+\uncover<3->{& =\MAT{1 & h} \frac{1}{100(1 -h^2)^2}\MAT{h^2 + 100 & -101h \\ -101h & 1 +  100h^2} \rx }\\
+% \rx^T \frac{1}{(1 +  100h^2)(h^2 + 100)-101^2 h^2} \MAT{h^2 + 100 & -101h \\ -101h & 1 +  100h^2} \MAT{1 \\ h}\\
+% & = \rx^T 
+\uncover<4->{& = \frac{1}{100(1 -h^2)^2} \MAT{100(1-h^2) & -100 h (1-h^2)} \rx }\\
+\uncover<5->{& = \frac{ \rx[1] - h \rx[2]}{1-h^2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{How good is the estimator?}
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) & =  \frac{ \rx[1] - h \rx[2]}{1-h^2} \\
+\uncover<2->{& = \frac{ \ry + h \rnd{z} - h (h \ry + \rnd{z})}{1-h^2} }\\
+\uncover<3->{& = \ry}
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian random vectors}
+Gaussian random vector
+\begingroup
+\addtolength{\jot}{1em}
+\begin{align*}
+\rz :=  \MAT{\rx \\\ry } \qquad \mu :=  \MAT{ \mu_{\rx} \\ \mu_{\ry} } \qquad \Sigma_{\rnd{z} } = \MAT{ \Sigma_{\rx } & \Sigma_{\rx,\ry} \\ \Sigma_{\rx,\ry}^{T} & \sigma_{\ry }^2} %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+\endgroup
+$ $ \\
+\uncover<1->{Conditional distribution of $\ry$ given $\rx = x$?} \\ $ $ \\
+\uncover<2->{Gaussian with parameters} 
+\begin{align*}
+ \uncover<3->{\mu_{\op{cond} }  &=  \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1} (x - \mu_{\rx} ) +  \mu_{\ry}}  \\ { } \\
+\uncover<4->{\Sigma_{\op{cond}}  & = \Sigma_{\ry} - \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1}\Sigma_{\rx,\ry} }
+\end{align*} 
+\uncover<5->{Conditional mean of $\ry$ given $\rx$?}\\ $ $ \\ $ $ 
+}
+
+\frame{
+\frametitle{Gaussian random vectors}
+Gaussian random vector
+\begingroup
+\addtolength{\jot}{1em}
+\begin{align*}
+\rz :=  \MAT{\rx \\\ry } \qquad \mu :=  \MAT{ \mu_{\rx} \\ \mu_{\ry} } \qquad \Sigma_{\rnd{z} } = \MAT{ \Sigma_{\rx } & \Sigma_{\rx,\ry} \\ \Sigma_{\rx,\ry}^{T} & \sigma_{\ry }^2} %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+\endgroup
+$ $ \\
+\uncover<1->{Conditional distribution of $\ry$ given $\rx = x$?} \\ $ $ \\
+\uncover<1->{Gaussian with parameters} 
+\begin{align*}
+\mu_{\op{cond}} &= \blue{ \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1} (x - \mu_{\rx}) +  \mu_{\ry}}  \\ { } \\
+\Sigma_{\op{cond}} & = \Sigma_{\ry} - \Sigma_{\rx,\ry}  \Sigma_{\rx }^{-1}\Sigma_{\rx,\ry} 
+\end{align*} 
+\uncover<1->{Conditional mean of $\ry$ given $\rx$?} \\ $ $ \\
+\uncover<2->{Linear estimation is \blue{optimal} for Gaussians}
+}
+
+\frame{
+\frametitle{Geometric intuition}
+Zero-mean random variables can be interpreted as \blue{vectors}\\ $ $ \\
+\uncover<2->{Inner product?} \uncover<3->{Covariance}   \\ $ $\\
+\uncover<4->{Squared norm / length?} \uncover<5->{Variance}  \\ $ $ \\
+\uncover<6->{Mean-squared error?}  \uncover<7->{Squared distance} 
+}
+
+\frame{
+\frametitle{Features}
+% \uncover<2->{$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$}
+ \vspace{-0.5cm}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_noplane} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear combinations of features}
+ \uncover<1->{$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$}
+ \vspace{-0.5cm}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_noplane} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear combinations of features}
+$\beta^T\rx = \sum\limits_{i=1}^{d} \beta[i] \rx[i]$\vspace{-0.5cm}
+ \uncover<1->{
+ \begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Response}
+$\beta^T\rx$ that is closest to $\ry$?
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse_x_y} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+Orthogonal projection!
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+\end{center}
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{columns}
+\hspace{0.5cm}
+\begin{column}{0.5\textwidth}
+   \begin{align*}
+0 & =\PROD{ \beta^T\rx}{ \ry -\ell_{\op{MMSE}}(\rx) } \\
+ \uncover<2->{& = \E\sqbr{ \beta^T \rx \brac{ \ry - \rx^T \beta_{\op{MMSE}} }}} \\
+\uncover<3->{& = \beta^T \brac{ \E\sqbr{ \rx\ry} -  \E\ssqbr{\rx  \rx^T} \beta_{\op{MMSE}} } }\\
+\uncover<4->{& =  \beta^T \brac{\Sigma_{\rx\ry} -  \Sigma_{\rv{x}} \beta_{\op{MMSE}} }} \end{align*}
+\begin{align*}
+ \uncover<5->{ \Sigma_{\rx\ry} & =  \Sigma_{\rv{x}} \beta_{\op{MMSE}} } \\ { } \\ { } \\
+ \uncover<6->{ \beta_{\op{MMSE}} & = \blue{\Sigma_{\rv{x}}^{-1}  \Sigma_{\rx\ry}} }
+\end{align*}
+\end{column}
+\begin{column}{0.6\textwidth}  %%<--- here
+   % \begin{center}
+  \hspace{-1.8cm}
+    \includegraphics[width=\linewidth]{../figs/regression_classification/projection/projection_mmse} 
+   %  \end{center}
+\end{column}
+\end{columns}
+}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Derivation of linear minimum MSE estimator} \\ $ $ \\
+\uncover<3->{Linear estimation is optimal for Gaussian random vectors}\\ $ $ \\
+\uncover<4->{Geometric intuition}
+
+}
+
+\end{document}

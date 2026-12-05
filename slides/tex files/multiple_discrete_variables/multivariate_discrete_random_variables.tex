@@ -1,0 +1,505 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Multivariate Discrete Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+Learn to model interactions between \blue{multiple} uncertain discrete quantities
+}
+
+\frame{
+\frametitle{Notation}
+\blue{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\blue{Random} variables: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$\\ $ $ \\
+\uncover<2->{Deterministic variables represent fixed values} \\ $ $ \\
+\uncover<2->{Random variables represent \blue{uncertain} values} \\ $ $\\
+\uncover<3->{They are described \blue{probabilistically}, we don't say 
+\begin{center}
+\emph{the random variable $\ra$ equals 3}
+\end{center}}
+\uncover<3->{but rather 
+\begin{center}
+\emph{the \blue{probability} that $\ra$ equals 3 is 0.5}
+\end{center}}
+}
+
+\frame{
+\frametitle{What is a random variable?}
+\uncover<2->{Data scientist:\\ $ $\\
+
+\emph{An uncertain variable described by probabilities estimated from data}
+} \\ $ $ \\
+\uncover<3->{Mathematician:\\ $ $\\
+\emph{A function mapping outcomes in a probability space to real numbers}
+}
+}
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{Mathematical characterization of multiple random variables}\\ $ $\\
+\uncover<3->{Practical description of multiple random variables via probabilities} \\ $ $ \\
+\uncover<4->{Estimation from data} 
+}
+
+\frame{
+\frametitle{Rolling a die twice}
+Probability space representing two rolls of a six-sided die \\ $ $ \\
+\uncover<2->{Outcomes:}
+\uncover<2->{
+\begin{align*}
+\omega := \MAT{\omega_1 \\ \omega_2} \qquad \omega_1,\omega_2 \in \keys{1,2,3,4,5,6}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Random variables}
+\begin{align*}
+\uncover<2->{\rnd{a}(\omega) & := \omega_1}\\ { } \\ 
+\uncover<3->{\rnd{b}(\omega) & := \omega_2 } \\{ } \\
+\uncover<4->{\rnd{c}(\omega) & := \omega_1 + \omega_2}
+\end{align*} $ $ \\
+\uncover<5->{
+The outcome \blue{fixes} the values of all random variables \blue{simultaneously} \\ $ $ \\
+}
+\begin{center}
+\uncover<6->{If $\omega = \sMATsq{3\\1}$ \qquad $\uncover<7->{\rnd{a}(\omega)=3}$ \quad  $ \uncover<8->{\rnd{b}(\omega)=1}$ \quad $\uncover<9->{\rnd{c}(\omega)=4}$}
+\end{center}
+}
+
+\frame{
+\frametitle{Definition of random variable}
+Probability space $\brac{\Omega, \mathcal{C}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $\keys{a_1,a_2,\ldots}$ \\ $ $\\
+\uncover<2->{$\ra$ is a discrete random variable if the sets
+\begin{align*}
+A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i} \qquad i = 1,2,\ldots
+\end{align*}
+are in the collection $\mathcal{C}$ so that the probability
+\begin{align*}
+\P(\ra = a_i) := \P( A_i) \qquad i = 1,2,\ldots
+\end{align*}
+is well defined}
+}
+
+\frame{
+\frametitle{Probability mass function}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Sample space}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\node at (1.75,3) {\scriptsize $A_1:=\keys{\rnd{a}=a_1}$ };
+\node at (5.25,3) {\scriptsize $A_2:=\keys{\rnd{a}=a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<2->{
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (3.25,1.5) {\scriptsize $B_2:=\keys{\rnd{b}=b_2}$ };
+\node at (3.25,4) {\scriptsize $B_1:=\keys{\rnd{b}=b_1}$ };
+\end{tikzpicture}
+} \\
+\uncover<3->{
+\begin{tikzpicture}[scale=0.7] 
+%\clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (1.75,4) { $A_1\cap B_1$ };
+\node at (5.25,4) { $A_2\cap B_1$ };
+\node at (1.75,1.5) { $A_1\cap B_2$ };
+\node at (5.25,1.5) { $A_2\cap B_2$ };
+\end{tikzpicture}
+}
+&
+\end{tabular}
+}
+
+\frame{
+\frametitle{Sample space}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\node at (1.75,3) {\scriptsize $A_1:=\keys{\rnd{a}=a_1}$ };
+\node at (5.25,3) {\scriptsize $A_2:=\keys{\rnd{a}=a_2}$ };
+\end{tikzpicture}
+& 
+\begin{tikzpicture}[scale=0.7]
+% \clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (3.25,1.5) {\scriptsize $B_2:=\keys{\rnd{b}=b_2}$ };
+\node at (3.25,4) {\scriptsize $B_1:=\keys{\rnd{b}=b_1}$ };
+\end{tikzpicture} \\
+\begin{tikzpicture}[scale=0.7] 
+%\clip (-0.5,-1) rectangle (7.5,7.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,5) -- (0,5) -- (0,0);
+\fill[gray!30] (0,0) rectangle (3.5,3);
+\draw[very thick] (0,0) rectangle (3.5,5);
+\draw[very thick] (3.5,0) rectangle (7,5);
+\draw[very thick] (0,0) rectangle (7,3);
+\draw[very thick] (0,3) rectangle (7,5);
+\node at (1.75,4) { $A_1\cap B_1$ };
+\node at (5.25,4) { $A_2\cap B_1$ };
+\node at (1.75,1.5) { $A_1\cap B_2$ };
+\node at (5.25,1.5) { $A_2\cap B_2$ };
+\end{tikzpicture}
+&
+\includegraphics[width=0.75\linewidth]{../figs/probability_space_random_variables/joint_pmf_simple_example}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Joint probability mass function}
+The joint pmf of $\ra: \Omega \rightarrow A$ and $\rb: \Omega \rightarrow B$ is defined as \\
+\begin{align*}
+p_{\ra, \rb}\brac{a, b} & := \P \brac{ \ra = a, \rb = b } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Joint pmf}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_blue}
+\end{center}
+}
+
+\frame{
+\frametitle{Random vector}
+Each entry $\rx[i]$ is a random variable in the same probability space \\ 
+\renewcommand{\arraystretch}{1.5}
+\begin{align*}
+\rx := \MAT{ \rx[1] \\ \rx[2] \\ \cdots \\ \rx[d]}
+\end{align*}
+}
+
+\frame{
+\frametitle{Joint probability mass function}
+The joint pmf of a discrete random vector $\rx$ is
+\begin{align*}
+p_{\rx}\brac{x} & := \P \brac{ \rx[1] = x[1], \rx[2] = x[2], \ldots, \rx[d] = x[d] }
+\end{align*}
+}
+
+\frame{
+\frametitle{Computing probabilities}
+
+For any set $S$ 
+\begin{align*}
+ \P \brac{ \sbrac{ \ra, \rb} \in S } & = \uncover<2->{\P \brac{ \cup_{\brac{ a,b} \in S} \keys{\ra=a, \rb=b}} }  \\
+\uncover<3->{& = \sum_{\brac{ a,b} \in S}  \P \brac{\ra=a, \rb=b}} \\
+\uncover<4->{& = \sum_{\brac{ a,b} \in S} p_{\ra,\rb}\brac{a,b}}
+\end{align*} 
+\uncover<5->{Similarly, for a $d$-dimensional random vector 
+\begin{align*}
+\P \brac{\rx \in S} = \sum_{x \in S} p_{\rx}\brac{x}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Computing probabilities}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/multiple_discrete_variables/joint_pmf/joint_pmf_blue}
+\end{center}
+\vspace{-0.3cm}
+\begin{align*}
+\P( \skeys{ \ra < 2 ,\rb > 1 } ) & =  \uncover<2->{ p_{\ra,\rb}(1,2)  +  p_{\ra,\rb}(1,3)  = 0.5}
+\end{align*}
+}
+
+\frame{
+\frametitle{Properties}
+Joint pmfs are nonnegative \uncover<2->{(they are probabilities)} \\
+\begin{align*}
+ \uncover<3->{&\sum_{a \in A} \sum_{b \in B} p_{\ra,\rb}\brac{a,b} =} \uncover<4->{\P\brac{\keys{\ra \in A}\cap \skeys{\rb \in B} } } \uncover<5->{= 1} \\ { } \\
+ \uncover<6->{& \sum_{x[1] \in R_1}\sum_{x[2] \in R_2} \cdots \sum_{x[d] \in R_d} p_{\rx}\brac{x}  =}  \uncover<7->{1}
+\end{align*} $ $\\
+ \uncover<8->{Any function with these properties is a \blue{valid joint pmf}}
+}
+
+\frame{
+\frametitle{Estimating a joint pmf from data}
+If data equal
+\begin{align*}
+\MAT{2 \\1}, \MAT{2 \\2}, \MAT{3 \\1}, \MAT{2 \\1}
+\end{align*}
+$ $ \\
+\uncover<2->{How would you estimate $p_{\ra,\rb}\brac{\sMATsq{2 \\1}}$?}
+}
+
+\frame{
+\frametitle{Empirical joint pmf}
+Data: $X := \keys{x_1,x_2,\ldots,x_n}$\\ $ $ \\
+The empirical joint pmf  is
+\begin{align*}
+p_{X}(v) &:= \frac{ \sum_{i=1}^{n} 1_{x_i = v} }{n},
+\end{align*}
+where $1_{x_i = v}$ equals one if $x_i = v$ and zero otherwise
+}
+
+\frame{
+\frametitle{Movie ratings}
+Movielens dataset\\ $ $ \\
+Users give 1-5 ratings to movies \\ $ $ \\
+\uncover<2->{\blue{Goal:} Model ratings for Independence Day and Mission Impossible}
+}
+
+\frame{
+\frametitle{Movie ratings}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  2  & 3 & 5 & 1 & 0 \\
+      \hline
+    \textbf 2 & 3  & 12 &18& 11& 5 \\
+      \hline 
+     \textbf 3 &5 &14& 37 &41& 17 \\
+      \hline
+   \textbf   4 &6 &15 &20 &47 &19 \\
+      \hline
+   \textbf   5 &0 &0 &4& 12 &17 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Empirical joint pmf (\%)}
+
+\begin{center}
+{\small
+ Independence Day \vspace{0.1cm}\\
+ \rotatebox[origin=c]{90}{Mission Impossible}  \hspace{0.1cm}
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  | >{\centering\arraybackslash}m{0.12\linewidth} | >{\centering\arraybackslash}m{0.12\linewidth}   }
+     & \textbf 1 & \textbf 2 & \textbf 3 & \textbf 4 & \textbf 5  \\
+      \hline
+    \textbf 1 &  0.6  & 1 & 1.6 & 0.3 &  0 \\ 
+      \hline
+    \textbf 2 & 1  & 3.8 & 5.7 &  3.5 & 1.6  \\     
+      \hline 
+     \textbf 3 & 1.6 & 4.5 & 11.8 &13.1& 5.4 \\     
+      \hline
+   \textbf   4 & 1.9 &4.8 &6.4 &15 &6.1 \\     
+      \hline
+   \textbf   5 &0 &0 &1.3 & 3.8 &5.4 \\
+      \hline
+    \end{tabular}
+   }
+   \end{center}
+}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/multiple_discrete_variables/maps/map_oregon} \\ $ $\\
+\blue{Goal:} Model precipitation in Coos Bay, Corvallis, John Day
+\end{center}
+}
+
+\frame{
+\frametitle{Precipitation in Oregon}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.5cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.7253 ] \edge node[auto=left] {1};  [.162 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.318 ] \edge node[auto=left] {1};  [.34 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.462 ] \edge node[auto=left] {1};  [.30 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.432 ] \edge node[auto=left] {1}; [.69 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical joint pmf (\%)}
+
+\begin{center}
+\begin{tikzpicture}[ level distance=1.5cm,sibling distance=0.4cm]
+\Tree [.{Coos Bay} \edge node[auto=right] {0}; [.Corvallis \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.82.80 ] \edge node[auto=left] {1};  [.1.85 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.3.63 ] \edge node[auto=left] {1};  [.0.39 ]]]
+\edge node[auto=left] {1}; [.Corvallis  \edge node[auto=right] {0}; [.{John Day} \edge node[auto=right] {0}; [.5.27 ] \edge node[auto=left] {1};  [.0.34 ]] \edge node[auto=left] {1};  [.{John Day} \edge node[auto=right] {0}; [.4.93 ] \edge node[auto=left] {1}; [.0.79 ]]]]
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{What have we learned?}
+Mathematical definition of multivariate discrete random variables\\ $ $ \\
+\uncover<2->{Definition and properties of the joint pmf} \\ $ $ \\
+\uncover<3->{How to estimate the joint pmf from data}
+}
+
+\end{document}

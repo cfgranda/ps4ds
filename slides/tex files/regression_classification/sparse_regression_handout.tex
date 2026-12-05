@@ -1,0 +1,440 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Lasso:\\ Sparse Regression via $\ell_1$-norm Regularization}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response $y$ from $d$ features $x$\\ $ $\\
+\uncover<2->{Linear regression: }
+ \begin{align*}
+\uncover<2->{\ell (x) &=  \sum_{j=1}^{d} \beta[j] x[j]} \uncover<3->{ = \beta^Tx}
+\end{align*} 
+\uncover<4->{We assume features and response are centered to have zero mean} \\ $ $\\
+\uncover<5->{Ordinary least squares estimator}
+\begin{align*}
+   \uncover<6->{\beta_{\op{OLS}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 }
+\end{align*} 
+}
+
+%\frame{
+%\frametitle{Linear regression}
+%Linear minimum MSE estimator of response $\ry$ given features $\rx$
+% \begin{align*}
+%\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+%\end{align*} $ $\\
+%\uncover<2->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+%% \\ { } \\
+%%&  \approx 
+% \begin{align*}
+%\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } + m(Y) } 
+%\end{align*} $ $ \\
+%\uncover<3->{From now on everything centered to have zero mean}
+%}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Sparse regression}
+\uncover<2->{\textbf{Goal:} Identify a \blue{small subset} of features that provide a good fit} \\ $ $ \\
+\uncover<3->{Equivalently, find \blue{sparse} coefficients $\beta$ that provide a good fit}  \\ $ $ \\
+\uncover<4->{If $k$ out of $d$ coefficients are nonzero}
+%Let $\ml{K}$ be the set of nonzero coefficients and $d$ the total number of features
+% \begin{enumerate}
+%\item<2-> Provides good fit to the data
+%\begin{align*}
+%x_i^T\beta \approx y_i, \qquad 1 \leq i \leq n 
+%\end{align*}
+%\item<3-> Is as \blue{sparse} as possible
+% \end{enumerate}
+%if the coefficient vector $\beta \in \R^d$ has $k$ nonzero entries, then the resulting model just depends on the corresponding $k$ features, because
+\begin{align*}
+  \uncover<4->{\sum_{j =1}^{d} \beta[\,j] x[\,j]} \uncover<5->{ = \sum_{j \in \ml{K}} \beta[\,j] x[\,j]}
+\end{align*}  
+\uncover<5->{where $x \in \R^d$ is a feature vector and $\ml{K}$ the set of nonzero coefficients}
+}
+
+\frame{
+\frametitle{Ridge regression}
+%%\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+%\begin{align*}
+% \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+% \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+% \end{align*} $ $ 
+\uncover<1->{Ridge regression penalizes the $\ell_2$ norm of the coefficients
+\begin{align*}
+   \beta_{\op{RR}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{\lambda \sum_{j=1}^{d} \beta_j^2}
+\end{align*} 
+}
+\uncover<1->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<2->{Does this produce \blue{sparse coefficients?}}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{i} & := x_{i}[1] + \rz \quad 1 \leq i \leq n\\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1[1] & x_1[2] \\ x_2[1] & x_2[2] \\ \cdots \\ x_n[1] & x_n[2] } } \qquad \uncover<3->{\beta_{\op{true}} = \blue{\MAT{1 \\ 0}} }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<4->{Noise $\rnd{z}$ is i.i.d. with fixed variance} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<5->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Ridge regression: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{What is going on?}
+\uncover<2->{Promoting sparsity requires shrinking entries} \\ $ $ \\
+\uncover<3->{Ridge regression \blue{shrinks} the OLS coefficients \emph{in the \blue{principal directions} of the features}} \\ $ $ \\
+\uncover<4->{Principal directions are usually dense, so ridge-regression coefficients are \blue{not sparse}}
+}
+
+
+\frame{
+\frametitle{$\ell_2$ norm vs $\ell_1$ norm}
+\begin{align*}
+  \normTwo{\beta} & :=\sqrt{ \sum_{i = 1}^{d} \beta[i]^2 } \\ { } \\
+   \uncover<2->{\normOne{\beta} & := \sum_{i = 1}^{d} \abs{\beta[i]}}
+\end{align*}
+}
+
+\frame{
+\frametitle{$\ell_2$ norm vs $\ell_1$ norm}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{alignat*}{3}
+\uncover<2->{\beta_{\op{dense}} &:= \MAT{\frac{1}{\sqrt{d}} \\ \frac{1}{\sqrt{d}} \\ \cdots \\ \frac{1}{\sqrt{d}}}  }
+\qquad \qquad \qquad \quad
+\uncover<3->{ && \quad \beta_{\op{sparse}} && := \MAT{1 \\ 0 \\ \cdots \\ 0} } 
+ \\ { } \\
+\uncover<4->{\normTwo{\beta_{\op{dense}}}^2 & = \sum_{i=1}^{d} \beta_{\op{dense}}[i]^2 } 
+\qquad \quad &&
+\uncover<6->{\normTwo{\beta_{\op{sparse}}}^2 && = \sum_{i=1}^{d} \beta_{\op{sparse}}[i]^2 }
+ \\
+\uncover<5->{& = 1} && && \uncover<7->{= 1} \\ 
+\uncover<8->{\normOne{\beta_{\op{dense}}} & = \sum_{i=1}^{d} \abs{\beta_{\op{dense}}[i] } }
+ \qquad \qquad &&
+\uncover<10->{\normOne{\beta_{\op{sparse}}} && = \sum_{i=1}^{d} \abs{\beta_{\op{sparse}}[i] } }\\
+\uncover<9->{& = \blue{\sqrt{d}}} && &&\uncover<11->{ = \blue{1}}
+\end{alignat*}
+\endgroup
+}
+
+\frame{
+\frametitle{The lasso}
+%\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+%\begin{align*}
+% \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+% \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+% \end{align*} 
+\uncover<2->{Regularization penalizes the \blue{$\ell_1$ norm} of the coefficients\\ (instead of $\ell_2$ norm)
+\begin{align*}
+   \beta_{\op{lasso}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{ \lambda \normOne{\beta} }
+\end{align*} 
+}
+\uncover<2->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<3->{Does this produce \blue{sparse coefficients?}}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{i} & := x_{i}[1] + \rz \quad 1 \leq i \leq n\\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1[1] & x_1[2] \\ x_2[1] & x_2[2] \\ \cdots \\ x_n[1] & x_n[2] } } \qquad \uncover<3->{\beta_{\op{true}} = \blue{\MAT{1 \\ 0}} }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<4->{Noise $\rnd{z}$ is i.i.d. with fixed variance} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<5->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Lasso: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/lasso_two_features_lambda} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{OLS cost function}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/OLS_landscape_sparse} & \uncover<2->{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$  \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_OLS} }
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Regularization term (medium $\lambda$)}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/l1_landscape_sparse} & \uncover<2->{{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$ } \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_l1_regularization}  }     
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Lasso cost function (medium $\lambda$)}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/lasso_landscape} & \uncover<2->{{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$ } \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_lasso} }      
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<1->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Lasso ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/lasso_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Lasso ($n=200$)}
+\centering 
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/weather/lasso_alpha}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Ridge regression & \uncover<2->{Lasso}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}
+&
+\uncover<2->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/lasso_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_lasso_training_test_error}
+   \end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+ \uncover<2->{$\ell_1$-norm regularization promotes sparsity} \\$ $ \\
+ \uncover<3->{If there are many features, \blue{sparse regression} can avoid overfitting (and provide interpretability)} 
+}
+
+\end{document}

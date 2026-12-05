@@ -1,0 +1,13 @@
+%\begin{figure}
+\def \zoomscale{0.6}
+\begin{tikzpicture}[scale=\zoomscale]
+ \clip (-0.5,-0.5) rectangle (7.5,7.5);
+ \begin{scope}
+  \clip  (0,0) rectangle (7,7);
+  \fill[gray!30]  (5.5,6.5) circle (4.4);
+  \draw[very thick] (5.5,6.5) circle (4.4);
+\end{scope}
+\draw[very thick]  (0,0) rectangle (7,7);
+\node at (5,5) { \normalsize{$\P(B \cnd A)$} };
+\node at (1,1) { \normalsize{$A$} };
+\end{tikzpicture}  

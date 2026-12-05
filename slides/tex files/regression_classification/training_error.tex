@@ -1,0 +1,345 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression: Training Error}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features \\ $ $\\
+\uncover<2->{For example, temperature in Versailles (Kentucky) from temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<2->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+%\uncover<3->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+% \begin{align*}
+%\uncover<4->{\ell_{\op{OLS}} (x_i)  & =}\uncover<4->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } +  m(Y) } 
+%\end{align*} 
+%\\$ $ \\ $ $ \\
+\uncover<3->{\blue{Key question:} How well do we fit the data?}
+}
+
+\frame{
+\frametitle{Linear response with additive noise}
+\begin{align*}
+\ry := \rx^T \blue{\beta_{\op{true}}} + \rnd{z}
+\end{align*} $ $ \\ 
+\uncover<2->{Noise $\rnd{z}$ has variance $\sigma^2$ and is independent from the features $\rnd{x}$} \\ $ $ \\
+%\uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<3->{For simplicity, everything is centered to have zero mean} \\ $ $ \\
+\uncover<4->{What \emph{should} the mean squared error be?} \uncover<5->{\blue{$\sigma^2$}}
+}
+
+%\frame{
+%\frametitle{Linear MMSE estimator}
+% \begin{align*}
+%\beta_{\op{MMSE}} &  =\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry} \\ { } \\
+%\ell_{\op{MMSE}}(\rx) &:= \beta_{\op{MMSE}}^T \rx 
+%\end{align*} $ $\\
+%Assumes access to true covariance matrix and cross-covariance
+%}
+
+\frame{
+\frametitle{Linear MMSE estimator}
+\begin{align*}
+\ry & := \rx^T \beta_{\op{true}} + \rnd{z} \\ { } \\
+\uncover<2->{\beta_{\op{MMSE}} &  =\Sigma_{\rv{x}}^{-1} \Sigma_{\rx\ry}}\\
+\uncover<2->{& = \blue{\beta_{\op{true}}}} \\ { } \\
+\uncover<3->{\E \sqbr{ \brac{ \ry - \rx^T\beta_{ \op{MMSE} } }^2 } & =} \uncover<4->{\E \sqbr{ \brac{ \rx^T \beta_{\op{true}} + \rnd{z} - \rx^T\beta_{ \op{true} } }^2 } } \\
+\uncover<5->{& = \E\sqbr{\rnd{z}^2 } } \\
+\uncover<6->{& =  \sigma^2} 
+\end{align*}
+}
+
+
+%\frame{
+%\frametitle{MSE}
+%\begin{align*}
+%\op{MSE} & = \uncover<2->{\E\sqbr{ \ry -\beta_{\op{OLS}}^T \rx   }\\
+% & = \E\sqbr{ \brac{\beta_{\op{true}}^T\rx + \rnd{z} -\beta_{\op{true}}^T\rx }^2} \\
+% & = \E\sqbr{ \rnd{z} ^2}  = \blue{\sigma^2}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{End of story?}
+\uncover<2->{No! In practice, we compute linear models from \blue{data}} 
+}
+
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<2->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+\uncover<3->{\ell_{\op{OLS}} (x_i)  & =}\uncover<3->{ \blue{\Sigma_{XY}^T \Sigma_{X}^{-1}} \brac{ x_i - \blue{m(X)} } +  \blue{m(Y)} } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_test_error} 
+\end{center}
+}
+
+\frame{
+\frametitle{Linear response with additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \rnd{z}_{\op{train} }  \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<3->{Noise $\rnd{z}_{\op{train}}$ is i.i.d. with variance $\sigma^2$} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<4->{For simplicity, everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{From a linear algebra perspective}
+\begin{align*}
+X_{\op{train}} \beta & =   \MAT{ x_1[1] & x_1[2] & \cdots & x_1[d] \\ x_2[1] & x_2[2] & \cdots & x_2[d] \\ \cdots & \cdots & \cdots & \cdots\\  x_n[1] & x_n[2] & \cdots & x_n[d] } \beta \\%\MAT{\beta_{1} \\ \beta_{2} \\ \cdots \\ \beta_{d}} \\
+\uncover<2->{ & =   \MAT{ X_1 & X_2 & \cdots & X_d } \beta}\\%\MAT{\beta_{1} \\ \beta_{2} \\ \cdots \\ \beta_{d}}} \\
+%\uncover<2->{& =  \beta_{1} \blue{ \MAT{ x_1[1] \\ x_2[1]  \\ \cdots  \\  x_n[1]  } } + \beta_{2} \blue{\MAT{ x_1[2] \\ x_2[2]  \\ \cdots  \\  x_n[2]  }} + \cdots + \beta_{d} \blue{ \MAT{ x_1[d] \\ x_2[d]  \\ \cdots  \\  x_n[d] } } } \\
+\uncover<3->{& = \beta[1] \, \blue{X_1 } + \beta[2] \, \blue{X_2} + \cdots + \beta[d] \, \blue{X_d} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Subspace}
+\begin{center}
+\includegraphics[scale=.7]{../figs/regression_classification/projection/subspace.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Linear model}
+\begin{center}
+\includegraphics[scale=.7]{../figs/regression_classification/projection/subspace_X.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{OLS estimator?}
+\begin{center}
+\includegraphics[scale=.7]{../figs/regression_classification/projection/subspace_X_y.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Projection}
+\begin{center}
+\includegraphics[scale=.7]{../figs/regression_classification/projection/projection_mod.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Training error}
+\vspace{-0.5cm}
+\begin{align*}
+\rnd{y}_{\op{OLS}} &= \proj{\op{col}\sbrac{X_{\op{train}} }}{ \rnd{y}_{\op{train}} } \\ { } \\
+\uncover<2->{\ry_{\op{train}} & =  X_{\op{train}} \beta_{\op{true}} + \rnd{z}_{\op{train}}} \\ { } \\
+\uncover<3->{\ry_{\op{train}} -\rnd{y}_{\op{OLS}}  & =  \ry_{\op{train}} -  \proj{\op{col}\sbrac{X_{\op{train}}}}{ \ry_{\op{train}} }} \\
+ \uncover<4->{ & = \proj{\op{col}\sbrac{ X_{\op{train}}}^{\perp} }{\rnd{y}_{\op{train}}} } \\
+% X^T \beta_{\op{true}}  + \rnd{z}_{\op{train}} - \proj{\op{col}\sbrac{X}}{( X^T \beta_{\op{true}}  + \rnd{z}_{\op{train}}) } }\\
+ \uncover<5->{ & = \proj{\op{col}\sbrac{ X_{\op{train}}}^{\perp} }{\brac{  X_{\op{train}} \beta_{\op{true}}}}  + \proj{\op{col}\sbrac{ X_{\op{train}}}^{\perp} }{\rnd{z}_{\op{train}}} } \\ 
+ \uncover<6->{  & = \proj{\op{col}\sbrac{ X_{\op{train}}}^{\perp} }{\rnd{z}_{\op{train}}}}
+\end{align*} $ $ \\
+\uncover<7->{Dimension of $\op{col}\sbrac{ X_{\op{train}}}^{\perp}$?} \uncover<8->{$n-d$} \\ $ $ \\
+\uncover<9->{Training error?} \uncover<10->{Variance captured by projection}  \uncover<11->{$\approx$ \blue{$\sigma^2\brac{n-d} $}}
+}
+
+\frame{
+\frametitle{Average training error}
+%Approximation of the mean square error
+\begin{align*}
+\text{Average training error} & \approx \frac{\sigma^2\brac{n-d} }{n} \uncover<2->{= \sigma^2 \brac{1-\frac{d}{n}} } 
+\end{align*} $ $ \\
+\uncover<3->{When $n \gg d$?} \uncover<4->{\blue{$\sigma^2$}} \\ $ $ \\
+\uncover<5->{When $n \approx d$?} \uncover<6->{Very small!}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_test_error} 
+\end{center}
+}
+
+\frame{
+\frametitle{Theoretical analysis}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_error_theory} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{$d<<n$}
+%\begin{center}
+%\includegraphics[width=0.85\linewidth]{../figs/regression_classification/overfitting/overfitting_large_n}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$d \approx n$}
+%\begin{center}
+%\includegraphics[width=0.85\linewidth]{../figs/regression_classification/overfitting/overfitting_small_n}
+%\end{center}
+%}
+
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{Training error depends on the number of training data $n$} \\ $ $ \\
+ \uncover<3->{If $n \gg d$: no overfitting} \\ $ $ \\
+ \uncover<4->{If $n \approx d$: overfitting}  
+}
+
+\end{document}

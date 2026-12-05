@@ -1,0 +1,604 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+%\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{listings}
+\usepackage{xcolor}
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue},
+  commentstyle=\color{gray},
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  tabsize=2,
+  backgroundcolor=\color{black!3}
+}
+\lstset{basicstyle=\ttfamily\scriptsize}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{How To Learn\\ Probability and Statistics  For Data Science}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}%\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Advice}
+\vspace{-0.7cm}
+\begin{itemize}
+\item<2-> Keep in mind roles of probability and statistics\\ $ $ \\
+\item<3-> Get your hands dirty!  \\ $ $ \\
+\item<4-> Don't be intimidated by mathematics \\ $ $ \\
+\item<5-> Consume proofs judiciously \\ $ $ \\
+\item<6-> Practice is crucial!\\ $ $
+ \item<7-> Use computer simulations\\ $ $ \\
+\item<8-> Don't miss the forest for the trees 
+\end{itemize}
+}
+
+\frame{
+\frametitle{Running example}
+Learning how to jointly model \blue{discrete and continuous} quantities 
+ }
+ 
+  \frame{
+\frametitle{Advice}
+\emph{Keep in mind roles of probability and statistics}
+}
+
+ \frame{
+\frametitle{Probability vs statistics}
+\uncover<2->{\blue{Probability}\\ $ $ \\
+Defines mathematical objects and derives their properties}\\ $ $\\ $ $ \\
+\uncover<3->{\blue{Statistics} \\ $ $ \\
+Provides methods to estimate these objects from data} 
+%\\ $ $ \\
+%\uncover<4->{\blue{Example:}} \uncover<5->{How can we predict a discrete variable if we observe a related continuous variable?} 
+}
+
+ \frame{
+\frametitle{Example}
+\uncover<2->{Modeling precipitation and temperature} \\ $ $\\
+\uncover<3->{We represent precipitation as a discrete random variable \blue{$\rnd{d}$} and temperature as a continuous random variable \blue{$\rnd{c}$}}
+}
+
+ \frame{
+\frametitle{Probability}
+%We represent precipitation as a discrete random variable \blue{$\rnd{d}$} and temperature as a continuous random variable \blue{$\rnd{c}$}\\ $ $ \\
+%\uncover<2->{\textbf{Probability:} 
+Provides formal definition of random variables and tools to manipulate them\\ $ $ \\
+%\uncover<3->{Random variables are functions, but how do we manipulate them?} \\ $ $ \\
+\uncover<2->{Discrete variables:} \uncover<3->{\blue{Probability mass function} (pmf)}  \\ $ $ \\
+\uncover<4->{Continuous variables:} \uncover<5->{\blue{Probability density function} (pdf)} \\ $ $ \\
+\uncover<6->{Discrete and continuous variables:} \uncover<7->{\blue{Conditional} pmfs / pdfs} %\\ $ $\\
+%\emph{Proofs} provide logic  
+}
+
+\frame{
+\frametitle{Statistics}
+\uncover<2->{Provides methods to estimate pmfs and pdfs from data:}\\ $ $ \\
+\begin{itemize}
+\item<3-> \blue{Nonparametric} estimation: Empirical probability, histogram, kernel density estimation  \\ $ $ \\
+\item<4-> \blue{Parametric} estimation: Predefined distributions fit via maximum likelihood 
+\end{itemize}
+ }
+ 
+   
+ \frame{
+\frametitle{Advice}
+\emph{Get your hands dirty!} 
+ }
+ 
+ \frame{
+\frametitle{Get some data and estimate!}
+\scriptsize
+% \begin{center}
+% % \includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+%% \hspace{0.3cm}
+%\uncover<2->{Pmf of precipitation \\ $ $ \\
+% \includegraphics[width=0.3\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}}
+% \end{center}
+  \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+ \uncover<2->{Pmf of precipitation} & \uncover<4->{Pdf of temperature}   \\ \\
+ \uncover<3->{ \includegraphics[width=0.78\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}}
+ &
+   \uncover<5->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_temp1_station45} } \\ \\
+ \uncover<6->{Conditional pmf of precipitation} & \uncover<8->{Conditional pdf of temperature}   \\ \\
+ \uncover<7->{\includegraphics[width=0.95\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditionals_prec_1_station45} }
+  &
+  \uncover<9->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}}
+ \end{tabular}
+ \end{center}
+ }
+
+
+% \frame{
+%\frametitle{Predicting precipitation from temperature}
+%We represent precipitation as a discrete random variable \blue{$\rnd{d}$} and temperature as a continuous random variable \blue{$\rnd{c}$}\\ $ $ \\
+%\uncover<2->{\blue{Probability:}}\\
+%\uncover<3->{\emph{Just estimate conditional probability mass function (pmf) of $\rnd{d}$ given continuous random variable $\rnd{c}$}}
+%\\ $ $ \\
+%\uncover<2->{\blue{Statistics:}}\\
+%\uncover<3->{\emph{Not sure how, data only has precipitation at certain temperatures}}
+%\\ $ $ \\
+%
+%\uncover<3->{\blue{Useful property:} \\ $ $ \\
+%\begin{align*}
+%p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} 
+%\end{align*}} $ $ \\
+%\uncover<4->{
+%$p_{\rnd{d}}$: Marginal pmf of $\rnd{d}$ \\
+%$p_{\rnd{c}}$: Marginal pmf of $\rnd{d}$ \\
+%$p_{\rnd{d}}$: Marginal pmf of $\rnd{d}$ 
+%}
+%%\uncover<3->{Random variables are functions, but how do we manipulate them?} \\ $ $ \\
+%%\uncover<4->{Discrete variables:} \uncover<5->{\blue{Probability mass function} (pmf)}  \\ $ $ \\
+%%\uncover<6->{Continuous variables:} \uncover<7->{\blue{Probability density function} (pdf)} \\ $ $ \\
+%%\uncover<8->{Discrete and continuous variables:} \uncover<9->{\blue{Conditional} pmfs / pdfs} %\\ $ $\\
+%%\emph{Proofs} provide logic  
+%}
+
+  \frame{
+\frametitle{Advice}
+\emph{Don't be intimidated by mathematics} \\ $ $ \\
+\uncover<2->{Mathematical definitions have pragmatic motivations}\\ $ $ \\
+\uncover<3->{Always ask yourself: \emph{What do we actually estimate from data?}}
+}
+ 
+\frame{
+\frametitle{Random variables}
+\uncover<2->{\blue{Mathematically}, functions from probability space to real numbers}\\ $ $\\
+\uncover<3->{\textbf{Pragmatic motivation:}\\ $ $ \\
+Specifying random variables on same probability space enables us to model \blue{dependence} between them}\\ $ $ \\
+\uncover<4->{\emph{What do we actually estimate from data?}}\\ $ $ \\
+\uncover<5->{Probabilities and probability densities}\\ $ $ \\
+\uncover<6->{\textbf{Conclusion:}}\\ $ $ \\
+\uncover<6->{We don't usually interpret random variables as functions, but as \blue{uncertain variables characterized by probabilities and densities}}
+%}
+ }
+ 
+\frame{
+\frametitle{Advice}
+\emph{Consume proofs judiciously} \\ $ $ \\
+\uncover<2->{Proofs can feel overwhelming...}\\ $ $\\
+\uncover<3->{... but are valuable to gain understanding} \\ $ $\\
+\uncover<4->{Keep track of what each variable \blue{means}}
+}
+
+\frame{
+\frametitle{Chain rule}
+
+For discrete $\ra$ and $\rb$
+\begin{align*}
+p_{\ra,\rb}\brac{a,b} & = p_{\ra}\brac{a} p_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = p_{\rb}\brac{b} p_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+\uncover<2->{For continuous $\ra$ and $\rb$
+\begin{align*}
+f_{\ra,\rb}\brac{a,b} & = f_{\ra}\brac{a} f_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = f_{\rb}\brac{b} f_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+}
+\uncover<3->{For discrete $\rnd{d}$ and continuous $\rnd{c}$ ?
+\begin{align*}
+p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} \quad ?
+\end{align*}}
+}
+
+\frame{
+\frametitle{$p_{\rnd{d}}\brac{d} \uncover<2->{f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}} \uncover<3->{=} \uncover<3->{f_{\rnd{c}} \brac{c} } \uncover<4->{ p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} }$}
+\scriptsize
+% \begin{center}
+% % \includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+%% \hspace{0.3cm}
+%\uncover<2->{Pmf of precipitation \\ $ $ \\
+% \includegraphics[width=0.3\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}}
+% \end{center}
+  \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.35\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+ \uncover<1->{$p_{\rnd{d}}\brac{d}$} & \uncover<3->{$f_{\rnd{c}}$}   \\ \\
+ \includegraphics[width=0.78\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ &
+   \uncover<3->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_temp1_station45} } \\ \\
+ \uncover<4->{$p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c}$} & \uncover<2->{$f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}$}   \\ \\
+ \uncover<4->{\includegraphics[width=0.95\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditionals_prec_1_station45} }
+  &
+  \uncover<2->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}}
+ \end{tabular}
+ \end{center}
+}
+
+\frame{
+\frametitle{Proof}
+\begin{align*}
+&p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} \\
+& =\uncover<2->{ \P \sbrac{ \rnd{d}= d }  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}  }\\
+\uncover<3->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \sbrac{ \rnd{d}= d } \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}}\\
+\uncover<4->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ \rnd{d}= d , c - \epsilon < \rnd{c} \leq c  } }{ \epsilon} }\\
+\uncover<5->{&  = \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c } }{ \epsilon}  \P \brac{ \rnd{d} = d \cnd c - \epsilon < \rnd{c} \leq c } } \\
+\uncover<6->{& = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Advice}
+\emph{Practice is crucial!} 
+}
+
+
+%\frame{
+%\frametitle{Exercise}
+%Your goal is to predict whether it will rain during the Halloween parade. The chance of rain is \textbf{20\%}. A website predicts rain \textbf{80\%} of the time when it rains, and no rain \textbf{75\%} when it doesn't. The website does not use humidity, so you decide to incorporate it. Assume conditional independence between the website and the humidity given rain. The humidity is uniformly distributed between \textbf{0.5} and \textbf{0.7} conditioned on rain, and between \textbf{0.1} and \textbf{0.6} conditioned on no rain.  \\ $ $ 
+%\begin{itemize}
+%%\item Is it more reasonable to assume that the humidity and the website are independent, or that they are conditionally independent given $\rnd{r}$?
+%% \end{enumerate}
+%\item How can we predict rain / no rain based on website and humidity? \\ $ $\\
+%\item What is the probability of error, if all the assumptions hold?
+%\end{itemize}
+%}
+
+\frame{
+\frametitle{Exercise}
+A magician hands you a coin.\\ $ $\\
+
+\uncover<2->{You don't know what the probability of heads is, so you model it as a uniform random variable between 0 and 1.}\\ $ $\\
+
+\uncover<3->{You toss the coin and it lands on heads.}\\ $ $\\ 
+
+\uncover<4->{Assuming tosses are conditionally independent given the probability of heads,} \uncover<5->{what is the \blue{conditional probability that it lands on heads if you toss it again}?} 
+}
+
+\frame{
+\frametitle{How to solve an exercise}
+\begin{itemize}
+\item<2-> Formulate question mathematically  \\ $ $ \\
+\item<3-> Determine what information is available \\ $ $ \\
+\item<4-> Use \blue{step-by-step} reasoning \\ $ $ \\
+\item<5-> Try it out \blue{on your own}\uncover<6->{, then check references}\uncover<7->{,\\ \emph{then} look at the solution} 
+\end{itemize}
+}
+
+%\frame{
+%\frametitle{Prediction?}
+%\vspace{-4cm}
+%Chance of rain is \textbf{20\%}. Website predicts rain \textbf{80\%} of the time when it rains, and no rain \textbf{75\%} when it doesn't. Website and humidity are conditional independent given rain. Humidity is uniformly distributed between \textbf{0.5} and \textbf{0.7} conditioned on rain, and between \textbf{0.1} and \textbf{0.6} conditioned on no rain.  
+%}
+
+\frame{
+\frametitle{Coin tosses}
+\vspace{-4cm}
+\footnotesize
+A magician hands you a coin. You don't know what the probability of heads is, so you model it as a uniform random variable between 0 and 1. You toss the coin and it lands on heads. Assuming tosses are conditionally independent given the probability of heads, what is the conditional probability that it lands on heads if you toss it again?  
+}
+
+\frame{
+
+}
+
+%\frame{
+%\frametitle{Prediction?}
+%
+%}
+%
+%\frame{
+%\frametitle{Prediction?}
+%
+%}
+%
+%\frame{
+%\frametitle{Probability of error?}
+%
+%}
+%
+%\frame{
+%\frametitle{Probability of error?}
+%
+%}
+
+\frame{
+\frametitle{Advice}
+
+\emph{Use computer simulations}
+}
+
+\frame{
+\frametitle{Monte Carlo method}
+\uncover<1->{\blue{Main idea:} Simulate and compute empirical probabilities} \\ $ $ \\
+\uncover<2->{To approximate the conditional probability of an event $B$ \blue{conditioned on $A$}, we}\\ $ $\\
+\begin{enumerate}
+\item<3-> Generate $n$ simulated outcomes: $s_1$, $s_2$, \ldots, $s_n$ \\ $ $ \\
+\item<4-> Compute fraction of outcomes in $A$ that are \blue{also in $B$}
+\begin{align*}
+\P_{\text{MC}} \brac{B \cnd A}&:= \frac{ \sum_{i=1}^{n} 1_{s_i \in A \cap B} }{ \sum_{i=1}^{n} 1_{s_i \in A} }
+\end{align*}
+\end{enumerate}
+}
+
+\begin{frame}[fragile]{Conditional probability?}
+\footnotesize
+%\uncover<2->{
+\begin{itemize}
+\item<2->[]
+\begin{lstlisting}
+n = 1000000
+n_head_1 = 0
+n_head_2_head_1 = 0
+
+for ind in range(n):
+\end{lstlisting}
+\item<3->[] 
+Generate parameter representing probability of heads
+%\uncover<4->{
+\item<4->[]
+\begin{lstlisting}
+    theta = rng.uniform(0,1)
+\end{lstlisting}
+%}
+%\uncover<5->{
+\item<5->[]
+Generate first coin flip
+%}
+%\uncover<6->{
+\item<6->[]
+\begin{lstlisting}
+    c_1 = rng.binomial(1,theta)
+\end{lstlisting}
+%}
+\item<7->[]
+If first coin flip is heads, generate second coin flip
+%}
+%\uncover<6->{
+\item<8->[]
+\begin{lstlisting}
+    if c_1 == 1:
+        n_head_1 += 1
+        c_2 = rng.binomial(1,theta)
+        if c_2 == 1:
+            n_head_2_head_1 += 1
+\end{lstlisting}
+\end{itemize}
+\end{frame}
+
+\begin{frame}[fragile]{Monte Carlo estimate}
+\footnotesize
+\begin{itemize}
+\item<2->[]
+% \uncover<7->{
+\begin{lstlisting}
+    p_head_2_head_1 = n_head_2_head_1 / n_head_1
+\end{lstlisting}
+%}
+\item<3->[]
+% \uncover<8->{
+Conditional probability:  0.666290
+%}
+\end{itemize}
+\end{frame}
+
+%\frame{
+%\frametitle{Advice}
+%\emph{Figure out how the data are actually processed} 
+% }
+% 
+%\frame{
+%\frametitle{Statistics}
+%\uncover<2->{Enables us to estimate probabilistic objects from data}\\ $ $ \\
+%\uncover<3->{Pmfs and pdfs are obtained via:}\\ $ $ \\
+%\begin{itemize}
+%\item<4-> \blue{Nonparametric} estimation: Empirical probability, histogram, kernel density estimation  \\ $ $ \\
+%\item<5-> \blue{Parametric} estimation: Fit predefined distribution via maximum likelihood 
+%\end{itemize}
+% }
+% 
+%\frame{
+%\frametitle{Advice}
+%\emph{Get your hands dirty!} 
+% }
+%
+%\frame{
+%\frametitle{Mauna Loa}
+%Probability of precipitation ($\rnd{d}$) given temperature ($\rnd{c}$)\\ in Mauna Loa? \\ $ $ \\
+%\uncover<2->{
+%\begin{align*}
+%p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} = \uncover<2->{\frac{p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}}{ f_{\rnd{c}} (c)} } 
+%\end{align*} 
+%}
+% }
+
+%\frame{
+%\frametitle{Mauna Loa}
+%\scriptsize
+% \begin{center}
+% % \includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+%% \hspace{0.3cm}
+%\uncover<2->{Marginal pmf of precipitation \\ $ $ \\
+% \includegraphics[width=0.3\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}}
+% \end{center}
+%  \begin{center}
+% \begin{tabular}{  
+% >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+% \uncover<3->{Marginal pdf of temperature} & \uncover<4->{Conditional pdf of temperature}   \\ \\
+% \uncover<3->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_temp1_station45} }
+%  &
+%  \uncover<4->{\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}}
+% \end{tabular}
+% \end{center}
+% }
+%
+% \frame{
+%\frametitle{Mauna Loa}
+%%\vspace{1cm}
+%\begin{align*}
+%p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} = \uncover<1->{\frac{p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}}{ f_{\rnd{c}} (c)} }  \qquad \qquad  \qquad \qquad   \qquad \qquad
+%\end{align*}  \\ $ $ \\
+% \begin{center}
+% \uncover<2->{
+%  \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditionals_prec_1_station45}
+% }
+% \end{center}
+% }
+
+ \frame{
+\frametitle{Advice}
+\emph{Don't miss the forest for the trees}
+}
+ 
+ \frame{
+\frametitle{To model discrete and continuous quantities, we}
+\begin{itemize}
+\item<2-> Represent them as random variables
+%\uncover<2->{\emph{What is the goal?} \}
+\\ $ $ \\
+\item<3-> Estimate associated probabilities / densities from data via statistical methods
+%\uncover<2->{\emph{What is the goal?} \}
+\\ $ $ \\
+\item<4-> Manipulate them using properties of probability % , often via Monte Carlo simulation
+%\uncover<2->{\blue{Goal:} Characterize joint behavior of uncertain quantities that are discrete and continuous}
+% \\ $ $ \\
+%\uncover<4->{\emph{What are the challenges?} }\\ $ $ \\
+%\uncover<5->{We know how to deal with discrete variables (via probabilities) or continuous variables (via densities), but not both}
+%\\ $ $ \\ 
+%\uncover<6->{\emph{Why is this useful?}}\\ $ $ \\
+%\uncover<3->{\blue{Challenge:} How to capture dependence between discrete and continuous variables from available data} \\ $ $ \\
+%\uncover<4->{\blue{Application:} In classification we predict a discrete variable (class) from continuous features}
+\end{itemize}
+ }
+  
+\frame{
+\frametitle{Advice}
+\vspace{-0.5cm}
+\begin{itemize}
+\item<2-> Keep in mind roles of probability and statistics\\ $ $ \\
+\item<3-> Get your hands dirty!  \\ $ $ \\
+\item<4-> Don't be intimidated by mathematics \\ $ $ \\
+\item<5-> Consume proofs judiciously \\ $ $ \\
+\item<6-> Practice is crucial!\\ $ $
+ \item<7-> Use computer simulations\\ $ $ \\
+\item<8-> Don't miss the forest for the trees \\ $ $ \\
+\item<9-> \blue{Be patient!} 
+\end{itemize}
+}
+
+\end{document}

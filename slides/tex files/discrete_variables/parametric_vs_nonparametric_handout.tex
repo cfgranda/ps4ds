@@ -1,0 +1,395 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Comparing Parametric and Nonparametric Models}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Motivation}
+
+Two approaches to estimate pmfs from data\\ $ $ 
+\begin{enumerate}
+\item<2-> Empirical pmf \uncover<1->{(\blue{nonparametric} model)}\\ $ $ \\
+\item<3-> \blue{Parametric} model based on a predefined distribution
+\end{enumerate} $ $ \\
+%To incorporate assumptions we build \blue{parametric} models\\ $ $ \\
+\uncover<4->{Which one is better?}
+}
+
+\frame{
+\frametitle{Goal}
+Learn how to evaluate models in realistic situations
+}
+
+\frame{
+\frametitle{Free throws}
+
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<2->{Nonparametric model: Empirical pmf} \\ $ $ \\
+\uncover<3->{Parametric model:
+\begin{align*}
+p_{\theta} (s) &=   \theta^s  ( 1 - \theta)  
+\end{align*}}
+}
+
+
+\frame{
+\frametitle{Free throws}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_full} 
+\end{center}
+}
+
+\frame{
+\frametitle{Evaluation strategy 1}
+Which one provides the best fit to the observed data? \\ $ $ \\
+\uncover<2->{Empirical pmf provides perfect fit} \\ $ $ \\
+\uncover<3->{\emph{Sounds too good to be true...} What is the problem?}\\ $ $ \\
+\uncover<4->{You can't use the \blue{same} data to fit the model and evaluate it!}
+}
+
+\frame{
+\frametitle{Evaluation strategy 2}
+
+Which one provides the best fit on simulated data \blue{assuming parametric model holds}? \\ $ $ \\
+\uncover<2->{We simulate 3,015 i.i.d. free throws from 
+\begin{align*}
+p_{\theta} (s) &=   \theta_{\op{true}}^s  ( 1 - \theta_{\op{true}})  
+\end{align*}
+with $\theta_{\op{true}} := 0.875$ }
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.873$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_0} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.879$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{$\theta_{\op{ML}}=0.867$}
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Case closed?}
+
+Should we conclude that parametric model is better? \uncover<2->{\red{No!}}\\ $ $ \\
+\uncover<3->{Real data are \blue{not} generated by parametric model!} \\ $ $\\
+%\uncover<3->{\emph{George Box:} All models are \blue{wrong} (but some are useful)} \\ $ $\\
+\uncover<4->{Then how do we evaluate?} \uncover<5->{Use \blue{real held-out} data} 
+}
+
+\frame{
+\frametitle{Training and test set}
+\blue{Training set:} \uncover<2->{Data used to fit (\emph{train}) the model}\\ $ $ \\
+\blue{Test set:} \uncover<3->{Data used to evaluate (\emph{test}) the model}\\ $ $ \\
+\uncover<4->{First 3,015 free throws used for training, following 3,015 for test}
+}
+
+\frame{
+\frametitle{Evaluation metric}
+
+Root mean square error (RMSE) between estimated pmf $p_{\op{est}}$ and empirical test pmf $p_{\op{test}}$\\
+\begin{align*}
+\text{RMSE}(p_{\op{est}}) := \sqrt{\frac{1}{L} \sum_{\ell=0}^{L} ( p_{\op{est}}(\ell) -p_{\op{test}}(\ell) )^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+
+Not really \emph{nonparametric} because it requires estimating entries of pmf \\ $ $ \\
+Number of estimated parameters: \uncover<2->{55 (compare to 1 for parametric model!)}\\ $ $ \\
+\uncover<3->{\blue{Good news:} A lot of flexibility to learn from data}\\ $ $\\
+\uncover<4->{\red{Bad news:} Can \red{overfit} noise in training data} 
+}
+
+\frame{
+\frametitle{Nonparametric model}
+\vspace{0.5cm}
+Test RMSE = $7.67 \cdot 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+
+Predefined shape constrains model\\ $ $ \\
+\uncover<2->{\blue{Good news:} Cannot overfit easily}\\ $ $\\
+\uncover<3->{\red{Bad news:} Less flexibility to fit signal, can \red{underfit} signal in training data} 
+}
+
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Training RMSE = $5.46 \cdot 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_full} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Test RMSE = $5.61 \cdot 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric or nonparametric?}
+
+Not a lot of data, but good knowledge of data-generating process? \\ $ $ \\
+\uncover<2->{Use \blue{parametric} model} \\ $ $ \\
+\uncover<3->{Little knowledge about data-generating process, but a lot of data?}  \\ $ $ \\
+\uncover<4->{Use \blue{nonparametric} model} 
+}
+
+\frame{
+\frametitle{Call center in bank}
+
+\blue{Goal:} Model number of calls between 6 am and 7 am on weekdays \\ $ $ \\
+\uncover<2->{\blue{Training set:} Calls from January-June 1999} \\ $ $ \\
+\uncover<3->{\blue{Test set:} Calls from July-December 1999} 
+}
+
+\frame{
+\frametitle{Parametric model}
+
+Assumptions: \\ $ $
+\begin{enumerate}
+\item<2-> Calls are independent \\ $ $ \\
+\item<3-> Probability of a call in period of small length $t$ is $\blue{\lambda} t$\\ $ $ \\
+\item<4-> Probability of more calls in when $t \rightarrow 0$ is negligible
+\end{enumerate} $ $\\
+\uncover<5->{Parametric model?} \uncover<6->{Poisson!}
+}
+
+\frame{
+\frametitle{Likelihood}
+\begin{align*}
+\mathcal{L}_{X}\brac{\lambda} & =  \prod_{i=1}^{n}p_{\rnd{x}}\brac{x_i}\\
+& \uncover<2->{= \prod_{i=1}^{n} \frac{\lambda^{x_i} e^{-\lambda}}{x_i ! }}\\ { } \\
+\uncover<3->{\log \mathcal{L}_{X}\brac{\lambda} & = \sum_{i=1}^{n} \brac{ x_i \log \lambda - \lambda - \log \brac{x_i !}}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Maximum likelihood}
+\begin{align*}
+\log \mathcal{L}_{X}\brac{\lambda} & = \sum_{i=1}^{n} \brac{ x_i \log \lambda - \lambda - \log \brac{x_i !}}\\ { } \\
+\der{\lambda}{\log \mathcal{L}_{X}\brac{\lambda}} & =\uncover<2->{ \sum_{i=1}^{n} \frac{x_i}{\lambda} - 1} \uncover<4->{=0 \quad \rightarrow \quad \blue{\lambda_{\op{ML}}} = } \uncover<5->{ \frac{1}{n} \sum_{i=1}^{n} x_i}\\ { } \\
+\derTwo{\lambda}{\log \mathcal{L}_{X}\brac{\lambda}} & =\uncover<3->{ -\sum_{i=1}^{n} \frac{x_i}{\lambda^2}} \uncover<4->{< 0}
+\end{align*}
+}
+
+\frame{
+\frametitle{Parametric model}
+Training months: January
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_1} 
+\end{center}
+}
+\frame{
+\frametitle{Parametric model}
+Training months: January-March
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+Training months: January-June
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_3} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+Training months: January
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+Training months: January-March
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+Training months: January-June
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_3} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Test RMSE}
+
+\begin{center}
+\includegraphics[width=0.85\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_vs_nonparametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+
+How to evaluate models in practice\\ $ $ \\
+Advantages / disadvantages of parametric and nonparametric models
+}
+
+\end{document}

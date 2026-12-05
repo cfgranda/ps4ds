@@ -1,0 +1,38 @@
+%\begin{figure}
+\def \zoomscale{0.8}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { \large{$\Omega$} };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}  &
+\begin{tikzpicture}[scale=\zoomscale]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+%\end{figure}

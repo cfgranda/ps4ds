@@ -1,0 +1,696 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Dimensionality Reduction\\ Via Principal Component Analysis}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Random vector}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<1->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+\end{tabular}
+%\begin{align*}
+%\uncover<1->{ \Sigma_{\rx} := \MAT{0.5 & -0.3 \\ -0.3 & 0.5}}
+%\end{align*}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours} 
+ \end{center}
+}
+
+\frame{
+\frametitle{Variance in a certain direction?}
+After centering by subtracting the mean, if $\normTwo{b}=1$ \\ $ $
+\begin{align*}
+\rx = \underbrace{(b^T \rx) b}_{\text{collinear with $b$}} \quad + \quad\underbrace{ \rx -(b^T \rx) b }_{\text{orthogonal to $b$}} 
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Variance of a linear combination}
+%\begin{align*}
+%\Var \sqbr{ a^T\rx } & = \uncover<2->{a^T \blue{\Sigma_{ \rv{x} } }a}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Random vector}
+%\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+%\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_3D_mean} & \uncover<1->{\includegraphics[width=\linewidth]{../figs/pca/gaussian/gaussian_contours_mean} }
+%\end{tabular}
+%\begin{align*}
+%\uncover<1->{ \Sigma_{\rx} := \MAT{0.5 & -0.3 \\ -0.3 & 0.5}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Variance in a certain direction?}
+%\begin{center}
+% \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours} 
+% \end{center}
+%}
+
+\frame{
+\frametitle{Variance in a certain direction}
+\vspace{-0.7cm}
+\begin{align*}
+\uncover<1->{\Var \ssqbr{ b^T\rx } & =}\uncover<2->{ b^T \Sigma_{\rx}b}\uncover<2->{ =0.5}
+\end{align*} 
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a = \var\ssqbr{a^T\rx}$}
+\begin{center}
+ \includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform} 
+ \end{center}
+}
+
+
+\frame{
+\frametitle{$a^T\Sigma_{\rx}a$ on the unit circle}
+\begin{center}
+ \includegraphics[width=0.6\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d}  \\ $ $ \\
+ Maximum is direction of maximum variance
+ \end{center}
+}
+
+\frame{
+\frametitle{Principal directions}
+\uncover<2->{
+Let $u_1$, \ldots, $u_d$ be the eigenvectors and $\lambda_1> \ldots > \lambda_d$ the eigenvalues of $\Sigma_{\rx}$ 
+\begin{align*}
+\lambda_1 & =\max_{\normTwo{a}=1} a^T \Sigma_{\rx} a \uncover<1->{= \max_{\normTwo{a}=1} \var\ssqbr{ a^T\rx } } \\ 
+\uncover<1->{u_1 & = \arg \max_{\normTwo{a}=1}  \var\ssqbr{ a^T\rx }}\\ { } \\
+\uncover<1->{\lambda_k & = \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1}}  \var\ssqbr{ a^T\rx }, \quad 2 \leq k \leq d} \\ 
+\uncover<1->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  \var\ssqbr{ a^T\rx }, \quad 2 \leq k \leq d } \\ { } \\
+\uncover<1->{ \lambda_d & = \min_{\normTwo{a}=1 }  \var\ssqbr{ a^T\rx } } \\ 
+\uncover<1->{u_d & = \arg \min_{\normTwo{a}=1 }  \var\ssqbr{ a^T\rx } }
+\end{align*} 
+}
+}
+
+\frame{
+\frametitle{Principal components}
+\uncover<2->{
+Let $\cnt{\rx} :=\rx-\E\sqbr{\rx}$
+\begin{align*}
+\rpc_i & := u_i^T\cnt{\rx} \qquad 1\leq i \leq d
+\end{align*}
+is the $i$th \blue{principal component}
+}
+}
+
+
+\frame{
+\frametitle{First principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a= \var\ssqbr{a^T\rx}$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Joint pdf of $\rx$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{First principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf_u1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal direction}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_1d_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Quadratic form $a^T\Sigma_{\rx}a= \var\ssqbr{a^T\rx}$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_quadform_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Joint pdf of $\rx$}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_contours_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Second principal component}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_directional_variance_pdf_u2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Original joint pdf}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_contours_original} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Joint pdf of principal components}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/pca/gaussian/gaussian_contours_pcs} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Dimensionality reduction}
+
+Data with a large number of features can be difficult to analyze/process \\ $ $ \\
+\blue{Solution:} \uncover<2->{Reduce dimensionality while preserving as much information as possible}\\ $ $\\
+\uncover<2->{Important \blue{preprocessing} step in many applications} 
+}
+
+\frame{
+\frametitle{Orthonormal basis}
+We model data as samples from $d$-dimensional random vector $\rx$ \\ $ $ \\
+\uncover<1->{$\rx$ has zero mean (otherwise we center by subtracting mean)}\\ $ $ \\
+\uncover<1->{For any orthonormal basis $b_1$, \ldots, $b_d$
+\begin{align*}
+ \rx  & = \uncover<2->{\sum_{i=1}^{d} b_i^T\rx b_i }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Linear dimensionality reduction}
+
+For $k < d$
+\begin{align*}
+\underset{b_1, \ldots, b_k}{\op{approx}}(\rx) & :=  \sum_{i=1}^{k} \ra[i] b_i \qquad \ra[i]:= \uncover<2->{b_i^T\rx}
+\end{align*}$ $\\ $ $\\
+\uncover<2->{Coefficients $\blue{\ra}$ are $k$-dimensional representation of $\rx$} \\ $ $ \\
+\uncover<2->{Key question: How do we choose $b_1$, \ldots, $b_k$?}
+}
+
+\frame{
+\frametitle{$\ell_2$-norm error}
+Reasonable general-purpose metric
+%
+\begin{align*}
+& \normTwo{ \rx -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx) }^2 \\
+& \uncover<2->{= \normTwo{ \sum_{i=1}^{d} b_i^T\rx b_i - \sum_{i=1}^{k}\ra[i] b_i }^2} \qquad \qquad \qquad \qquad  \qquad \\
+& \uncover<2->{= \normTwo{\sum_{i=k+1}^{d} b_i^T\rx b_i}^2 }\\
+& \uncover<2->{= \sum_{i=k+1}^{d} \brac{b_i^T\rx}^2} \\
+& \uncover<2->{= \sum_{i=1}^{d} \brac{b_i^T\rx}^2 -  \sum_{i=1}^{k} \brac{b_i^T\rx}^2}   \uncover<2->{= \blue{\normTwo{\rnd{x}}^2 -  \sum_{i=1}^{k} \brac{b_i^T\rx}^2}} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean $\ell_2$-norm error}
+
+\begin{align*}
+\E\sqbr{ \normTwo{ \rx -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx) }^2 } & =  \uncover<2->{\E\sqbr{ \normTwo{\rx}^2 } - \sum_{i=1}^{k}  \E\sqbr{\brac{b_i^T\rx}^2} }\\
+&\uncover<2->{ = \E\sqbr{ \normTwo{\rx}^2 } - \blue{\sum_{i=1}^{k} \var \sqbr{ b_i^T \rx} }}
+\end{align*} $ $ \\
+\uncover<2->{Reasonable choice?}\\ $ $ \\
+\uncover<3->{$b_1$, \ldots, $b_k$ that \blue{maximize directional variance}!}
+}
+
+\frame{
+\frametitle{Principal directions}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors of covariance matrix $\Sigma_{\rx}$ \\ $ $ 
+\begin{align*}
+\uncover<1->{u_1 & = \arg \max_{\normTwo{a}=1}  \var\ssqbr{ a^T\rx }}\\ { } \\
+\uncover<1->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  \var\ssqbr{ a^T\rx } \qquad 2 \leq k \leq d } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Principal component analysis}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors of covariance matrix $\Sigma_{\rx}$ 
+\begin{align*}
+\keys{u_1,\ldots,u_k} = \arg \min_{ \substack{\keys{b_1, \ldots, b_k} \\ \normTwo{b_i}=1,  1\leq i \leq k\\ b_i \perp b_j , i\neq j} } \E\sqbr{ \normTwo{\rnd{x} -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx)}^2}
+\end{align*} $ $\\
+\uncover<1->{The optimal linear $k$-dimensional approximation is 
+\begin{align*}
+\underset{u_1, \ldots, u_k}{\op{approx}}%\underset{v_1, \ldots, v_k}{\op{approx}}
+(\rx) = \uncover<2->{ \sum_{i=1}^{k} \blue{\rnd{w}_i}  u_i \qquad \rnd{w}_i:=u_i^T\rx }
+\end{align*}}
+}
+
+\frame{
+\frametitle{Wheat seeds}
+3 varieties: Kama, Rosa and Canadian \\ $ $ \\
+\uncover<1->{Features: \\ $ $ \\
+\begin{itemize}
+\item Area
+\item Perimeter
+\item Compactness
+\item Length of kernel
+\item Width of kernel
+\item Asymmetry coefficient
+\item Length of kernel groove
+\end{itemize}
+} $ $ \\
+\blue{Challenge:} How to visualize the data in two dimensions?
+}
+
+\frame{
+\frametitle{Two first principal components}
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/pca/wheat/wheat_first2pcs_legend}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Two last principal components}
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/pca/wheat/wheat_last2pcs_legend}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Faces}
+$64 \times 64$ images from 40 subjects \\ $ $ \\
+Vectorized images interpreted as vectors in $\R^{4096}$ \\ $ $
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  } 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_22.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_28.pdf}  \\ 
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_person_8.pdf}   &  \uncover<1->{\includegraphics[width=.4\linewidth]{../figs/pca/faces/pca/mean_face.pdf}}\\
+& \uncover<1->{Sample mean} 
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_1$ & $u_2$ & $u_3$ & $u_4$ & $u_5$ \\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_1.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_2.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_3.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_4.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_5.pdf}  \\
+  18.8 &  11.1 &  6.30 & 3.95 & 2.86
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_{10}$  & $u_{20}$ & $u_{30}$ & $u_{40}$ & $u_{50}$\\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_10.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_20.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_30.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_40.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_50.pdf}  \\
+1.32 &  0.591 &  0.349 & 0.217 & 0.162
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Principal directions}
+\begin{tabular}{  >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth} >{\centering\arraybackslash}m{0.15\linewidth}  >{\centering\arraybackslash}m{0.15\linewidth} }
+$u_{100}$ & $u_{200}$ & $u_{250}$ & $u_{300}$ & $u_{350}$\\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_100.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_200.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_250.pdf}  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_300.pdf} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_350.pdf}  \\
+0.061 &   0.019 &  0.011 & 0.008 & 0.004
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Faces}
+
+\begin{align*}
+\underset{u_1, \ldots, u_5}{\op{approx}}(x_i) := \uncover<2->{m(X) + \sum_{j=1}^{5} \pc_{j}[i] u_j \qquad \pc_{j}[i]  := u_j^T\cnt{x_i} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$k=5$}
+\begin{tabular}{ m{0.1\linewidth} %>{\centering\arraybackslash}m{0.01\linewidth}  % 
+>{\centering\arraybackslash}m{0.08\linewidth} 
+ >{\centering\arraybackslash}m{0.13\linewidth}   >{\centering\arraybackslash}m{0.08\linewidth}  >{\centering\arraybackslash}m{0.13\linewidth}   >{\centering\arraybackslash}m{0.09\linewidth}  >{\centering\arraybackslash}m{0.13\linewidth}  }
+& &  $m(X)$ & $w_1$  & $u_{1}$ &  $w_2$  & $u_{2}$  \\
+  \includegraphics[width=1.4\linewidth]{../figs/pca/faces/pca/faces_133_approx_5.pdf} & =  %\small{8613} 
+  & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/mean_face.pdf}   & - \footnotesize{1.89} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_1.pdf} & \scriptsize{+} \footnotesize{0.92} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_2.pdf} \\
+   & - \footnotesize{1.08} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_3.pdf} 
+  &  \footnotesize{-} \footnotesize{1.51} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_4.pdf}   & \footnotesize{-} \footnotesize{0.73} & \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_pd_5.pdf}   \\
+&$w_3$  & $u_{3}$ &  $w_4$   & $u_{4}$ &  $w_5$  & $u_{5}$  
+\end{tabular}
+}
+
+\frame{
+\frametitle{Approximation}
+\begin{tabular}{ >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.2\linewidth} >{\centering\arraybackslash}m{0.2\linewidth}}
+Original &  \uncover<2->{$k=5$} & \uncover<3->{$k=10 $} & \uncover<4->{$k=20 $} \\
+\includegraphics[width=\linewidth]{../figs/pca/faces/pca/face_133.pdf} & \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_5.pdf} } & \uncover<3->{\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_10.pdf} } & \uncover<4->{\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_20.pdf} } \\
+\uncover<5->{$k=30 $} & \uncover<6->{$k=50 $} & \uncover<7->{$k=100 $} & \uncover<8->{$k=300 $} \\
+\uncover<5->{ \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_30.pdf}} & \uncover<6->{\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_50.pdf}}  & \uncover<7->{\includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_100.pdf}} & \uncover<8->{ \includegraphics[width=\linewidth]{../figs/pca/faces/pca/faces_133_approx_300.pdf} }   
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Face recognition}
+Goal: Identify person \\ $ $ \\
+Training set: $\keys{x_1, y_{1}}$, \ldots, $\keys{x_n, y_{n}}$ \\ $ $ \\
+\includegraphics[width=.48\linewidth]{../figs/pca/faces/pca/faces_person_22.pdf} 
+%\\ \includegraphics[scale=.2]{../figs/pca/faces/faces_person_28.pdf} \\ 
+\includegraphics[width=.48\linewidth]{../figs/pca/faces/pca/faces_person_8.pdf} 
+}
+
+
+\frame{
+\frametitle{Nearest-neighbor classification}
+
+\begin{align*}
+i^{\ast} := \arg \min_{1 \leq i \leq n} \normTwo{x_{\op{test}} - x_i} 
+\end{align*}  \\ $ $ \\
+\blue{Cost} to classify new point? \uncover<2->{$\ml{O}\brac{nd}$}
+}
+
+\frame{
+\frametitle{Classification in reduced space?}
+\uncover<2->{Compute sample mean and $k$ first principal directions $u_1$, \ldots, $u_k$ from training data}\\ $ $ \\
+\uncover<2->{For each test data point $x_{\op{test}}$} \\ $  $
+\begin{enumerate}
+\item<2-> Center using training sample mean to obtain $\cnt{x_{\op{test}}}$\\ $ $ \\
+\item<2-> Compute $k$ principal components 
+\begin{align*}
+w_{\op{test}}[i] := u_i^T\cnt{x_{\op{test}}}
+\end{align*} 
+\item<2-> Compare to principal components of training data
+\begin{align*}
+i^{\ast}_{[k]} := \arg \min_{1 \leq i \leq n} \normTwo{w_{\op{test}} - w_{[1:k]} [i]  }
+\end{align*} 
+\end{enumerate}
+Cost? \uncover<2->{Reduced to \blue{$\ml{O}\brac{nk}$}} \vspace{0.2cm}\\ 
+\uncover<2->{Computing eigendecomposition is costly, but is done only once}
+}
+
+
+\frame{
+\frametitle{Performance at different dimensionalities}
+\uncover<2->{
+\begin{center}
+%\begin{tikzpicture}
+%	\begin{axis}[scale=1,xlabel=Number of principal components, ylabel=Errors, width=0.9\textwidth, height=0.4\textwidth,extra y ticks={4},xmin= 0, xmax=101]
+%	\addplot[only marks, blue,mark size=1pt] file {../../notes/dat_files/pca/faces/faces_pca_nn_errors.dat};
+%        \addplot[black, thick, dashed] coordinates {(0,4) (41,4)};
+%	\end{axis}
+%\end{tikzpicture}
+\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_pca_nearest_neighbors_errors.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{$k:=42$}
+\begin{tabular}{
+>{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth}    }
+$x_{\op{test}}$ &  \uncover<2->{ \footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}(x_{\op{test}}) $} } &  \uncover<3->{\footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}\brac{ x_{i^{\ast}_{[k]}} } $}} & \uncover<4->{$x_{i^{\ast}_{[k]}} $}\\  \\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_21.pdf} &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_21_approx.pdf} }& 
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_21_closest_approx.pdf}} & \uncover<4->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_21_closest.pdf} } % \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_34.pdf} & \uncover<4->{ \includegraphics[scale=.14]{../figs/pca/faces/test_34_proj_41.pdf} } &
+%  \uncover<8->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_proj_41.pdf} }&\uncover<12->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_full.pdf} } \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_3.pdf} & \uncover<5->{\includegraphics[scale=.14]{../figs/pca/faces/test_3_proj_41.pdf} } 
+% &  \uncover<9->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_proj_41.pdf} } & \uncover<13->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_full.pdf}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{$k:=42$}
+\begin{tabular}{
+>{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth}    }
+$x_{\op{test}}$ &  \uncover<2->{ \footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}(x_{\op{test}}) $} } &  \uncover<3->{\footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}\brac{ x_{i^{\ast}_{[k]}} } $}} & \uncover<4->{$x_{i^{\ast}_{[k]}} $}\\  \\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_12.pdf} &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_12_approx.pdf} }& 
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_12_closest_approx.pdf}} & \uncover<4->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_12_closest.pdf} } % \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_34.pdf} & \uncover<4->{ \includegraphics[scale=.14]{../figs/pca/faces/test_34_proj_41.pdf} } &
+%  \uncover<8->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_proj_41.pdf} }&\uncover<12->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_full.pdf} } \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_3.pdf} & \uncover<5->{\includegraphics[scale=.14]{../figs/pca/faces/test_3_proj_41.pdf} } 
+% &  \uncover<9->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_proj_41.pdf} } & \uncover<13->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_full.pdf}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{$k:=42$}
+\begin{tabular}{
+>{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth}    }
+$x_{\op{test}}$ &  \uncover<2->{ \footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}(x_{\op{test}}) $} } &  \uncover<3->{\footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}\brac{ x_{i^{\ast}_{[k]}} } $}} & \uncover<4->{$x_{i^{\ast}_{[k]}} $}\\  \\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_34.pdf} &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_34_approx.pdf} }& 
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_34_closest_approx.pdf}} & \uncover<4->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_34_closest.pdf} } % \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_34.pdf} & \uncover<4->{ \includegraphics[scale=.14]{../figs/pca/faces/test_34_proj_41.pdf} } &
+%  \uncover<8->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_proj_41.pdf} }&\uncover<12->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_full.pdf} } \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_3.pdf} & \uncover<5->{\includegraphics[scale=.14]{../figs/pca/faces/test_3_proj_41.pdf} } 
+% &  \uncover<9->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_proj_41.pdf} } & \uncover<13->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_full.pdf}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{$k:=42$}
+\begin{tabular}{
+>{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth} >{\centering\arraybackslash}m{0.22\linewidth}    }
+$x_{\op{test}}$ &  \uncover<2->{ \footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}(x_{\op{test}}) $} } &  \uncover<3->{\footnotesize{$\underset{u_1, \ldots, u_k}{\op{approx}}\brac{ x_{i^{\ast}_{[k]}} } $}} & \uncover<4->{$x_{i^{\ast}_{[k]}} $}\\  \\
+ \includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_3.pdf} &
+ \uncover<2->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_3_approx.pdf} }& 
+ \uncover<3->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_3_closest_approx.pdf}} & \uncover<4->{\includegraphics[width=\linewidth]{../figs/pca/faces/nn/faces_test_3_closest.pdf} } % \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_34.pdf} & \uncover<4->{ \includegraphics[scale=.14]{../figs/pca/faces/test_34_proj_41.pdf} } &
+%  \uncover<8->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_proj_41.pdf} }&\uncover<12->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_34_full.pdf} } \\
+% \includegraphics[scale=.14]{../figs/pca/faces/face_nn_test_3.pdf} & \uncover<5->{\includegraphics[scale=.14]{../figs/pca/faces/test_3_proj_41.pdf} } 
+% &  \uncover<9->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_proj_41.pdf} } & \uncover<13->{\includegraphics[scale=.14]{../figs/pca/faces/nearest_3_full.pdf}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Principal component analysis}
+Let $u_1$, \ldots, $u_d$ be the eigenvectors of covariance matrix $\Sigma_{\rx}$ 
+\begin{align*}
+\keys{u_1,\ldots,u_k} = \arg \min_{ \substack{\keys{b_1, \ldots, b_k} \\ \normTwo{b_i}=1,  1\leq i \leq k\\ b_i \perp b_j , i\neq j} } \E\sqbr{ \normTwo{\rnd{x} -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx)}^2}
+\end{align*} $ $\\
+\uncover<1->{The \blue{optimal} linear $k$-dimensional approximation is 
+\begin{align*}
+\underset{u_1, \ldots, u_k}{\op{approx}}%\underset{v_1, \ldots, v_k}{\op{approx}}
+(\rx) :=  \sum_{i=1}^{k} \blue{\rnd{w}_i}  u_i \qquad \rnd{w}_i:=u_i^T\rx
+\end{align*}}
+}
+
+\frame{
+\frametitle{Proof of optimality}
+
+\uncover<1->{How do we prove this?} \\$ $\\
+\begin{align*}
+\keys{u_1,\ldots,u_k} = \arg \min_{ \substack{\keys{b_1, \ldots, b_k} \\ \normTwo{b_i}=1,  1\leq i \leq k\\ b_i \perp b_j , i\neq j} } \E\sqbr{ \normTwo{\rnd{x} -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx)}^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of directional variances}
+
+\begin{align*}
+\E\sqbr{ \normTwo{ \rx -\underset{b_1, \ldots, b_k}{\op{approx}}(\rx) }^2 } & =   \E\sqbr{ \normTwo{\rx}^2 } - \blue{\sum_{i=1}^{k} \var \sqbr{ b_i^T \rx} }
+\end{align*}  $ $ \vspace{1cm}\\ 
+\uncover<1->{We prove that principal directions are optimal by induction on $k$}
+}
+
+\frame{
+\frametitle{$k=1$}
+
+\uncover<2->{By the spectral theorem}\\ $ $ 
+\begin{align*} 
+\arg \max_{\normTwo{b}=1}  \var\ssqbr{ b^T\rx } = \uncover<2->{u_1}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Induction step}
+
+We need to show that 
+\begin{align*}
+\keys{u_1,\ldots,u_{\blue{k-1}}} & = \arg \max_{ \substack{\keys{b_1, \ldots, b_{\blue{k-1}}} \\ \normTwo{b_i}=1,  1\leq i \leq \blue{k-1}\\ b_i \perp b_j , i\neq j} } \sum_{i=1}^{\blue{k-1}} \var \sqbr{ b_i^T \rx } \\ { } \\
+\uncover<1->{
+& \text{implies} \\ { } \\
+ \keys{u_1,\ldots,u_{\blue{k}}} & = \arg \max_{ \substack{\keys{b_1, \ldots, b_{\blue{k}}} \\ \normTwo{b_i}=1,  1\leq i \leq \blue{k}\\ b_i \perp b_j , i\neq j} } \sum_{i=1}^{\blue{k}} \var \sqbr{ b_i^T \rx }
+ }
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of variances}
+
+\begin{align*} 
+\sum_{i=1}^{k} \var \sqbr{ b_i^T \rx } & =  \sum_{i=1}^{k}  \E\sqbr{\brac{b_i^T\rx}^2} \\
+&\uncover<2->{ =  \E\sqbr{ \sum_{i=1}^{k}  \brac{b_i^T\rx}^2 } }\\
+& \uncover<2->{= \E\sqbr{ \normTwo{ \sum_{i=1}^{k}  b_i^T\rx b_i }^2} } \\
+&\uncover<2->{ =\E\sqbr{\normTwo{ \proj{\ml{S}}{ \rx} }^2}  \qquad \ml{S} := \op{span}(b_1,\ldots,b_k) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Key insight}
+
+For any orthonormal basis $a_1$, \ldots, $a_k$ of $\ml{S}$ 
+\begin{align*}
+\proj{\ml{S}}{ \rx} & := \sum_{i=1}^{k}b_i^T \rx b_i  \\
+\uncover<2->{& = \sum_{i=1}^{k}a_i^T \rx a_i }
+\end{align*}
+\uncover<2->{We need to choose wisely!}
+}
+
+\frame{
+\frametitle{Orthogonal vector}
+
+$\ml{S}$ has dimension $k$\\ $ $ \\
+\uncover<1->{Is there $a_{\perp} \in \ml{S}$ orthogonal to $u_1$, \ldots, $u_{k-1}$?} \uncover<2->{Yes} \\ $ $\\
+\uncover<2->{Can we have
+\begin{align*}
+\var\ssqbr{ u_k^T\rx } < \var\ssqbr{ a_{\perp}^T\rx }\quad?
+\end{align*}
+}
+\uncover<3->{No!}
+\begin{align*}
+\uncover<3->{u_k & = \arg \max_{\normTwo{a}=1, a \perp u_1,\ldots, u_{k-1} }  \var\ssqbr{ a^T\rx }  } 
+\end{align*} 
+}
+
+\frame{
+\frametitle{Wise choice}
+Set $a_k:=a_{\perp}$\\ $ $ \\ 
+\uncover<1->{Choose $a_1$,\ldots,$a_{k-1}$ so $a_1$, \ldots, $a_k$ span $\ml{S}$} \\ 
+\begin{align*}
+\uncover<1->{\var\ssqbr{ u_k^T\rx } & \geq \var\ssqbr{ a_{\perp}^T\rx } = \var\ssqbr{a_{k}^T\rx } } \\ { } \\
+\sum_{i=1}^{k-1} \var \sqbr{ u_i^T \rx } & \geq \sum_{i=1}^{k-1} \var \sqbr{ a_i^T \rx }? \qquad \uncover<2->{\text{Yes, by induction hypothesis}} \\ { } \\
+\uncover<2->{\blue{\sum_{i=1}^{k} \var \sqbr{ u_i^T \rx }} & \blue{\geq \sum_{i=1}^{k} \var \sqbr{a_i^T \rx } }} \uncover<3->{= \sum_{i=1}^{k} \var \sqbr{ b_i^T \rx }}
+\end{align*}
+}
+
+
+\end{document}

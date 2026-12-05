@@ -1,0 +1,83 @@
+\hspace{-1.0cm}
+\def \zoomscale{0.45}
+{\footnotesize
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\hspace{0.3cm} Geometric ($\alpha = 0.2 $) & \hspace{0.2cm} Binomial ($n=20$, $\theta = 0.5$) & Poisson ($\lambda = 25$) \\ 
+\begin{tikzpicture}[scale=\zoomscale,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[font = \huge, ymin=0,ymax=0.225,
+    xlabel=$k$,
+    ylabel=$p_{\ra}(k)$, bar width=5, ylabel near ticks
+]
+\addplot [fill=black, samples at={5}, fill opacity=1,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=gray, samples at={1,...,4}, fill opacity=0.5,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=gray, samples at={6,...,9}, fill opacity=0.5,ybar=0pt] {geom(x,0.2)};
+\addplot [fill=white, samples at={10,...,20}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+%\addplot[red, very thick, samples=2] coordinates {(5,0)(5,0.3)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[font = \huge,ymin=0,ymax=0.2,
+    xlabel=$k$,
+    bar width=5
+]
+\addplot [fill=black, samples at={10}, fill opacity=1,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=gray, samples at={8,9}, fill opacity=0.5,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=gray, samples at={11,12}, fill opacity=0.5,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=white, samples at={0,...,7}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\addplot [fill=white, samples at={13,...,20}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+&
+\begin{tikzpicture}[scale=\zoomscale,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[font = \huge,ymin=0,ymax=0.09,
+    xlabel=$k$,
+    bar width=3
+    ]
+\addplot [fill=black, samples at={25}, fill opacity=1,ybar=0pt] {poisson(x,25)};
+\addplot [fill=gray, samples at={26,...,30}, fill opacity=0.5,ybar=0pt] {poisson(x,25)};
+\addplot [fill=gray, samples at={20,...,24}, fill opacity=0.5,ybar=0pt] {poisson(x,25)};
+\addplot [fill=white, samples at={9,...,19}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\addplot [fill=white, samples at={31,...,41}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+\end{axis}
+\end{tikzpicture}\\ \\
+\hspace{0.3cm} Uniform $\sqbr{0,1}$ \vspace{0.2cm}& Exponential ($\lambda = 1$) \vspace{0.2cm}& Gaussian ($\mu = 0$, $\sigma = 1$) \vspace{0.2cm}\\ 
+\begin{tikzpicture}[scale=\zoomscale]
+\begin{axis}[ ylabel near ticks,ymin=0,xmin= -0.5, xmax=1.5, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$,y label style={at={(-0.5,1)}},x label style={at={(1.2,-0.25)}}]
+\addplot[black,name path=f, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[black,dashed, thick, samples=2] coordinates {(1,0)(1,1)};
+%\addplot[ name path=f, black,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=gray, fill=gray, fill opacity=0.5] fill between[ of=f and axis, soft clip={domain=0.211:0.789}];
+\addplot[black, very thick, samples=2] coordinates {(0.5,0)(0.5,1)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\begin{axis}[ xlabel=$a$,ymin=0,x label style={at={(1.2,-0.25)}}]
+\addplot[ name path=f, black,  domain=0:5, samples=201]  {exp(-x)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:2,0);
+\addplot[black,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot [thick, color=gray, fill=gray, fill opacity=0.5] fill between[ of=f and axis, soft clip={domain=0:2}];
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1,0.368)};
+\end{axis}
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\begin{axis}[  xmin= -4, xmax=4, xlabel=$a$,ymin=0,x label style={at={(1.2,-0.25)}}]
+\addplot[ name path=f, black,  domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:-1,0) -- (axis cs:1,0);
+\addplot [thick, color=gray, fill=gray, fill opacity=0.5] fill between[ of=f and axis, soft clip={domain=-1:1}];
+\addplot[black, very thick, samples=2] coordinates {(0,0)(0,0.399)};
+\end{axis}
+\end{tikzpicture}
+\end{tabular}
+}

@@ -1,0 +1,543 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+\usetikzlibrary{positioning} 
+\usetikzlibrary{arrows,automata,quotes,angles,decorations.pathreplacing,}
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{
+\textcolor{darkblue}{ \large{\textbf{A Geometric Analysis Of Covariance}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal: Interpret random variables as vectors}
+\begin{center}
+\begin{tikzpicture}[scale=1.8]
+\coordinate (o) at (0,0);
+  \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+\draw[->,very thick] (o) -- (b);
+% \draw[decoration={brace,raise=5pt},decorate]
+%  (0,0) -- node[below=6pt] {} (b);
+   \draw[->,very thick] (0,0) -- (a);
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+%  (0,0) -- node[below=6pt] {} (a);
+%  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = a--o--b};
+   \node at (3,2.25) {\large $  \rnd{b}  $};
+   \node at (4,0) {\large $  \ra  $};
+   \node at (4,-0.5) {\large $   $};
+%  \node at (0,1.75) {\scriptsize$\norms{\rb} = \sqrt{\Var\ssqbr{\rnd{b}}}$};
+%\node at (2,-0.8) {\scriptsize$\norms{\ra} = \sqrt{\Var\ssqbr{\ra}}$};
+%\node at (0.7,0.25) {$  \theta $};
+%\node at (2.5,0.5) {$\cos \theta = \rho_{\ra,\rb}$};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Vectors}
+Objects that admit two operations: \\ $ $ \\
+\begin{enumerate}
+\item<2-> Vector sum that is commutative \uncover<3->{and associative}
+\begin{align*}
+v_1+v_2 & = v_2 + v_1\\
+\uncover<3->{(v_1+v_2)+v_3 &= v_1+(v_2+v_3)}
+\end{align*}   \\ $ $ \\
+\item<4-> Multiplication between scalars and vectors that is associative
+\begin{align*}
+\alpha_1 (\alpha_2 v) & = (\alpha_1 \alpha_2)v
+\end{align*}   
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Vector space}
+A set of vectors $\mathcal{V}$  is a valid vector space if: \\ $ $
+\begin{itemize}
+\item<2-> For any $v \in \mathcal{V}$ and any scalar $\linearconst \in \R$, \blue{$\linearconst v \in \mathcal{V}$} \\ $ $ 
+\item<3-> For any $v_1,v_2 \in \mathcal{V}$, \blue{$v_1+v_2 \in \mathcal{V}$} \\ $ $ 
+\item<4-> There exists a zero vector $0$ such that \blue{$v+0 = v$} for any $v \in \mathcal{V}$ \\ $ $ 
+\item<5-> For any $v \in \mathcal{V}$ there exists an additive inverse $-v$ such that \blue{$v+(-v)=0$}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Vector space of random variables}
+We consider $\ra = \rb$ if
+\begin{align*}
+\P\brac{\ra = \rb} = 1
+\end{align*}
+\uncover<2->{Let $\ml{R}$ be the set of random variables associated to a probability space} \\ $ $
+\begin{itemize}
+\item<3-> For any $\ra \in \ml{R}$ and any scalar $\linearconst \in \R$, \blue{$\linearconst \ra \in \mathcal{R}$} \\ $ $ 
+\item<4-> For any $\ra,\rb \in \mathcal{R}$, \blue{$\ra+\rb \in \mathcal{R}$} \\ $ $ 
+\item<5-> The random variable $\rnd{0}$ that is equal to zero with probability one satisfies \blue{$\ra+\rnd{0} = \ra$} for any $\ra \in \mathcal{R}$ \\ $ $ 
+\item<6-> For any $\ra \in \mathcal{R}$, $-\ra \in \mathcal{R}$ satisfies \blue{$\ra+(-\ra)=\rnd{0}$}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Inner product}
+An inner product $\PROD{\cdot}{\cdot}$ on a vector space $\mathcal{V}$ is \\ $ $
+\begin{itemize}
+\item<2-> Symmetric: for any $v_1,v_2 \in \mathcal{V}$,
+\begin{align*}
+\PROD{v_1}{v_2} = \PROD{v_2}{v_1}
+\end{align*} \\ $ $ 
+\item<3->  Linear: for any $\linearconst \in \R$ and any $v_1,v_2,v_3 \in \mathcal{V}$
+\begin{align*}
+\uncover<4->{\PROD{\linearconst \, v_1}{v_2} &= \linearconst \PROD{v_2}{v_1}} \\
+\uncover<5->{ \PROD{v_1 + v_2}{v_3} &=  \PROD{v_1}{v_3} + \PROD{v_2}{v_3}}
+\end{align*}  \\ $ $ 
+\item<6-> Positive semidefinite: $\PROD{v}{v}$ is nonnegative for all $v \in \mathcal{V}$ and if $\PROD{v}{v} = 0$ then $v = 0$
+\end{itemize}
+}
+
+\frame{
+\frametitle{Covariance as an inner product}
+The covariance between zero-mean random variables is \\ $ $
+\begin{itemize}
+\item<2-> Symmetric: 
+\begin{align*}
+\uncover<3->{ \cov\ssqbr{\ra,\rb} & :=\E\sqbr{(\ra-\E[\ra])(\rb - \E[\rbB])}} \\
+ \uncover<4->{& =  \E\sqbr{(\rb - \E[\rbB])(\ra-\E[\ra])} }\uncover<5->{ = \blue{ \cov\ssqbr{\rb,\ra}} }
+ \end{align*} 
+\item<6->  Linear: 
+\begin{align*}
+ \uncover<7->{\cov\ssqbr{\linearconst \ra,\rb} & :=\E\sqbr{(\linearconst \ra-\E[\linearconst \ra])(\rb - \E[\rbB])} }\\
+ \uncover<8->{& =  \linearconst \E\sqbr{(\rbB - \E[\rb])(\ra-\E[\ra])} }\uncover<9->{ =  \blue{\linearconst \cov\ssqbr{\rb,\ra}} } \\ 
+  \uncover<10->{\cov\ssqbr{\ra_1 + \ra_2,\rb} & :=\E\ssqbr{(\ra_1 + \ra_2)\rb} - \E\ssqbr{\ra_1 + \ra_2}\E\ssqbr{\rb}} \\
+ \uncover<11->{& = \E\ssqbr{\ra_1 \rb} - \E\ssqbr{\ra_1}\E\ssqbr{\rb}+\E\ssqbr{ \ra_2 \rb} - \E\ssqbr{\ra_2}\E\ssqbr{\rb}} \\
+ \uncover<12->{& =\blue{ \cov\ssqbr{\ra_1 ,\rb}+\cov\ssqbr{\ra_2,\rb} } }
+ \end{align*}  
+\item<13-> Positive semidefinite: $\E\ssqbr{\ra^2} = 0$ implies $\P(\ra=0)=1$
+\end{itemize}
+}
+
+\frame{
+\frametitle{Norm of a vector}
+The norm is the \emph{length} of the vector
+\begin{align*}
+\norm{v} := \sqrt{\PROD{ v }{v } }
+\end{align*}
+\uncover<2->{For a zero-mean random variable}
+\begin{align*}
+\uncover<2->{\norm{\ra}} &\uncover<3->{ := \sqrt{ \cov\ssqbr{ \ra,\ra} }} \\
+\uncover<4->{& = \sqrt{\var\ssqbr{\ra}} = \sigma_{\ra}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Angle between vectors}
+The cosine of the angle between two vectors is equal to the normalized inner product\\ $ $ \\
+\uncover<2->{For zero-mean random variables}
+\begin{align*}
+\uncover<2->{\cos \theta & = \frac{ \PROD{ \ra }{ \rb } }{ \norm{\ra} \norms{\rnd{b}}}} \\
+\uncover<3->{& = \frac{ \cov\ssqbr{\ra,\rb}}{\sqrt{ \var\ssqbr{\ra} \var\ssqbr{\rnd{b}}}}} \\
+\uncover<4->{& = \rho_{\ra,\rb} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Random variables as vectors}
+\begin{center}
+\begin{tikzpicture}[scale=1.8]
+\coordinate (o) at (0,0);
+  \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+\draw[->,very thick] (o) -- (b);
+ \draw[decoration={brace,raise=5pt},decorate]
+  (0,0) -- node[below=6pt] {} (b);
+   \draw[->,very thick] (0,0) -- (a);
+\draw[decoration={brace,raise=5pt,mirror},decorate]
+  (0,0) -- node[below=6pt] {} (a);
+  \draw pic[draw,  angle eccentricity=1.2,angle radius = 1cm] {angle = a--o--b};
+   \node at (3,2.25) {\large $  \rnd{b}  $};
+   \node at (4,0) {\large $  \ra  $};
+   \node at (4,-0.5) {\large $   $};
+  \node at (0,1.75) {$\norms{\rb} = \sqrt{\Var\ssqbr{\rnd{b}}}$};
+\node at (2,-0.8) {$\norms{\ra} = \sqrt{\Var\ssqbr{\ra}}$};
+\node at (0.7,0.25) {$  \theta $};
+\node at (2.5,0.5) {$\cos \theta = \rho_{\ra,\rb}$};
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$-1 \leq \cos \theta \leq 1 \qquad  \uncover<2->{ \qquad \qquad \blue{-1 \leq \rho_{\ra,\rb} \leq 1}}$}
+\uncover<3->{If $ \cos \theta >0$ vectors point in the same direction} \\ $ $ \\
+\uncover<4->{\blue{If $\rho_{\ra,\rb} >0$ $\ra$ and $\rb$ are positively correlated}} \\ $ $ \\ 
+\uncover<5->{If $ \cos \theta < 0$ vectors point in opposite directions} \\ $ $ \\
+\uncover<6->{\blue{If $\rho_{\ra,\rb} < 0$ $\ra$ and $\rb$ are negatively correlated}} \\ $ $ \\ 
+\uncover<7->{If $ \cos \theta = \pm 1$ vectors are collinear} \\ $ $ \\
+\uncover<8->{\blue{If $\rho_{\ra,\rb} = \pm 1$ $\ra$ and $\rb$ are completely linearly dependent}} \\ $ $ \\ 
+\uncover<9->{If $ \cos \theta = 0$ vectors are orthogonal}\\ $ $ \\
+\uncover<10->{\blue{If $\rho_{\ra,\rb} = 0$ $\ra$ and $\rb$ are uncorrelated}} 
+}
+
+%\frame{
+%\frametitle{Important properties of the correlation coefficient}
+%Can be rederived by interpreting it as a cosine of an angle\\ $ $ \\ 
+%\begin{enumerate}
+%\item<2->The correlation coefficient is \blue{bounded} between -1 and 1\\ $ $ \\ 
+%\item<3->If it equals $\pm 1$, then there is \blue{complete linear dependence}  \\ $ $ \\
+%\item<4->If its'
+%\end{enumerate}
+%}
+
+\frame{
+\frametitle{Simple linear regression}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+%\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+%\draw[dashed, thick] (b) -- (rhosa);
+%\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+ %   \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+ %     \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Simple linear regression}
+Mean squared error is squared distance 
+\begin{align*}
+ \E\sqbr{ \sbrac{\rb - \beta \ra}^2 } & = \uncover<2->{\var\sqbr{ \rb - \beta \ra }}\\
+ \uncover<3->{&= \norm{\rb - \beta \ra}^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Vector collinear with $\ra$ closest to $\rb$?}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+%\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+%\draw[dashed, thick] (b) -- (rhosa);
+%\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+ %   \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+ %     \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+%\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+%    \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+%     \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Orthogonal projection}
+\begin{align*}
+\PROD{\ra}{\rb - \linearconst \ra} & = 0
+ \end{align*}
+ \begin{align*}
+ \uncover<2->{\beta \norm{\ra}^2 & = \PROD{\ra}{\rb}}\\ { } \\
+ \uncover<3->{\linearconst & = \frac{\PROD{\ra}{\rb}}{\norm{\ra}^2}} \\
+ \uncover<4->{& =  \frac{\cov \sqbr{\ra,\rb}}{\var\sqbr{\ra}}} \\
+%& =   \frac{\cov \sqbr{s(\ra),s(\rb)}\sigma_{\rb} }{\sigma_{\ra}} \\
+ \uncover<5->{& = \rho_{ \ra , \rb }\sqrt{\frac{\var\ssqbr{\rb}}{\var\ssqbr{\ra}}}}  \\ { } \\
+ \uncover<6->{\blue{ \beta \ra} &= \blue{\ell_{\op{MMSE}} (\ra)}}
+ \end{align*}
+}
+
+%\frame{
+%\frametitle{Orthogonal projection}
+%Squared distance is convex with respect to $\beta$
+%\begin{align*}
+%\frac{ \diff{ \norm{v - \linearconst u}^2 } }{  \diff{ \linearconst} } & = -2 \PROD{u}{v-\linearconst u}
+%\end{align*} $ $ \\
+%\uncover<2->{Squared distance is minimized when $v- \linearconst u$ is \blue{orthogonal} to $u$}
+%\begin{align*}
+%\uncover<2->{\PROD{u}{v - \linearconst u} = 0}
+%\end{align*}  
+%\begin{align*}
+%\uncover<3->{\linearconst_{\op{proj}} & = \frac{\PROD{u}{v}}{\PROD{u}{u}}}\\
+%\uncover<4->{& = \frac{\PROD{u}{v}}{\norm{u}^2}}
+%\end{align*}
+%}
+
+
+\frame{
+\frametitle{Linear minimum MSE estimator}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+\draw[->, very thick] (0,0) -- (rhosa);
+%\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+ %   \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+      \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Residual}
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+\draw[->, very thick] (0,0) -- (rhosa);
+\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,0) {\large $ \ra $};
+      \node at (4,-0.5) {\large $   $};
+    \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+      \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Pythagoras' theorem}
+\begin{align*}
+\var\ssqbr{\rb} = \norm{\rb}^2  \uncover<2->{& = \norm{\ell_{\op{MMSE}} (\ra)}^2 + \norm{\rb- \ell_{\op{MMSE}} (\ra) }^2}\\
+ \uncover<3->{& = \var\sqbr{ \ell_{\op{MMSE}} (\ra) } + \var\sqbr{\rb -\ell_{\op{MMSE}} (\ra)}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Length of projection}
+\begin{align*}
+\norm{ \ell_{\op{MMSE}} (\ra) }^2 & = \norm{ \beta \ra}^2\\
+\uncover<2->{& =  \beta^2 \norm{\ra}^2}\\
+\uncover<3->{& =   \frac{ \rho_{ \ra , \rb }^2 \var\ssqbr{\rb}^2 }{\var\ssqbr{\ra}^2 }\var\ssqbr{\ra}^2 } \\
+\uncover<4->{& = \rho_{ \ra , \rb }^2 \var\ssqbr{\rb}^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Decomposition of variance}
+\begin{center}
+\begin{tikzpicture}[scale=1.7]
+\coordinate (o) at (0,0);
+ \coordinate (b) at (4 *0.7071,4 *0.7071);
+  \coordinate (a) at (4 *0.995,4 *-0.1);
+  \coordinate (rhosa) at (4 *0.995*0.63285,4 *-0.1*0.63285);
+  \coordinate (residual) at (4 *0.7071-4 *0.995*0.63285,4 *0.7071 -4 *-0.1*0.63285 );
+\draw[->] (0,0) -- (b);
+\draw[->] (0,0) -- (a);
+\draw[->, very thick] (0,0) -- (rhosa);
+\draw[->, very thick] (0,0) -- (residual);
+%\draw[->,very thick] (o) -- (rhosb);
+\draw[dashed, thick] (b) -- (rhosa);
+\draw pic[draw,black,thick,angle eccentricity=1]{right angle= o--rhosa--b};
+%\draw[decoration={brace,raise=5pt,mirror},decorate]
+ % (0,0) -- node[below=6pt] {} (4 *0.8944*0.3162,4 *-0.4472*0.3162);
+ \draw[decoration={brace,raise=5pt,mirror},decorate]
+  (o) -- node[below=6pt] {} (rhosa);
+  \draw[decoration={brace,raise=5pt},decorate]
+  (o) -- node[below=6pt] {} (residual);
+ \node at (3.25,2.75) { \large$  \rnd{b} $};
+   \node at (4,-0.1) {\large $ \ra $};
+  \node at (1,-0.7) {   $   \sqrt{R^2\Var\ssqbr{\rnd{b}}  } $};
+  \node at (-1.15,1.5) { $ \sqrt{(1-R^2)\Var\ssqbr{\rnd{b}}  } $};  
+    \node at (0.75,3.25) { $\rb-\ell_{\op{MMSE}} (\ra) $};
+      \node at (1.25,0.15) { $\ell_{\op{MMSE}} (\ra) $};  
+\end{tikzpicture}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{What have we learned}
+Interpretation of: \\ $ $\\
+\begin{itemize}
+\item<2-> Random variables as vectors \\ $ $ \\
+\item<3-> Covariance as inner product \\ $  $ \\
+\item<4-> Correlation coefficient as cosine of angle \\ $ $ \\
+\item<5-> Simple linear regression as orthogonal projection
+\end{itemize}
+}
+
+\end{document}

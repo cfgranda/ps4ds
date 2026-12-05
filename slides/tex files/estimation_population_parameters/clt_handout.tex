@@ -1,0 +1,662 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{The Central Limit Theorem}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Law of large numbers}
+If $\rx_1$, $\rx_2$, $\rx_3$, ... are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n & := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+\uncover<2->{ \E \sqbr{\rnd{m}_n} & =  \mu } \\ { } \\
+\uncover<3->{ \Var \sqbr{\rnd{m}_n}  & = \frac{ \sigma^2 }{n}} 
+\end{align*}
+%\\ { } \\
+\begin{align*}
+\uncover<4->{\P \brac{ \abs{ \rnd{m}_n - \mu } > \epsilon }  \leq \frac{\sigma^2}{n\epsilon^2}}
+\end{align*}
+\uncover<5->{Converges to \blue{zero} for any $\epsilon$!} 
+}
+
+\frame{
+\frametitle{Consistency of sample mean}
+\uncover<2->{Distribution for fixed $n$?} \\ $ $ 
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln} 
+\end{center}
+}
+
+\frame{
+\frametitle{Chebyshev bound}
+\begin{align*}
+\P \brac{ \abs{ \rnd{m}_n - \mu_{\op{pop}} } > \epsilon }  &  \leq \frac{\sigma_{\op{pop}}^2}{n\epsilon^2}
+\end{align*} $ $ \\
+\uncover<2->{Is this a good approximation?}
+}
+
+
+\frame{
+\frametitle{No!}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln_bounds} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Goal}
+%If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$\\ $ $ \\
+Approximate the distribution of the sample mean \\ $ $ 
+\begin{align*}
+\rnd{m}_n := \frac{1}{n} \sum_{i=1}^{n} \rx_i
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of independent discrete random variables}
+Independent discrete random variables $\ra$ and $\rb$ with integer values\\ $ $ \\
+The pmf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+p_{\rnd{s}}\brac{s}  =  \sum_{a =-\infty}^{\infty}  p_{\ra}\brac{a} p_{\rb}\brac{s-a} \uncover<2->{ = \blue{p_{\ra} \ast p_{\rb}} \brac{s}}
+\end{align*} $ $ \\ 
+\uncover<3->{Independent discrete random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ with integer values\\ $ $ \\
+The pmf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is
+\begin{align*}
+p_{\rnd{s}_n}\brac{s} = \blue{p_{\ra_1} \ast p_{\ra_2} \ast \cdots \ast p_{\ra_n}} \brac{s} 
+\end{align*}}
+}
+
+\frame{
+\frametitle{Soccer league: 1 game}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_8}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\begin{align*}
+\E\sqbr{\rnd{s}_n} & = \uncover<2->{\sum_{i=1}^{n} \E\sqbr{\rx_i} }\uncover<2->{ = 1.5n} \\ { } \\
+\var\sqbr{\rnd{s}_n}  &= \uncover<3->{\sum_{i=1}^{n} \var\sqbr{\rx_i}} \uncover<3->{ = 1.65n}
+\end{align*}
+}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_8}
+\end{center}
+}
+
+\frame{
+\frametitle{Sum of independent continuous random variables}
+Independent continuous random variables $\ra$ and $\rb$ \\ $ $ \\
+The pdf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+f_{\rnd{s}}\brac{s} & = \int_{a = -\infty}^{\infty} f_{\ra}\brac{a} f_{\rb}\brac{s-a} \diff{a} \\
+\uncover<2->{& =\blue{ f_{\ra}\ast f_{\rb}} (s)}
+\end{align*} $ $ \\
+\uncover<3->{Independent continuous random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ \\ $ $ \\
+The pdf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is}
+\begin{align*}
+\uncover<3->{f_{\rnd{s}_n}\brac{s} = \blue{f_{\ra_1} \ast f_{\ra_2} \ast \cdots \ast f_{\ra_n}} \brac{s} }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Sample mean}
+Independent continuous random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$\\ $ $ \\
+$\rnd{m}_n:=\frac{1}{n}\rnd{s}_n= \frac{1}{n} \sum_{i=1}^{n}\ra_i $ \\
+\begin{align*}
+\uncover<2->{f_{\rnd{s}_n}\brac{s} & = f_{\rnd{a}_1} \ast f_{\rnd{a}_2} \ast \cdots \ast f_{\rnd{a}_n} \brac{s}} \\ { } \\
+\uncover<3->{ f_{\rndm_n}\brac{m} & = n  f_{\rnd{s}_n}\brac{n m} }\\
+\uncover<4->{ & =n  \brac{f_{\ra_1} \ast f_{\ra_2} \ast \cdots \ast f_{\ra_n} }\brac{n m}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 1 supplier}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\begin{align*}
+\E\sqbr{\rndm_n} & = %\uncover<2->{\E\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} 
+\uncover<2->{ \frac{1}{n}\sum_{i=1}^{n} \E\sqbr{\rnd{c}_i}}  \uncover<2->{   = 0.5} \\ { } \\
+\var\sqbr{\rndm_n} & = %\uncover<2->{\var\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} }
+\uncover<3->{  \frac{1}{n^2}\sum_{i=1}^{n} \var\sqbr{\rnd{c}_i}}\uncover<3->{   = \frac{1}{12n}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Central limit theorem}
+If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n & := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+\uncover<2->{ \E \sqbr{\rnd{m}_n} & =  \mu } \\ { } \\
+\uncover<3->{ \Var \sqbr{\rnd{m}_n}  & = \frac{ \sigma^2 }{n}} 
+\end{align*} $ $ \\
+\uncover<4->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges \blue{in distribution} to a \blue{Gaussian} with mean $\mu$ and variance $\frac{ \sigma^2 }{n}$} 
+}
+
+\frame{
+\frametitle{Reminder}
+If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rb := \alpha \ra + \beta
+\end{align*}
+\uncover<2->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+}
+
+\frame{
+\frametitle{More formally}
+The cdf $F_{s(\rndm_n)}$ of the standardized sample mean
+\begin{align*}
+s(\rndm_n) := \frac{\rndm_n - \mu }{\frac{\sigma}{\sqrt{n}} }
+\end{align*} 
+\uncover<2->{converges to the cdf of a \blue{standard Gaussian} with mean zero and unit variance as $n\rightarrow \infty$}
+}
+
+\frame{
+\frametitle{Binomial distribution}
+The pmf of a binomial random variable $\ra$ with parameters $n$ and $\theta$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \binom{n}{a} \, \theta^a \brac{1-\theta}^{\brac{n-a}} \qquad a = 0, 1, \ldots, n
+\end{align*}
+\uncover<2->{Can be represented as sum of $n$ independent random variables
+\begin{align*}
+\ra = \sum_{i=1}^{n}\rb_i
+\end{align*}}
+
+\uncover<3->{Approximation for $\ra / n$: \vspace{0.2cm}\\
+Gaussian with mean $\theta$ and variance $\theta\, (1-\theta) / n $} \\ $ $ \\
+\uncover<4->{Approximation for $\ra$: \vspace{0.2cm}\\
+\blue{Gaussian} with mean \blue{$n\, \theta$} and variance \blue{$n\, \theta\, (1-\theta)$}}
+}
+
+\frame{
+\frametitle{Basketball strategy}
+\blue{Goal:} Compare two strategies\\ $ $\\
+\uncover<2->{\emph{Strategy 2p}: only taking 2-point shots \\ $ $ \\
+\emph{Strategy 3p}: only taking 3-point shots} \\ $ $ \\
+\uncover<3->{100 shots modeled as i.i.d. Bernoulli random variables with parameter $\theta_2:=0.5$ and $\theta_3:= 0.35$ }
+}
+
+\frame{
+\frametitle{Basketball strategy}
+Shots made: $\rnd{x}_{2p}$ and $\rnd{x}_{3p}$ \\ $ $\\
+\uncover<2->{Binomial with parameters $n:=100$ and  $\theta_2:=0.5$ / $\theta_3:= 0.35$}  \\ $ $ \\
+\uncover<3->{Score of Strategy 2p:} \uncover<4->{$\rnd{y}_{2p}:=2\rnd{x}_{2p}$ }\\ $ $\\
+\uncover<5->{Score of Strategy 3p:} \uncover<6->{$\rnd{y}_{3p}:=3\rnd{x}_{3p}$ }\\ $ $\\
+\uncover<7->{\blue{Score difference:}} \uncover<8->{$\rnd{d}:= \rnd{y}_{3p} -\rnd{y}_{2p}$} 
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\uncover<2->{$\rnd{x}_{2p}$:} \uncover<3->{mean $100 \, \theta_2 $ and variance $100 \, \theta_2 (1-\theta_2)$}\\ $ $ \\
+\uncover<4->{$\rnd{y}_{2p}$:} \uncover<5->{mean $200 \, \theta_2\uncover<6->{=\blue{100}} $ and variance $400 \, \theta_2 (1-\theta_2)\uncover<7->{=\blue{100}}$ } \\ $ $ \\
+\uncover<8->{$\rnd{x}_{3p}$:} \uncover<9->{mean $100 \, \theta_3 $ and variance $100 \, \theta_3 (1-\theta_3)$}\\ $ $ \\
+\uncover<10->{$\rnd{y}_{3p}$:} \uncover<11->{mean $300 \, \theta_3\uncover<12->{=\blue{105}} $ and variance $900 \, \theta_3 (1-\theta_3)\uncover<13->{=\blue{204.75}}$}\\ $ $ \\
+\uncover<14->{$\rnd{d}$?}
+}
+
+\frame{
+\frametitle{Independent standard Gaussians $\ra$ and $\rb$}
+If $\ra_1$ and $\ra_2$ are Gaussian with means $\mu_{1}$ and $\mu_2$, and variances $\sigma_1^2$ and $\sigma_2^2$\\ $ $ \\
+ \uncover<1->{$\rnd{s}=\ra_1+\ra_2$ is \blue{Gaussian} with mean \blue{$\mu_{1}+\mu_2$} and variance \blue{$\sigma_1^2+\sigma_2^2$} }
+}
+
+\frame{
+\frametitle{Gaussian approximation}
+\uncover<1->{$\rnd{y}_{2p}$:} \uncover<1->{mean 100 and variance 100} \\ $ $ \\
+\uncover<1->{$\rnd{y}_{3p}$:} \uncover<1->{mean 105} and variance 204.75\\ $ $ \\
+\uncover<1->{$\rnd{d}$:} \uncover<2->{mean $\blue{5} $ and variance $\blue{304.75}$}
+}
+
+
+\frame{
+\frametitle{Strategy 2p vs Strategy 3p}
+\begin{center}
+\begin{tikzpicture}[scale=1.4]
+\begin{axis}[xlabel=$x$,width=0.5\textwidth, height=0.35\textwidth, %ylabel=$f_{\ra}\brac{a}$,
+ymin=0,%ymax=0.65,
+legend style={at={(0.5,1.1)},anchor=south},
+xmin=60,xmax=150]
+\addplot[black,very thick, dashed,domain=60:150, samples=401] {exp(-((x-100)^2/2/100))/sqrt(2 * pi )/10 };
+\addplot[black,very thick, dotted,domain=60:150, samples=401] {exp(-((x-105)^2/2/204.75))/sqrt(2 * pi )/sqrt(204.75) };
+\legend{\footnotesize Only 2s $f_{\rnd{y}_{2p}}(x)$,\footnotesize Only 3s $f_{\rnd{y}_{3p}}(x)$}
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Score difference}
+%\begin{align*}
+\uncover<2->{$\P(\text{Strategy 3p wins})  \approx  \blue{61\%} $} \\ $ $ \\
+\uncover<3->{Monte Carlo simulation: 60\%} \\ $ $
+%\end{align*} 
+\begin{center}
+\begin{tikzpicture}[scale=1.2]
+\begin{axis}[xlabel=$d$,width=0.5\textwidth, height=0.35\textwidth, ylabel=$f_{\rnd{d}}\brac{d}$,
+%title = Score difference,
+ymin=0,ymax=0.0024,
+xmin=-60,xmax=60]
+\addplot[black,very thick,domain=-60:60, samples=401] {exp(-((x-5)^2/2/(304.75)))/sqrt(2 * pi )/10/sqrt(304.75)  };
+\addplot[black, dashed, thick, samples=2] coordinates {(0,0)(0,0.0024)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of the sample mean}
+Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<1->{Random samples selected independently and uniformly at random with replacement: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<2->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\uncover<3->{\E\sqbr{\rnd{m}_n} & = \mu_{\op{pop}} } \\ { } \\
+\uncover<4->{\op{se} \sqbr{ \rndm_n }& = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\uncover<6->{ & = \var \sqbr{\rndm}  }\uncover<7->{  = \blue{\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } }}
+\end{align*}
+\uncover<5->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges \blue{in distribution} to a \blue{Gaussian} with mean $\mu_{\op{pop}}$ and standard deviation $\op{se} \sqbr{ \rndm_n }$} 
+}
+
+\frame{
+\frametitle{More formally}
+The cdf $F_{s(\rndm_n)}$ of the standardized sample mean
+\begin{align*}
+s(\rndm_n) := \frac{\rndm_n - \mu_{\op{pop}} }{\op{se} \sqbr{ \rndm_n } }
+\end{align*} 
+\uncover<2->{converges to the cdf of a \blue{standard Gaussian} with mean zero and unit variance as $n\rightarrow \infty$}
+}
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ 
+\uncover<2->{\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_clt_20.pdf} 
+\end{center}}
+}
+
+
+\frame{
+\frametitle{Height data: $n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ %$ $\\
+%$10^4$ standardized sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_clt_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data: $n=$1,000}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\% $ $\\
+%$10^4$ standardized sample means for $n=$1,000 \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_clt_1000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Chebyshev bound}
+\begin{align*}
+\P \brac{ \abs{ \rnd{m}_n - \mu_{\op{pop}} } > \epsilon }  &  \leq \frac{\sigma_{\op{pop}}^2}{n\epsilon^2}
+\end{align*} $ $ \\  $ $ \\
+\uncover<1->{Terrible approximation...} \\ $ $ \\
+\uncover<2->{Do we get a better approximation from the central limit theorem?}
+}
+
+\frame{
+\frametitle{Much better}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln_clt_bounds} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ standardized sample means for $n=100$ \vspace{0.2cm} \\
+%\uncover<2->{
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_clt_100.pdf} 
+%\end{center}
+%}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ standardized sample means for $n=1,000$ \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_clt_1000.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ standardized sample means for $n=10,000$ \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_clt_10000.pdf} 
+%\end{center}
+%}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{
+Sample mean of independent random variables with finite mean and variance \blue{converges in distribution} to a Gaussian} \\ $ $ \\
+\uncover<3->{
+Gaussian approximation is often very accurate for finite data in practice} 
+}
+
+\end{document}

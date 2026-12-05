@@ -1,0 +1,94 @@
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=0.55\textwidth,
+        height=0.25\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_1-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_1 \phantom{+ \frac{h}{2}}$, \footnotesize $x_1+\frac{h}{2}$}, xtick={0,0.5,1},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$\frac{K_{h}(a-x_1)}{3}$}
+\addplot[black, very thick,  samples=2] coordinates {(1,0)(4.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\end{axis}
+\end{tikzpicture} \hspace{0.2cm}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=0.55\textwidth,
+        height=0.25\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_2-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_2 \phantom{+ \frac{h}{2}}$, \footnotesize $x_2+\frac{h}{2}$}, xtick={1.5,2,2.5},
+ xlabel=$a$,tick label style={font=\footnotesize}]
+ \addplot[black, very thick, samples=2] coordinates {(-0.5,0)(1.5,0)};
+\legend{$\frac{K_{h}(a-x_2)}{3}$}
+\addplot[black, very thick,  samples=2] coordinates {(2.5,0)(4.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(1.5,0.333)(2.5,0.333)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(2.5,0)(2.5,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\end{axis}
+\end{tikzpicture} \vspace{0.5cm}\\
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=0.55\textwidth,
+        height=0.25\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$},ytick={0.333},
+ xticklabels={\footnotesize $x_3-\frac{h}{2}$,  \footnotesize $\phantom{+ \frac{h}{2}}x_3 \phantom{+ \frac{h}{2}}$, \footnotesize $x_3+\frac{h}{2}$}, xtick={2,2.5,3},
+  xlabel=$a$,tick label style={font=\footnotesize}]
+\addplot[black, very thick, samples=2] coordinates {(-0.5,0)(2,0)};
+\legend{$\frac{K_{h}(a-x_3)}{3}$}
+\addplot[black, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(2,0.333)(3,0.333)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,0.333)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} \hspace{0.2cm}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[width=0.55\textwidth,
+        height=0.25\textwidth,
+        xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=0.7,
+        yticklabels={$\frac{1}{3h}$,$\frac{2}{3h}$},ytick={0.333,0.666},
+ xticklabels={\footnotesize $\phantom{+ \frac{h}{2}}x_1\phantom{+ \frac{h}{2}}$ ,\footnotesize $\phantom{+ \frac{h}{2}} x_2 \phantom{+ \frac{h}{2}} $,\footnotesize $\phantom{+ \frac{h}{2}} x_3 \phantom{+ \frac{h}{2}}$}, xtick={0.5,2,2.5}, xlabel=$a$,tick label style={font=\footnotesize},
+ legend pos = north west]
+\addplot[black, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\legend{$f_{X,h}(a)$}
+\addplot[black, very thick,  samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,0.333)(1,0.333)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,0.333)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,0.333)};
+\addplot[black, very thick, samples=2] coordinates {(1.5,0.333)(2,0.333)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(1.5,0)(1.5,0.333)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(2.5,0.333)(2.5,0.666)};
+\addplot[black, very thick,  samples=2] coordinates {(3,0)(3.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(2,0.666)(2.5,0.666)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0.333)(2,0.666)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(3,0)(3,0.333)};
+\addplot[black, very thick, samples=2] coordinates {(2.5,0.333)(3,0.333)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} \\
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -1.5, xmax=4.5, ymin=-0.1, ymax=0.65, xlabel=$x$,width=1.1\textwidth,
+        height=0.35\textwidth, xticklabels={$x_1$,$x_2$,$x_3$},xtick={0.5,2,2.5},xlabel=$a$,ytick=\empty]
+% xticklabels={a,b}, xtick={0,1},
+% yticklabels={0,$\frac 1 {b-a}$}, ytick={0,1}
+%\addplot+[ycomb, blue, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[gray,dotted,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[gray,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[gray,dashed,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\addplot[black,very thick, domain=-1.5:4.5, samples=201] {exp(-((x-0.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3 +exp(-((x-2)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3+ exp(-((x-2.5)^2/0.5^2)/2)/sqrt(2 * pi )/0.5 / 3};
+\legend{$\frac{K_{h}(a-x_1)}{3}$,$\frac{K_{h}(a-x_2)}{3}$,$\frac{K_{h}(a-x_3)}{3}$,$f_{X,h}(a)$}
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(0.5,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2,0)};
+\addplot+[black, very thick, samples=1,mark=x,mark size=5pt] coordinates {(2.5,0)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}

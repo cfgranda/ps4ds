@@ -1,0 +1,1171 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par% % % % \vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{% % % % \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Discrete Variables (Review)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Notation}
+% % % % \vspace{1cm}
+\red{Deterministic} variables: $a$, $b$, $x$, $y$ \\ $ $ \\
+\red{Random} variables have a tilde on top: $\rnd{a}$, $\rnd{b}$, $\rnd{x}$, $\rnd{y}$\\ $ $ \\
+\uncover<1->{Deterministic variables represent fixed values} \\ $ $ \\
+\uncover<1->{Random variables do \blue{not}; they must be described \blue{probabilistically}} \\ $ $\\
+\uncover<1->{We don't say 
+\begin{center}
+\emph{the random variable $\ra$ equals 3}
+\end{center}}
+\uncover<1->{But rather 
+\begin{center}
+\emph{the \blue{probability} that $\ra$ equals 3 is 0.5}
+\end{center}}
+}
+
+\frame{
+\frametitle{Discrete random variables}
+How do we define discrete random variables mathematically?\\ $ $ \\
+\uncover<2->{As functions of outcomes in probability space}
+}
+
+\frame{
+\frametitle{Rolling a die twice}
+% % % % \vspace{1cm}
+Probability space representing two rolls of a six-sided die \\ $ $ \\
+\uncover<1->{Outcomes:}
+\uncover<1->{
+\begin{align*}
+\omega := \MAT{\omega_1 \\ \omega_2} \qquad \omega_1,\omega_2 \in \keys{1,2,3,4,5,6}
+\end{align*}
+}\\
+\uncover<1->{Quantity of interest: Result of first roll} \\ $ $ \\
+\uncover<1->{Key insight: It can be represented as a \blue{function of the outcome}}
+}
+
+\frame{
+\frametitle{Functions of Outcomes}
+% % % % \vspace{1cm}
+Random variable representing first roll \\ 
+\begin{align*}
+\rnd{a}(\omega) := \uncover<2->{\omega_1}
+\end{align*}
+\\
+\uncover<1->{Range of $\ra$?} \uncover<2->{ $ \keys{1,2,3,4,5,6}$ }
+}
+
+
+\frame{
+\frametitle{Functions of Outcomes}
+% % % % \vspace{1cm}
+Other random variables in the same probability space \\ $ $ \\
+\uncover<1->{Value of second roll} \uncover<2->{ \blue{ $\rnd{b}(\omega)  := \omega_2$}}\\ $ $\\
+\uncover<1->{Sum of rolls} \uncover<2->{\blue{$ \rnd{c}(\omega) := \omega_1 + \omega_2$}}
+}
+
+\frame{
+\frametitle{Probability mass function}
+% % % % \vspace{1cm}
+The probability mass function (pmf) $\blue{p_{\ra}}:\R \rightarrow [0,1]$ of $\ra$ is the probability that $\ra$ equals each of its possible values $a_1$, $a_2$, \ldots:\\
+\begin{align*}
+p_{\ra}\brac{a_i} & :=  \P\brac{ \set{\omega}{ \ra\brac{\omega}  = a_i}} 
+\end{align*} \\ $ $ \\
+\uncover<1->{We say that $\ra$ is \blue{distributed} according to $p_{\ra}$}\\ $ $ \\
+\uncover<1->{How do we ensure that we can assign probabilities to these events?}
+}
+
+\frame{
+\frametitle{Probability mass function}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<1->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+\frame{
+\frametitle{By imposing it in the definition}
+% % % % \vspace{1cm}
+Probability space $\brac{\Omega, \mathcal{F}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $\keys{a_1,a_2,\ldots}$ \\ $ $\\
+\uncover<1->{The function $\ra$ is a discrete random variable if the sets
+\begin{align*}
+A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i} \qquad i = 1,2,\ldots
+\end{align*}
+are in the collection $\mathcal{F}$ so that the probability
+\begin{align*}
+\P(\ra = a_i) := \P( A_i) \qquad i = 1,2,\ldots
+\end{align*}
+is well defined} \\ $ $ \\
+\uncover<1->{Such functions are called \blue{measurable}}
+}
+
+\frame{
+\frametitle{In practice}
+Do we build probability spaces and then define functions corresponding to random variables? \\ $ $ \\
+\uncover<2->{\blue{No!} We define the random variables \blue{through their pmf}
+}
+}
+
+\frame{
+\frametitle{Preimages form a partition}
+\def \zoomscale{0.65}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.5\linewidth}  }
+\begin{tikzpicture}[scale=0.65,font=\scriptsize]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (7,0) -- (7,7) -- (0,7) -- (0,0);
+%\fill[gray!70] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (3.5,3.5);
+\draw[very thick] (0,3.5) rectangle (3.5,7);
+\draw[very thick] (3.5,0) rectangle (7,7);
+\node at (1.75,1.75) { $A_1 := \keys{\ra = a_1}$ };
+\node at (1.75,5.25) { $A_3:= \keys{\ra = a_3}$ };
+\node at (5.25,3.5) { $A_2:= \keys{\ra = a_2}$ };
+\end{tikzpicture}
+& 
+\uncover<1->{
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ width=\linewidth, height=1.25\linewidth,font=\large,ylabel near ticks,
+xmin=0.5,xmax=3.5, ymin=0,ymax=0.6, xlabel=$a$,ylabel=$p_{\rnd{a}}(a)$,
+xtick={1,2,3},xticklabels={$a_1$,$a_2$,$a_3$},ytick={0,0.25,0.5},
+bar width=30pt]
+    \addplot[ybar,very thick, fill=gray, fill opacity=0.2] coordinates {
+        (1,0.25) (2,0.5) (3,0.25)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Preimages form a partition}
+Probability space $\brac{\Omega, \mathcal{F}, \P}$\\ $ $ \\
+Function $\ra: \Omega \rightarrow \R$ maps $\Omega$ to discrete set $\keys{a_1,a_2,\ldots}$ \\ $ $\\
+The events
+\begin{align*}
+A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i}, \qquad i = 1,2,\ldots
+\end{align*}
+form a partition of $\Omega$
+}
+
+\frame{
+\frametitle{Computing probabilities}
+% % % % \vspace{1cm}
+Probability that $\ra$ is in any set $S \subseteq \keys{a_1,a_2,\ldots}$
+\begin{align*}
+ \P\brac{ \ra \in S } & =  \uncover<2->{ \P\brac{\set{\omega}{ \ra\brac{\omega}  \in S}} }\\
+& \uncover<2->{ = \P\brac{ \cup_{a \in S} \set{\omega}{ \ra\brac{\omega}  =a }} } \\
+ & \uncover<2->{= \sum_{a \in S} \P\brac{  \set{\omega}{ \ra\brac{\omega}  =a }} } \\
+ & \uncover<2->{= \sum_{a \in S} p_{\ra}\brac{a}}
+ \end{align*}
+ \uncover<2->{The pmf is all we need, we can forget about the probability space!}
+}
+
+\frame{
+\frametitle{Properties of a pmf?}
+Nonnegative \\ $ $ \\
+\begin{align*}
+\uncover<2->{ \sum_{i = 1,2,\ldots} p_{\ra}(a_i) & = \P\brac{\cup_{i} A_i }} \\
+& \uncover<2->{= \P(\Omega) = 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Goal difference}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{\P\brac{ \rnd{g} \in \keys{-2,2} } & =} \uncover<2->{p_{\rnd{g}}\brac{-2} + p_{\rnd{g}}\brac{2} = 0.2}\\
+ \uncover<1->{  \P\brac{ \rnd{g} > 1 } & = } \uncover<2->{ p_{\rnd{g}}\brac{2} + p_{\rnd{g}}\brac{3} = 0.15}
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+For any function $h$ and any random variable $\ra$, is \blue{$\rb := h(\ra)$} a random variable?\\ $ $ \\
+ \uncover<2->{If $\ra$ takes values $a_1$, $a_2$, \ldots then $\rb$ takes values $h(a_1)$, $h(a_2)$, \ldots} \\ $ $ \\
+ \uncover<2->{Mathematically, if $\ra$ is a function from $\Omega$ to $\keys{a_1,a_2, \ldots}$ then $\rb := h \circ \ra$ is a function from $\Omega$ to $\keys{h(a_1), h(a_2), \ldots }$ } \\ $ $ \\
+\uncover<2->{We need $\P(\rb = b)$ to be well defined for all $b \in \keys{h(a_1), h(a_2), \ldots }$, i.e. probability measure of the probability space must assign a probability to\\
+  \begin{align*}
+B_i & :=\set{\omega}{ \rb\brac{\omega}  = b} \\
+ \uncover<2->{& = \cup_{h(a_j)=b}\set{\omega}{ \ra\brac{\omega}  = a_j}}
+\end{align*}
+ } \\
+  \uncover<2->{It does because $A_i:=\set{\omega}{ \ra\brac{\omega}  = a_i}$, $i = 1,2,\ldots$, are assigned probabilities if $\ra$ is a random variable}
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+% % % % \vspace{1cm}
+Probability mass function of $\rx := h(\rnd{g})$, where
+\begin{align*}
+h(g) := \begin{cases} 
+0 & \qquad \text{if } g < 0\\
+1& \qquad \text{if } g = 0\\
+3& \qquad \text{if } g > 0
+\end{cases}
+\end{align*}
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+% % % % \vspace{1cm}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.65]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\uncover<2->{
+\begin{tikzpicture}[scale=0.65]
+% 100s - 250K : -150 
+\begin{axis}[ xmin=-0.75,xmax=3.75,ymin=0,ymax=0.42,xlabel=$x$ (points), ylabel=$p_{\rx}(x)$,
+xtick={0,...,3},ytick={0,0.1,...,0.5},bar width=25pt]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (0,0.3) (1, 0.3)(3,0.4) };
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+} $ $ \\ $ $ \\
+$\uncover<1->{p_{\rx}(0)=}\uncover<2->{0.3}$ \qquad $\uncover<1->{p_{\rx}(1)=}\uncover<2->{0.3}$ \qquad $\uncover<1->{p_{\rx}(3)=}\uncover<2->{0.4}$
+\end{center}
+}
+
+
+\frame{
+\frametitle{In practice}
+% % % % \vspace{1cm}
+To model an uncertain quantity with values in a discrete set $A$ using a discrete random variable $\ra$ we only need to \blue{estimate the pmf} $p_{\ra}$\\ $ $ \\
+\uncover<1->{Mathematician: \emph{How do we know there's an underlying probability space?}} \\ $ $ \\
+\uncover<2->{If $p_{\ra}$ is nonnegative and sums to one, we can build a probability space} \\ $ $\\ 
+\uncover<2->{Sample space: \blue{$A$} \\ $ $ \\ 
+Collection of events: \blue{Power set} of $A$ \\ $ $ \\ 
+Probability measure: \blue{$p_{\ra}$}} 
+}
+
+\frame{
+\frametitle{How to estimate a pmf from data}
+Observations: 1, 2, 1, 1, 2, 1\\ $ $ \\
+What is a reasonable estimate for $p_{\ra}(1)$?
+}
+
+\frame{
+\frametitle{Empirical pmf}
+% % % % \vspace{1cm}
+Let $X := \keys{x_1, x_2, \ldots, x_n}$ be data with values in discrete set $A$\\ $ $ \\
+\uncover<1->{The \blue{empirical probability mass function} of the data is
+\begin{align*}
+p_{X}(a) &:= \frac{ \sum_{i=1}^{n} 1_{x_i = a} }{n}
+\end{align*}
+where $1_{x_i = a}$ is one if $x_i = a$ and zero otherwise
+}
+}
+
+\frame{
+\frametitle{Is the empirical pmf a valid pmf?}
+\uncover<2->{Nonnegative?} \uncover<2->{Yes} \\ $ $ \\
+\begin{align*}
+\uncover<2->{\sum_{a \in A } p_{X}(a) &=  \sum_{a \in A} \frac{ 1}{n}  \sum_{i=1}^{n}1_{x_i = a}}\\\uncover<2->{
+& = \frac{ 1}{n}  \sum_{i=1}^{n} \sum_{a \in A} 1_{x_i = a} }\\
+& \uncover<2->{= 1}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Free throws}
+% % % % \vspace{1cm}
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<1->{$X:=\keys{2, 4, 17, 3, 2, \ldots} $ } \\ $ $ \\
+\uncover<1->{There are 42 streaks of length 2\\  }
+  \begin{align*}
+\uncover<1->{p_{X}(2) = } \uncover<2->{\frac{42}{377} = 0.114}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Empirical pmf}
+ % % % % \vspace{1cm}
+\begin{center}
+\includegraphics[width=.95\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf}
+\end{center}
+\uncover<2->{Pretty noisy, alternative?}
+}
+
+
+
+\frame{
+\frametitle{Free throws}
+% % % \vspace{1cm}
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+\uncover<1->{$X:=\keys{2, 4, 17, 3, 2, \ldots} $ } 
+}
+
+\frame{
+\frametitle{Free throws}
+What assumptions can we make to model the streaks of free throws? \\ $ $\\
+\uncover<2->{\blue{Assumption 1:} Probability of making each attempt is fixed and equals $\theta$} \\ ${}$ \\
+\uncover<2->{\blue{Assumption 2:} All attempts are independent} 
+}
+
+\frame{
+\frametitle{Under those assumptions}
+% % % \vspace{1cm}
+What is the probability of a streak of length $s$?
+\begin{align*}
+p_{\rnd{s}} (s) &= \uncover<2->{\P( \text{$s$ free throws are made, followed by a miss})} \\
+&\uncover<2->{=  \P( \text{1st made} \cap \text{2nd made} \cap \cdots \cap \text{$s$th made} \cap \text{$s+1$th missed})} \\
+&\uncover<2->{=  \P( \text{1st made} )  \P (\text{2nd made} )   \cdots   \P ( \text{$s$th made} )  \P ( \text{$s+1$th missed})  }\\
+&\uncover<2->{=  \theta^s  ( 1 - \theta) } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Parametric model}
+ %\vspace{1.75cm}
+\begin{center}
+\includegraphics[width=.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution}
+The pmf of a geometric random variable $\ra$ with parameter $\alpha$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \brac{1-\alpha}^{a-1} \alpha , \quad a = 1, 2, \ldots
+\end{align*}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.2$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ylabel=$p_{\ra}(a)$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.2)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.5$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Geometric distribution $\alpha = 0.8$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+]
+\begin{axis}[ymin=0,ymax=0.85,
+    samples at={1,...,8},
+    xlabel=$a$,
+    ybar=0pt, bar width=6, xtick = {1,...,8}
+]
+\addplot [fill=black, fill opacity=0.7] {geom(x,0.8)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+
+\frame{
+\frametitle{How to estimate the parameters}
+% % \vspace{1cm}
+Assume you have designed a pmf $p_{\theta}$ that depends on some parameters $\theta$\\ $ $\\
+\uncover<1->{For a single data point $a$, $p_{\theta}(a)$ is probability of observing $a$}\\ $ $ \\
+\uncover<1->{Notice the change of perspective: Interpretation of $p_{\theta}(a)$ as \blue{a function of $\theta$}}\\ $ $ \\
+\uncover<1->{How do we choose $\theta$?} \uncover<2->{Assign the \emph{highest possible probability} to $a$}\\ $ $ \\
+\uncover<2->{What if we have more data?}
+}
+
+\frame{
+\frametitle{Assumptions}
+Let $\ra_1$, $\ra_2$, \ldots, $\ra_n$ be discrete random variables defined on the same probability space\\ $ $ \\
+\uncover<1->{They are \blue{identically distributed} if they have the \blue{same pmf} (in our case $p_{\theta}$)} \\$ $ \\
+\uncover<1->{They are \blue{independent}, if all events of the form $\ra_1=a_1$, $\ra_2=a_2$, \ldots, $\ra_n=a_n$ are mutually independent} \\ $ $ \\
+\uncover<1->{We often model data as \blue{i.i.d.}}
+}
+
+\frame{
+\frametitle{I.i.d. data}
+Data: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $\\
+Under i.i.d. assumptions
+\begin{align*}
+\P(\ra_1 = x_1, \ra_2 = x_2, \ldots, \ra_n = x_n) & = \uncover<2->{\P(\ra_1 = x_1)\P( \ra_2 = x_2) \cdots \P( \ra_n = x_n) \qquad \text{(by independence)}} \\
+& \uncover<2->{= \prod_{i=1}^{n} p_{\theta}(x_i) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood}
+% \vspace{1.5cm}
+The likelihood of a model $p_{\theta}$ given data $X := \keys{x_1, x_2, \ldots, x_n}$ is
+\begin{align*}
+\mathcal{L}_{X}(\theta) := \prod_{i=1}^{n} p_{\theta}\brac{x_i}
+\end{align*} $ $ \\
+\uncover<1->{The log-likelihood function is 
+\begin{align*}
+\log \mathcal{L}_{X}(\theta) = \sum_{i=1}^{n} \log p_{\theta}\brac{x_i}
+\end{align*} }
+}
+
+\frame{
+\frametitle{Maximum likelihood}
+Given $p_{\theta}: A \rightarrow \R^{+}$ and a dataset $X := \keys{x_1, x_2, \ldots, x_n}$, the ML estimate of $\theta$ is defined as
+\begin{align*}
+\theta_{\op{ML}} & := \arg \max_{\theta} \mathcal{L}_{X}(\theta)\\
+& =  \arg \max_{\theta} \log \mathcal{L}_{X}(\theta)
+\end{align*}
+}
+
+\frame{
+\frametitle{Bernoulli distribution}
+% % \vspace{1cm}
+%Coin flip such that probability of heads is $\theta$ \\ $ $ \\
+\uncover<1->{Bernoulli pmf with parameter $\theta$} \\ $ $ 
+\begin{align*}
+& \uncover<1->{p_{\theta}\brac{1} = }  \uncover<1->{ \theta} \\ { } \\
+&  \uncover<1->{p_{\theta}\brac{0} =}  \uncover<1->{1-\theta}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Likelihood}
+\begin{align*}
+\mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} & =\uncover<2->{ \prod_{i=1}^{n} p_{\theta}\brac{x_i} } \\
+\uncover<2->{& =  \theta^{n_1} \brac{1-\theta}^{n_0}}\\ { } \\
+\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} &  = \uncover<2->{n_{1}\log \theta + n_{0}\log \brac{1-\theta}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Likelihood (60 ones, 40 zeros)}
+% \vspace{1.5cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$ \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+ylabel near ticks,
+xmin= 0,  xmax = 1,
+ymin=0, ymax=7e-30
+] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {(x^60) * ((1-x)^(100-60))};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,0)(0.6,5.91e-30)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Log likelihood (60 ones, 40 zeros)}
+% % \vspace{2cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$\log \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+xmin= 0, ymin=-175, xmax = 1, ymax=-50] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {60 *ln(x) + (100-60)*ln(1-x)};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,-200)(0.6,-67.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{ML estimate}
+% \vspace{1.5cm}
+\begin{align*}
+\log \mathcal{L}_{\keys{x_1, \ldots, x_n}}\brac{\theta} &  = n_{1}\log \theta + n_{0}\log \brac{1-\theta}\\ { } \\
+\uncover<1->{\der{\theta}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\theta}} & =} \uncover<2->{\frac{n_{1}}{\theta} - \frac{n_{0}}{1-\theta}}\\ { }  \\
+ \uncover<1->{\derTwo{\theta}{\log \mathcal{L}_{x_1, \ldots, x_n}\brac{\theta}} & =} \uncover<2->{  -\frac{n_{1}}{\theta^2} - \frac{n_{0}}{\brac{1-\theta}^2}} \uncover<2->{<0 \qquad \text{for all $\theta \in [0,1]$}} \\ { } \\
+\uncover<1->{\theta_{\text{ML}}& =}  \uncover<2->{ \frac{n_1}{n_0 + n_1}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Log likelihood (60 ones, 40 zeros)}
+% % \vspace{2cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[xlabel=$\theta$,ylabel=$\log \ml{L}_{X}\brac{\theta}$,%width=0.8\textwidth, height=0.4\textwidth,
+xmin= 0, ymin=-175, xmax = 1, ymax=-50] 
+\addplot[black,very thick, domain=0.01:0.99, samples=401] {60 *ln(x) + (100-60)*ln(1-x)};
+\addplot[dashed,gray, very thick, samples=2] coordinates {(0.6,-200)(0.6,-67.3)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Free throws}
+% \vspace{1.5cm}
+\blue{Goal:} Model streaks of consecutive free throws\\ $ $ \\
+\blue{Data:} 377 streaks from 3,015 free throws shot by Kevin Durant in the NBA\\ $ $ \\
+Parametric model
+\begin{align*}
+p_{\theta} (s) &=   \theta^s  ( 1 - \theta)  
+\end{align*}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+\begin{align*}
+\log \mathcal{L}_{\keys{x_1, \ldots, x_{n}}}\brac{\theta} & \uncover<2->{ = \sum_{i=1}^{n} \log p_{\theta}\brac{x_i} }\\
+&  \uncover<2->{= \sum_{i=1}^{n} \log \brac{ \theta^{x_i} (1-\theta)} }\\
+& \uncover<2->{ =  \sum_{i=1}^{n} \brac{x_i  \log \theta + \log  \brac{1-\theta} } }\\
+&  \uncover<2->{=  \brac{ \sum_{i=1}^{n} x_i } \log \theta+ n \log \brac{1-\theta} } \\
+&  \uncover<2->{= n_{\text{made}} \log  \theta   + n_{\text{missed}} \log \brac{1-\theta}}
+\end{align*} 
+ \uncover<2->{Same as Bernoulli!}  \uncover<2->{\blue{$\theta_{\op{ML}} = 0.875$} is fraction of made free throws}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+% \vspace{1.5cm}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/discrete_variables/free_throws/free_throws_loglikelihood} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.8 $}
+% % \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.95 $}
+% % \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_other_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Fit for $ \theta := 0.875 $}
+% % \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric} 
+\end{center}
+\uncover<2->{How to compare to nonparametric estimator?} 
+}
+
+\frame{
+\frametitle{Evaluation strategy }
+% \vspace{1.5cm}
+Which one provides the best fit to the observed data? \\ $ $ \\
+\uncover<2->{Empirical pmf provides perfect fit} \\ $ $ \\
+\uncover<2->{\emph{Sounds too good to be true...} What is the problem?}\\ $ $ \\
+\uncover<3->{You can't use the \blue{same} data to fit the model and evaluate it!}
+}
+
+%\frame{
+%\frametitle{Evaluation strategy 2}
+%% \vspace{1.5cm}
+%Which one provides the best fit on simulated data \blue{assuming parametric model holds}? \\ $ $ \\
+%We simulate 3,015 i.i.d. free throws from 
+%\begin{align*}
+%p_{\theta} (s) &=   \theta_{\op{true}}^s  ( 1 - \theta_{\op{true}})  
+%\end{align*}
+%with $\theta_{\op{true}} := 0.875$ 
+%}
+%
+%\frame{
+%\frametitle{$\theta_{\op{ML}}=0.873$}
+%% \vspace{2cm}
+%\begin{center}
+%\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_0} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\theta_{\op{ML}}=0.879$}
+%% \vspace{2cm}
+%\begin{center}
+%\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_1} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{$\theta_{\op{ML}}=0.867$}
+%% \vspace{2cm}
+%\begin{center}
+%\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/simulated_free_throws_parametric_2} 
+%\end{center}
+%}
+
+%\frame{
+%\frametitle{Case closed?}
+%% \vspace{1.5cm}
+%Should we conclude that parametric model is better? \uncover<2->{\red{No!}}\\ $ $ \\
+%\uncover<2->{Real data are \blue{not} generated by parametric model!} \\ $ $\\
+%%\uncover<3->{\emph{George Box:} All models are \blue{wrong} (but some are useful)} \\ $ $\\
+%\uncover<2->{Then how do we evaluate?} \uncover<3->{Use \blue{real held-out} data} 
+%}
+
+\frame{
+\frametitle{Training and test set}
+\blue{Training set:} \uncover<1->{Data used to fit (\emph{train}) the model}\\ $ $ \\
+\blue{Test set:} \uncover<1->{Data used to evaluate (\emph{test}) the model}\\ $ $ \\
+\uncover<1->{First 3,015 free throws used for training, following 3,015 for test}
+}
+
+\frame{
+\frametitle{Evaluation metric}
+% \vspace{2cm}
+Root mean square error (RMSE) between estimated pmf $p_{\op{est}}$ and empirical test pmf $p_{\op{test}}$\\
+\begin{align*}
+\text{RMSE}(p_{\op{est}}) := \sqrt{\frac{1}{L} \sum_{\ell=0}^{L} ( p_{\op{est}}(\ell) -p_{\op{test}}(\ell) )^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+% % \vspace{1cm}
+Number of estimated parameters: \uncover<2->{55 (compare to 1 for parametric model!)}\\ $ $ \\
+\blue{Good news:} \uncover<2->{A lot of flexibility to learn from data}\\ $ $\\
+\red{Bad news:} \uncover<2->{Can \red{overfit} noise in training data} 
+}
+
+\frame{
+\frametitle{Nonparametric model}
+\vspace{0.5cm}
+Test RMSE = $7.67 \, 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_empirical_pmf_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+% \vspace{1cm}
+Predefined shape constrains model\\ $ $ \\
+\blue{Good news:} \uncover<2->{Cannot overfit easily}\\ $ $\\
+\red{Bad news:} \uncover<2->{Less flexibility to fit signal, can \red{underfit} signal in training data} 
+}
+
+\frame{
+\frametitle{Parametric model}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Test RMSE = $5.61 \, 10^{-3}$
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_test} 
+\end{center}
+}
+
+\frame{
+\frametitle{Call center in bank}
+% \vspace{1cm}
+\blue{Goal:} Model number of calls between 6 am and 7 am on weekdays \\ $ $ \\
+\uncover<1->{\blue{Training set:} Calls from January-June 1999} \\ $ $ \\
+\uncover<1->{\blue{Test set:} Calls from July-December 1999} 
+}
+
+
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Training months: January
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_1} 
+\end{center}
+}
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Training months: January-March
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+\vspace{0.5cm}
+Training months: January-June
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_3} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+\vspace{0.5cm}
+Training months: January
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+\vspace{0.5cm}
+Training months: January-March
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Nonparametric model}
+\vspace{0.5cm}
+Training months: January-June
+\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/discrete_variables/call_center/call_center_nonparametric_3} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Test RMSE}
+% \vspace{2cm}
+\begin{center}
+\includegraphics[width=0.85\linewidth]{../figs/discrete_variables/call_center/call_center_parametric_vs_nonparametric} 
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric or nonparametric?}
+% \vspace{1cm}
+Not a lot of data, but good knowledge of data-generating process? \\ $ $ \\
+\uncover<2->{Use \blue{parametric} model} \\ $ $ \\
+\uncover<1->{Little knowledge about data-generating process, but a lot of data?}  \\ $ $ \\
+\uncover<2->{Use \blue{nonparametric} model} 
+}
+
+\frame{
+\frametitle{ }
+}
+
+\frame{
+\frametitle{Earthquake}
+% % % \vspace{2cm}
+\blue{Goal:} Model number of earthquakes in San Francisco over one year \\ $ $ \\
+\uncover<1->{Assumptions:} \\ $ $
+\begin{enumerate}
+\item<2-> Earthquakes are independent \\ $ $ \\
+\item<2-> Probability of an earthquake in period of small length $t$ is $\blue{\lambda} t$\\ $ $ \\
+\item<2-> Probability of more earthquakes in period of small length $t$ is 0
+\end{enumerate} $ $ \\
+\uncover<2->{What is the probability of $a$ earthquakes?}
+}
+
+\frame{
+\frametitle{Discretizing into intervals}
+\blue{Strategy}: Discretize year into $n$ slots \\ $ $
+\hspace{1cm}
+\begin{align*}
+\uncover<1->{& \P \brac{ \text{$a$ earthquakes } }\\ } 
+\uncover<2->{& =
+\lim_{n \rightarrow \infty} \P \brac{ \text{$a$ earthquakes in $n$ slots} } }\\
+%& = \lim_{n \rightarrow \infty}  \binom{n}{a} \, \theta^k \brac{1-\theta}^{\brac{n-k}}\\
+\uncover<2->{
+& = \lim_{n \rightarrow \infty}  \binom{n}{a} \, \brac{\frac{\lambda}{n}}^a \brac{1-\frac{\lambda}{n}}^{\brac{n-a}} } \\
+\uncover<2->{ & = \lim_{n \rightarrow \infty} \frac{ n! \, \lambda^{a} }{a! \brac{n-a}! \, \brac{n - \lambda}^{a} } \brac{1-\frac{\lambda}{n}}^n }
+ \uncover<2->{  = \blue{\frac{ \lambda^a \, e^{-\lambda} }{ a! }}} 
+ \end{align*}%\vspace{-1.25cm}
+\uncover<2->{
+{
+ \small
+ \begin{align*}
+& \lim_{n \rightarrow \infty} \brac{1 - \frac{\lambda}{n}}^n = e^{-\lambda} \\
+& \lim_{n \rightarrow \infty}  \frac{ n! }{\brac{n-a}! \, \brac{n - \lambda}^{a} }  =  \frac{n}{n-\lambda} \cdot \frac{n-1}{n-\lambda} \cdots \frac{n-a+1}{n-\lambda} = 1
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Poisson distribution}
+The pmf of a Poisson random variable with parameter $\lambda$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \frac{ \lambda^a \, e^{-\lambda} }{ a! } , \quad a = 0, 1, 2, \ldots
+\end{align*}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 10$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,10)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 20$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 30$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+ declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+    ]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,30)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Convergence}
+Pmf of binomial with parameters $n$ and $ \theta = \frac{\lambda}{n}$ converges to pmf of\\
+Poisson with parameter $\lambda$ \\ $ $ \\
+\uncover<1->{This is an example of \blue{convergence in distribution}}
+}
+
+\frame{
+\frametitle{Binomial $n = 40$, $\theta = \frac{20}{40} $}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,40,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n = 80$, $\theta =  \frac{20}{80} $}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,80,0.25)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Binomial $n = 400$, $\theta =  \frac{20}{400} $}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+     xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,400,0.05)}; 
+\end{axis}
+\end{tikzpicture}   
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 20$}
+% % % \vspace{1cm}
+\begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Parametric model}
+% \vspace{1cm}
+Assumptions: \\ $ $
+\begin{enumerate}
+\item<2-> Calls are independent \\ $ $ \\
+\item<2-> Probability of a call in period of small length $t$ is $\blue{\lambda} t$\\ $ $ \\
+\item<2-> Probability of more calls in period of small length $t$ is 0
+\end{enumerate} $ $\\
+\uncover<2->{Parametric model?} \uncover<2->{Poisson!}
+}
+
+\frame{
+\frametitle{Likelihood}
+\begin{align*}
+\mathcal{L}_{X}\brac{\lambda} & =  \prod_{i=1}^{n}p_{\rnd{x}}\brac{x_i}\\
+& \uncover<2->{= \prod_{i=1}^{n} \frac{\lambda^{x_i} e^{-\lambda}}{x_i ! }}\\ { } \\
+\log \mathcal{L}_{X}\brac{\lambda} & = \uncover<2->{\sum_{i=1}^{n} \brac{ x_i \log \lambda - \lambda - \log \brac{x_i !}}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Maximum likelihood}
+\begin{align*}
+\log \mathcal{L}_{X}\brac{\lambda} & = \sum_{i=1}^{n} \brac{ x_i \log \lambda - \lambda - \log \brac{x_i !}}\\ { } \\
+\der{\lambda}{\log \mathcal{L}_{X}\brac{\lambda}} & =\uncover<2->{ \sum_{i=1}^{n} \frac{x_i}{\lambda} - 1} \uncover<2->{=0 \quad \rightarrow \quad \blue{\lambda_{\op{ML}}} = } \uncover<2->{ \frac{1}{n} \sum_{i=1}^{n} x_i}\\ { } \\
+\derTwo{\lambda}{\log \mathcal{L}_{X}\brac{\lambda}} & =\uncover<2->{ -\sum_{i=1}^{n} \frac{x_i}{\lambda^2}} \uncover<2->{< 0}
+\end{align*}
+}
+
+\end{document}

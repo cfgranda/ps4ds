@@ -1,0 +1,371 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Power}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Choose a conjecture \\ $ $ \\
+\item<3-> Choose null hypothesis \\ $ $ \\
+\item<4-> Choose test statistic \\ $ $ \\
+% \item  
+\item<5-> Decide significance level $\alpha$ \\ $ $ \\
+\item<6-> Gather data and compute test statistic \\ $ $ \\
+\item<7-> Compute p value \\ $ $ \\
+\item<8-> Reject the null hypothesis if \blue{p value $\leq \alpha$} % (typically 1\% or 5\%).
+\end{enumerate}
+}
+
+\frame{
+\frametitle{\uncover<1->{$\P\brac{ \text{False positive} } \leq \alpha$}}
+\begin{enumerate}
+\item Choose a conjecture \\ $ $ \\
+\item Choose null hypothesis \\ $ $ \\
+\item Choose test statistic \\ $ $ \\
+% \item  
+\item Decide significance level $\alpha$ \\ $ $ \\
+\item Gather data and compute test statistic \\ $ $ \\
+\item Compute p value \\ $ $ \\
+\item Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{Is it enough to control false positives?}
+\uncover<2->{No, what about \blue{false negatives}?} \\ $ $\\
+\uncover<3->{The \blue{power} is the probability of a true positive}
+}
+
+\frame{
+\frametitle{The power function}
+\uncover<2->{Parametric testing:}\\ $ $ \\
+\uncover<2->{Distribution of test statistic depends on parameters $\theta$}\\ $ $ \\
+\uncover<3->{ The \blue{power function} 
+\begin{align*}
+\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}
+\end{align*}
+maps $\theta$ to probability of rejecting the null hypothesis}
+}
+
+\frame{
+\frametitle{Power function}
+Null hypothesis: $\theta \in \Theta_{\op{null}}$\\ $ $ \\
+\uncover<2->{For $\theta \in \Theta_{\op{null}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<3->{\op{pow}(\theta) = \P\brac{\text{False positive}}} \uncover<4->{\blue{\leq \alpha}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Power function}
+Parameters associated to \blue{alternative hypothesis}: $\Theta_{\op{alt}}$\\ $ $ \\
+\uncover<2->{For $\theta \in \Theta_{\op{alt}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<3->{\op{pow}(\theta)= \P\brac{\text{True positive}}} % (Power) 
+\end{align*}
+\uncover<4->{This is the power!}
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{\blue{Conjecture:} Probability of rolling 3  > 1/6} \\ $ $ \\
+\uncover<2->{\blue{Null hypothesis:}} \uncover<3->{Probability of rolling 3  $\leq$ 1/6}\\ $ $ \\
+\uncover<4->{\blue{Test statistic:}} \uncover<4->{Number of 3s (out of $n$)}\\ $ $ \\
+\uncover<5->{Distribution?}\\ $ $ \\ \uncover<6->{Binomial with parameters $n$ and $\theta$}
+}
+
+\frame{
+\frametitle{Rejection region}
+\begin{align*}
+\uncover<2->{\ml{R} := \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \blue{\leq \alpha} }}
+\end{align*}
+\uncover<3->{Rejection threshold
+\begin{align*}
+\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha } 
+\end{align*}}
+\uncover<4->{We reject if and only if \blue{test statistic $\geq \tau_{\op{thresh}} $}}\\ $ $ \\
+\uncover<5->{If $\tau < \tau_{\op{thresh}} \implies \tau \notin \ml{R}$} \\ $ $ \\
+\uncover<6->{If $\tau \geq \tau_{\op{thresh}} \implies \tau \in \ml{R}$}
+\begin{align*}
+\uncover<7->{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \P\brac{ \rnd{t}_{\op{null}} \geq \tau_{\op{thresh}}}}\uncover<8->{ \leq \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{Rejection threshold}
+\begin{align*}
+\uncover<2->{\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha }} \\
+\uncover<3->{& = \min_{ 1 \leq \tau \leq n}  \set{ \tau }{ \sum_{i=\tau}^{n} \binom{n}{i} \, \theta_{\op{null}}^i \brac{1-\theta_{\op{null}}}^{n-i} \leq \alpha} }
+\end{align*} $ $ \\
+\uncover<4->{Dependence on significance level $\alpha$?} \\ $ $\\
+\uncover<5->{$\alpha:=0.01 \implies \tau_{\op{thresh}} = 27$ } \\ $ $ \\
+\uncover<6->{$\alpha:=0.05 \implies \tau_{\op{thresh}} = 24$ } \\ $ $ \\
+\uncover<7->{$\alpha:=0.25 \implies \tau_{\op{thresh}} = 20$ }
+}
+
+
+\frame{
+\frametitle{Power function}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta) & := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha} }\\
+\uncover<3->{& = \P\brac{  \rnd{t}_{\theta} \geq \tau_{\op{thresh}}} }\\
+\uncover<4->{& = \sum_{i=\tau_{\op{thresh}}}^{n} \binom{n}{i} \, \theta^i \brac{1-\theta}^{n-i}}
+\end{align*}
+\uncover<5->{Dependence on $\theta$?} 
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Dependence on $\alpha$?}
+\uncover<2->{For any $\alpha_1 \leq \alpha_2$
+\begin{align*}
+\P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_1} \leq  \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_2}
+\end{align*}}
+\uncover<3->{Great, so let's just increase $\alpha$, right?}
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Key question}
+How can we increase power while keeping $\alpha$ fixed? \uncover<2->{More data!}
+}
+
+\frame{
+\frametitle{$\alpha:= 0.05$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_n} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<2->{\blue{Conjecture:}} \uncover<2->{Free throw percentage is higher at home than away}\\ $ $ \\
+\uncover<3->{\blue{Null hypothesis:}} \uncover<4->{Percentage is the same} \\ $ $ \\
+\uncover<5->{\blue{Test statistic:} 
+\begin{align*}
+\uncover<6->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*}
+} 
+%$ $ \\
+%\uncover<8->{\blue{Significance level:}} \uncover<9->{$\alpha:=0.05$} 
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Power function}
+Parametric model: \\ $ $ \\
+Home free-throw \%: $\theta_{\op{home}}$ \\ $ $ \\
+Away free-throw \%: $\theta_{\op{away}}$ \\ $ $ \\
+\uncover<2->{We fix $\theta_{\op{home}}:= 0.685$ (season \%)}\\ $ $\\
+\uncover<3->{Power function as a function of $\theta_{\op{away}}$}
+}
+
+\frame{
+\frametitle{Power function for fixed $\theta_{\op{home}}$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_power} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Monte Carlo estimation}
+\blue{Goal:} Estimate power via Monte Carlo simulations \\ $ $ \\
+\uncover<2->{Choose parameter $\theta$} \\ $ $
+\begin{enumerate}
+\item<3-> Simulate $k$ independent samples of the test statistic $\rnd{t}_{\theta}$ % $t_1$, \ldots, $t_k$\\ $ $ \\
+\begin{align*}
+t_1, \; t_2, \; t_3, \ldots, \; t_k
+\end{align*}
+\item<4-> Power $\approx$ fraction of null-hypothesis rejections
+\begin{align*}
+\uncover<5->{\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}} \uncover<6->{\approx \frac{ \sum_{i=1}^{k} 1\sbrac{ \blue{\pval \brac{t_i} \leq \alpha}} }{k}}
+\end{align*}
+\uncover<6->{where $1\sbrac{ \pval \brac{t_i} \leq \alpha} $ is 1 if $\pval \brac{t_i} \leq \alpha$ and 0 otherwise}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws: $\theta_{\op{away}} := \theta_{\op{home}}$}
+\begin{center}
+\uncover<3->{$\op{pow}(\theta) \approx 0.049$} \\ $ $\\
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_1} 
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\theta_{\op{away}} :=0.55 < \theta_{\op{home}}$}
+\begin{center}
+\uncover<3->{$\op{pow}(\theta) \approx 0.339$} \\ $ $\\
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_0} 
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\theta_{\op{away}} := 0.75 > \theta_{\op{home}}$}
+\begin{center}
+\uncover<3->{$\op{pow}(\theta) \approx 0.011$} \\ $ $\\
+\uncover<2->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_2} 
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Definition of power} \\ $ $ \\
+\uncover<3->{Definition of power function} \\ $ $ \\
+\uncover<4->{Derivation for parametric tests}\\ $ $ \\
+\uncover<5->{Monte Carlo power estimation}
+}
+
+\end{document}

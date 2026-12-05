@@ -1,0 +1,411 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Inverse Transform Sampling}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Motivation}
+Simulation is crucial for probabilistic modeling\\ $ $ \\
+\uncover<2->{\blue{Goal:} Generate samples from \emph{any} continuous distribution}
+}
+
+\frame{
+\frametitle{Strategy}
+\begin{enumerate}
+\item Generate uniform samples in $[0,1]$  \\ $ $ \\
+\item<2-> Transform them so that they have the desired distribution
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Histogram of uniform samples}
+
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/inverse_transform/uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Goal}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Strategy}
+Given an arbitrary random variable $\ra$ \\ $ $\\
+\uncover<2->{\blue{Input:} Uniform random variable $\rnd{u}$} \\ $ $ \\
+\uncover<3->{\blue{Goal:} Design $h$ so that $h(\rnd{u})$ has the same distribution as $\ra$}\\ $ $ \\
+\uncover<4->{For any interval $(x,y]$, we want
+\begin{align*}
+ \P(x < h(\rnd{u}) \leq y) = \P(x < \ra \leq y)
+ \end{align*}
+ }
+}
+
+\frame{
+\frametitle{Mystery function}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$, xlabel near ticks,
+ylabel=$h(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+%\draw [thick,decoration={brace,raise=5pt},decorate] 
+%  (axis cs:0.632,2) --
+%    node[above=2pt] { {{\footnotesize $P$($x < \ra \leq y$)}}} 
+%  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} \\ $ $ \\
+\uncover<2->{Length of interval mapped to $(x,y]$?}
+\end{center}
+}
+
+\frame{
+\frametitle{Length of interval mapped to $(x,y]$}
+\uncover<1->{
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=0, xmax=1.2, ymin=0, ymax=1.5, xlabel near ticks,
+ width=0.8\textwidth, height=0.4\textwidth, 
+  xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+   xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+      yticklabels={0,1}, ytick={0,1},
+    ]
+    % \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal, very thick, samples=2,name path=pdf] coordinates {(0,1)(1,1)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1,1)(1,0)};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0.632:0.865}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+}
+
+\frame{
+\frametitle{$\P(x < \ra \leq y)$ }
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin=0, xmax=1.2, ymin=0, ymax=1.5,  xlabel near ticks,
+ width=0.8\textwidth, height=0.4\textwidth, 
+  xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+   xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+      yticklabels={0,1}, ytick={0,1},
+    ]
+    % \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal, very thick, samples=2,name path=pdf] coordinates {(0,1)(1,1)};
+\addplot[dashed,teal, very thick, samples=2] coordinates {(1,1)(1,0)};
+\path[name path=axispdf] (axis cs:0,0) -- (axis cs:1,0);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=0.632:0.865}];
+ \draw [thick,decoration={brace},decorate] 
+  (axis cs:0.632,1.04) --
+    node[above=2pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,1.04);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{What we want}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},xlabel near ticks,
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$,
+ylabel=$h(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+\draw [thick,decoration={brace,raise=2pt},decorate] 
+  (axis cs:0.632,2) --
+    node[above=5pt] { {{\scriptsize $P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Flipping the axes}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray}, ylabel near ticks,xlabel near ticks,
+xmin= 0, xmax=4, ymin=0, ymax=1, xlabel=$h(u)$,
+ylabel=$u$,xtick ={1,2}, xticklabels={x,y}, ytick = {0,0.632,0.865,1},
+yticklabels = {0,$h^{-1}(x)$,$h^{-1}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:5, samples=201] {1-exp(-x)};
+\addplot[ only marks, purple, very thick] coordinates  {(1,0.632)};
+\addplot[ only marks, purple, very thick] coordinates  {(2,0.865)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(1,0.632)(2.5,0.632)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(2,0.865)(2.5,0.865)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2,0.632) --
+    node[right=7pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:2,0.865);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\uncover<2->{What is this function?}
+}
+
+\frame{
+\frametitle{Cumulative distribution function of $\ra$}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray}, ylabel near ticks,
+xmin= 0, xmax=4, ymin=0, ymax=1, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,xtick ={1,2}, xticklabels={x,y}, ytick = {0,0.632,0.865,1},
+yticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:5, samples=201] {1-exp(-x)};
+\addplot[ only marks, purple, very thick] coordinates  {(1,0.632)};
+\addplot[ only marks, purple, very thick] coordinates  {(2,0.865)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(1,0.632)(2.5,0.632)};
+%\addplot[dashed,red, thick, samples=2] coordinates {(2,0.865)(2.5,0.865)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2,0.632) --
+    node[right=7pt] { {{$P$($x < \ra \leq y$)}}} 
+  (axis cs:2,0.865);
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Inverse cdf of $\ra$}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1, xlabel=$u$,
+ylabel=$F_{\ra}^{-1}(u)$,ytick ={1,2}, yticklabels={x,y}, xtick = {0,0.632,0.865,1},
+xticklabels = {0,$F_{\ra}(x)$,$F_{\ra}(y)$,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\addplot[ only marks, purple, very thick] coordinates  {(0.632,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.865,2)};
+\draw [thick,decoration={brace,raise=2pt},decorate] 
+  (axis cs:0.632,2) --
+    node[above=5pt] { {{\scriptsize $P$($x < \ra \leq y$)}}} 
+  (axis cs:0.865,2);
+%\draw [thick,decoration={brace,raise=5pt},decorate] 
+%  (axis cs:0.632,2) --
+%    node[above=2pt] { {{\footnotesize $P$($x < \ra \leq y$)}}} 
+%  (axis cs:0.865,2);
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Inverse-transform sampling}
+\blue{Aim}: Simulate sample from random variable $\ra$ with cdf $F_{\ra}$ using\\ 
+sample from uniform random variable $\rnd{u}$ \\ $ $ \\ $ $ \\
+\uncover<2->{\blue{Algorithm}: } \\ $ $ 
+\begin{enumerate}
+\item<3-> Obtain a sample $u$ of $\rnd{u}$ \\ $ $ \\
+\item<4-> Set $ a := F_{\rnd{a}}^{-1}\brac{u}$
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Does this work?}
+\begin{align*}
+F_{\rb}\brac{y} & = \uncover<2->{\P \brac{ \rb \leq y}} \\
+\uncover<3->{& =   \P \brac{  F_{\ra}^{-1}\brac{\rnd{u}} \leq y} } \\
+\uncover<4->{& = \P \brac{  \rnd{u} \leq F_{\ra}\brac{y}} } \\
+\uncover<5->{& = \int_{u=0}^{F_{\ra}\brac{y}}\diff{u}} \\
+\uncover<6->{& = \blue{F_{\ra}\brac{y}}  \qquad Yes!}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Exponential distribution}
+\blue{Aim}: Sample from exponential random variable $\ra$ with parameter $\lambda $\\ 
+\begin{align*}
+F_{\ra}\brac{a} & :=1-e^{-\lambda a} \\ { } \\
+\uncover<2->{F_{\ra}^{-1}\brac{u} & =} \uncover<3->{\frac{1}{\lambda} \log \brac{ \frac{1}{1-u}}}
+\end{align*}
+$ $ \\
+\uncover<4->{$F_{\ra}^{-1}\brac{\rnd{u}}$ is an exponential random variable with parameter $\lambda$}
+}
+
+\frame{
+\frametitle{Exponential distribution}
+%We need to map a set of probability $\P(x < \ra \leq y)$ to $(x,y]$ \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[grid=major, major grid style={draw=gray},
+ymin= 0, ymax=4, xmin=0, xmax=1.1, xlabel=$u$,
+ylabel=$F_{\ra}^{-1}(u)$,ytick ={},xtick = {0,1},
+width=0.8\textwidth,
+        height=0.55\textwidth]
+\addplot[teal,very thick, domain=0:0.999, samples=201] {ln(1/(1-x))};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram of uniform samples}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/inverse_transform/uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram of transformed samples}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples}
+\end{center}
+}
+
+\frame{
+\frametitle{Histogram of transformed samples}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/continuous_variables/inverse_transform/transformed_uniform_samples_exponential}
+\end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+How to generate arbitrary continuous distributions from uniform samples
+}
+
+\end{document}

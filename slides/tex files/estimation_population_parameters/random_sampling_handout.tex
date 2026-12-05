@@ -1,0 +1,571 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Random Sampling and the Bias}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Estimate \emph{population parameter}\\ $ $ \\
+\uncover<2->{Example: Average weight of rats in New York City}\\ $ $\\
+\uncover<3->{\blue{Challenge:} We cannot catch every rat} \\ $ $ \\
+\uncover<4->{Simple idea: Choose a random subset of the population} \\ $ $ \\
+\uncover<5->{Extremely effective!} 
+}
+
+
+\frame{
+\frametitle{Estimating a population mean}
+Controlled scenario: True population with $N:=$ 4,082 individuals\\ $ $ \\
+\uncover<2->{Heights: $h_1$, $h_2$, \ldots, $h_N$}\\ $ $\\
+\uncover<3->{\blue{Population mean}:} 
+\begin{align*}
+\uncover<3->{\mu_{\op{pop}} & := \frac{1}{N} \sum_{i=1}^{N} h_i }
+\uncover<4->{= 175.6}
+\end{align*}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<2->{Sample mean = 175.5 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 175.2 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 176.1 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample means of 10,000 subsets of size 400}
+\uncover<3->{
+\blue{Goal:} Characterize probabilistic behavior of sample mean \\ $ $ 
+}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Estimating a population proportion}
+COVID-19 prevalence in New York %$a_1$, $a_2$, \ldots, $a_N$
+\\ $ $ \\ $ $ \\
+%%$a_i=1$ if $i$th person has COVID-19\\ $ $ \\
+\uncover<2->{\blue{Population proportion}:} 
+\begin{align*}
+\uncover<2->{ \theta_{\op{pop}}} %:= \frac{1}{N} \sum_{i =1}^{N}  a_i }
+\uncover<3->{ = 0.05}
+\end{align*}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<2->{Sample proportion =  0.055 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<1->{Sample proportion =  0.049 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{1,000 random samples out of 8.8 million}
+\uncover<1->{Sample proportion =  0.052 ($\theta_{\op{pop}} = 0.05$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample proportions of 10,000 subsets of size 1,000}
+\uncover<3->{
+\blue{Goal:} Characterize probabilistic behavior of sample proportion \\ $ $ 
+}
+\uncover<2->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_sample_means.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Random sampling}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<2->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<3->{Each $\rx_i$ is selected independently and uniformly at random with replacement} \\ $ $ \\
+\uncover<4->{Samples are \blue{independent identically distributed} (i.i.d.) \blue{random variables} with pmf
+\begin{align*}
+p_{\rnd{x}_j} (a_i) & =  \P(\rnd{x}_j = a_i) =  \frac{1}{N}, \qquad 1\leq i \leq N, \; 1 \leq j \leq n
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Sample mean}
+Can be modeled as a random variable \\ $ $ \\
+\uncover<2->{ 
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Sample proportion}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<2->{$a_i=1$ if $i$th data point satisfies a certain condition\\ (e.g. person has COVID-19)}\\ $ $ \\
+\uncover<3->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<4->{Sample proportion is just sample mean: }
+\uncover<5->{ 
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j
+\end{align*}
+}
+}
+
+
+\frame{
+\frametitle{Estimation of population parameters}
+\blue{Frequentist} perspective\\ $ $ \\
+\uncover<2->{The parameter of interest is \blue{deterministic}} \vspace{0.2cm}\\
+\uncover<3->{\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+\uncover<4->{
+\blue{Goal:} Characterize probabilistic behavior of estimator
+}
+}
+
+\frame{
+\frametitle{The bias}
+\uncover<1->{Is the estimator \blue{centered} at the parameter?}\\ $ $ \\
+%\uncover<3->{If so, how much does the estimator \blue{vary} around the parameter} \vspace{0.3cm}\\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{The bias}
+\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<2->{Deterministic parameter of interest: $\gamma \in \R$} \\ $ $ \\
+\uncover<3->{Estimator: $h(\rx_1,\ldots,\rx_n)$} \\ $ $ \\
+\uncover<4->{The bias of the estimator is the mean of the error
+\begin{align*}
+\uncover<5->{\op{Bias} = \E\sqbr{ h(\rx_1,\ldots,\rx_n) - \gamma }}
+\end{align*}}
+\uncover<6->{If $\E \sqbr{ h(\rx_1,\ldots,\rx_n)} = \gamma$, the estimator is \blue{unbiased}}
+}
+
+\frame{
+\frametitle{Random sampling}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<1->{Each $\rx_i$ is selected independently and uniformly at random with replacement} \\ $ $ \\
+\uncover<1->{Samples are \blue{independent identically distributed} (i.i.d.) \blue{random variables} with pmf
+\begin{align*}
+p_{\rnd{x}_j} (a_i) & =  \P(\rnd{x}_j = a_i) =  \frac{1}{N} \qquad 1\leq i \leq N, \; 1 \leq j \leq n
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Sample mean \uncover<9->{is unbiased}}
+%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\begin{align*}
+\uncover<4->{\E\sqbr{ \rnd{x}_j } & =} \uncover<5->{ \sum_{i=1}^{N} a_i p_{\rnd{x}_j} (a_i) }  \\
+\uncover<6->{& =\frac{1}{N} \sum_{i=1}^{N} a_i}\\ 
+\uncover<7->{& =  \mu_{\op{pop}} } \\ { } \\
+ \uncover<1->{\E\sqbr{\rndm} & = }\uncover<2->{\E \sqbr{ \frac{1}{n} \sum_{j=1}^{n} \rx_j} }\\
+\uncover<3->{ & =  \frac{1}{n} \sum_{j=1}^{n} \E \sqbr{ \rx_j} } \\
+\uncover<8->{& = \blue{ \mu_{\op{pop}}} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample mean is unbiased}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample proportion \uncover<5->{is unbiased}}
+Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<1->{$a_i=1$ if $i$th data point satisfies a certain condition}\\ $ $ \\
+\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<2->{Sample proportion is  sample mean $\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j$ }
+\begin{align*}
+\uncover<3->{\E\sqbr{\rnd{m}} & = \frac{1}{N} \sum_{i =1}^{N}  a_i }\\
+\uncover<4->{& =  \frac{\text{Number of COVID-19 cases}}{N}} \uncover<5->{ = \blue{ \theta_{\op{pop}}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample proportion is unbiased}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_random_sampling_sample_means.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample variance \uncover<6->{is unbiased}}
+Data: $a_1$, $a_2$, \ldots, $a_N$\qquad 
+\uncover<2->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<3->{Population mean} 
+\begin{align*}
+\uncover<3->{\mu_{\op{pop}} & := \frac{1}{N} \sum_{i=1}^{N} a_i }
+\end{align*}
+\uncover<4->{\blue{Population variance}} 
+\begin{align*}
+\uncover<4->{\sigma_{\op{pop}}^2 & := \frac{1}{N} \sum_{i=1}^{N} (a_i -  \mu_{\op{pop}})^2}
+\end{align*}
+\uncover<5->{Sample variance}
+\begin{align*}
+\uncover<5->{\rnd{v} &:= \frac{1}{\blue{n-1}}\sum_{j=1}^{n} \brac{ \rnd{x}_j - \rndm}^2} \\ { } \\
+\uncover<6->{\E\sqbr{\rnd{v}} &=\sigma_{\op{pop}}^2}
+\end{align*}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Definition of random sampling}\\ $ $\\
+\uncover<3->{Definition of bias}\\ $ $\\
+\uncover<4->{Sample mean, proportion and variance are unbiased}
+}
+
+\frame{
+\frametitle{Is an unbiased estimator enough?}
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+%\frame{
+%\frametitle{Standard error}
+%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<2->{Deterministic parameter of interest: $\gamma \in \R$} \\ $ $ \\
+%\uncover<3->{Unbiased estimator: $h(\rx_1,\ldots,\rx_n)$} \\ $ $ \\
+%\uncover<4->{The standard error of the estimator is its standard deviation
+%\begin{align*}
+%\uncover<4->{\op{se}\sqbr{h(\rx_1,\ldots,\rx_n)} &:= \sqrt{ \var \sqbr{ h(\rx_1,\ldots,\rx_n)}} }
+%\end{align*}}
+%}
+%
+%\frame{
+%\frametitle{Standard error}
+%Since the estimator is unbiased $\E\sqbr{h(\rx_1,\ldots,\rx_n)}=\gamma$, 
+%\begin{align*}
+%\uncover<2->{\op{se}\sqbr{h(\rx_1,\ldots,\rx_n)} &:= \sqrt{ \var \sqbr{ h(\rx_1,\ldots,\rx_n)}}}\\ 
+%\uncover<3->{& =  \sqrt{ \E \sqbr{ \brac{ h(\rx_1,\ldots,\rx_n)-\E\sqbr{h(\rx_1,\ldots,\rx_n)}}^2}}} \\
+%\uncover<4->{& =  \sqrt{ \E \sqbr{ \brac{ h(\rx_1,\ldots,\rx_n)-\gamma}^2}}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Standard error of the sample mean}
+%%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\begin{align*}
+%\uncover<1->{\op{se} \sqbr{ \rndm }^2=\Var  \sqbr{ \rndm }}  \uncover<2->{& = \Var \sqbr{ \frac{1}{n} \sum_{j=1}^{n} \rx_j } }\\
+% \uncover<3->{& = \frac{1}{n^2} \Var \sqbr{ \sum_{j=1}^{n} \rx_j}} \\
+%%& = \frac{1}{n^2}\sum_{j=1}^{n} \Var \sqbr{  \rx_j}\\
+%%& = \frac{\sigma_{\op{pop}}^2}{n} }
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Detour}
+%Independent random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ with finite variance
+%\begin{align*}
+%\Var \sqbr{ \sum_{k=1}^{n} \ra_k} & =\uncover<2->{ \Var \sqbr{ \ra_1}+ \Var \sqbr{ \sum_{k=2}^{n} \ra_k}}
+% \\ 
+% & \uncover<3->{= \Var \sqbr{ \ra_1}+ \sqbr{ \ra_2}+ \Var \sqbr{ \sum_{k=3}^{n} \ra_k}}
+% \\ 
+%\uncover<3->{& = \sum_{k=1}^{n} \Var \sqbr{\ra_k}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Standard error of the sample mean}
+%%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\begin{align*}
+%\uncover<1->{\op{se} \sqbr{ \rndm }^2 }%& = \Var \sqbr{ \frac{1}{n} \sum_{j=1}^{n} \rx_j } }\\
+%% \uncover<1->{& = \frac{1}{n^2} \Var \sqbr{ \sum_{j=1}^{n} \rx_j}} \\
+%& = \frac{1}{n^2}\sum_{j=1}^{n} \Var \sqbr{  \rx_j}\\
+%& \uncover<7->{= \blue{\frac{\sigma_{\op{pop}}^2}{n}}}  \\ { } \\
+%\uncover<2->{\var\sqbr{\rnd{x}_j} &:= \E\sqbr{ (\rnd{x}_j - \E\sqbr{\rnd{x}_j})^2 }} \\
+%\uncover<3->{& = \E\sqbr{ (\rnd{x}_j- \mu_{\op{pop}} )^2 }} \\
+%\uncover<4->{& = \sum_{i=1}^{N} (a_i- \mu_{\op{pop}} )^2 p_{\rnd{x}_j} (a_i)}  \\
+%\uncover<5->{& =\frac{1}{N} \sum_{i=1}^{N} (a_i - \mu_{\op{pop}} )^2 }
+%\uncover<6->{ =  \sigma_{\op{pop}}^2}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Standard error of the sample mean}
+%%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\begin{align*}
+%\uncover<1->{\op{se} \sqbr{ \rndm }}
+%& \uncover<1->{= \blue{\frac{\sigma_{\op{pop}}}{ \sqrt{n}}}}  
+%\end{align*} $ $ \\
+%\uncover<2->{No dependence with $N$!}
+%}
+%
+%
+%\frame{
+%\frametitle{Height data: $n=20$}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+%$10^4$ sample means  \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_20.pdf} 
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{$n=100$}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+%$10^4$ sample means \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_100.pdf} 
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{$n=$1,000}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+%$10^4$ sample means \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/height_lln_1000.pdf} 
+%\end{center}
+%}
+%
+%
+%\frame{
+%\frametitle{Height data}
+%%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%%Total population $N:=$ 4,082  \\ $ $\\
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_sample_mean_n.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Standard error of sample proportion}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%\uncover<1->{$a_i=1$ if $i$th data point satisfies a certain condition}\\ $ $ \\
+%\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<2->{Sample proportion is  sample mean $\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j$ }
+%\begin{align*}
+%\uncover<3->{\op{se}\sqbr{\rnd{m}} & = \frac{\sigma_{\op{pop}}^2}{\sqrt{n}}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Population variance}
+%\begin{align*}
+%\sigma_{\op{pop}}^2 & := \frac{1}{N} \sum_{i=1}^{N} (a_i - \theta_{\op{pop}}) \\
+%\uncover<2->{& =  \frac{1}{N} \sum_{i=1}^{N} a_i^2  - \frac{2\theta_{\op{pop}} }{N} \sum_{i=1}^{N} a_i  +\frac{1}{N} \sum_{i=1}^{N} \theta_{\op{pop}}^2} \\
+%\uncover<3->{& = \theta_{\op{pop}} -2\theta_{\op{pop}}^2 + \theta_{\op{pop}}^2}\\
+%\uncover<4->{& = \theta_{\op{pop}} (1 -  \theta_{\op{pop}}) }
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Standard error of sample proportion}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%\uncover<1->{$a_i=1$ if $i$th data point satisfies a certain condition}\\ $ $ \\
+%\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<1->{Sample proportion is  sample mean $\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j$ }
+%\begin{align*}
+%\uncover<1->{\op{se}\sqbr{\rnd{m}} & = \frac{\sigma_{\op{pop}}^2}{\sqrt{n}}}\\
+%\uncover<2->{& = \sqrt{ \frac{ \theta_{\op{pop}} (1-  \theta_{\op{pop}}) }{ n}}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ sample means for $n=100$ \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_lln_100.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ sample means for $n=1,000$ \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_lln_1000.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%$\theta_{\op{pop}}:=0.05$ \\ $ $ \\
+%Total population $N:=8$ million  \\ $ $\\
+%Distribution of $10^4$ sample means for $n=10,000$ \vspace{0.2cm} \\
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_lln_10000.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{COVID-19}
+%\begin{center}
+%\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/bernoulli/fraction_sample_mean_n.pdf} 
+%\end{center}
+%}
+
+
+
+\end{document}

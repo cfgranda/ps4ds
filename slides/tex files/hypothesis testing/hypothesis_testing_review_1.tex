@@ -1,0 +1,849 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Hypothesis Testing\\ (review 1)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item<1-> Hypothesis testing framework \\ $  $\\
+\item<1-> Two-sample tests \\ $ $ \\
+\item<1-> Statistical significance \\ $ $ \\
+\item<1-> Power \\ $ $ \\
+\end{itemize}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\blue{Goal:} Determine whether data supports a conjecture\\ $ $ \\ 
+\uncover<1->{Play devil's advocate: \emph{Maybe it's just chance}}
+\\ $ $ \\
+\uncover<1->{If this is \blue{very unlikely} $\implies$ Data supports conjecture}
+}
+
+\frame{
+\frametitle{60 die rolls}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+Histogram & \uncover<1->{Empirical pmf} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_histogram} &
+\uncover<1->{\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_empirical_pmf} }
+\end{tabular} $ $ \vspace{0.5cm}\\
+\uncover<1->{Conjecture?} %\vspace{0.2cm} \\
+\uncover<2->{$ \P \brac{\text{rolling a 3}} > 1/6 $ } 
+}
+
+\frame{
+\frametitle{Null hypothesis}
+Contradicts conjecture\\ $ $\\
+\uncover<1->{Null hypothesis for die example?} \\ $ $\\
+\uncover<2->{$ \P \brac{\text{rolling a 3}} = 1/6 $ \hspace{0.2cm} or \hspace{0.2cm} $ \P \brac{\text{rolling a 3}} \leq 1/6 $} \\ $ $\\
+\uncover<2->{Original conjecture is the \blue{alternative hypothesis}}
+}
+
+\frame{
+\frametitle{Test statistic}
+Function of the data\\ $ $ \\
+\uncover<1->{Large value is evidence against null hypothesis}\\ $ $\\
+\uncover<1->{Test statistic for die example?}\\ $ $\\
+\uncover<2->{Number of 3s}
+}
+
+
+\frame{
+\frametitle{Die example}
+Test statistic: 18 3s (out of 60)\\ $ $ \\ 
+\uncover<1->{Is this \blue{unlikely} under null hypothesis: $ \P \brac{\text{rolling a 3}} = 1/6 $?} \\ $ $ \\
+\uncover<2->{Yes}\\ $ $\\
+\uncover<2->{End of story?} \uncover<3->{\red{No!}}\\ $ $ \\
+\uncover<3->{We have selected hypothesis \blue{after looking at the data}}
+}
+
+\frame{
+\frametitle{License plate}
+Your friend says: \vspace{0.5cm}\\ 
+\uncover<1->{
+\emph{Look, a car with license plate number EMC6055! \\ $ $\\
+One million cars drive through Manhattan every day \\ $ $ \\
+Isn't this amazing? A one-in-a-million chance!}
+}\\ $ $ \\
+\uncover<2->{No!} 
+}
+
+\frame{
+\frametitle{60 die rolls}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+Histogram & \uncover<1->{Empirical pmf} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_histogram} &
+\uncover<1->{\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_empirical_pmf} }
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<1-> Decide null hypothesis (\red{without looking at the data!}) \\ $ $ \\
+\item<1-> Select test statistic (\red{without looking at the data!}) \\ $ $ \\
+\item<1-> Evaluate test statistic on data\\ $ $ \\
+\item<1-> Determine how likely it is \blue{under null hypothesis}
+\end{enumerate} $ $ \\
+\uncover<1->{This requires modeling the \blue{distribution} of the test statistic}
+}
+
+\frame{
+\frametitle{Parametric testing}
+\uncover<1->{Distribution depends on a small number of parameters $\theta$}\\ $ $ \\
+%We define null hypothesis in terms of parameters\\ $ $ \\
+\uncover<1->{\blue{Simple} null hypothesis: Parameters equal single value $\theta = \theta_{\op{null}}$} \\ $ $ \\
+\uncover<1->{\blue{Composite} null hypothesis: Parameters belong to a set $\theta \in \Theta_{\op{null}}$}
+}
+
+\frame{
+\frametitle{Die rolls}
+Assumption: Rolls are independent \\ $ $\\
+\uncover<1->{Probability of rolling 3 = $\theta$} \\ $ $ \\
+\uncover<1->{Test statistic:} \uncover<1->{Number of 3s out of 100 new rolls}\\ $ $ \\
+\uncover<1->{Distribution?} \uncover<2->{Binomial with parameters $n:=100$ and $\theta$}\\ $ $ \\
+Null hypothesis: \uncover<2->{$\theta = \theta_{\op{null}} = \frac{1}{6}$} \\ $ $ \\
+\uncover<2->{Observed test statistic: \blue{21} }  \\ $ $\\
+\uncover<2->{\blue{Key question:}\vspace{0.2cm}\\ 
+\emph{How likely is observing 21 3s or more under null hypothesis?}}
+}
+
+\frame{
+\frametitle{P value}
+Probability of observing \blue{larger or equal} test statistic under null hypothesis
+}
+
+\frame{
+\frametitle{Simple null hypothesis $\theta = \theta_{\op{null}}$}
+\uncover<1->{P-value function 
+\begin{align*}
+\pval(t ) := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t }
+\end{align*}} $ $\\
+\uncover<1->{P value of data is \blue{$\pval(t_{\op{data}} )$}}
+}
+
+\frame{
+\frametitle{Die rolls} 
+\uncover<1->{P-value function for  $t = 0,1,\ldots,100$}\\ 
+\begin{align*}
+\uncover<1->{\pval(t )& := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t}} \\
+\uncover<2->{& = \sum_{i=t}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}} \\ { } \\
+\uncover<2->{\pval(t_{\op{data}} ) & =}\uncover<2->{ \sum_{i=21}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}}\\
+\uncover<2->{&  = 0.15}
+\end{align*}
+}
+
+\frame{
+\frametitle{Test statistic under null hypothesis}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_pmf_null} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{P-value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_p_value} 
+\end{center} 
+}
+
+%\frame{
+%\frametitle{Composite null hypothesis $\theta \in \Theta_{\op{null}}$}
+%P-value function 
+%\begin{align*}
+%\pval(t ) :=\sup_{\theta \in \Theta_{\op{null}}}\P\brac{ \rnd{t}_{\theta} \geq t }
+%\end{align*} $ $ \\
+%\uncover<1->{P value of data is \blue{$\pval(t_{\op{data}} )$}}
+%}
+
+%\frame{
+%\frametitle{Die rolls} 
+%P-value function for composite null hypothesis\\ 
+%\begin{align*}
+%\pval(t )& :=\sup_{ 0 \leq \theta \leq 1/6 }\P\brac{ \rnd{t}_{\theta} \geq t }\\
+%\uncover<2->{& =\sup_{0 \leq \theta \leq 1/6 } \quad \sum_{i=t}^{100}  \binom{100}{i} \, \theta^i \brac{1-\theta}^{100-i} } \\
+%\uncover<2->{& = \sum_{i=t}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}} \\ { } \\
+%\uncover<2->{\pval(t_{\op{data}} ) & = \sum_{i=21}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}\\
+%&  = 0.15}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{P value}
+Tempting interpretation:\\ $ $ \\
+\noindent \emph{The probability that the die is fair (\blue{$\theta = 1/6$}) is $0.15$} \\ $ $ \\
+\uncover<2->{Doesn't make sense: $\theta$ is \blue{deterministic}!}
+}
+
+\frame{
+\frametitle{P value}
+Correct interpretation:\\ $ $ \\
+\uncover<2->{\noindent \emph{If $\theta = 1/6$, the probability of observing $\geq $ 21 3s is $0.15$}}
+}
+
+\frame{
+\frametitle{Statistical significance}
+\uncover<2->{We \blue{reject} the null hypothesis when p value $\leq \blue{\alpha}$}\\ $ $ \\
+\uncover<2->{Guarantees that probability of a false positive $\leq \alpha$}
+}
+
+
+\frame{
+\frametitle{Die rolls}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{$\alpha := 0.05} \uncover<1->{< 0.15$} \\ $ $ \\
+\uncover<1->{We \blue{don't reject} the null hypothesis}\\ $ $\\ 
+\uncover<1->{Does that mean we think the die is fair?} \uncover<2->{No!}\\ $ $ \\
+\uncover<2->{We just don't have enough evidence to rule it out}
+}
+
+\frame{
+\frametitle{Video}
+
+}
+
+\frame{
+\frametitle{Conjecture}
+\uncover<1->{\emph{Antetokounmpo's free throw percentage is different at home and away}}
+}
+
+\frame{
+\frametitle{Null hypothesis}
+\uncover<2->{\emph{Antetokounmpo's free throw percentage is the same at home and away}}\\ $ $ \\
+\uncover<2->{\blue{Two-sample test:} Data are separated in two groups} \\ $ $ \\
+\uncover<2->{\emph{Null hypothesis:} Groups are from same distribution} \\ $ $ \\
+\uncover<2->{\emph{Alternative hypothesis:} Groups are from different distributions} 
+}
+
+\frame{
+\frametitle{Test statistic}
+Large value should be evidence against null hypothesis
+\begin{align*}
+\uncover<2->{t_{\op{data}} & := \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} \\ 
+& \uncover<2->{ = \frac{\text{34}}{\text{44}} - \frac{\text{22}}{\text{41}}} \uncover<2->{  =\blue{0.236}}
+\end{align*} $ $ \\
+\uncover<2->{Evidence against null hypothesis?}
+}
+
+\frame{
+\frametitle{P value}
+Probability of observing \blue{larger or equal} test statistic under null hypothesis
+}
+
+\frame{
+\frametitle{Two-sample z test}
+Data: $\rnd{x}_1$, \ldots, $\rnd{x}_n$\\ $ $ \\
+\uncover<1->{Two groups: $A$ and $B$}\\ $ $ \\
+\uncover<1->{One-tailed test statistic
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}}
+\uncover<1->{\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$}
+}
+
+\frame{
+\frametitle{Binomial approximation}
+Binomial random variable $\ra$ with parameters $n$ and $\theta$\\ $ $ \\
+\uncover<2->{ $\approx$ \blue{Gaussian} with mean \blue{$n\, \theta$} and variance \blue{$n\, \theta\, (1-\theta)$}}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}
+Distribution of $\sum_{i \in \ml{A}} \rnd{x}_i$? \uncover<2->{Binomial with parameters $n_A$ and $\theta_{\op{null}}$}\\ $ $ \\ 
+\uncover<2->{$\approx$ Gaussian with mean $n_A\theta_{\op{null}}$ and variance $n_A \theta_{\op{null}} (1-\theta_{\op{null}})$}   
+}
+
+\frame{
+\frametitle{Gaussian random variable}
+If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rb := \alpha \ra + \beta
+\end{align*}
+\uncover<1->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+}
+
+\frame{
+\frametitle{Two-sample z test}
+Distribution of $\sum_{i \in \ml{A}} \rnd{x}_i$? \\ $ $ \\ 
+\uncover<1->{$\approx$ Gaussian with mean $n_A\theta_{\op{null}}$ and variance $n_A \theta_{\op{null}} (1-\theta_{\op{null}})$}  \\ $ $ \\ 
+\uncover<1->{Distribution of $\frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i$?}\\ $ $ \\ 
+\uncover<2->{$\approx$ Gaussian with mean $\theta_{\op{null}}$ and variance $\frac{\theta_{\op{null}} (1-\theta_{\op{null}})}{n_A}$} \\ $ $ \\
+\uncover<1->{Distribution of $-\frac{1}{n_{B}}\sum_{i \in \ml{B}} \rnd{x}_i$?}\\ $ $ \\ 
+\uncover<2->{$\approx$ Gaussian with mean $-\theta_{\op{null}}$ and variance $\frac{\theta_{\op{null}} (1-\theta_{\op{null}})}{n_B}$} 
+}
+
+\frame{
+\frametitle{Independent Gaussians $\ra$ and $\rb$}
+If $\ra_1$ and $\ra_2$ are independent Gaussian with means $\mu_{1}$ and $\mu_2$, and variances $\sigma_1^2$ and $\sigma_2^2$\\ $ $ \\
+ \uncover<1->{$\rnd{s}=\ra_1+\ra_2$ is \blue{Gaussian} with mean \blue{$\mu_{1}+\mu_2$} and variance \blue{$\sigma_1^2+\sigma_2^2$} }
+}
+
+\frame{
+\frametitle{Two-sample z test}
+\blue{Null hypothesis:} All data are i.i.d. Bernoulli with parameter $\theta_{\op{null}}$
+\begin{align*}
+\rnd{t}_{\op{1-tail}}  &= \frac{1}{n_{A}}\sum_{i \in \ml{A}} \rnd{x}_i - \frac{1}{n_B} \sum_{i \in \ml{B}} \rnd{x}_i
+\end{align*}
+Distribution of $\rnd{t}_{\op{1-tail}}$? \\ $ $ \\ 
+\uncover<2->{$\approx$ Gaussian with mean $0$ and variance 
+\begin{align*}
+\sigma_{\op{null}}^2 & := \theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}} 
+\end{align*}
+}
+\uncover<3->{$\theta_{\op{null}}$?} \uncover<4->{ $\frac{\text{Number of 1s}}{n}$}
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\begin{align*}
+\uncover<1->{t_{\op{data}} & := \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} \\ 
+& \uncover<1->{ = \frac{\text{34}}{\text{44}} - \frac{\text{22}}{\text{41}}} \uncover<1->{  =0.236}
+\end{align*} $ $ \\
+\uncover<1->{Under null hypothesis $\approx$ Gaussian with mean $0$ and standard deviation} 
+\begin{align*}
+\uncover<1->{\sigma_{\op{null}} & := \sqrt{\theta_{\op{null}} (1-\theta_{\op{null}}) \brac{\frac{1}{n_A} + \frac{1}{n_B}}}} \\
+\uncover<1->{& =\sqrt{ \frac{56}{85} \brac{1 - \frac{56}{85} }\brac{\frac{1}{44} + \frac{1}{41}}} }\uncover<1->{= 0.103}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value function}
+$\rnd{t}_{\op{1-tail}} \approx 0.103 \rnd{z}$\\ $ $ \\
+$\rnd{z}$ is standard Gaussian with mean 0 and variance 1\\ $ $\\
+\begin{align*}
+\pval(t )& := \uncover<2->{\P\brac{  \rnd{t}_{\op{1-tail}}  \geq t}} \\
+\uncover<2->{& = \P\brac{ \rnd{z} \geq \frac{t}{0.103}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{P value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_value_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Conclusion}
+\uncover<1->{$\alpha := 0.05} \uncover<1->{\geq 0.011$ (or $0.022$)} \\ $ $ \\
+\uncover<1->{We \blue{reject} the null hypothesis!}\\ $ $\\ 
+\uncover<1->{Does this mean taunts \blue{cause} worse percentage?} \uncover<2->{\red{No!}}
+}
+
+\frame{
+\frametitle{What can go wrong?}
+\uncover<2->{Type 1 error: \blue{False positive}} \\ $ $\\
+\uncover<2->{Null hypothesis holds, but we reject it}\\ $ $ \\
+\uncover<2->{Type 2 error: \blue{False negative}} \\ $ $\\
+\uncover<2->{Null hypothesis does not hold, but we do not reject it }
+}
+
+\frame{
+\frametitle{\uncover<2->{$\P\brac{ \text{False positive} } \leq \alpha$}}
+\begin{enumerate}
+\item Choose a conjecture \\ $ $ \\
+\item Choose null hypothesis \\ $ $ \\
+\item Choose test statistic \\ $ $ \\
+% \item  
+\item Decide significance level $\alpha$ \\ $ $ \\
+\item Gather data and compute test statistic \\ $ $ \\
+\item Compute p value \\ $ $ \\
+\item Reject the null hypothesis if p value $\leq \alpha$ % (typically 1\% or 5\%).
+\end{enumerate}
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{False positive}
+A false positive happens if \\ $ $\\
+\begin{enumerate}
+\item<2-> Null hypothesis holds \\ $ $ \\
+\item<2-> P value $\leq$ $\alpha$
+\end{enumerate}
+%Test statistic under null hypothesis: $\rnd{t}_{\op{null}}$
+% \blue{$\P\brac{ \text{False positive} } \leq \alpha$}
+}
+
+\frame{
+\frametitle{Parametric testing}
+Distribution of test statistic depends on parameter $\theta$\\ $ $ \\
+\uncover<1->{Simple null hypothesis: $\theta = \theta_{\op{null}}$} \\ $ $\\ 
+\uncover<1->{Test statistic under null hypothesis: $\rnd{t}_{\op{null}}$}  \\ $ $\\ 
+P value under null hypothesis: $\rnd{u} := \uncover<2->{\pval(\rnd{t}_{\op{null}})}$  \\ $ $ 
+\begin{align*}
+\P\brac{ \text{False positive} } &= \uncover<2->{\blue{\P\brac{ \rnd{u} \leq \alpha}}} %\\
+%&= F_{\rnd{u}}\brac{ \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\uncover<1->{P-value function}
+\begin{align*}
+\uncover<1->{\pval(t )& := \P\brac{  \rnd{t}_{\op{null}} \geq t}} \\
+\uncover<2->{& = 1-F_{\rnd{t}_{\op{null}}}(t)}\\ { } \\
+\uncover<1->{\rnd{u} & := \pval(\rnd{t}_{\op{null}})}\\
+\uncover<2->{& = 1-\blue{F_{\rnd{t}_{\op{null}}}(\rnd{t}_{\op{null}}) }}
+\end{align*} $ $ \\
+\uncover<2->{What happens if we plug a random variable \blue{into its own cdf}?}
+}
+
+\frame{
+\frametitle{$\rnd{b}:=F_{\rnd{a}}(\ra)$}
+We assume that $F_{\rnd{a}}$ is invertible\\ $ $ \\
+\uncover<1->{For $0 \leq b \leq 1$}
+\begin{align*}
+\uncover<1->{F_{\rb}\brac{b} & = \P \brac{ \rb \leq b}} \\
+\uncover<2->{& =   \P \brac{ F_{\ra}\brac{\ra} \leq b} }\\
+\uncover<2->{& = \P \brac{ \ra \leq F_{\ra}^{-1}\brac{b}}}  \\
+\uncover<2->{& =  F_{\ra}\brac{  F_{\ra}^{-1}\brac{b}} }\\
+\uncover<2->{&  = b}
+\end{align*} $ $\\
+\uncover<2->{Uniform distribution in $[0,1]$}
+}
+
+\frame{
+\frametitle{$\rnd{c}:=1-F_{\rnd{a}}(\ra)=1-\rb$}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\uncover<1->{For $0 \leq c \leq 1$}
+\begin{align*}
+\uncover<1->{F_{\rnd{c}}\brac{c} & = \P \brac{ \rnd{c} \leq c}} \\
+\uncover<2->{& =   \P \brac{ 1-\rb \leq c} }\\
+\uncover<2->{& = \P \brac{ \rb \geq 1-c}}  \\
+\uncover<2->{& =  1 - (1-c) }\\
+\uncover<2->{&  = c}
+\end{align*} $ $\\
+\uncover<2->{Uniform distribution in $[0,1]$}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+If $\rnd{t}_{\op{null}}$ is continuous
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})\\
+& = 1-F_{\rnd{t}_{\op{null}}}(\rnd{t}_{\op{null}})
+\end{align*}
+\uncover<1->{\blue{Uniform} distribution in $[0,1]$!}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/hypothesis_testing/giannis/giannis_empirical_cdf_p_values} 
+\end{center}
+}
+
+\frame{
+\frametitle{False positives}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})
+\end{align*} $ $ \\
+Uniform distribution in $[0,1]$ \\ $ $ 
+\begin{align*}
+\P\brac{ \text{False positive} } &= \uncover<2->{\P\brac{ \rnd{u} \leq \alpha}} \\
+\uncover<2->{&=  \blue{\alpha}}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Die rolls}
+%\uncover<1->{\blue{Conjecture:} Probability of rolling 3  > 1/6} \\ $ $ \\
+%\uncover<2->{\blue{Null hypothesis:}} \uncover<2->{Probability of rolling 3  = 1/6}\\ $ $ \\
+%\uncover<2->{\blue{Test statistic:}} \uncover<2->{Number of 3s (out of 100)}\\ $ $ \\
+%\uncover<2->{Distribution under null hypothesis?}\\ $ $ \\ \uncover<2->{Binomial with parameters $n:=100$ and $\theta = 1/6$}\\ $ $ \\
+%\uncover<2->{Significance level: $\alpha:=0.05$} \\ $ $ \\
+%\uncover<2->{\blue{P value:} 0.15 } \uncover<2->{ \blue{$>$ $\alpha$}} \\ $ $ \\
+%\uncover<2->{We don't reject the null hypothesis}
+%}
+
+\frame{
+\frametitle{Discrete test statistic}
+\begin{align*}
+\rnd{u} & := \pval(\rnd{t}_{\op{null}})
+\end{align*} $ $ \\
+\uncover<1->{For any $u \in [0,1]$}
+\begin{align*}
+\uncover<1->{F_{\rnd{u}}(u) \leq u} \\ { } \\
+\uncover<1->{\P\brac{ \text{False positive} }} & \uncover<1->{= \P\brac{ \rnd{u} \leq \alpha}} \\
+\uncover<1->{&=F_{\rnd{u}}(\alpha) \leq  \blue{\alpha}}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value under null hypothesis}% $\rnd{u} := \pval(\rnd{t}_{\op{null}})$}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/hypothesis_testing/die/die_empirical_cdf_p_values} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{Composite null hypothesis}
+%A false positive happens if \\ $ $\\
+%\begin{enumerate}
+%\item<2-> Null hypothesis holds, \uncover<2->{\blue{$\theta= \theta_0$} for some $\theta_0 \in \Theta_{\op{null}}$} \\ $ $ \\
+%\item<2-> P value $\leq$ $\alpha$
+%\end{enumerate}
+%\begin{align*}
+%\uncover<2->{\P\brac{ \text{False positive} } & = \P\brac{ \op{pv}(\rnd{t}_{\theta_{0}}) \leq \alpha}} \\ 
+%\uncover<2->{& = \P\brac{ \sup_{\theta \in \Theta_{\op{null}}} \pval_{\theta}(\rnd{t}_{\theta_{0}} ) \leq \alpha}} \\ 
+%\uncover<2->{& \leq \P\brac{ \pval_{\theta_0}(\rnd{t}_{\theta_{0}} ) \leq \alpha}} \\ 
+%\uncover<2->{& \; \blue{ \leq \alpha}}
+%\end{align*} 
+%}
+
+\frame{
+\frametitle{Is it enough to control false positives?}
+\uncover<2->{No, what about \blue{false negatives}?} \\ $ $\\
+\uncover<2->{The \blue{power} is the probability of a true positive}
+}
+
+\frame{
+\frametitle{The power function}
+\uncover<1->{Parametric testing:}\\ $ $ \\
+\uncover<1->{Distribution of test statistic depends on parameters $\theta$}\\ $ $ \\
+\uncover<1->{ The \blue{power function} 
+\begin{align*}
+\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}
+\end{align*}
+maps $\theta$ to probability of rejecting the null hypothesis}
+}
+
+\frame{
+\frametitle{Power function}
+Null hypothesis: $\theta \in \Theta_{\op{null}}$\\ $ $ \\
+\uncover<1->{For $\theta \in \Theta_{\op{null}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta) = \P\brac{\text{False positive}}} \uncover<2->{\blue{\leq \alpha}}
+\end{align*}  
+}
+
+\frame{
+\frametitle{Power function}
+Parameters associated to \blue{alternative hypothesis}: $\Theta_{\op{alt}}$\\ $ $ \\
+\uncover<1->{For $\theta \in \Theta_{\op{alt}}$, do we want $\op{pow}(\theta)$ large or small?}
+\begin{align*}
+\uncover<2->{\op{pow}(\theta)= \P\brac{\text{True positive}}} % (Power) 
+\end{align*}
+\uncover<2->{This is the power!}
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{\blue{Conjecture:} Probability of rolling 3  > 1/6} \\ $ $ \\
+\uncover<1->{\blue{Null hypothesis:}} \uncover<1->{Probability of rolling 3  $\leq$ 1/6}\\ $ $ \\
+\uncover<1->{\blue{Test statistic:}} \uncover<1->{Number of 3s (out of $n$)}\\ $ $ \\
+\uncover<1->{Distribution?}\\ $ $ \\ \uncover<1->{Binomial with parameters $n$ and $\theta$}
+}
+
+\frame{
+\frametitle{Rejection region}
+\begin{align*}
+\uncover<1->{\ml{R} := \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \blue{\leq \alpha} }}
+\end{align*}
+\uncover<1->{Rejection threshold
+\begin{align*}
+\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha } 
+\end{align*}}
+\uncover<1->{We reject if and only if \blue{test statistic $\geq \tau_{\op{thresh}} $}}\\ $ $ \\
+If $\tau < \tau_{\op{thresh}} \uncover<2->{\implies \tau \notin \ml{R}}$ \\ $ $ \\
+If $\tau \geq \tau_{\op{thresh}} \uncover<2->{\implies \tau \in \ml{R}}$
+\begin{align*}
+\uncover<2->{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \P\brac{ \rnd{t}_{\op{null}} \geq \tau_{\op{thresh}}}}\uncover<2->{ \leq \alpha}
+\end{align*}
+}
+
+\frame{
+\frametitle{Rejection threshold}
+\begin{align*}
+\uncover<1->{\tau_{\op{thresh}} & := \min_{ 1 \leq \tau \leq n} \set{\tau}{ \P\brac{ \rnd{t}_{\op{null}} \geq \tau} \leq \alpha }} \\
+\uncover<1->{& = \min_{ 1 \leq \tau \leq n}  \set{ \tau }{ \sum_{i=\tau}^{n} \binom{n}{i} \, \theta_{\op{null}}^i \brac{1-\theta_{\op{null}}}^{n-i} \leq \alpha} }
+\end{align*} $ $ \\
+\uncover<1->{Dependence on significance level $\alpha$?} \\ $ $\\
+\uncover<2->{$\alpha:=0.01 \implies \tau_{\op{thresh}} = 27$ } \\ $ $ \\
+\uncover<2->{$\alpha:=0.05 \implies \tau_{\op{thresh}} = 24$ } \\ $ $ \\
+\uncover<2->{$\alpha:=0.25 \implies \tau_{\op{thresh}} = 20$ }
+}
+
+
+\frame{
+\frametitle{Power function}
+\begin{align*}
+\uncover<1->{\op{pow}(\theta) & := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha} }\\
+\uncover<1->{& = \P\brac{  \rnd{t}_{\theta} \geq \tau_{\op{thresh}}} }\\
+\uncover<1->{& = \sum_{i=\tau_{\op{thresh}}}^{n} \binom{n}{i} \, \theta^i \brac{1-\theta}^{n-i}}
+\end{align*}
+\uncover<1->{Dependence on $\theta$?} 
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Dependence on $\alpha$?}
+\uncover<1->{For any $\alpha_1 \leq \alpha_2$
+\begin{align*}
+\P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_1} \uncover<2->{ \leq  \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha_2} }
+\end{align*}}
+\uncover<2->{Great, so let's just increase $\alpha$, right?}
+}
+
+\frame{
+\frametitle{$n := 100$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_alpha} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Key question}
+How can we increase power while keeping $\alpha$ fixed? \uncover<2->{More data!}
+}
+
+\frame{
+\frametitle{$\alpha:= 0.05$}
+\begin{center}
+\includegraphics[width=0.9\linewidth]{../figs/hypothesis_testing/die/test_die_power_n} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws}
+\uncover<1->{\blue{Conjecture:}} \uncover<1->{Free throw percentage is higher at home than away}\\ $ $ \\
+\uncover<1->{\blue{Null hypothesis:}} \uncover<1->{Percentage is the same} \\ $ $ \\
+\uncover<1->{\blue{Test statistic:} 
+\begin{align*}
+\uncover<1->{ \frac{\text{Made at home}}{\text{Attempted at home}} - \frac{\text{Made away}}{\text{Attempted away}}} 
+\end{align*}
+} 
+%$ $ \\
+%\uncover<2->{\blue{Significance level:}} \uncover<2->{$\alpha:=0.05$} 
+}
+
+\frame{
+\frametitle{One-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Two-tailed test}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_freethrows_two_sided} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Power function}
+Parametric model: \\ $ $ \\
+Home free-throw \%: $\theta_{\op{home}}$ \\ $ $ \\
+Away free-throw \%: $\theta_{\op{away}}$ \\ $ $ \\
+\uncover<1->{We fix $\theta_{\op{home}}:= 0.685$ (season \%)}\\ $ $\\
+\uncover<1->{Power function as a function of $\theta_{\op{away}}$}
+}
+
+\frame{
+\frametitle{Power function for fixed $\theta_{\op{home}}$}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/giannis/giannis_power} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{Monte Carlo estimation}
+\blue{Goal:} Estimate power via Monte Carlo simulations \\ $ $ \\
+\uncover<2->{Choose parameter $\theta$} \\ $ $
+\begin{enumerate}
+\item<2-> Simulate $k$ independent samples of the test statistic $\rnd{t}_{\theta}$ % $t_1$, \ldots, $t_k$\\ $ $ \\
+\begin{align*}
+t_1, \; t_2, \; t_3, \ldots, \; t_k
+\end{align*}
+\item<2-> Power $\approx$ fraction of null-hypothesis rejections
+\begin{align*}
+\uncover<2->{\op{pow}(\theta) := \P\brac{ \pval \brac{\rnd{t}_{\theta}} \leq \alpha}} \uncover<2->{\approx \frac{ \sum_{i=1}^{k} 1\sbrac{ \blue{\pval \brac{t_i} \leq \alpha}} }{k}}
+\end{align*}
+\uncover<2->{where $1\sbrac{ \pval \brac{t_i} \leq \alpha} $ is 1 if $\pval \brac{t_i} \leq \alpha$ and 0 otherwise}
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Antetokounmpo's free throws: $\theta_{\op{away}} := \theta_{\op{home}}$}
+\begin{center}
+\uncover<1->{$\op{pow}(\theta) \approx 0.049$} \\ $ $\\
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_1} 
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\theta_{\op{away}} :=0.55 < \theta_{\op{home}}$}
+\begin{center}
+\uncover<1->{$\op{pow}(\theta) \approx 0.339$} \\ $ $\\
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_0} 
+}
+\end{center} 
+}
+
+\frame{
+\frametitle{$\theta_{\op{away}} := 0.75 > \theta_{\op{home}}$}
+\begin{center}
+\uncover<1->{$\op{pow}(\theta) \approx 0.011$} \\ $ $\\
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/hypothesis_testing/giannis/giannis_p_values_2} 
+}
+\end{center} 
+}
+
+
+\end{document}

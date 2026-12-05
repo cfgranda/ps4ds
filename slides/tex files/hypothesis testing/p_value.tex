@@ -1,0 +1,331 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Null Hypothesis and the P Value}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{Define key concepts in hypothesis testing} \\ $ $ \\
+\begin{itemize}
+\item<3-> Null hypothesis \\ $  $\\
+\item<4-> Test statistic \\ $ $ \\
+\item<5-> P value
+\end{itemize}
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\blue{Goal:} Determine whether data supports a conjecture\\ $ $ \\ 
+\uncover<2->{Play devil's advocate: \emph{Maybe it's just chance}}
+\\ $ $ \\
+\uncover<3->{If this is \blue{very unlikely} $\implies$ Data supports conjecture}
+}
+
+\frame{
+\frametitle{60 die rolls}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+Histogram & \uncover<1->{Empirical pmf} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_histogram} &
+\uncover<1->{\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_empirical_pmf} }
+\end{tabular} $ $ \vspace{0.5cm}\\
+\uncover<2->{Conjecture?} %\vspace{0.2cm} \\
+\uncover<3->{$ \P \brac{\text{rolling a 3}} > 1/6 $ } 
+}
+
+\frame{
+\frametitle{Null hypothesis}
+Contradicts conjecture\\ $ $\\
+\uncover<2->{Null hypothesis for die example?} \\ $ $\\
+\uncover<2->{$ \P \brac{\text{rolling a 3}} = 1/6 $ \hspace{0.2cm} or \hspace{0.2cm} $ \P \brac{\text{rolling a 3}} \leq 1/6 $} \\ $ $\\
+\uncover<3->{Original conjecture is the \blue{alternative hypothesis}}
+}
+
+\frame{
+\frametitle{Test statistic}
+Function of the data\\ $ $ \\
+\uncover<2->{Large value is evidence against null hypothesis}\\ $ $\\
+\uncover<3->{Test statistic for die example?}\\ $ $\\
+\uncover<4->{Number of 3s}
+}
+
+
+\frame{
+\frametitle{Die example}
+Test statistic: 18 3s (out of 60)\\ $ $ \\ 
+\uncover<2->{Is this \blue{unlikely} under null hypothesis: $ \P \brac{\text{rolling a 3}} = 1/6 $?} \\ $ $ \\
+\uncover<3->{Yes}\\ $ $\\
+\uncover<4->{End of story?} \uncover<5->{\red{No!}}\\ $ $ \\
+\uncover<6->{We have selected hypothesis \blue{after looking at the data}}
+}
+
+\frame{
+\frametitle{License plate}
+Your friend says: \vspace{0.5cm}\\ 
+\uncover<2->{
+\emph{Look, a car with license plate number EMC6055! \\ $ $\\
+One million cars drive through Manhattan every day \\ $ $ \\
+Isn't this amazing? A one-in-a-million chance!}
+}\\ $ $ \\
+\uncover<3->{No!} 
+}
+
+\frame{
+\frametitle{60 die rolls}
+ \begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}  }
+Histogram & \uncover<1->{Empirical pmf} \\ \\
+\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_histogram} &
+\uncover<1->{\includegraphics[width=0.95\linewidth]{../figs/discrete_variables/die/die_empirical_pmf} }
+\end{tabular} 
+}
+
+\frame{
+\frametitle{Hypothesis testing}
+\begin{enumerate}
+\item<2-> Decide null hypothesis (\red{without looking at the data!}) \\ $ $ \\
+\item<3-> Select test statistic (\red{without looking at the data!}) \\ $ $ \\
+\item<4-> Evaluate test statistic on data\\ $ $ \\
+\item<5-> Determine how likely it is \blue{under null hypothesis}
+\end{enumerate} $ $ \\
+\uncover<6->{This requires modeling the \blue{distribution} of the test statistic}
+}
+
+\frame{
+\frametitle{Parametric testing}
+\uncover<2->{Distribution depends on a small number of parameters $\theta$}\\ $ $ \\
+%We define null hypothesis in terms of parameters\\ $ $ \\
+\uncover<3->{\blue{Simple} null hypothesis: Parameters equal single value $\theta = \theta_{\op{null}}$} \\ $ $ \\
+\uncover<4->{\blue{Composite} null hypothesis: Parameters belong to a set $\theta \in \Theta_{\op{null}}$}
+}
+
+\frame{
+\frametitle{Die rolls}
+Assumption: Rolls are independent \\ $ $\\
+\uncover<2->{Probability of rolling 3 = $\theta$} \\ $ $ \\
+\uncover<3->{Test statistic:} \uncover<4->{Number of 3s out of 100 new rolls}\\ $ $ \\
+\uncover<5->{Distribution?} \uncover<6->{Binomial with parameters $n:=100$ and $\theta$}\\ $ $ \\
+\uncover<7->{Simple null hypothesis: $\theta = \theta_{\op{null}} = \frac{1}{6}$} \\ $ $ \\
+\uncover<8->{Composite null hypothesis: $\theta \in \Theta_{\op{null}}= \sqbr{0,\frac{1}{6}}$} \\ $ $ \\
+\uncover<9->{Observed test statistic: \blue{21} }  \\ $ $\\
+\uncover<10->{\blue{Key question:}\vspace{0.2cm}\\ 
+\emph{How likely is observing 21 3s or more under null hypothesis?}}
+}
+
+\frame{
+\frametitle{P value}
+Probability of observing \blue{larger or equal} test statistic under null hypothesis
+}
+
+\frame{
+\frametitle{Simple null hypothesis $\theta = \theta_{\op{null}}$}
+\uncover<2->{P-value function 
+\begin{align*}
+\pval(t ) := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t }
+\end{align*}} $ $\\
+\uncover<3->{P value of data is \blue{$\pval(t_{\op{data}} )$}}
+}
+
+\frame{
+\frametitle{Die rolls} 
+\uncover<2->{P-value function for  $t = 0,1,\ldots,100$}\\ 
+\begin{align*}
+\uncover<2->{\pval(t )& := \P\brac{  \rnd{t}_{\theta_{\op{null}}} \geq t}} \\
+\uncover<3->{& = \sum_{i=t}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}} \\ { } \\
+\uncover<4->{\pval(t_{\op{data}} ) & =}\uncover<5->{ \sum_{i=21}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}}\\
+\uncover<6->{&  = 0.15}
+\end{align*}
+}
+
+\frame{
+\frametitle{Test statistic under null hypothesis}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_pmf_null} 
+\end{center} 
+}
+
+
+\frame{
+\frametitle{P-value function}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Composite null hypothesis $\theta \in \Theta_{\op{null}}$}
+P-value function 
+\begin{align*}
+\pval(t ) :=\sup_{\theta \in \Theta_{\op{null}}}\P\brac{ \rnd{t}_{\theta} \geq t }
+\end{align*} $ $ \\
+\uncover<2->{P value of data is \blue{$\pval(t_{\op{data}} )$}}
+}
+
+\frame{
+\frametitle{Die rolls} 
+P-value function for composite null hypothesis\\ 
+\begin{align*}
+\pval(t )& :=\sup_{ 0 \leq \theta \leq 1/6 }\P\brac{ \rnd{t}_{\theta} \geq t }\\
+\uncover<2->{& =\sup_{0 \leq \theta \leq 1/6 } \quad \sum_{i=t}^{100}  \binom{100}{i} \, \theta^i \brac{1-\theta}^{100-i} } \\
+\uncover<3->{& = \sum_{i=t}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}} \\ { } \\
+\uncover<4->{\pval(t_{\op{data}} ) & = \sum_{i=21}^{100}  \binom{100}{i} \, \brac{\frac{1}{6}}^i \brac{\frac{5}{6}}^{100-i}\\
+&  = 0.15}
+\end{align*}
+}
+
+\frame{
+\frametitle{P value}
+Tempting interpretation:\\ $ $ \\
+\noindent \emph{The probability that the die is fair (\blue{$\theta = 1/6$}) is $0.15$} \\ $ $ \\
+\uncover<2->{Doesn't make sense: $\theta$ is \blue{deterministic}!}
+}
+
+\frame{
+\frametitle{P value}
+Correct interpretation:\\ $ $ \\
+\uncover<2->{\noindent \emph{If $\theta = 1/6$, the probability of observing $\geq $ 21 3s is $0.15$}}
+}
+
+\frame{
+\frametitle{Statistical significance}
+\uncover<2->{We \blue{reject} the null hypothesis when p value $\leq \blue{\alpha}$}\\ $ $ \\
+\uncover<3->{Guarantees that probability of a false positive $\leq \alpha$}
+}
+
+
+\frame{
+\frametitle{Die rolls}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/hypothesis_testing/die/test_die_p_value} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Die rolls}
+\uncover<1->{$\alpha := 0.05} \uncover<1->{< 0.15$} \\ $ $ \\
+\uncover<2->{We \blue{don't reject} the null hypothesis}\\ $ $\\ 
+\uncover<3->{Does that mean we think the die is fair?} \uncover<4->{No!}\\ $ $ \\
+\uncover<5->{We just don't have enough evidence to rule it out}
+}
+
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Key concepts in hypothesis testing} \\ $ $ \\
+\begin{itemize}
+\item<3-> Null hypothesis \\ $  $\\
+\item<4-> Test statistic \\ $ $ \\
+\item<5-> P value
+\end{itemize}
+}
+
+\end{document}

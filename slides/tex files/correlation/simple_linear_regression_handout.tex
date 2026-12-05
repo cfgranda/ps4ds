@@ -1,0 +1,537 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1.5cm}
+\textcolor{darkblue}{ \large{\textbf{Simple Linear Regression}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate quantity of interest (\blue{response}) from observed \blue{features}
+}
+
+\frame{
+\frametitle{Simple linear regression}
+\uncover<2->{Single feature} \\ $ $ \\
+\uncover<3->{Affine estimator}\\ $ $ \\
+\uncover<4->{We model the feature $\ra$ and the response $\rb$ as random variables
+\begin{align*}
+\rb \approx \beta \ra + \alpha
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Plan}
+\uncover<2->{Derive optimal linear estimator} \\ $ $ \\
+\uncover<3->{Explain how to compute it from data} \\ $ $ \\
+\uncover<4->{Compare it to nonlinear estimator}
+}
+
+\frame{
+\frametitle{Standardized variable}
+To \blue{standardize} a random variable $\ra$ we subtract its mean $\mu_{\ra}$ and divide by its standard deviation $\sigma_{\ra}$
+\begin{align*}
+\op{s}(\ra) & := \frac{ \ra -\mu_{\ra} }{ \sigma_{\ra}} \\ { } \\
+\uncover<2->{\E\sqbr{\op{s}(\ra)}  & = 0}\\{ } \\
+\uncover<3->{\var\sqbr{ \op{s}(\ra)} & = 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear dependence between random variables}
+The best linear approximation of $s(\rb)$ given $s(\ra)$ is $\blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} s(\ra)$ \\ $ $ \\
+\begin{align*}
+\uncover<2->{\rb = \sigma_{\rb}s(\rb)+\mu_{\rb}} & \uncover<3->{\approx \sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, s(\ra)+\mu_{\rb}}\\
+\uncover<4->{&= \frac{\sigma_{\rb} \, \blue{\rho_{ \op{s}(\ra),\op{s}(\rb)}} \, (\ra - \mu_{\ra})}{\sigma_{\ra}}  +\mu_{\rb}}
+\end{align*}
+% \uncover<5->{This is optimal in terms of mean squared error (MSE) }
+}
+
+
+\frame{
+\frametitle{$\mu_{\rb} + \sigma_{\rb} \, \rho_{\ra,\rb} \, s(\ra)$}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ & \uncover<2->{$\mu_{\ra}:=6$, $\sigma_{\ra}:=0.5$} \\ 
+  & \uncover<2->{$\mu_{\rb}:=0$, $\sigma_{\rb}:=1$}\\
+\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_centered}   &
+\uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_x} }\\
+ $s(b) = \rho_{\ra,\rb}\, s(a)$ & \uncover<3->{$b = \frac{\rho_{\ra,\rb}\, (a-\mu_{\ra})}{\sigma_{\ra}}$ }
+\end{tabular}
+}
+
+\frame{
+\frametitle{$\mu_{\rb} + \sigma_{\rb} \, \rho_{\ra,\rb} \, s(\ra)$}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ & \uncover<1->{$\mu_{\ra}:=0$, $\sigma_{\ra}:=1$ } \\ 
+ & \uncover<1->{$\mu_{\rb}:=4$, $\sigma_{\rb}:=2$ }\\
+\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_centered}   &
+\uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_y} }\\
+$s(b) = \rho_{\ra,\rb}\, s(a)$ & \uncover<2->{$b =   \sigma_{\rb}\, \rho_{\ra,\rb} \,  a + \mu_{\rb} $}
+\end{tabular}
+}
+
+\frame{
+\frametitle{$\mu_{\rb} + \sigma_{\rb} \, \rho_{\ra,\rb} \, s(\ra)$}
+
+\begin{tabular}{  >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ & \uncover<1->{$\mu_{\ra}:=6$, $\sigma_{\ra}:=0.5$} \\ 
+ & \uncover<1->{$\mu_{\rb}:=4$, $\sigma_{\rb}:=2$ }\\
+\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_centered}   &
+\uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/correlation/mmse_lines/gaussian_mmse_lines_xy} }\\
+$s(b) = \rho_{\ra,\rb}\, s(a)$ & \uncover<2->{$b =  \frac{ \sigma_{\rb}\, \rho_{\ra,\rb}\, (a-\mu_{\ra})}{\sigma_{\ra}}+ \mu_{\rb} $ }
+\end{tabular}
+}
+
+
+\frame{
+\frametitle{Linear MMSE estimator}
+%
+\begin{align*}
+\uncover<1->{\beta_{\op{MMSE}} ,  \alpha_{\op{MMSE}} := \arg \min_{\alpha,\beta} \E \sqbr{ (  \rb - \beta  \ra -  \alpha  )^2}}
+ \end{align*}
+ }  
+ 
+ \frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\rnd{x}$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\rnd{x})^2} \uncover<2->{ = \E \ssqbr{ \rx } } 
+\end{align*}
+}
+ 
+\frame{
+\frametitle{Additive constant}
+\begin{align*}
+\addconst^{\ast}(\beta) &:= \arg \min_{\addconst}  \E\sqbr{ ( \rb - \linearconst  \ra - \addconst )^2 }\\
+\uncover<2->{& = \E \sqbr{ \rb - \linearconst \ra} } \\
+\uncover<3->{& = \E \sqbr{ \rb} - \linearconst \E\sqbr{\ra} } \\
+\uncover<4->{& = \mu_{\rb} - \linearconst \mu_{\ra} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linear coefficient}
+ For any $\beta$ and any $\alpha$, $\op{MSE}(\beta,\alpha) \geq \op{MSE}(\beta,\alpha^{\ast}(\beta))$
+\begin{align*}
+\beta_{\op{MMSE}} & =  \arg \min_{\beta }\op{MSE}(\beta,\alpha^{\ast}(\beta)) .
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+& \op{MSE}(\beta,\alpha^{\ast}(\beta))\\
+ & = \E \sqbr{ \sbrac{ \rb - \linearconst  \ra -  \alpha^{\ast}(\beta) }^2} \\
+\uncover<2->{ & = \E \sqbr{ \sbrac{ \rb - \linearconst  \ra -  \mu_{\rb} + \linearconst \mu_{\ra} }^2}} \\
+\uncover<3->{& =  \E \sqbr{ \sbrac{ \rb -\mu_{\rb}}^2 } +  \linearconst^2 \E \sqbr{ \sbrac{ \ra -\mu_{\ra} }^2} -2 \linearconst \E \sqbr{ \brac{ \ra -\mu_{\ra} } \sbrac{ \rb -\mu_{\rb}}  } }\\
+\uncover<4->{& =  \sigmabsq +  \sigma_{\ra}^2\linearconst^2 - 2\cov \ssqbr{\ra,\rb}\linearconst }
+\end{align*}
+} 
+
+\frame{
+\frametitle{Mean squared error}
+\begin{align*}
+\op{MSE}(\beta,\alpha^{\ast}(\beta)) & =  \sigmabsq +  \sigma_{\ra}^2\linearconst^2 - 2\cov \ssqbr{\ra,\rb}\linearconst \\ { } \\
+\uncover<2->{\der{\beta}{\op{MSE}(\beta,\alpha^{\ast}(\beta))} & = }\uncover<3->{ 2 \brac{\sigma_{\ra}^2 \linearconst - \cov \ssqbr{\ra,\rb} }} \\ { } \\
+\uncover<4->{\derTwo{\beta}{\op{MSE}(\beta,\alpha^{\ast}(\beta))} & =}\uncover<5->{  2\sigma_{\ra}^2 \geq 0} \\ { } \\
+\uncover<6->{\beta_{\op{MMSE}} & =  \frac{\cov \ssqbr{\ra,\rb}}{\sigma_{\ra}^2}} 
+\uncover<7->{ = \frac{ \rho_{\ra,\rb} \, \sigma_{\rb}  }{\sigma_{\ra}}}
+\end{align*}
+} 
+
+\frame{
+\frametitle{Linear MMSE estimator}
+%
+\begin{align*}
+ \ell_{\op{MMSE}} (a) & := \beta_{\op{MMSE}}a + \alpha_{\op{MMSE}}\\
+  \uncover<2->{ & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb}}
+ \end{align*}
+ }  
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<2->{&  \E\ssqbr{\rnd{c}} =  0.63} \qquad \uncover<2->{\E\ssqbr{\rnd{d}} = 0.42} \qquad
+\uncover<3->{  \var\ssqbr{\rnd{c}} =  0.793} \qquad \uncover<3->{\var\ssqbr{\rnd{d}} = 0.383} \\ { } \\
+\uncover<4->{& \cov\ssqbr{\rnd{c},\rnd{d}}  =  -0.115} \qquad
+\uncover<5->{ \rho_{\rnd{c},\rnd{d}}  := \frac{ \cov\ssqbr{\rnd{c},\rnd{d}}}{ \sqrt{ \var\ssqbr{\rnd{c}} \var\ssqbr{\rnd{d}} }}  }\uncover<5->{=  -0.208} \\ { } \\
+& \uncover<1->{  \ell_{\op{MMSE}} (d) =   \sigma_{\rnd{c}} \, \rho_{\rnd{c},\rnd{d}}\brac{\frac{d-\E\ssqbr{\rnd{d}} }{ \sqrt{ \var\ssqbr{\rnd{d}}  }}}+  \E\ssqbr{\rnd{c} }} \uncover<6->{ = \blue{ -0.3 d + 0.756}} 
+ \end{align*}
+}
+}
+
+ \frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+{
+\small
+\begin{align*}
+\uncover<1->{
+& \ell_{\op{MMSE}} (d)  = -0.3 d + 0.756} \\ { } \\
+&\uncover<2->{ \ell_{\op{MMSE}} (0)  = 0.756} \qquad 
+\uncover<3->{\ell_{\op{MMSE}} (1)  =  0.456} \qquad 
+\uncover<4->{\ell_{\op{MMSE}} (2)  =  0.156} \\ { } \\
+&\uncover<5->{ \E\sqbr{ \brac{\rnd{c} - \ell_{\op{MMSE}} (\rnd{d}) }^2}  =}\uncover<6->{ \sum_{c=0}^{3}\sum_{d=0}^{2} p_{\rnd{c},\rnd{d}}(c,d) \brac{c + 0.3 d - 0.756 }^2} 
+%& = (0- 0.756)^2 0.35 + (0-0.456)^2 0.2 + (0-0.156)^2 0.05 
+% +(1- 0.756)^2 0.15 + (1-0.456)^2 0.05 + (1-0.156 )^2 0.02 \\
+% +(2- 0.756)^2 0.1 + (2-0.456)^2 0.03 \\
+% +(3- 0.756)^2 0.05 \\
+\uncover<7->{ = \blue{0.759} }
+ \end{align*}
+}
+}
+
+\frame{
+\frametitle{Minimum MSE estimator? \uncover<2->{Conditional mean}}
+\uncover<3->{
+\begin{center}
+$p_{\rnd{c}\cnd \rnd{d}}(c \cnd d)$ \hspace{0.3cm}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs (d)
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats (c) \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.54 &  0.23  & 0.15 & 0.08\\ 
+      \hline
+    \textbf 1 & 0.71 & 0.18  & 0.11  & 0 \\     
+      \hline 
+     \textbf 2 & 0.71 & 0.29 & 0 & 0 \\     
+     % \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+}
+\begin{align*}
+& \uncover<4->{\mu_{\rnd{c} \cnd \rnd{d} } (0)  =} %\uncover<4->{\sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 0)}
+\uncover<5->{ 0.77}\qquad \quad
+\uncover<6->{\mu_{\rnd{c} \cnd \rnd{d} } (1)  = %\sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 1) =} \uncover<6->{
+0.4}\qquad \quad
+\uncover<7->{\mu_{\rnd{c} \cnd \rnd{d} } (2)  = % \sum_{c=0}^{3}c \, p_{\rnd{c}\cnd \rnd{d}}(c \cnd 2) =}\uncover<8->{ 
+0.29} \\ { } \\
+&\uncover<8->{ \ell_{\op{MMSE}} (0)  = 0.756} \qquad 
+\uncover<8->{\ell_{\op{MMSE}} (1)  =  0.456} \qquad 
+\uncover<8->{\ell_{\op{MMSE}} (2)  =  0.156} \\ { } \\
+\uncover<9->{& \E\sqbr{ \brac{\rnd{c} - \mu_{\rnd{c} \cnd \rnd{d} } (\rnd{d}) }^2} } % = \sum_{c=0}^{3}\sum_{d=0}^{2} p_{\rnd{c},\rnd{d}}(c,d) \brac{c - \mu_{\rnd{c} \cnd \rnd{d} } (d) }^2 }
+%\uncover<3->{& = 0.35 (0-0.77)^2  + \ldots +  0.02(1-0.29 )^2  } \\ % + (0-0.4)^2 0.2 + (0-0.29 )^2 0.05 
+% +(1-0.77)^2 0.15 + (1-0.4)^2 0.05 + (1-0.29 )^2 0.02 \\
+% +(2-0.77)^2 0.1 + (2-0.4)^2 0.03 \\
+ % +(3-0.77)^2 0.05 \\
+\uncover<10->{ =\blue{ 0.756} } \uncover<11->{ < 0.759 = \E\sqbr{ \brac{\rnd{c} - \ell_{\op{MMSE}} (\rnd{d}) }^2}}
+\end{align*} 
+}
+
+\frame{
+\frametitle{Gaussian random variables}
+Gaussian random vector $\MAT{\ra \\ \rb}$ with mean $\MAT{\mu_{\ra} \\ \mu_{\rb}}$ and covariance matrix
+\begin{align*}
+\Sigma &:= \MAT{\sigma_{\ra}^2 & \rho\sigma_{\ra}\sigma_{\rb} \\ \rho\sigma_{\ra}\sigma_{\rb} & \sigmabsq}
+\end{align*} $ $ \\
+\uncover<2->{Minimum MSE estimator of $\rb$ given $\ra = a$?} \\ $ $ \\
+\uncover<3->{Conditional mean function}
+\begin{align*}
+\uncover<4->{\mu_{ \rb \cnd \ra}(a) =   \frac{\rho \sigma_{\rb} (a-\mu_{\ra}) }{\sigma_{\ra}} + \mu_{\rb} }
+\end{align*}
+\uncover<5->{Equal to linear MMSE estimator}
+ } 
+
+\frame{
+\frametitle{Simple linear regression from data}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/correlation/nba/nba_scatterplot_height_rebounds}
+}\\
+\end{center}
+ \uncover<3->{
+\blue{Goal:} Estimate response $y$ from features $x$}
+} 
+ 
+ \frame{
+\frametitle{First idea}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots,  $(x_n,y_n)$\\ $ $ \\
+ \uncover<1->{$X := \keys{x_1, x_2, \ldots, x_n}$, \qquad $Y := \keys{y_1, y_2, \ldots, y_n}$} \\ $ $ \\
+  \uncover<2->{
+  Interpret $x_i$ as sample from $\ra$, and $y_i$ as sample from $\rb$
+  }
+  \begin{align*}
+  \uncover<3->{ \ell_{\op{MMSE}} (a) & =   \sigma_{\rb} \, \rho_{\ra,\rb}\brac{\frac{a-\mu_{\ra}}{\sigma_{\ra}}}+ \mu_{\rb}}\\
+   \uncover<4->{ & \approx \sqrt{ v(Y)} \rho_{X,Y} \brac{ \frac{x - m\sbrac{X}}{\sqrt{v(X)}}} +  m(Y)}
+ \end{align*}
+ }
+ 
+  \frame{
+\frametitle{Second idea}
+  \uncover<3->{Equivalent!}
+\begin{align*}
+ \ell_{\op{OLS}} (x_i) & := \beta_{\op{OLS}} \,x_i + \alpha_{\op{OLS}} \\
+ &   \uncover<3->{ = \sqrt{ v(Y)} \rho_{X,Y} \brac{ \frac{x - m\sbrac{X}}{\sqrt{v(X)}}} +  m(Y) }
+ \\ { } \\
+   \uncover<2->{ \beta_{\op{OLS}}, \alpha_{\op{OLS}}  & = \arg \min_{ \linearconst,\addconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst x_i - \addconst }^2}
+\end{align*}
+ }
+ 
+  \frame{
+\frametitle{Height of NBA players}
+ 
+ \blue{Data:} \\ $ $ \\
+ Height and offensive statistics of NBA players between 1996 and 2019\\ $ $ \\
+ \blue{Goal:} \\ $ $ \\ Quantify linear dependence between rebounds/assists/points and height
+ } 
+ 
+
+\frame{
+\frametitle{Height and rebounds}
+
+ $\rho_{\,\text{height},\text{rebounds}} =\uncover<1->{0.42 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_rebounds}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Height and assists}
+
+ $\rho_{\,\text{height},\text{assists}} =\uncover<1->{-0.46 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_assists}
+}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Height and points}
+
+ $\rho_{\,\text{height},\text{points}} =\uncover<1->{ -0.06 }$ \\ $ $\\
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_affine_estimate_height_points}
+}
+\end{center}
+ } 
+
+\frame{
+\frametitle{Best nonlinear estimate}
+
+Best estimate of $\rb$ given $\ra=a$ in mean squared error? \\ $ $\\
+\uncover<2->{Conditional mean function of $\rb$ given $\ra=a$}
+}
+
+\frame{
+\frametitle{Height and rebounds}
+ 
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_rebounds}
+}
+\end{center}
+ } 
+ 
+ \frame{
+\frametitle{Height and assists}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_assists}
+}
+\end{center}
+ } 
+ 
+\frame{
+\frametitle{Height and points}
+  
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.6\linewidth]{../figs/correlation/nba/nba_conditional_mean_height_points}
+}
+\end{center}
+ } 
+    
+\frame{
+\frametitle{What have we learned}
+\uncover<2->{Linear MMSE estimator for simple linear regression} \\ $ $ \\
+\uncover<3->{How to compute it from data}\\ $ $ \\
+\uncover<4->{Comparison to nonlinear MMSE estimator}
+}
+
+\end{document}

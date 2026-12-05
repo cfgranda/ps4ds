@@ -1,0 +1,111 @@
+%% Probability operators and functions
+%
+% \def \P{\mathrm{P}}
+\def \P{\mathrm{P}}
+\def \E{\mathrm{E}}
+\def \Var{\mathrm{Var}}
+\def \Std{\mathrm{Std}}
+\let\var\Var
+\def \Cov {\mathrm{Cov}} \let\cov\Cov
+\def \MSE {\mathrm{MSE}} \let\mse\MSE
+\def \sgn {\mathrm{sgn}}
+\def \R {\mathbb{R}}
+\def \RR {\mathbb{R}}
+\def \C {\mathbb{C}}
+
+\newcommand{\rnd}[1]{\tilde{ #1 } }
+\newcommand{\rv}[1]{ \rnd{ #1}  }
+\newcommand{\rx}{\rnd{ x}  }
+\newcommand{\ry}{\rnd{ y}  }
+\newcommand{\rz}{\rnd{ z}  }
+\newcommand{\ra}{\rnd{ a}  }
+\newcommand{\rb}{\rnd{ b}  }
+
+%
+%% Probability distributions
+%
+%\def \Bern    {\mathrm{Bern}}
+\def \Binom   {\mathrm{Binom}}
+\def \Exp     {\mathrm{Exp}}
+%\def \Geom    {\mathrm{Geom}}
+\def \Norm    {\mathcal{N}}
+\def \Pois {\mathrm{Poisson}}
+%\def \Unif    {\mathrm {U}}
+%
+\def \cnd {\, | \,}
+\newcommand{\wh}[1]{\widehat{ #1 } }
+\newcommand{\wt}[1]{\widetilde{ #1 } }
+\newcommand{\ml}[1]{\mathcal{ #1 } }
+\newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\blue}[1]{\textcolor{blue}{#1}}
+\newcommand{\vc}[1]{\boldsymbol{#1}}
+\newcommand{\setdef}[2]{ := \keys{ #1 \; | \; #2 } }
+\newcommand{\set}[2]{ \keys{ #1 \; | \; #2 } }
+\newcommand{\sign}[1]{\text{sign}\left( #1 \right) }
+\newcommand{\trace}[1]{\text{Trace}\left( #1 \right) }
+\newcommand{\inv}[1]{\left( #1 \right)^{-1} }
+\newcommand{\abs}[1]{\left| #1 \right|}
+\newcommand{\abss}[1]{| #1 |}
+\newcommand{\keys}[1]{\left\{ #1 \right\}}
+\newcommand{\skeys}[1]{\{ #1 \}}
+\newcommand{\sqbr}[1]{\left[ #1 \right]}
+\newcommand{\ssqbr}[1]{ [ #1  ]}
+\newcommand{\brac}[1]{\left( #1 \right) }
+\newcommand{\sbrac}[1]{ ( #1 ) }
+\newcommand{\bbrac}[1]{\big( #1 \big) }
+\newcommand{\Bbrac}[1]{\Big( #1 \Big)}
+\newcommand{\BBbrac}[1]{\BIG( #1 \Big)}
+\newcommand{\MAT}[1]{\begin{bmatrix} #1 \end{bmatrix}}
+\newcommand{\sMAT}[1]{\left(\begin{smallmatrix} #1 \end{smallmatrix}\right)}
+\newcommand{\sMATsq}[1]{\left[\begin{smallmatrix} #1 \end{smallmatrix}\right]}
+\newcommand{\sMATn}[1]{\begin{smallmatrix} #1 \end{smallmatrix}}
+\newcommand{\PROD}[2]{\left \langle #1, #2\right \rangle}
+\newcommand{\der}[2]{\frac{\text{d}#2}{\text{d}#1}}
+\newcommand{\pder}[2]{\frac{\partial#2}{\partial#1}}
+\newcommand{\derTwo}[2]{\frac{\text{d}^2#2}{\text{d}#1^2}}
+\newcommand{\ceil}[1]{\lceil #1 \rceil}
+\newcommand{\Imag}[1]{\text{Im}\brac{ #1 }}
+\newcommand{\Real}[1]{\text{Re}\brac{ #1 }}
+\newcommand{\norm}[1]{\left|\left| #1 \right|\right| }
+\newcommand{\normProd}[1]{\left|\left| #1 \right|\right| _{\PROD{\cdot}{\cdot}} }
+\newcommand{\proj}[1]{\mathcal{P}_{#1} \, }
+\newcommand{\diff}[1]{ \, \text{d}#1 }
+\newcommand{\normTwo}[1]{\left|\left| #1 \right|\right| _{2} }
+\newcommand{\op}[1]{ \operatorname{#1} }
+\newcommand{\sset}[2]{ \skeys{ #1  :  #2 } }
+\newcommand{\po}{\wrnd{\op{po}}  }
+\newcommand{\wrnd}[1]{\widetilde{ #1 } }
+
+\newcommand{\tick}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}
+
+%\newtheorem{theorem}{Theorem}[section]
+%\newtheorem{corollary}[theorem]{Corollary}
+%\newtheorem{definition}[theorem]{Definition}
+%\newtheorem{lemma}[theorem]{Lemma}
+%\newtheorem{remark}[theorem]{Remark}
+%\newtheorem{algorithm}[theorem]{Algorithm}
+%
+%\theoremstyle{definition}
+%\newtheorem{example}[theorem]{Example}
+
+%
+%% Typographic tweaks and miscellaneous
+%\newcommand{\sfrac}[2]{\mbox{\small$\displaystyle\frac{#1}{#2}$}}
+%\newcommand{\suchthat}{\kern0.1em{:}\kern0.3em}
+%\newcommand{\qqquad}{\kern3em}
+%\newcommand{\cond}{\,|\,}
+%\def\Matlab{\textsc{Matlab}}
+%\newcommand{\displayskip}[1]{\abovedisplayskip #1\belowdisplayskip #1}
+%\newcommand{\term}[1]{\emph{#1}}
+%\renewcommand{\implies}{\;\Rightarrow\;}
+
+\newenvironment{Array}{
+  \everymath{\displaystyle\everymath{}}
+  \setlength\arraycolsep{8pt}
+  \def\arraystretch{2}
+  \array
+}
+{
+  \endarray
+}

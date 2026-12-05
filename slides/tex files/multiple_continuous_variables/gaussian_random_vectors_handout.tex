@@ -1,0 +1,437 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Gaussian Random Vectors}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+Define Gaussian parametric model for random vectors
+}
+
+\frame{
+\frametitle{Motivation}
+Curse of dimensionality \\ $ $ \\
+\uncover<1->{Nonparametric density estimation is \blue{impossible} in high dimensions}
+}
+
+
+\frame{
+\frametitle{Gaussian distribution}
+
+\blue{Motivation:} Sum of independent quantities is approximately Gaussian\\ $ $ \\
+\uncover<2->{The Gaussian or normal parametric pdf with mean $\mu$ and standard deviation $\sigma$ is
+\begin{align*}
+f_{\ra}\brac{a} = 
+\frac{1}{\sqrt{2 \pi}\sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}
+\end{align*}}
+}
+
+\frame{
+\frametitle{$\mu = 3$, $\sigma=1$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+ylabel=$f_{\ra}\brac{a}$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x-3)^2/1^2))/sqrt(2 * pi ) / 1};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = -2$, $\sigma=2$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-((x+2)^2/2^2))/sqrt(2 * pi ) / 2};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{$\mu = 0$, $\sigma=4$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = north west, xmin= -10, xmax=10, ymin=-0.05, ymax=0.45,xlabel=$a$,
+,width=0.7\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-10:10, samples=201] {exp(-(x^2/4^2))/sqrt(2 * pi ) / 4};
+%\legend{$\mu = 2 \; \sigma=1$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{First try}
+Entries of $\rx$ are $d$ \blue{independent Gaussian random variables} with means
+$\mu_1$, $\mu_2$, \ldots, $\mu_d$  and standard deviations $\sigma_1$, $\sigma_2$, \ldots, $\sigma_d$
+}
+
+\frame{
+\frametitle{Joint pdf}
+\begin{align*}
+f_{\rx}(x) & = \uncover<2->{ \prod_{i=1}^{d} f_{\rx[i]} \brac{\rx[i]} }\\
+ \uncover<3->{& =  \prod_{i=1}^{d} \frac{1}{\sqrt{2 \pi}\sigma_i} \exp\brac{- \frac{\brac{x[i]-\mu_i}^2}{2 \sigma_i^2}} }\\
+ \uncover<4->{& = \frac{1}{\brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i  } \exp\brac{- \frac{1}{2} \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}}  }
+\end{align*}
+}
+
+\frame{
+\frametitle{Height and foot length}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\uncover<2->{
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_indep}}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Contour surfaces}
+\begin{align*} 
+\set{x \in \R^{d}}{f_{\rx}(x)  = c} \uncover<2->{=  \set{x \in \R^{d}}{ \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}  = c'  }}
+\end{align*}
+\uncover<2->{where $c ' = -2 \log \brac{c \brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i} $}\\ $ $ \\
+\uncover<3->{\blue{Ellipsoid} with axes along coordinate axes}
+}
+
+\frame{
+\frametitle{The model is too rigid!}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\uncover<1->{
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_indep}}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Including rotations}
+\uncover<2->{\blue{Additional parameters:} Axes of ellipsoid $u_1$, $u_2$, \ldots, $u_d$}
+\begin{align*} 
+\uncover<3->{c' & =  \sum_{i=1}^{d}\frac{ \blue{u_i}^T\brac{x-\mu}^2}{\sigma_i^2} } \\ 
+\uncover<4->{ & =  \brac{x - \mu}^TU\Lambda^{-1} U^T \brac{x - \mu}} \\
+\uncover<5->{ & =   \brac{x - \mu}^T \Sigma^{-1}  \brac{x - \mu}} 
+\end{align*}
+%$ $ \vspace{0.2cm}\\
+\begin{align*} 
+\uncover<4->{ U &:= \MAT{u_1 & u_2 & \cdots & u_d} \qquad
+\Lambda := \MAT{
+\sigma_1^2& 0 & \cdots & 0 \\
+0 & \sigma_2^2& \cdots & 0 \\
+\cdots & \cdots & \dots & \cdots\\
+0 & 0 & \cdots & \sigma_d^2
+}}
+% &  \blue{\Sigma} :=U\Lambda U^T \\ { } \\
+%& \Lambda := \MAT{
+%\sigma_1^2& 0 & \cdots & 0 \\
+%0 & \sigma_2^2& \cdots & 0 \\
+%\cdots & \cdots & \dots & \cdots\\
+%0 & 0 & \cdots & \sigma_d^2
+%}
+\end{align*}
+\uncover<5->{Covariance-matrix parameter \blue{$ \Sigma:=U\Lambda U^T$ }}
+}
+
+\frame{
+\frametitle{Joint pdf}
+Without rotation:
+\begin{align*}
+f_{\rx}(x) & =  \frac{1}{\brac{2 \pi}^{\frac{d}{2}} \prod_{i=1}^{d}\sigma_i  } \exp\brac{- \frac{1}{2} \sum_{i=1}^{d}\frac{\brac{x[i]-\mu_i}^2}{\sigma_i^2}}  
+\end{align*}
+\uncover<2->{With rotation:
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{With rotation}
+\begin{center}
+\begin{tabular}{>{\centering\arraybackslash}m{0.4\linewidth}  >{\centering\arraybackslash}m{0.4\linewidth} }
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot} &
+\includegraphics[width=\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_gaussian}
+\end{tabular}
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian random vector}
+
+A Gaussian random vector $\rv{x}$ is a random vector with joint pdf
+\begin{align*}
+f_{\rv{x}}\brac{x} = \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x - \mu}^T \Sigma^{-1} \brac{x - \mu} }
+\end{align*}
+where $\mu \in \R^d$ is the mean and $\Sigma \in \R^{d \times d }$ the covariance matrix  \\ $ $ \\
+$\Sigma \in \R^{d \times d }$ is symmetric and positive definite (positive eigenvalues)
+% A \blue{standard} Gaussian vector has $\mu:=0$ and $\Sigma:= \Id$
+}
+
+\frame{
+\frametitle{2D example}
+\begin{align*}
+&\mu  = \MAT{0 \\ 0} \qquad \qquad
+\Sigma  = \MAT{0.5 & - 0.3 \\ -0.3 & 0.5} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Density}
+\begin{center}
+%\hspace{1cm}
+\includegraphics[width=0.65\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_3D} 
+\end{center}
+}
+
+\frame{
+\frametitle{2D example}
+\begin{align*}
+&\mu  = \MAT{0 \\ 0} \qquad \qquad
+\Sigma  = \MAT{0.5 & - 0.3 \\ -0.3 & 0.5} 
+\end{align*}
+$ $ \\
+\uncover<1->{How do the contour lines look like?}
+}
+
+\frame{
+\frametitle{Spectral theorem}
+
+If $A \in \R^{d\times d}$ is symmetric, then it has an eigendecomposition 
+\begin{align*}
+A &= U \Lambda U^T\\
+& = \MAT{ u_1 &  u_2 & \cdots &  u_d} \MAT{\lambda_1 & 0 & \cdots & 0 \\ 0 & \lambda_2 & \cdots & 0 \\  &  & \cdots &  \\0 & 0 & \cdots & \lambda_d } \MAT{ u_1 &  u_2 & \cdots &  u_d}^T
+\end{align*}
+\uncover<2->{Eigenvalues $\lambda_1 \geq \lambda_2 \geq \cdots \geq \lambda_d$ are real }\\ $ $ \\
+\uncover<2->{Eigenvectors $u_1$, $u_2$, \ldots, $u_n$ are real and orthogonal }
+}
+
+\frame{
+\frametitle{Contour surfaces}
+\begin{align*}
+c & = x^T \Sigma^{-1} x \\
+& \uncover<2->{ = x^T U \Lambda^{-1} U^T x } \\
+ & \uncover<3->{ =  \sum_{i=1}^{d} \frac{(u_i^Tx)^2}{\lambda_i}}
+\end{align*} $ $ \\
+\uncover<4->{ Ellipsoid with axes proportional to $\sqrt{\lambda_i}$}
+}
+
+\frame{
+\frametitle{Contour surfaces}
+
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/multiple_continuous_variables/gaussian/gaussian_contours_arrows} 
+\end{center}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+Data: $X := \keys{x_1, \ldots, x_n }$  \\  $ $ \\
+Log-likelihood of Gaussian parameters
+\uncover<2->{
+\begin{align*}
+\hspace{-0.2cm} \log \ml{L} (\mu, \Sigma) & :=  \log \prod_{i=1}^{n}  \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x_i - \mu}^T \Sigma^{-1} \brac{x_i - \mu} } 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Log-likelihood}
+\begin{align*}
+&\arg \max_{\mu,\Sigma} \log \ml{L} (\mu, \Sigma) \\
+& = \arg \max_{\mu,\Sigma} \log \prod_{i=1}^{n}  \frac{1}{\sqrt{ \brac{2 \pi}^d \abs{\Sigma} } } \exp \brac{- \frac{1}{2} \brac{x_i - \mu}^T \Sigma^{-1} \brac{x_i - \mu} } \\
+\uncover<2->{& = \arg \max_{\mu,\Sigma} - \frac{1}{2}\sum_{i=1}^{n} \brac{x_i - \mu}^T \Sigma^{-1} \brac{x_i - \mu} - \frac{n}{2} \log \abs{\Sigma} }\\
+\uncover<3->{& = \arg \min_{\mu,\Sigma}\frac{1}{2}\sum_{i=1}^{n} \brac{x_i - \mu}^T \Sigma^{-1} \brac{x_i - \mu} + \frac{n}{2} \log \abs{\Sigma} }\\
+\uncover<4->{& = \arg \min_{\mu,\Sigma} g(\mu, \Sigma)   }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Mean parameter}
+\begin{align*}
+\nabla_{\mu} g(\mu, \Sigma)  & = 
+\uncover<2->{\Sigma^{-1} \sum_{i=1}^{n} \brac{x_i - \mu}}\qquad \qquad\qquad\qquad\qquad\qquad
+\end{align*}
+\uncover<3->{$\Sigma^{-1}$ is positive definite by assumption, so this quantity can only be zero if 
+\begin{align*}
+& \sum_{i=1}^{n} \brac{x_i - \mu} = 0 }\\
+\uncover<4->{
+&\mu_{\op{ML}} = \frac{1}{n} \sum_{i=1}^{n} x_i }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Maximum likelihood}
+\begin{align*}
+\mu_{\op{ML}} & = \frac{1}{n} \sum_{i=1}^{n} x_i  \\ { } \\
+\Sigma_{\op{ML} } & = \frac{1}{n} \sum_{i=1}^{n} (x_i - \mu_{\op{ML}})(x_i - \mu_{\op{ML}})^T  %\qquad \Sigma_{\rx\ry} : = \E \brac{ XY^T } - \E\brac{ X } \E\brac{ Y }^T . 
+\end{align*}
+}
+
+\frame{
+\frametitle{Height and foot length}
+\begin{center}
+\includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot}  \\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }  
+ \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_1}} &  
+ \uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_foot_gaussian}}
+ \end{tabular}
+ \end{center}
+
+}
+
+\frame{
+\frametitle{Height and weight}
+\begin{center}
+ \includegraphics[width=0.35\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_weight}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.4\linewidth} >{\centering\arraybackslash}m{0.4\linewidth}  }
+ \uncover<2->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_weight_1}} &  
+ \uncover<3->{\includegraphics[width=0.8\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_joint_pdf_stature_weight_gaussian}}
+ \end{tabular}
+  \end{center}
+}
+
+\frame{
+\frametitle{What have we learned?}
+
+\uncover<2->{Definition of Gaussian random vectors} \\ $ $ \\
+\uncover<3->{Analysis of contour surfaces} \\ $ $ \\
+\uncover<4->{Maximum-likelihood parameter estimation}
+}
+
+\end{document}

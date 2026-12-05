@@ -1,0 +1,304 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Linear Regression: Ordinary Least Squares}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Regression}
+%\vspace{-0.1cm}
+\blue{Goal:} Estimate response from features 
+\uncover<2->{\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}}
+\vspace{-0.25cm}
+\uncover<3->{\blue{Response:}\\ Premature mortality (deaths < age 75 per $10^4$ people)}\vspace{0.3cm}\\ 
+\uncover<4->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+%\vspace{-0.2cm}
+%\footnotesize{Source: Country Health Rankings and Roadmaps program}
+}
+
+
+\frame{
+\frametitle{Probabilistic formulation}
+\blue{Goal:} Find function $h$, such that $h(x)$ approximates the \blue{response} $\rnd{y}$ when the \blue{features} $\rx = x$ \\ $ $ \\ 
+\uncover<2->{How do we evaluate the estimator?} \\ $ $\\
+\uncover<3->{Mean squared error (MSE): $\E \sqbr{ (\ry- h(\rnd{x}))^2} $}
+}
+
+\frame{
+\frametitle{MMSE estimator}
+
+The conditional mean is the minimum MSE estimator \\ $ $
+\begin{align*}
+\mu_{\ry \cnd \rx} (\rx) = \arg \min_{h(\rx)} \E\sqbr{ (\ry - h(\rx) )^2 }
+\end{align*} $ $\\
+ \uncover<2->{Often \red{impossible} to compute due to \blue{curse of dimensionality}} 
+}
+
+\frame{
+\frametitle{Linear regression}
+We approximate the response as an affine function of the features \\ 
+\begin{align*}
+\ry \approx \ell (\rx) & := \sum_{i=1}^{d} \beta[i] \rx[i] + \alpha \\
+ \uncover<2->{& = \blue{\beta}^T\rx + \blue{\alpha}}
+\end{align*}
+ \uncover<3->{Linear minimum MSE (MMSE) estimator
+\begin{align*}
+\ell_{\op{MMSE}}(\rx) &:= \blue{ \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry} } 
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Data}
+$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ 
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}
+\uncover<2->{\blue{Interpretation:}\\ Samples from random vector $\rx$ and random variable $\ry$}
+}
+
+\frame{
+\frametitle{Approximating the linear minimum MSE estimator}
+Response: $Y:= \keys{y_1,y_2,\ldots,y_n}$ \\ $ $ \\
+Features: $X := \keys{x_1, x_2, \ldots, x_n}$ \\
+ \uncover<2->{\begin{align*}
+\ell_{\op{MMSE}}(\rx) & =  \blue{\Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1}} \brac{ \rx - \blue{\mu_{\rx}} } + \blue{ \mu_{\ry}}
+\end{align*}} $ $ \\
+\uncover<3->{$\mu_{\rx} \rightarrow$} \uncover<4->{sample mean $m(X)$} \\ $ $ \\
+\uncover<5->{$\mu_{\ry} \rightarrow$} \uncover<6->{sample mean $m(Y)$} \\ $ $ \\
+\uncover<7->{$ \Sigma_{\rv{x}}$? $ \Sigma_{\rx\ry}$?}
+}
+
+\frame{
+\frametitle{Sample covariance matrix of the features}
+\uncover<2->{$j$th feature: $X[\,j] := \keys{x_1[\,j],\ldots,x_n[\,j]}$}\\ $ $ \\
+\uncover<3->{$v\sbrac{ X[\,j] } $: sample variance of $X[\,j]$} \\ $ $ \\
+\uncover<4->{$c\sbrac{X[\,j], X[k]}$: sample covariance of $X[\,j]$ and $X[k]$ }
+\begin{align*}
+ &\uncover<5->{\Sigma_{ X } : =
+{
+\renewcommand*{\arraystretch}{1.5}
+ \MAT{ v\sbrac{ X[1] } & c\sbrac{X[1], X[2]} & \cdots & c\sbrac{X[1], X[d]}\\ c\sbrac{X[1], X[2]} & v\sbrac{ X[2] }& \cdots  & c\sbrac{X[2], X[d]}\\ 
+  \vdots & \vdots & \ddots & \vdots  \\  c\sbrac{X[1], X[d]} & c\sbrac{X[2], X[d]} & \cdots &  v\sbrac{ X[d] } }
+  }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample cross-covariance}
+\begin{align*}
+ &\uncover<2->{
+ \Sigma_{ XY }  :=  {
+\renewcommand*{\arraystretch}{1.25}
+ \MAT{ c\sbrac{X[1], Y} \\  c\sbrac{X[2], Y}\\ \cdots   \\  c\sbrac{X[d], Y} } 
+  }
+  }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Ordinary-least-squares (OLS) estimator}
+ \begin{align*}
+\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry} \\ { } \\
+%&  \approx 
+\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } +  m(Y) } \\
+\uncover<4->{& =  \beta_{\op{OLS}}^T \,x_i + \alpha_{\op{OLS}} }
+\end{align*}
+ \uncover<3->{Alternative strategy:}
+ \begin{align*}
+ \uncover<3->{
+ \brac{  \beta_{\op{OLS}}, \alpha_{\op{OLS}}   } & = \arg \min_{ \linearconst,\addconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i - \addconst }^2
+ }
+\end{align*}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+\end{center}}
+\vspace{-0.25cm}
+\uncover<1->{\blue{Response:}\\ Premature mortality (deaths < age 75 per $10^4$ people)}\vspace{0.3cm}\\ 
+\uncover<1->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+}
+
+\frame{
+\frametitle{Counties in the United States}
+\begin{align*}
+& \beta_{\op{OLS}}  =\Sigma_{X}^{-1} \Sigma_{XY}  \uncover<4->{=  \MAT{15.7 \\   -3.04} } \\
+& \uncover<5->{\alpha_{\op{OLS}}  = m(Y) - \Sigma_{XY}^T \Sigma_{X}^{-1}m(X) } \uncover<8->{= 281 } \\ { } \\
+&  \uncover<9->{\ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  =\blue{15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281}}
+\end{align*}
+\begin{alignat*}{3}
+\uncover<2->{\Sigma_{ X } & = \MAT{13.6  &  -30.6\\ -30.6 & 190} }\qquad && \uncover<3->{\Sigma_{XY}&&= \MAT{ 306 \\
+-1057}} \\
+\uncover<6->{m(X) & = \MAT{18 \\ 50.9}} \qquad &&\uncover<7->{m(Y) &&=  408}
+\end{alignat*} 
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+%  $\ell_{\op{OLS}}\brac{ x_{\op{tobacco}},x_{\op{income}}}  = 15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$
+ \begin{center}
+ \includegraphics[width=0.85\linewidth]{../figs/regression_classification/US_counties/us_counties_3D}
+ \end{center}
+}
+
+\frame{
+\frametitle{$15.7 \, x_{\op{tobacco}}  - 3.04 \, x_{\op{income}} + 281$}
+\begin{center}
+ \includegraphics[width=0.8\linewidth]{../figs/regression_classification/US_counties/us_counties_contours}
+ \end{center}
+}
+
+\frame{
+\frametitle{Interpreting the coefficients}
+\begin{align*}
+& \beta_{\op{OLS}}  = \MAT{15.7 \\   -3.04}\\
+\end{align*}
+\uncover<2->{Rate of change with respect to each feature assuming that \blue{remaining features are fixed}} \\ $ $ \\
+\uncover<3->{If median income is fixed: \vspace{0.3cm}\\
++1\% adult smokers} \uncover<4->{$\implies$ +15.7 premature deaths per $10^4$} \\ $ $ \\
+\uncover<5->{If tobacco use is fixed: \vspace{0.3cm}\\
++\$1,000 in income} \uncover<6->{$\implies$ -3.04 premature deaths per $10^4$}
+}
+
+%\frame{
+%\frametitle{Regression}
+%%\vspace{-0.1cm}
+%\blue{Goal:} Estimate response from features 
+%\uncover<2->{\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/regression_classification/US_counties/US_counties_income_smoking_mortality}
+%\end{center}}
+%\vspace{-0.25cm}
+%\uncover<3->{\blue{Response:}\\ Premature mortality (deaths < age 75 per $10^4$ people)}\vspace{0.3cm}\\ 
+%\uncover<4->{\blue{Features:}\\ (1) Fraction of adult smokers (2) Median household income}
+%%\vspace{-0.2cm}
+%%\footnotesize{Source: Country Health Rankings and Roadmaps program}
+%}
+
+\frame{
+\frametitle{What have we learned?}
+How to compute and interpret the ordinary-least-squares estimator
+
+}
+
+\end{document}

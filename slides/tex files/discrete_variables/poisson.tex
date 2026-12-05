@@ -1,0 +1,317 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Poisson Distribution}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Earthquake}
+
+\blue{Goal:} Model number of earthquakes in San Francisco over one year \\ $ $ \\
+\uncover<2->{\blue{Assumptions:}} \\ $ $
+\begin{enumerate}
+\item<3-> Earthquakes are independent \\ $ $ \\
+\item<4-> Probability of an earthquake in period of small length $t$ is $\blue{\lambda} t$\\ $ $ \\
+\item<5-> Probability of more earthquakes is negligible when $t\rightarrow 0$
+\end{enumerate} $ $ \\
+\uncover<6->{What is the probability of $a$ earthquakes?}
+}
+
+\frame{
+\frametitle{Discretizing into intervals}
+\blue{Strategy}: Discretize year into $n$ slots in the limit $n\rightarrow \infty$\\ $ $
+\hspace{1cm}
+\begin{align*}
+\uncover<2->{& \P \brac{ \text{$a$ earthquakes } }\\ } 
+\uncover<3->{& =
+\lim_{n \rightarrow \infty} \P \brac{ \text{$a$ earthquakes in $n$ slots} } }\\
+%& = \lim_{n \rightarrow \infty}  \binom{n}{a} \, \theta^k \brac{1-\theta}^{\brac{n-k}}\\
+\uncover<4->{
+& = \lim_{n \rightarrow \infty}  \binom{n}{a} \, \brac{\frac{\lambda}{n}}^a \brac{1-\frac{\lambda}{n}}^{\brac{n-a}} } \\
+\uncover<5->{ & = \lim_{n \rightarrow \infty} \frac{ n! \, \lambda^{a} }{a! \brac{n-a}! \, \brac{n - \lambda}^{a} } \brac{1-\frac{\lambda}{n}}^n }
+ \uncover<7->{  = \blue{\frac{ \lambda^a \, e^{-\lambda} }{ a! }}} 
+ \end{align*}%\vspace{-1.25cm}
+\uncover<6->{
+{
+ \small
+ \begin{align*}
+& \lim_{n \rightarrow \infty} \brac{1 - \frac{\lambda}{n}}^n = e^{-\lambda} \\
+& \lim_{n \rightarrow \infty}  \frac{ n! }{\brac{n-a}! \, \brac{n - \lambda}^{a} }  =  \frac{n}{n-\lambda} \cdot \frac{n-1}{n-\lambda} \cdots \frac{n-a+1}{n-\lambda} = 1
+\end{align*}
+}
+}
+}
+
+\frame{
+\frametitle{Poisson distribution}
+The pmf of a Poisson random variable with parameter $\lambda$ is 
+\begin{align*}
+& p_{\ra}\brac{a} = \frac{ \lambda^a \, e^{-\lambda} }{ a! }  \qquad a = 0, 1, 2, \ldots
+\end{align*}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 10$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,10)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 20$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 30$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+ declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,50},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+    ]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,30)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Convergence}
+Pmf of binomial with parameters $n$ and $ \theta = \frac{\lambda}{n}$ converges to pmf of
+Poisson with parameter $\lambda$ \\ $ $ \\
+\uncover<2->{This is an example of \blue{convergence in distribution}}
+}
+
+\frame{
+\frametitle{Binomial $n = 40$, $\theta = \frac{20}{40} $}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,40,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Binomial $n = 80$, $\theta =  \frac{20}{80} $}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,80,0.25)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Binomial $n = 400$, $\theta =  \frac{20}{400} $}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+     xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {binom(x,400,0.05)}; 
+\end{axis}
+\end{tikzpicture}   
+\end{center}
+}
+
+\frame{
+\frametitle{Poisson distribution $\lambda = 20$}
+
+\begin{center}
+\begin{tikzpicture}[scale=1,
+    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+]
+\begin{axis}[ymin=0,ymax=0.13,
+    samples at={0,...,40},
+    xlabel=$a$,
+    ybar=0pt, bar width=2
+]
+\addplot [fill=black, fill opacity=0.7] {poisson(x,20)}; 
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Call center in bank}
+\blue{Goal:} Model number of calls between 6 am and 7 am on weekdays 
+}
+
+\frame{
+\frametitle{Poisson parametric model}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_variables/call_center/call_center_parametric} 
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{What have we learned?}
+Derivation of the Poisson distribution
+}
+
+\end{document}

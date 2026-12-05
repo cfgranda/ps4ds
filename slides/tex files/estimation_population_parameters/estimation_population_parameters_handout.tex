@@ -1,0 +1,1258 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Estimation of Population Parameters}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Plan}
+\begin{enumerate}
+\item<2-> Random sampling \\ $ $ \\
+\item<3-> The bias \\ $ $ \\
+\item<4-> The standard error \\ $ $ \\
+\item<5-> The law of large numbers \\ $ $ \\
+\item<6-> The central limit theorem \\ $ $ \\
+\item<7-> Confidence intervals \\ $ $ \\
+\item<8-> The bootstrap 
+\end{enumerate}
+}
+
+\frame{
+\frametitle{Random sampling}
+\uncover<1->{Controlled scenario: True population with $N:=$ 4,082 individuals}\\ $ $ \\
+\uncover<1->{Heights: $h_1$, $h_2$, \ldots, $h_N$}\\ $ $\\
+\uncover<2->{\blue{Goal}: Estimate population mean} 
+\begin{align*}
+\uncover<2->{\mu_{\op{pop}} & := \frac{1}{N} \sum_{i=1}^{N} h_i }
+\uncover<3->{= 175.6}
+\end{align*}
+\uncover<4->{\blue{Challenge:} We cannot measure everyone} \\ $ $ \\
+\uncover<5->{\blue{Solution:} Choose a random subset} %\\ $ $ \\
+%\uncover<5->{Extremely effective!} 
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<2->{Sample mean = 175.5 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 175.2 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{400 random samples}
+\uncover<1->{Sample mean = 176.1 ($\mu_{\op{pop}} = 175.6$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample means of 10,000 subsets of size 400}
+\uncover<2->{
+\blue{Goal:} Characterize probabilistic behavior of sample mean \\ $ $ 
+}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Random sampling}
+Population: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+\uncover<2->{Random indices: \blue{$\rnd{k}_1$, $\rnd{k}_2$, \ldots, $\rnd{k}_n$} 
+\begin{align*}
+\P\brac{\rnd{k}_j = i} = \frac{1}{N} \qquad 1 \leq i \leq N, \; 1\leq j \leq n
+\end{align*}}
+
+\uncover<3->{Random samples $\rx_1$, $\rx_2$, \ldots, $\rx_n$
+\begin{align*}
+\rx_j = a_{\blue{\rnd{k}_j}} \qquad 1 \leq j \leq n
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Sample mean}
+Modeled as a random variable \\ $ $ \\
+\uncover<1->{ 
+\begin{align*}
+\rnd{m} := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i
+\end{align*}
+}
+}
+
+%\frame{
+%\frametitle{Sample proportion}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%\uncover<2->{$a_i=1$ if $i$th data point satisfies a certain condition\\ (e.g. person has COVID-19)}\\ $ $ \\
+%\uncover<3->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+%\uncover<4->{Sample proportion is just sample mean: }
+%\uncover<5->{ 
+%\begin{align*}
+%\rnd{m} := \frac{1}{n}\sum_{j=1}^{n} \rnd{x}_j
+%\end{align*}
+%}
+%}
+
+\frame{
+\frametitle{Estimation of population parameters}
+\blue{Frequentist} perspective\\ $ $ \\
+\uncover<1->{The parameter of interest is \blue{deterministic}} \vspace{0.2cm}\\
+\uncover<2->{\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+\uncover<2->{
+\blue{Goal:} Characterize probabilistic behavior of estimator
+}
+}
+
+\frame{
+\frametitle{The bias}
+\uncover<1->{Is the estimator \blue{centered} at the parameter?}\\ $ $ \\
+%\uncover<3->{If so, how much does the estimator \blue{vary} around the parameter} \vspace{0.3cm}\\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{The bias}
+\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<2->{Deterministic parameter of interest: $\gamma \in \R$} \\ $ $ \\
+\uncover<3->{Estimator: $h(\rx_1,\ldots,\rx_n)$} \\ $ $ \\
+\uncover<4->{The bias of the estimator is the mean of the error
+\begin{align*}
+\uncover<5->{\op{Bias} = \E\sqbr{ h(\rx_1,\ldots,\rx_n) - \gamma }}
+\end{align*}}
+\uncover<6->{If $\E \sqbr{ h(\rx_1,\ldots,\rx_n)} = \gamma$, the estimator is \blue{unbiased}}
+}
+
+\frame{
+\frametitle{The sample mean is unbiased}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Is an unbiased estimator enough?}
+\uncover<1->{
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_sample_mean_counts.pdf}
+\end{center}
+}
+}
+
+\frame{
+\frametitle{Standard error}
+\uncover<1->{The standard error of the estimator is its standard deviation
+\begin{align*}
+\uncover<1->{\op{se}\sqbr{h(\rx_1,\ldots,\rx_n)} &:= \sqrt{ \var \sqbr{ h(\rx_1,\ldots,\rx_n)}} } \\
+\uncover<2->{& =  \sqrt{ \E \sqbr{ \brac{ h(\rx_1,\ldots,\rx_n)-\gamma}^2}}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Standard error of the sample mean}
+%\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\begin{align*}
+\uncover<1->{\op{se} \sqbr{ \rndm }}
+& \uncover<1->{= \blue{\frac{\sigma_{\op{pop}}}{ \sqrt{n}}}}  
+\end{align*} $ $ \\
+\uncover<2->{No dependence on $N$!}
+}
+
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\uncover<2->{$10^4$ sample means  %\vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_lln_20.pdf} 
+\end{center}
+}
+}
+
+
+\frame{
+\frametitle{$n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%otal population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means % \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_lln_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{$n=$1,000}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+$10^4$ sample means % \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_lln_1000.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_sample_mean_n.pdf} 
+\begin{align*}
+\uncover<2->{\lim_{n \rightarrow \infty}\op{MSE}_n = \lim_{n \rightarrow \infty} \E\sqbr{\brac{\rndm_n - \mu_{\op{pop}}}^2} = 
+\blue{0}}
+\end{align*}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Convergence in probability}
+Probability of deviating by $\epsilon$ 
+\begin{align*}
+& p_n:=\P \brac{ \abs{ \rndm_n - \mu_{\op{pop}} } > \epsilon } \\ { } \\
+\uncover<2->{& p_1, \; p_2, \; p_3, \; p_4, \;...}
+\end{align*}
+}
+
+%\frame{
+%\frametitle{Deviation inequalities}
+%\blue{Goal:} Bound probabilities using the mean and variance
+%}
+%
+%\frame{
+%\frametitle{Markov's inequality}
+%A \blue{nonnegative} random variable with a \blue{small mean} cannot take \blue{large} values with high probability
+%}
+
+\frame{
+\frametitle{Chebyshev's inequality}
+
+A random variable with \blue{small variance} cannot be \blue{far from its mean $\mu$} with high probability
+%\\ $ $ \\
+%\uncover<2->{For any $c>0$ and any random variable $\ra$ with bounded variance,}
+%\begin{align*}
+%\uncover<2->{\P\brac{\brac{\ra - \mu }^2 \geq c} & \leq \blue{\frac{\var \sqbr{\ra}}{c}} }
+%\end{align*}
+}
+
+\frame{
+\frametitle{Law of large numbers}
+If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$
+\begin{align*}
+\rnd{m}_n := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+%&\uncover<2->{ \E \sqbr{\rnd{m}} =  \mu } \\ 
+%&\uncover<3->{ \Var \sqbr{\rnd{m}}  = \frac{ \sigma^2 }{n}} \\ 
+\uncover<2->{\P \brac{ \abs{ \rnd{m}_n - \mu } > \epsilon } } \uncover<2->{ & \leq  \frac{\sigma^2}{n\epsilon^2}}
+\end{align*}
+\uncover<3->{Converges to \blue{zero} for any $\epsilon$!} 
+}
+
+\frame{
+\frametitle{Consistency}
+\uncover<1->{Random measurements: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} \\ $ $ \\
+\uncover<2->{Deterministic parameter of interest: $\gamma $} \\ $ $ \\
+\uncover<3->{An estimator $h(\rx_1,\ldots,\rx_n)$ is \blue{consistent} if for any $\epsilon >0$} \\ 
+\begin{align*}
+\uncover<3->{\lim_{n \rightarrow \infty} \P \brac{ \abs{h(\rx_1,\ldots,\rx_n) - \gamma} > \epsilon} = 0 }
+\end{align*}
+}
+
+%\frame{
+%\frametitle{The sample mean is consistent}
+%Data: $a_1$, $a_2$, \ldots, $a_N$\\ $ $ \\
+%Population mean: $\mu_{\op{pop}}$ \\ $ $ \\
+%Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+%\uncover<2->{Random independent samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+%\begin{align*}
+%\uncover<3->{\E\sqbr{\rnd{x}_j} &= \mu_{\op{pop}} } \\ { } \\
+%\uncover<4->{\var\sqbr{\rnd{x}_j} &=  \sigma_{\op{pop}}^2}
+%\end{align*} $ $ \\
+%\uncover<5->{Sample mean converges in probability to $\mu_{\op{pop}}$}
+%}
+
+\frame{
+\frametitle{The sample mean is consistent}
+%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%Total population $N:=$ 4,082  \\ $ $\\
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln} 
+\end{center}
+}
+
+\frame{
+\frametitle{Chebyshev bound}
+\begin{align*}
+\P \brac{ \abs{ \rnd{m}_n - \mu_{\op{pop}} } > \epsilon }  &  \leq \frac{\sigma_{\op{pop}}^2}{n\epsilon^2}
+\end{align*} $ $ \\
+\uncover<2->{Is this a good approximation?}
+}
+
+
+\frame{
+\frametitle{No!}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln_bounds} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Goal}
+%If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$\\ $ $ \\
+Approximate the distribution of the sample mean \\ $ $ 
+\begin{align*}
+\rnd{m}_n := \frac{1}{n} \sum_{i=1}^{n} \rx_i
+\end{align*}
+}
+
+\frame{
+\frametitle{Sum of independent discrete random variables}
+Independent discrete random variables $\ra$ and $\rb$ with integer values\\ $ $ \\
+The pmf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+p_{\rnd{s}}\brac{s}  =  \sum_{a =-\infty}^{\infty}  p_{\ra}\brac{a} p_{\rb}\brac{s-a} \uncover<1->{ = \blue{p_{\ra} \ast p_{\rb}} \brac{s}}
+\end{align*} $ $ \\ 
+\uncover<2->{Independent discrete random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ with integer values\\ $ $ \\
+The pmf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is
+\begin{align*}
+p_{\rnd{s}_n}\brac{s} = \blue{p_{\ra_1} \ast p_{\ra_2} \ast \cdots \ast p_{\ra_n}} \brac{s} 
+\end{align*}}
+}
+
+\frame{
+\frametitle{Soccer league: 1 game}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_8}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Gaussian approximation}
+%\begin{align*}
+%\E\sqbr{\rnd{s}_n} & \uncover<1->{ = 1.5n} \\ { } \\
+%\var\sqbr{\rnd{s}_n}  & = 1.65n
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Soccer league: 2 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 3 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 4 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 5 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 6 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_5}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 7 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_6}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 8 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_7}
+\end{center}
+}
+
+\frame{
+\frametitle{Soccer league: 9 games}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/league/clt_league_pmfs_gaussian_8}
+\end{center}
+}
+
+\frame{
+\frametitle{Sum of independent continuous random variables}
+Independent continuous random variables $\ra$ and $\rb$ \\ $ $ \\
+The pdf of $\rnd{s}=\ra+\rb$ is  
+\begin{align*}
+f_{\rnd{s}}\brac{s} & = \int_{a = -\infty}^{\infty} f_{\ra}\brac{a} f_{\rb}\brac{s-a} \diff{a} \\
+\uncover<1->{& =\blue{ f_{\ra}\ast f_{\rb}} (s)}
+\end{align*} $ $ \\
+\uncover<2->{Independent continuous random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$ \\ $ $ \\
+The pdf of $\rnd{s}_n= \sum_{i=1}^{n}\ra_i $ is}
+\begin{align*}
+\uncover<2->{f_{\rnd{s}_n}\brac{s} = \blue{f_{\ra_1} \ast f_{\ra_2} \ast \cdots \ast f_{\ra_n}} \brac{s} }
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Sample mean}
+Independent continuous random variables $\ra_1$, $\ra_2$, \ldots, $\ra_n$\\ $ $ \\
+$\rnd{m}_n:=\frac{1}{n}\rnd{s}_n= \frac{1}{n} \sum_{i=1}^{n}\ra_i $ \\
+\begin{align*}
+%\uncover<2->{f_{\rnd{s}_n}\brac{s} & = f_{\rnd{a}_1} \ast f_{\rnd{a}_2} \ast \cdots \ast f_{\rnd{a}_n} \brac{s}} \\ { } \\
+\uncover<2->{ f_{\rndm_n}\brac{m} & = n  \brac{f_{\ra_1} \ast f_{\ra_2} \ast \cdots \ast f_{\ra_n} }\brac{n m}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Purchased coffee: 1 supplier}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_5}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Gaussian approximation}
+%\begin{align*}
+%\E\sqbr{\rndm_n} &% = %\uncover<2->{\E\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} 
+%%\uncover<2->{ \frac{1}{n}\sum_{i=1}^{n} \E\sqbr{\rnd{c}_i}}  
+%\uncover<1->{   = 0.5} \\ { } \\
+%\var\sqbr{\rndm_n} & %= %\uncover<2->{\var\sqbr{ \frac{1}{n}\sum_{i=1}^{n} \rnd{c}_i} }
+%%\uncover<3->{  \frac{1}{n^2}\sum_{i=1}^{n} \var\sqbr{\rnd{c}_i}}
+%\uncover<1->{   = \frac{1}{12n}}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Purchased coffee: 2 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_1}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 3 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_2}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 4 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_3}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 5 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_4}
+\end{center}
+}
+
+\frame{
+\frametitle{Purchased coffee: 6 suppliers}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/coffee/clt_coffee_pdfs_gaussian_5}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Central limit theorem}
+%If $\rx_1$, $\rx_2$, \ldots are independent random variables with mean $\mu$ and variance $\sigma^2$
+%\begin{align*}
+%\rnd{m}_n & := \frac{1}{n} \sum_{i=1}^{n} \rx_i \\ { } \\
+%\uncover<2->{ \E \sqbr{\rnd{m}_n} & =  \mu } \\ { } \\
+%\uncover<3->{ \Var \sqbr{\rnd{m}_n}  & = \frac{ \sigma^2 }{n}} 
+%\end{align*} $ $ \\
+%\uncover<4->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges \blue{in distribution} to a \blue{Gaussian} with mean $\mu$ and variance $\frac{ \sigma^2 }{n}$} 
+%}
+%
+%\frame{
+%\frametitle{Reminder}
+%If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+%\begin{align*}
+%\rb := \alpha \ra + \beta
+%\end{align*}
+%\uncover<2->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+%}
+%
+%\frame{
+%\frametitle{More formally}
+%The cdf $F_{s(\rndm_n)}$ of the standardized sample mean
+%\begin{align*}
+%s(\rndm_n) := \frac{\rndm_n - \mu }{\frac{\sigma}{\sqrt{n}} }
+%\end{align*} 
+%\uncover<2->{converges to the cdf of a \blue{standard Gaussian} with mean zero and unit variance as $n\rightarrow \infty$}
+%}
+
+\frame{
+\frametitle{Central limit theorem}
+Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+\begin{align*}
+\uncover<1->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+\uncover<2->{\E\sqbr{\rnd{m}_n} & = \mu_{\op{pop}} } \\ { } \\
+\uncover<2->{\op{se} \sqbr{ \rndm_n }& = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\uncover<6->{ & = \var \sqbr{\rndm}  }\uncover<7->{  = \blue{\E \sqbr{ \brac{ \rndm -\mu_{\op{pop}} }^2  } }}
+\end{align*}
+\uncover<3->{As $n \rightarrow \infty$ $\rnd{m}_n$ converges \blue{in distribution} to a \blue{Gaussian} with mean $\mu_{\op{pop}}$ and standard deviation $\op{se} \sqbr{ \rndm_n }$} 
+}
+
+%\frame{
+%\frametitle{More formally}
+%The cdf $F_{s(\rndm_n)}$ of the standardized sample mean
+%\begin{align*}
+%s(\rndm_n) := \frac{\rndm_n - \mu_{\op{pop}} }{\op{se} \sqbr{ \rndm_n } }
+%\end{align*} 
+%\uncover<2->{converges to the cdf of a \blue{standard Gaussian} with mean zero and unit variance as $n\rightarrow \infty$}
+%}
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  %\\ $ $ \\
+%Total population $N:=$ 4,082  \\ 
+\uncover<2->{\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_clt_20.pdf} 
+\end{center}}
+}
+
+
+\frame{
+\frametitle{Height data: $n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm % \\ $ $ \\
+%Total population $N:=$ 4,082  \\ %$ $\\
+%$10^4$ standardized sample means for $n=100$ \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_clt_100.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Height data: $n=$1,000}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm % \\ $ $ \\
+%Total population $N:=$ 4,082  \\% $ $\\
+%$10^4$ standardized sample means for $n=$1,000 \vspace{0.2cm} \\
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/height/height_clt_1000.pdf} 
+\end{center}
+}
+
+\frame{
+\frametitle{Chebyshev bound}
+\begin{align*}
+\P \brac{ \abs{ \rnd{m}_n - \mu_{\op{pop}} } > \epsilon }  &  \leq \frac{\sigma_{\op{pop}}^2}{n\epsilon^2}
+\end{align*} $ $ \\  $ $ \\
+\uncover<1->{Terrible approximation...} \\ $ $ \\
+\uncover<2->{Do we get a better approximation from the central limit theorem?}
+}
+
+\frame{
+\frametitle{Much better}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/estimation_population_parameters/height/height_lln_clt_bounds} 
+\end{center} 
+\uncover<2->{How can we exploit this to \blue{quantify uncertainty}?}
+}
+
+\frame{
+\frametitle{Confidence interval}
+\blue{Main idea:} Report a \red{range} of values that contain parameter with high probability (e.g. 95\%)
+}
+
+\frame{
+%\frametitle{Confidence interval}
+\begin{center}
+\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+\uncover<2->{\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Approximate distribution of the sample mean}
+%\begin{center}
+%\uncover<2->{Can we use this interval to quantify uncertainty?} \vspace{0.3cm} \\
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} 
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Confidence interval?}
+%\begin{align*}
+%\rndm \in [\mu_{\op{pop}} - c, \mu_{\op{pop}} + c]
+%\end{align*} $ $ \\
+%\begin{center}
+%\uncover<2->{\blue{Problem:} We don't know $\mu_{\op{pop}}$!} \\ $ $\\
+%\end{center}
+%\uncover<3->{\begin{align*}
+%\mu_{\op{pop}} \in [\rndm - c, \rndm + c]
+%\end{align*} }
+%}
+%
+%\frame{
+%%\frametitle{Confidence interval}
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} \\
+%\uncover<2->{\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf}}
+%\end{center}
+%}
+
+%\frame{
+%\frametitle{Reminder}
+%If $\ra$ is a Gaussian random variable with mean $\mu$ and variance $\sigma^2$
+%\begin{align*}
+%\rb := \alpha \ra + \beta
+%\end{align*}
+%\uncover<2->{is Gaussian with mean \blue{$\alpha \mu+\beta$} and variance \blue{$ \alpha^2 \sigma^2$}}
+%}
+
+%\frame{
+%\frametitle{Confidence interval for a Gaussian}
+%Let $\rnd{a}$ be Gaussian with mean $\mu$ and variance $\sigma^2$ \\ 
+%\begin{align*}
+%\uncover<2->{\widetilde{\ml{I}}_{1-\alpha} & := \sqbr{\rnd{a} - c_{\alpha} \sigma, \rnd{a} + c_{\alpha} \sigma}} \qquad \uncover<8->{c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}}} \\ 
+%\uncover<9->{\widetilde{\ml{I}}_{\blue{0.95}} & := \sqbr{\rnd{a} - \blue{1.96} \sigma, \rnd{a} + \blue{1.96} \sigma}} 
+%%\\ { } \\
+%%\uncover<3->{\P\brac{ \mu \in \widetilde{\ml{I}}_{1-\alpha}} &=} \uncover<4->{1 - \P\brac{ \ra - c_{\alpha} \sigma > \mu} - \P\brac{\ra +c_{\alpha} \sigma < \mu }}  \\
+%%\uncover<5->{&= 1  - \P\brac{ \frac{\ra - \mu}{\sigma} >  c_{\alpha} } - \P\brac{ \frac{\ra - \mu}{\sigma} < - c_{\alpha} } }\\
+%%\uncover<6->{&= 1 - \P\brac{ \rnd{z} >  c_{\alpha}} - \P\brac{ \rnd{z} < - c_{\alpha} } } \\
+%%\uncover<7->{&= 1 - 2 \P\brac{ \rnd{z} >  c_{\alpha}} }
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Confidence interval for the population mean}
+%Population mean: $\mu_{\op{pop}}$ \hspace{0.5cm}
+%Population variance: $\sigma_{\op{pop}}^2$\\ $ $ \\
+%\uncover<1->{Random samples: $\rx_1$, $\rx_2$, \ldots, $\rx_n$} 
+%\begin{align*}
+%\uncover<2->{\rnd{m}_n & := \frac{1}{n}\sum_{i=1}^{n} \rnd{x}_i }\\ { } \\
+%\uncover<3->{\E\sqbr{\rnd{m}_n} & = \mu_{\op{pop}} } \qquad
+%\uncover<4->{\op{se} \sqbr{ \rndm_n } = \frac{\sigma_{\op{pop}}}{\sqrt{n}} } % \\
+%\end{align*}
+\begin{align*}
+\uncover<1->{\widetilde{\ml{I}}_{1-\alpha} &:= \sqbr{\rnd{m} - \frac{c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}} }\\ { } \\
+\uncover<2->{\widetilde{\ml{I}}_{0.95} &:= \sqbr{\rnd{m} - \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}} }
+\end{align*} $ $ \\ 
+\uncover<3->{We don't know $ \sigma_{\op{pop}}$!} \\ $ $ \\
+\uncover<3->{\blue{Solution:} Use sample standard deviation or an upper bound}
+}
+
+
+\frame{
+\frametitle{Height data: $n=20$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_20.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{0.95 confidence intervals ($n=20$)}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{Height data: $n=100$}
+$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+Total population $N:=$ 4,082  \\ $ $ 
+\uncover<1->{\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_gaussian_n_100.pdf} 
+\end{center}}
+}
+
+\frame{
+\frametitle{0.95 confidence intervals ($n=100$)}
+\uncover<1->{\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_100.pdf} 
+\end{center}}
+}
+
+%\frame{
+%\frametitle{Interpretation of confidence intervals}
+%Confidence interval for population mean of height data: 
+%\begin{align*}
+%\blue{[174.6, 177.4]}
+%\end{align*}
+%\uncover<2->{Tempting interpretation:\\ $ $ \\
+% \emph{The probability that the mean height is between 174.6 cms and 177.4 cms is 0.95}} \\ $ $ \\
+% \uncover<3->{\blue{Problem:} No random quantities, the mean height is 175.6!}
+%}
+
+%\frame{
+%\frametitle{Interpretation of confidence intervals}
+%Confidence interval for population mean of height data:  
+%\begin{align*}
+%\blue{[174.6, 177.4]}
+%\end{align*}
+%Tempting interpretation:\\ $ $ \\
+% \emph{The probability that \blue{175.6} is between 174.6 cms and 177.4 cms is 0.95} \\ $ $ \\
+% \blue{Problem:} No random quantities, the mean height is 175.6!
+%}
+
+%\frame{
+%\frametitle{Interpretation of confidence intervals}
+%0.95 Confidence interval for population mean of height data 
+%\begin{align*}
+%\blue{[174.6, 177.4]}
+%\end{align*}
+%\uncover<1->{Correct interpretation:}\\ $ $ \\
+%\uncover<2->{ \emph{If we repeat the same procedure many times, 95\% of the time the interval will contain the population mean}} \\ $ $ \\
+%\uncover<3->{Equivalently, if we build many 0.95 confidence intervals, 95\% of them contain the population parameter}
+%}
+
+%\frame{
+%\frametitle{Height data: $n=20$}
+%%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%%Total population $N:=$ 4,082  \\ $ $ 
+%\uncover<1->{\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_20.pdf} 
+%\end{center}}
+%}
+
+%\frame{
+%\frametitle{Height data: $n=100$}
+%%$\mu_{\op{pop}}:=175.6$ cm, $\sigma_{\op{pop}}=6.85$ cm  \\ $ $ \\
+%%Total population $N:=$ 4,082  \\ $ $ 
+%\uncover<1->{\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/confidence_intervals_height/height_confidence_intervals_100.pdf} 
+%\end{center}}
+%}
+
+\frame{
+\frametitle{Confidence interval for the population mean}
+\begin{align*}
+\uncover<1->{\widetilde{\ml{I}}_{1-\alpha} &:= \sqbr{\rnd{m} - \frac{c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ c_{\alpha} \sigma_{\op{pop}}}{\sqrt{n}}} }\\ { } \\
+\uncover<1->{\widetilde{\ml{I}}_{0.95} &:= \sqbr{\rnd{m} - \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}, \rnd{m} + \frac{ 1.96 \sigma_{\op{pop}}}{\sqrt{n}}} }
+\end{align*} $ $ \\ 
+\uncover<2->{What if we don't know formula for standard error?}
+}
+
+\frame{
+\frametitle{Challenge}
+How to estimate standard error computationally?\\ $ $ \\
+\uncover<2->{Sample from the data, as \emph{if it were the \blue{population}}}
+}
+
+%\frame{
+%\frametitle{We sample $n$ data points}
+%\uncover<1->{Sample mean: 175.5}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_0.pdf}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{and $n$ more}
+%\uncover<1->{Sample mean: 175.2}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_1.pdf}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{and $n$ more}
+%\uncover<1->{Sample mean: 176.1}
+%\begin{center}
+%\includegraphics[width=0.8\linewidth]{../figs/estimation_population_parameters/height/random_sampling_stature_hist_2.pdf}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Distribution of sample means}
+%\uncover<2->{Standard error = standard deviation = 0.343} \\ $ $ 
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_sample_mean_counts_bs}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Problem}
+%We only have $n$ samples
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_stature_hist_0_bs}
+%\end{center}
+%\uncover<2->{\blue{Idea:} Sample from the $n$ samples as if they were the population }
+%}
+
+
+\frame{
+\frametitle{The bootstrap}
+\uncover<2->{Samples: $X:=\keys{x_1, \ldots, x_n}$} \\ $ $ \\
+\uncover<3->{Bootstrap indices: $\rnd{k}_1$, $\rnd{k}_2$, \ldots, $\rnd{k}_n$}\\ $ $ \\ 
+\uncover<3->{Sampled independently and uniformly with replacement }
+\begin{align*}
+\uncover<3->{\P\brac{\rnd{k}_j = i} = \frac{1}{n} \qquad 1 \leq i, j \leq n}
+\end{align*}
+\uncover<4->{Bootstrap samples: $\rnd{b}_1$, \ldots, $\rnd{b}_n$ 
+\begin{align*}
+\rb_j = x_{\rnd{k}_j} \qquad 1 \leq j \leq n
+\end{align*}}
+}
+
+\frame{
+\frametitle{Bootstrap standard error}
+\uncover<1->{The bootstrap standard error of $h$ is
+\begin{align*}
+\op{se}_{\op{bs}} = \sqrt{ \var\sqbr{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n)} }
+\end{align*}}
+}
+%
+%\frame{
+%\frametitle{Monte Carlo approximation}
+%\uncover<2->{(1) Generate $K$ batches, $b_j^{[k]}$, $1\leq j \leq n$, $1 \leq k \leq K$}\\ $ $\\
+%\uncover<3->{(2) Compute parameter estimates  
+%\begin{align*}
+%W &:= \keys{w_1,w_2,\ldots,w_K}, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]})
+%% \sqrt{ \frac{1}{n-1} \sum_{k=1}^{K} \brac{w_k - \frac{1}{k} }  }, \qquad w_k := h(b_1^{[k]},b_2^{[k]},\ldots,b_n^{[k]}),
+%\end{align*}}$ $ \\
+%\uncover<4->{(3) Bootstrap standard error: \blue{Sample standard deviation of W}}
+%}
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 175.3}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs0}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 176.6}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs1}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Bootstrap samples}
+\uncover<1->{Bootstrap sample mean: 176.2}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_stature_hist_0_bs2}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Distribution of bootstrap samples}
+\uncover<2->{Bootstrap standard error: 0.339} \uncover<2->{(True standard error: 0.343)}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Traditional standard-error estimate}
+% \uncover<2->{$ \frac{v(X)}{\sqrt{n}} = $ 0.340} \uncover<3->{(Bootstrap estimate: 0.339)}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/random_sampling_stature_hist_0_bs}
+%\end{center}
+%}
+
+%\frame{
+%\frametitle{Bootstrap standard error of the sample mean}
+%\uncover<2->{Samples $x_1$, \ldots, $x_n$ are the "population" }
+%\begin{align*}
+%\uncover<3->{\rndm_{\op{bs}} & := \frac{1}{n} \sum_{k=1}^{n} \rnd{b}_k}\\ { } \\
+%\uncover<4->{\E\sqbr{\rndm_{\op{bs}}}} \uncover<5->{& = \text{"Population" mean} \\ 
+%& = \frac{1}{n}\sum_{j = 1}^{n} x_j} \\  { } \\
+%\uncover<6->{\op{se}_{\op{bs}}^2 = \var\sqbr{\rndm_{\op{bs}} } }\uncover<7->{& = \frac{\text{"Population" variance}}{n} }\\ 
+%\uncover<7->{& =  \frac{\frac{1}{n} \sum_{j = 1}^{n} (x_j - m(X))^2}{n} }\\
+%\uncover<8->{& = \frac{n-1}{n^2}v(X) }
+%\end{align*}
+%}
+
+%\frame{
+%\frametitle{Distribution of bootstrap samples}
+%\uncover<2->{Bootstrap standard error: 0.339} \uncover<3->{($ \frac{v(X)}{\sqrt{n}} = $ 0.340)}
+%\begin{center}
+%\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence interval}
+\uncover<1->{1-$\alpha$ bootstrap Gaussian confidence interval}\\
+\begin{align*}
+\uncover<1->{\ml{I}_{1-\alpha}^{\op{BSG}} & := \sqbr{h(X)- c_{\alpha}  \blue{\op{se}_{\op{bs}}}, h(X) + c_{\alpha} \blue{ \op{se}_{\op{bs}}} } \qquad c_{\alpha} := F_{\rnd{z}}^{-1}\brac{1-\frac{\alpha}{2}} } \\ { } \\
+\uncover<1->{\widetilde{\ml{I}}_{0.95} & := [h(X)- 1.96 \, \blue{\op{se}_{\op{bs}}}, h(X) + 1.96 \, \blue{ \op{se}_{\op{bs}}} ]  } 
+\end{align*}
+}
+
+\frame{
+\frametitle{Population correlation coefficient\uncover<1->{: 0.718}}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/multiple_continuous_variables/us_army/us_army_gaussian_scatterplot_stature_foot}
+\end{center}
+}
+
+\frame{
+\frametitle{100 samples}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_sample_0_100} \\ $ $ \\
+\uncover<1->{Sample correlation coefficient: $\rho_{\op{sample}} = $ 0.727}%\\ $ $ \\
+%\uncover<2->{Confidence interval?}
+\end{center}
+}
+
+%
+%\frame{
+%\frametitle{Bootstrap standard error \uncover<2->{$\op{se}_{\op{bs}} = 0.056$}}
+%\begin{center}
+%\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/bootstrapping_rhos_population_2_100}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Bootstrap Gaussian confidence interval}
+%\begin{align*}
+%\ml{I}_{1-\alpha}^{\op{BSG}} &:= [\rho_{\op{sample}} - c_{\alpha}  \op{se}_{\op{bs}}, \rho_{\op{sample}} + c_{\alpha}  \op{se}_{\op{bs}} ] \\ { } \\
+%\uncover<2->{\ml{I}_{0.95}^{\op{BSG}} &:= [\rho_{\op{sample}} - 1.96 \op{se}_{\op{bs}}, \rho_{\op{sample}} + 1.96  \op{se}_{\op{bs}} ] }\\
+%\uncover<3->{& = \blue{[0.617,0.837] }}
+%\end{align*}
+%}
+
+\frame{
+\frametitle{Bootstrap Gaussian confidence intervals}
+\uncover<2->{Coverage: 93.7\% (out of $10^4$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_confidence_intervals_100_only_gaussian.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{25 samples}
+\begin{center}
+\includegraphics[width=0.55\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_sample_0_25} \\ $ $ \\
+\uncover<2->{Sample correlation coefficient: $\rho_{\op{sample}} = $ 0.842}%\\ $ $ \\
+%\uncover<3->{Confidence interval?}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample correlation coefficient ($n:=25$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_population_25}
+\end{center}
+}
+
+\frame{
+\frametitle{Distribution of sample correlation coefficient ($n:=100$)}
+\begin{center}
+\includegraphics[width=0.6\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_population_100}
+\end{center}
+}
+
+\frame{
+\frametitle{True vs bootstrap distribution}
+\uncover<2->{True standard error: 0.343 \hspace{0.4cm} Bootstrap standard error: 0.339} 
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/estimation_population_parameters/bootstrapping_height/bs_sample_mean_density_0}
+\end{center}
+}
+
+\frame{
+\frametitle{Bootstrap percentile confidence interval}
+Samples: $X:=\keys{x_1, \ldots, x_n}$\\ $ $ \\
+\uncover<2->{Estimator: $h(x_1, \ldots, x_n)$} \\ $ $ \\
+\uncover<3->{Bootstrap samples: $\rnd{b}_1$, $\rnd{b}_2$, \ldots, $\rnd{b}_n$}\\ $ $ \\
+\uncover<4->{Bootstrap percentiles
+\begin{align*}
+\P\brac{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n) \leq \blue{q_{ \alpha / 2}}} & = \frac{\alpha}{2} \\
+\P\brac{ h(\rnd{b}_1,\rnd{b}_2,\ldots,\rnd{b}_n) \leq \blue{q_{1- \alpha / 2}}} & = 1-\frac{\alpha}{2}
+\end{align*}}
+\uncover<5->{1-$\alpha$ bootstrap percentile confidence interval
+\begin{align*}
+\ml{I}_{1-\alpha}^{\op{BSP}} := \blue{ [q_{ \alpha / 2},q_{1- \alpha / 2}]}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Bootstrap confidence intervals}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/estimation_population_parameters/bootstrapping_rho/rhos_confidence_intervals_25}
+\end{center}
+}
+
+%\frame{
+%\frametitle{Bootstrap confidence intervals}
+%\begin{center}
+%{\renewcommand{\arraystretch}{1.5}
+%\begin{tabular}{  | >{\centering\arraybackslash}m{0.2\linewidth} | >{\centering\arraybackslash}m{0.35\linewidth} | >{\centering\arraybackslash}m{0.2\linewidth} | }
+%\hline
+%Interval & Coverage \% (out of $10^4$) & Average length\\
+%\hline 
+%Gaussian & 90.7 & 0.403 \\
+%\hline
+%Percentile & 92.8 & 0.399\\
+%\hline
+%\end{tabular}
+%}
+%\end{center}
+%}
+
+\frame{
+\frametitle{What have we learned}
+\begin{enumerate}
+\item<2-> Random sampling \\ $ $ \\
+\item<3-> The bias \\ $ $ \\
+\item<4-> The standard error \\ $ $ \\
+\item<5-> The law of large numbers \\ $ $ \\
+\item<6-> The central limit theorem \\ $ $ \\
+\item<7-> Confidence intervals \\ $ $ \\
+\item<8-> The bootstrap 
+\end{enumerate}
+}
+
+\end{document}

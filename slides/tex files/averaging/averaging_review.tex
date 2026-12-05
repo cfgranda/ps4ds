@@ -1,0 +1,1090 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Averaging (Review)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item The mean \\ $ $ \\
+\item Properties of the mean\\ $ $ \\
+\item Mean of parametric distributions\\ $ $ \\
+\item The mean square\\ $ $ \\
+\item The variance
+\end{itemize}
+}
+
+\frame{
+\frametitle{Motivation}
+Data: 3,4,3,4,6,3, \ldots \\ $ $ \\
+Averaging is a reasonable way to compute \emph{typical} value 
+\begin{align*}
+\frac{3 + 4 + 3 + 4 + \cdots }{n} % = \sum_{a \in A} \frac{a \cdot \text{number of data equal to $a$}}{n} 
+\end{align*}
+\uncover<1->{What is the average of a random variable?}
+}
+
+\frame{
+\frametitle{Intuitive definition of probability}
+\uncover<1->{If we observe many samples from $\ra$} \\ $ $ \\
+\uncover<1->{
+\begin{align*}
+\P( \rnd{a} = a) = \frac{\text{number of data equal to $a$}}{\text{total}}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Discrete random variable}
+
+Data interpreted as samples from random variable $\ra$ with range $A$\\
+\begin{align*}
+\frac{3 + 4 + 3 + 4 + \cdots }{n} \uncover<2->{ & = 
+\sum_{a \in A} a \cdot \frac{ \text{number of data equal to $a$}}{n} }\\
+& \uncover<2->{\approx \sum_{a \in A} a\, p_{\ra}(a)} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Mean of a discrete random variable}
+
+The mean, first moment or expected value of a discrete random variable $\ra$ with range $A$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \sum_{a \in A} a \,p_{\ra}\brac{a}
+\end{align*}
+if the sum converges
+}
+
+\frame{
+\frametitle{Goal difference}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.75]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+ \uncover<1->{\E \ssqbr{\rnd{g}} & =}   \uncover<2->{\sum_{ g = -2}^{2} g \,p_{\rnd{g}}\brac{g} }\\
+ \uncover<2->{& = -2 \cdot 0.1 - 1 \cdot 0.2 + 0 \cdot 0.3 + 1 \cdot 0.25 + 2 \cdot 0.1 + 3 \cdot 0.05}\\
+ \uncover<2->{& = 0.2}
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+Data: 3,4,3,4,6,3, \ldots \\ $ $ \\
+We are interested in a function of the data (e.g. their square) \\ $ $ \\
+\uncover<1->{Average of transformed values}
+\begin{align*}
+\uncover<1->{\frac{h(3) + h(4) + h(3) + h(4) + \cdots }{n}}  \uncover<2->{ & = 
+\sum_{a \in A} h(a) \cdot \frac{ \text{number of data equal to $a$}}{n} }\\
+& \uncover<2->{\approx \sum_{a \in A} h(a)\, p_{\ra}(a)} 
+\end{align*}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+The expected value of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \sum_{a \in A} h\brac{a} p_{\ra}\brac{a}
+\end{align*}
+if $\ra$ is discrete and the sum converges
+}
+
+\frame{
+\frametitle{Converting goal difference to points}
+
+Points: $\rx := h(\rnd{g})$, where
+\begin{align*}
+h(g) := \begin{cases} 
+0 & \qquad \text{if } g < 0\\
+1& \qquad \text{if } g = 0\\
+3& \qquad \text{if } g > 0
+\end{cases}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Goal difference}
+\begin{center}
+% \begin{comment}
+\begin{tikzpicture}[scale=0.7]
+\begin{axis}[ ymin=0,ymax=0.42,xlabel=$g$ (goals), ylabel=$p_{\rnd{g}}(g)$,
+xtick={-3,...,3},ytick={0,0.05,...,0.45},
+%ytick={0,0.1,...,0.5},
+bar width=20pt,
+yticklabel style={
+        /pgf/number format/fixed,
+        /pgf/number format/precision=3
+}]
+    \addplot[ybar,fill=gray, fill opacity=0.2] coordinates {
+        (-3,0) (-2,0.1) (-1,0.2)(0,0.3)(1,0.25) (2, 0.1)(3,0.05)};
+% \addplot[black, thick, samples=2] coordinates {(0,0)(6,0)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{align*}
+\E\ssqbr{\rnd{x} } & =  \uncover<2->{\E\sqbr{ h(\rnd{g}) }}\\
+ \uncover<2->{& =  \sum_{ g = -2}^{2} h(g) p_{\rnd{g}}\brac{g} } \\
+ \uncover<2->{& = 0 \cdot 0.1 + 0 \cdot 0.2 + 1 \cdot 0.3 + 3 \cdot 0.25 + 3 \cdot 0.1 + 3 \cdot 0.05 } \\
+ \uncover<2->{& = 1.5}
+\end{align*}
+}
+
+\frame{
+\frametitle{Multiple discrete random variables}
+Data: $(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$ \\ $ $ \\
+Function of the data $h(x,y)$ \\ $ $ \\
+\uncover<1->{Average:}
+\begin{align*}
+&\uncover<1->{\frac{h(x_1,y_1) + h(x_2,y_2) +\cdots + h(x_n,y_n) }{n} } \\
+& \uncover<2->{= \sum_{a \in A}\sum_{b \in B} h(a ,b)\cdot \frac{ \text{number of pairs $(x,y)$ for which $x=a$ and $y=b$}}{n}}\\ 
+&  \uncover<2->{\approx  \sum_{a \in A}\sum_{b \in B} h(a ,b) p_{\ra,\rb}(a,b) }
+\end{align*}
+}
+
+\frame{
+\frametitle{Multiple discrete random variables}
+
+If $\ra$ (range: $A$) and $\rb$ (range: $B$) are discrete, the expected value of $h\sbrac{\ra,\rb}$ is
+\begin{align*}
+\E \ssqbr{h\sbrac{\ra,\rb}} & := \sum_{a \in A}\sum_{b \in B} h\brac{a,b} p_{\ra,\rb}\brac{a,b},
+\end{align*}
+if the sum converges
+}
+
+\frame{
+\frametitle{Function of discrete random vector}
+
+If $\rx$ is a $d$-dimensional discrete random vector the expected value of $h(\rx)$ of $\rx$ is
+\begin{align*}
+\E \sqbr{h(\rx)} & := \sum_{x[1] \in X_1 }\sum_{x[2] \in X_2 }\cdots \sum_{x[d] \in X_d} h\brac{x} p_{\rx}\brac{ x}
+\end{align*}
+if the sum converges
+}
+
+
+\frame{
+\frametitle{Cats and dogs}
+\begin{center}
+{\small
+% \rotatebox[origin=c]{90}{Cats} 
+Dogs
+\begin{tabular}{  >{\centering\arraybackslash}m{0.36\linewidth}      }
+Cats \vspace{0.2cm} \\
+    \def\arraystretch{1.5}
+    \begin{tabular}{  >{\centering\arraybackslash}m{0.03\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth} |  >{\centering\arraybackslash}m{0.12\linewidth}  }
+     %\hspace{0.28cm}  
+     % Counts   
+     & \textbf 0 & \textbf 1 & \textbf 2 & \textbf 3  \\
+      \hline
+    \textbf 0 & 0.35 &  0.15  & 0.1 & 0.05\\ 
+      \hline
+    \textbf 1 & 0.2 & 0.05  & 0.03  & 0 \\     
+      \hline 
+     \textbf 2 & 0.05 & 0.02 & 0 & 0 \\     
+      \hline
+      \end{tabular}
+        \end{tabular}
+}
+\end{center}
+\begin{align*}
+& \E \ssqbr{ \rnd{c} + \rnd{d} } \\
+&  \uncover<2->{= \sum_{c=0}^3 \sum_{d=0}^2 (c + d) p_{\rnd{c},\rnd{d}}(c,d) }\\
+&\uncover<2->{ = 0.15 + 2 \cdot 0.1 + 3 \cdot 0.05 + 0.2 + 2 \cdot 0.05 + 3 \cdot 0.03 + 2 \cdot 0.05 + 3 \cdot 0.02 } \\
+& \uncover<2->{= 1.05 }
+%& = (0+0) \cdot 0.15 + (0+1) \cdot 0.05 + (0+2) \cdot 0.05 +
+%(1+0) \cdot 0.15 + (1+1) \cdot 0.05 + (1+2) \cdot 0.05 +  (2+0) \cdot 0.15 + (2+1) \cdot 0.15 + (2+2) \cdot 0.15 +  (3+0) \cdot 0.15 + (3+1) \cdot 0.15 + (3+2) \cdot 0.15 \\
+%& = 
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Continuous quantity}
+Data: 3.67, 4.91, 3.02, 4.83, \ldots \\ $ $ \\
+\uncover<1->{Averaging is still a reasonable way to compute \emph{typical} value 
+\begin{align*}
+\frac{3.67 + 4.91+3.02 + \cdots }{n} 
+\end{align*}
+}
+\uncover<1->{What is the average of a continuous random variable?}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+Grid with step size $\epsilon$\\ $ $ \\
+$a_m := m \epsilon$ where $m \in \mathbb{Z}$\\ $ $\\
+As $\epsilon \rightarrow 0$ for large $n$
+\begin{align*}
+\frac{1}{n}\sum_{i=1}^{n} x_i & \uncover<2->{\approx \sum_{m \in \mathbb{Z}} \frac{a_m \cdot \text{number of data between $a_m-\epsilon$ and $a_m$}}{n} }\\
+&  \uncover<2->{\approx  \sum_{m \in \mathbb{Z}} a_m \P( a_m - \epsilon \leq \ra \leq a_m)  } \\
+&  \uncover<2->{\approx  \sum_{m \in \mathbb{Z}} a_m f_{\ra}(a_m) \epsilon } \\
+&  \uncover<2->{= \int_{a \in \R} a f_{\ra}(a) \diff{a} \qquad \text{ when $\epsilon \rightarrow 0$} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Continuous random variable}
+
+The mean, first moment or expected value of a continuous random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \ra } & := \int_{a =-\infty}^{\infty} a f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Uniform random variable in $[a,b]$}
+
+\begin{align*}
+\E\sqbr{\rnd{u}} & = \int_{u = -\infty}^{\infty} u f_{\ra}\brac{u} \diff{u}\\
+& \uncover<2->{ = \int_{u = a}^{b} \frac{u}{b-a}\diff{u} }\\
+&  \uncover<2->{ = \frac{b^2 - a^2}{2\brac{b-a}} } \\
+&  \uncover<2->{ = \frac{a+b}{2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Uniform random variable in $[0,1]$}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, ymin=0,xmin= -0.5, xmax=1.5, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, scale=0.9]
+\addplot[blue,name path=f, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(1,0)(1,1)};
+%\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+\path[name path=axis] (axis cs:0,0) -- (axis cs:1,0);
+% \addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0.211:0.789}];
+\addplot[red, very thick, samples=2] coordinates {(0.5,0)(0.5,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Function of a random variable}
+
+The mean of $h\brac{\ra}$, $h: \R \rightarrow \R$ is
+\begin{align*}
+\E \sqbr{h\brac{\ra}} & := \int_{a = -\infty}^{\infty} h\brac{a} f_{\ra}\brac{a} \diff{a}
+\end{align*}
+if $\ra$ is continuous and the integral converges
+}
+
+\frame{
+\frametitle{Circuit}
+Current $\rnd{c}$ with pdf $f_{\rnd{c}}$\\ $  $ \\
+Power $\rnd{w}=r \rnd{c}^2$ \\ $ $ \vspace{0.3cm}\\
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\textwidth} >{\centering\arraybackslash}m{0.4\textwidth}  }
+ $f_{\rnd{c}}(c)$ & \uncover<1->{$f_{\rnd{w}}(w)$} \\ \\
+\uncover<1->{
+\begin{tikzpicture}
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$c$ (current),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$-1$,$1$}, xtick={-1,1},
+yticklabels={0,$0.5$}, ytick={0,0.5},width=0.5\textwidth,
+       % height=0.3\textwidth
+        ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(-1,0)};
+\addplot[black, very thick,  samples=2] coordinates {(-1,0.5)(1,0.5)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(-1,0)(-1,0.5)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\end{axis}
+\end{tikzpicture}
+} &
+\uncover<1->{
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -2.5, xmax=2.5, ymin=-0.2, ymax=1, xlabel=$w$ (power),
+%ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={$0$,$r$}, xtick={0,2},
+yticklabels={0,$\frac 1 {2r}$}, ytick={0,0.25},width=0.5\textwidth,
+       % height=0.3\textwidth
+       ]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-2.5,0)(0,0)};
+\addplot[black,very thick, domain=0:2, samples=401] {1/sqrt(2*x)/2};
+\addplot[black, very thick,  samples=2] coordinates {(2,0)(2.5,0)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,2)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(2,0)(2,0.25)};
+\end{axis}
+\end{tikzpicture} 
+} \end{tabular}
+}
+
+
+\frame{
+\frametitle{Circuit}
+\begin{align*}
+\E\ssqbr{\rnd{w}} & = \uncover<2->{\E\sqbr{ r \rnd{c}^2 }} \\
+& \uncover<2->{= \int_{c = -1}^{1} \frac{r c^2}{2}  \diff{c} } \\
+& \uncover<2->{ =  \frac{ r}{ 3} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Multiple random variables}
+If $\ra$, and $\rb$ are continuous, the expected value of $h\sbrac{\ra,\rb}$ is
+\begin{align*}
+\E \ssqbr{h\sbrac{\ra,\rb}} & :=\int_{a = -\infty}^{\infty} \int_{b = -\infty}^{\infty} h\brac{a,b} f_{ \ra,\rb }\brac{a,b} \diff{a} \diff{b}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Function of random vector}
+If $\rx$ is a $d$-dimensional continuous random vector the expected value of $h(\rx)$ is
+\begin{align*}
+\E \sqbr{h(\rx)} & := \int_{x \in \R^d} h\brac{x} f_{\rx}\brac{ x} \diff{x}
+\end{align*}
+if the integral converges
+}
+
+\frame{
+\frametitle{Sugar}
+
+You grab an amount of sugar uniformly distributed between 0 and 1 kg \\ $ $ \\
+\uncover<1->{You spill an amount that is uniformly distributed between 0 and the quantity that you grabbed} \\ $ $ \\
+\uncover<1->{Expected amount of spilled sugar?}
+}
+
+%\frame{
+%\frametitle{Sugar}
+%Distribution of sugar $\rnd{g}$ you grab? \uncover<2->{Uniform in $[0,1]$} \\ $ $ \\
+%\uncover<3->{Distribution of sugar $\rnd{s}$ you spill?} \uncover<4->{Uniform in $[0,g]$ given $\rnd{g}=g$} \\ $ $ \\
+%\uncover<5->{Mean of  $\rnd{s}$?}
+%}
+
+\frame{
+\frametitle{Sugar}
+\begin{align*}
+\uncover<2->{ \E \ssqbr{ \rnd{s} } & =\int_{g} \int_{s} s\, f_{\rnd{g},\rnd{s}} (g,s)\diff{g} \diff{s} } \qquad \qquad \qquad \qquad \qquad \\
+\uncover<2->{& = \int_{g} \int_{s} s\, f_{\rnd{g} } (g) f_{\rnd{s} \cnd \rnd{g}} (s \cnd g)\diff{g} \diff{s} }\\
+\uncover<2->{& = \int_{g=0}^{1} \int_{s=0}^{g} \frac{s}{g}  \diff{g} \diff{s} }\\
+\uncover<2->{& = \int_{g=0}^{1} \frac{g}{2} \diff{g} }\\
+\uncover<2->{& = \frac{1}{4} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Discrete and continuous quantities}
+
+If $\rnd{c}$ is continuous and $\rnd{d}$ is discrete with range $D$, the mean of $h\sbrac{\rnd{c},\rnd{d}}$  is
+\begin{align*}
+\E \sqbr{h\sbrac{\rnd{c},\rnd{d}}} & := \int_{c = -\infty}^{\infty}\sum_{d \in D} h\sbrac{c,d} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} \diff{c} \\
+& = \sum_{d \in D} \int_{c = -\infty}^{\infty} h\sbrac{c,d}  p_{\rnd{d}}\brac{d}f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} \diff{c},
+\end{align*} 
+if the sum and integral converge
+}
+
+\frame{
+\frametitle{Bayesian coin flip}
+
+We flip a coin but don't know the probability of heads $\rnd{\theta}$\\${}$\\ 
+We assume $\rnd{\theta}$ is uniform in [0,1]\\ $ $ \\
+Mean of the coin flip (heads = 1, tails = 0)?
+\begin{align*}
+\uncover<2->{\E\sqbr{\ra} & = \int_{c = -\infty}^{\infty} \sum_{a =0}^{1} a  f_{\rnd{\theta}}\brac{\theta} p_{\rnd{a} \cnd \rnd{\theta}} \brac{a  \cnd \theta} \diff{\theta} } \\
+\uncover<2->{& = \int_{0}^{1} \theta \diff{\theta}} \\
+\uncover<2->{& = \frac{1}{2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{How do we estimate the mean from data?}
+\uncover<2->{We average} \\ $ $ \\
+\uncover<2->{The \blue{sample mean} of $X := \keys{x_1, x_2, \ldots, x_n}$ is the arithmetic average
+\begin{align*}
+m(X) &:= \frac{ \sum_{i=1}^{n}  x_i }{n}
+\end{align*}
+} 
+\uncover<2->{\blue{Same} for discrete and continuous variables} \\ $ $ \\
+\uncover<2->{If data are i.i.d. samples from distribution with finite variance, sample mean converges to the mean as $n\rightarrow \infty$ (law of large numbers)} 
+}
+
+\frame{
+\frametitle{Temperature dataset}
+\begin{center}
+Hourly temperatures at 134 weather stations in the US \vspace{0.5cm}\\ 
+\uncover<2->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{NBA salaries}
+\uncover<1->{How many earn more than mean?}\\ $ $ \\
+\uncover<2->{Less than 1/3 of players (32.1\%)}\\ $ $\\
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries_only_mean.pdf} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{Extreme values}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1},xtick={0,100},xticklabels={0,$x$}]
+% \addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+% \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+% \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}\vspace{0.5cm}\\
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$
+\end{center}
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+Mean: 
+\begin{align*} 
+\E \sqbr{\ra} & =\uncover<2->{\int_{a=-4.5}^{4.5} a f_{\ra}\brac{a} \diff{a} + \int_{a=x-0.5}^{x + 0.5} a f_{\ra}\brac{a} \diff{a}} \\
+&  \uncover<2->{= \frac{1}{10} \frac{(x+0.5)^2-(x-0.5)^2}{2} }\\
+&  \uncover<2->{= \frac{1}{10} \frac{x^2 + x + 0.25 - x^2 + x - 0.25}{2} }\\
+& \uncover<2->{= \frac{\red{x}}{10} }
+\end{align*}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ %\addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Alternative characterization of typical value?}
+\uncover<2->{
+The \blue{median} $q$ of a random variable $\ra$ satisfies 
+\begin{align*}
+\P\brac{\ra \leq q} = F_{\ra}\brac{q} = \frac{1}{2}
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Extreme values}
+
+Random variable $\ra$ uniform in $\sqbr{-4.5,4.5}$ and $\sqbr{x-0.5,x+0.5}$ \\ $ $ \\
+\begin{align*} 
+\uncover<2->{F_{\ra}\brac{q} & = \int_{-4.5}^{q} f_{\ra}\brac{a} \diff{a} \\
+&  = \frac{q+4.5}{10}}  \uncover<2->{= \frac{1}{2}}
+\end{align*} $ $ \\
+ \uncover<1->{Median: $ \uncover<2->{q = \blue{0.5}}$ } \\ $ $ \\
+ \uncover<2->{No dependence on $x$}
+}
+
+\frame{
+\frametitle{$x=100$}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[legend pos = outer north east, ymin=0, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, width=0.8\textwidth, height=0.3\textwidth,ytick={0,0.1}]
+\addplot[red, very thick, samples=2] coordinates {(10,0)(10,0.1)};
+ \addplot[orange, very thick, samples=2] coordinates {(0.5,0)(0.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(-4.5,0.1)(4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(-4.5,0)(-4.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(4.5,0)(4.5,0.1)};
+\addplot[blue,very thick, samples=2] coordinates {(99.5,0.1)(100.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(99.5,0)(99.5,0.1)};
+\addplot[blue,dashed, thick, samples=2] coordinates {(100.5,0)(100.5,0.1)};
+ \legend{Mean,Median}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Sample median}
+Dataset $X := \keys{x_1, x_2, \ldots, x_n}$ \\ $ $ \\
+The sample median $\hat{q}$ satisfies
+\begin{align*}
+\P_{X}( \ra \leq \hat{q}) = \frac{1}{2}
+\end{align*} 
+where $\P_{X}$ is the empirical probability of the data
+}
+
+\frame{
+\frametitle{NBA salaries}
+
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/expectation/nba_salaries/nba_salaries.pdf}
+\end{center}
+}
+
+\frame{
+\frametitle{Mean cost of a latte}
+Price per kg of coffee: \\ $ $ \\
+Random variable $\rnd{c}$ with mean 2.5\\ $ $ \\
+\uncover<1->{Price per gallon of milk: \\$ $ \\
+Random variable $\rnd{m}$ with mean 3.5}\\ $ $ \\
+ \uncover<1->{$\rnd{c}$ and $\rnd{m}$ are \emph{not} independent }\\ $ $ \\
+\uncover<1->{ A latte has 0.02 kg of coffee and 0.1 gallons of milk}\\ $ $ \\
+\uncover<1->{Mean cost of a latte?}
+}
+
+\frame{
+\frametitle{Mean cost of a latte}
+\begin{align*}
+\uncover<1->{\E\ssqbr{\rnd{\ell}}} & = \uncover<1->{\E\ssqbr{0.02\rnd{c} + 0.1 \rnd{m}}}\\
+&  \uncover<2->{= \int_{c \in \R} \int_{m \in \R}  (0.02c + 0.1 m) f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+\uncover<2->{& = 0.02 \int_{c \in \R} \int_{m \in \R}  c f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m}\\
+& \quad +0.1 \int_{c \in \R} \int_{m \in \R}   m f_{\rnd{c},\rnd{m}}(c,m) \diff{c} \diff{m} }\\
+\uncover<2->{& = 0.02 \int_{c \in \R} c f_{\rnd{c} }(c ) \diff{c} +0.1  \int_{m \in \R}   m f_{ \rnd{m}}(m)  \diff{m} }\\
+\uncover<2->{& = 0.02 \, \E\sqbr{\rnd{c} } + 0.1 \, \E \sqbr{ \rnd{m} } } \\
+\uncover<2->{& = 0.4 \qquad \text{(40 cents)} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Linearity of expectation}
+For any constants $c_1,c_2 \in \R$, any functions $h_1,h_2: \R^n \rightarrow \R$ and any continuous or discrete random variables $\ra$ and $\rnd{b}$
+\begin{align*}
+\E \sqbr{c_1 \, h_1 \sbrac{\ra,\rb} + c_2 \, h_2 \sbrac{\ra,\rb} } & = c_1 \, \E \sqbr{h_1\sbrac{\ra,\rb}} + c_2 \, \E \sqbr{h_2\sbrac{\ra,\rb}}
+\end{align*}
+Follows from linearity of sums and integrals
+}
+
+\frame{
+\frametitle{Binomial random variable}
+
+Mean of binomial random variable $\ra$ with parameters $n$ and $\theta$? \\ $ $ \\
+\uncover<2->{Sum of $n$ independent Bernoulli random variables with parameter $\theta$} \\ $ $ 
+  \begin{align*}
+\uncover<2->{\E\sqbr{\ra} & =} \uncover<2->{ \E\sqbr{ \sum_{k=1}^{n} \rb_k } }\\
+\uncover<2->{ & =  \sum_{k=1}^{n}  \E\sqbr{ \rb_k } } \\
+\uncover<2->{ & = n \theta}
+\end{align*}
+\uncover<2->{Do we need independence?}
+}
+
+\frame{
+\frametitle{Binomial, $n:=20$ $\theta:=0.5$}
+  
+  \begin{center}
+\begin{tikzpicture}[scale=0.8,
+    declare function={binom(\k,\n,\p)=\n!/(\k!*(\n-\k)!)*\p^\k*(1-\p)^(\n-\k);}
+]
+\begin{axis}[ymin=0,ymax=0.2,
+    xlabel=$k$,ylabel=$p_{\ra}(k)$,
+    bar width=5
+]
+\addplot [fill=red, samples at={10}, fill opacity=1,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={8,9}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={11,12}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)};
+\addplot [fill=blue, samples at={0,...,7}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\addplot [fill=blue, samples at={13,...,20}, fill opacity=0.7,ybar=0pt] {binom(x,20,0.5)}; 
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Independent random variables}
+
+\begin{align*}
+\E \sqbr{g\brac{\ra}h\sbrac{\rb}} & = \uncover<2->{\int_{a = -\infty}^{\infty}\int_{b = -\infty}^{\infty} g\brac{a}h\brac{b} f_{\ra, \rb}\brac{a,b} \diff{a} \diff{b} } \\
+\uncover<2->{& = \int_{a = -\infty}^{\infty}\int_{b = -\infty}^{\infty} g\brac{a}h\brac{b} f_{\ra}\brac{a} f_{\rb}\brac{b} \diff{a} \diff{b} }\\
+\uncover<2->{& = \int_{a = -\infty}^{\infty}g\brac{a}  f_{\ra}\brac{a}   \diff{a} \int_{b = -\infty}^{\infty} h\brac{b} f_{\rb}\brac{b} \diff{b} }\\
+\uncover<2->{& = \E \sqbr{g\brac{\ra}} \E \ssqbr{h\sbrac{\rb}} }
+\end{align*}
+\uncover<2->{Same for discrete random variables}
+}
+
+\frame{
+\frametitle{Restaurant}
+Goal: Estimate expected revenue\\ $ $ \\
+Mean number of customers: 50 \\ $ $ \\
+Mean amount spent per customer: 40 dollars\\  $ $ \\
+Is mean revenue necessarily 2000? \uncover<2->{\blue{No}!}
+}
+
+\frame{
+\frametitle{Restaurant}
+
+Each night is busy or calm with probability $\frac{1}{2}$\\ $ $ \\
+Busy nights: 80 customers who spend 60 dollars each \\ $ $ \\
+Calm nights: 20 customers who spend 20 dollars each \\ $ $ \\
+\uncover<1->{Mean number of customers:} \uncover<2->{\blue{50}} \\ $ $ \\
+\uncover<1->{Mean amount spent per customer:} \uncover<2->{\blue{40} dollars}
+\begin{align*}
+\uncover<1->{\E \ssqbr{\rnd{c} \rnd{a}} & =} \uncover<2->{\frac{80 \cdot 60}{2} + \frac{20 \cdot 20 }{2} }\\
+&\uncover<2->{=\red{2600} \neq 2000 }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Temperature dataset}
+\begin{center}
+Hourly temperatures at 134 weather stations in the US \vspace{0.5cm}\\ 
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Same mean}
+ \begin{tabular}{ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ \uncover<1->{$m(X)=12.7^{\circ}$C} & \uncover<1->{$m(X)=12.3^{\circ}$C} & \uncover<1->{$m(X)=12.7^{\circ}$C}\\  \\
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_bodega0}  } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_corvallis0} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_salem0} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Challenge}
+Quantifying \emph{magnitude} of deviation from the mean
+}
+
+\frame{
+\frametitle{Magnitude of a random variable?}
+\uncover<1->{Magnitude of real number $a$:} \uncover<2->{$\abs{a} = \sqrt{a^2}$}\\ $ $ \\
+\uncover<1->{Euclidean length of vector $x$:} \uncover<2->{$\normTwo{x} = \sqrt{\sum_{i=1}^{d}x[i]^2}$}\\ $ $ \\
+\uncover<1->{Magnitude/energy of random variable $\ra$?} \\ $ $\\
+\uncover<2->{Mean square or second moment \blue{$\E \sqbr{\ra^2}$} } 
+}
+
+\frame{
+\frametitle{Mean squared error}
+The mean squared error (MSE) between an estimate $\rnd{e}$ and a random variable $\ra$ is 
+\begin{align*}
+\E \sqbr{ \blue{(\ra- \rnd{e})^2}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Minimum MSE constant estimate}
+Best \blue{constant} estimate of $\ra$? \\
+ \begin{align*}
+ \arg  \min_{c \in \R} \E \sqbr{(c-\ra)^2} \uncover<2->{ = \E \ssqbr{ \ra } } 
+\end{align*}
+\begin{align*}
+\uncover<2->{\text{MSE}(c) & := \E \sqbr{(c-\ra)^2} = c^2 - 2c \E\sqbr{\ra} + \E\sqbr{\ra^2} }\\ { } \\
+\uncover<2->{\text{MSE}'(c) & =} \uncover<2->{2 (c-\E\ssqbr{\ra}) }\\ { } \\
+\uncover<2->{\text{MSE}''(c)& =}\uncover<2->{ 2 }
+\end{align*} $ $ \\
+\uncover<2->{The \blue{mean} $\E\ssqbr{\ra}$ is the minimum MSE constant estimate}
+}
+
+\frame{
+\frametitle{Variance}
+
+Mean squared distance of a random variable to its mean \\ 
+\begin{align*}
+\Var \sqbr{\ra} & :=  \E \sqbr{ \brac{\blue{ \ra - \E \sqbr{\ra}}}^2} \\
+& \uncover<2->{ =  \E \sqbr{ \ra^2 - 2\ra\E \sqbr{\ra} + \E \sqbr{\ra}^2 } } \\
+& \uncover<2->{ =  \E \sqbr{ \ra^2} - 2\E \sqbr{\ra}\E \sqbr{\ra} + \E \sqbr{\ra}^2  } \\
+& \uncover<2->{ = \blue{\E \sqbr{\ra^2} - \E\sqbr{\ra}^2}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Standard deviation}
+The standard deviation $\sigma_{\ra}$ of $\ra$ is\\ $ $
+\begin{align*}
+\sigma_{\ra} := \sqrt{ \Var \sqbr{\ra} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Sample variance}
+
+Dataset: $x_1$, $x_2$, \ldots, $x_n$ \\ $ $ \\
+The sample variance is the average squared deviation from the sample mean  \\ $ $ 
+\begin{align*}
+v(X) &:= \frac{ \sum_{i=1}^{n}  (x_i - m(X))^2}{n-1}
+\end{align*}$ $ \\
+ \uncover<2->{The sample standard deviation $\sigma_{X}$ is the square root of the sample variance}
+}
+
+\frame{
+\frametitle{Same mean}
+ \begin{tabular}{ >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth} }
+% $\rho_{\ra,\rb} := 0.75$  & $\rho_{\ra,\rb} := 0.75$ \\
+ \uncover<1->{$m(X)=12.7^{\circ}$C} & \uncover<1->{$m(X)=12.3^{\circ}$C} & \uncover<1->{$m(X)=12.7^{\circ}$C}\\ \\  \uncover<2->{$\sqrt{v(X)}=2.9^{\circ}$C} & \uncover<2->{$\sqrt{v(X)}=7.5^{\circ}$C} & \uncover<2->{$\sqrt{v(X)}=10.6^{\circ}$C} \\ 
+ \\
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_bodega0}  } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_corvallis0} } &
+\uncover<1->{\includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperature_salem0} }
+\end{tabular}
+}
+
+\frame{
+\frametitle{Means}
+\begin{center}
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_mean} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Standard deviations}
+\begin{center}
+\uncover<1->{
+ \includegraphics[width=\linewidth]{../figs/averaging/temperatures/temperatures_map_std} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Scaled, shifted variable}
+
+We scale a random variable by $c_1$ and shift it by $c_2$\\ $ $ \\
+Variance?  \\ $ $ 
+\begin{align*}
+\Var \sqbr{c_1 \, \ra+c_2} &  \uncover<2->{ = \E \sqbr{ \brac{ c_1 \, \ra + c_2 - \E \sqbr{c_1 \, \ra +c_2} }^2 } }\\
+\uncover<2->{& = \E \sqbr{ \brac{ c_1 \, \ra + c_2 - c_1 \E \sqbr{\ra} - c_2 }^2 }} \\
+\uncover<2->{& = c_1^2 \,\E \sqbr{ \brac{ \ra - \E \sqbr{\ra} }^2 } }\\
+\uncover<2->{& =  \blue{c_1^2} \, \Var \sqbr{\ra} }
+\end{align*}
+}
+
+
+
+%\frame{
+%\frametitle{Bernoulli random variable}
+%\begin{align*}
+%\E\sqbr{\ra} & = \theta \\  { } \\
+%\E\sqbr{\ra^2} & = \uncover<2->{0 \cdot p_{\ra}\brac{0} + 1 \cdot p_{\ra}\brac{1}}\\
+%& \uncover<3->{ = \theta } \\ { } \\
+% \uncover<4->{\Var \sqbr{\ra} & = \E \sqbr{\ra^2} - \E\sqbr{\ra}^2}\\
+%  \uncover<5->{& =  \blue{\theta (1-\theta)}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Geometric random variable}
+%\begin{align*}
+% \uncover<4->{\sum_{k=1}^{\infty} k\,  \alpha^k &= \frac{ \alpha}{\brac{1 - \alpha}^2} } \\ 
+% \uncover<5->{\sum_{k=1}^{\infty} k^2 \alpha^{k-1} &= \frac{1+\alpha}{\brac{1 - \alpha}^3} } \qquad \qquad \qquad \qquad \qquad \qquad \\ { } \\
+%\E\sqbr{\ra^2} & =  \uncover<2->{\sum_{k=1}^{\infty} k^2 \, p_{\ra} \brac{k}}\\
+%&  \uncover<3->{=  \sum_{k=1}^{\infty} k^2 \, \theta \brac{1-\theta}^{k-1} }\\
+%&  \uncover<6->{=   \frac{2-\theta}{\theta^2}  } %\\ { } \\
+%% \uncover<7->{\Var \sqbr{\ra} & = \E \sqbr{\ra^2} - \E\sqbr{\ra}^2}\\
+%% &  \uncover<8->{ = \blue{\frac{1-\theta}{\theta^2}}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Geometric random variable}
+%\begin{align*}
+%\E\sqbr{\ra} & = \frac{1}{\theta}\\  
+%\E\sqbr{\ra^2} & =   \frac{2-\theta}{\theta^2}  \\ { } \\
+% \uncover<1->{\Var \sqbr{\ra} & = \E \sqbr{\ra^2} - \E\sqbr{\ra}^2}\\
+% &  \uncover<2->{ = \blue{\frac{1-\theta}{\theta^2}}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Geometric, $\theta := 0.2$}
+%
+%\begin{center}
+%\begin{tikzpicture}[scale=0.9,
+%    declare function={geom(\k,\p)=(1-\p)^(\k-1)*\p;}
+%]
+%\begin{axis}[ymin=0,ymax=0.225,
+%    xlabel=$k$,
+%    ylabel=$p_{\ra}(k)$, bar width=5
+%]
+%\addplot [fill=red, samples at={5}, fill opacity=1,ybar=0pt] {geom(x,0.2)};
+%\addplot [fill=red, samples at={1,...,4}, fill opacity=0.2,ybar=0pt] {geom(x,0.2)};
+%\addplot [fill=red, samples at={6,...,9}, fill opacity=0.2,ybar=0pt] {geom(x,0.2)};
+%\addplot [fill=blue, samples at={10,...,20}, fill opacity=0.7,ybar=0pt] {geom(x,0.2)};
+%%\addplot[red, very thick, samples=2] coordinates {(5,0)(5,0.3)};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Poisson random variable}
+%\begin{align*}
+%\sum_{k=0}^{\infty} \frac{\lambda^k}{k!} & = e^{\lambda} \\ 
+%\E\sqbr{\ra^2} & = \sum_{k=1}^{\infty} k^2 \, p_{\ra} \brac{k}= \sum_{k=1}^{\infty} \frac{ k^2 \lambda^k e^{-\lambda}}{ k!}\\
+%& \uncover<2->{= \sum_{k=1}^{\infty} \frac{ k \lambda^k e^{-\lambda}}{\brac{k-1}!}}\\
+%\uncover<3->{& = e^{-\lambda} \brac{ \sum_{k=1}^{\infty} \frac{ \brac{k-1} \lambda^k }{\brac{k-1}!} +  \frac{  \lambda^k}{\brac{k-1}!} } } \\
+%\uncover<4->{& = e^{-\lambda} \brac{ \sum_{m=0}^{\infty} \frac{ \lambda^{m+2} }{m!} + \sum_{m=0}^{\infty} \frac{ \lambda^{m+1} }{m!} } }  \\
+%\uncover<5->{& = \lambda^2 + \lambda }\\ 
+%\uncover<6->{\Var \sqbr{\ra} & = \E \sqbr{\ra^2} - \E\sqbr{\ra}^2 } \uncover<7->{= \blue{\lambda}} \qquad  \qquad \qquad \qquad  \qquad \qquad \qquad 
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Poisson, $\lambda := 25$}
+%
+%\begin{center}
+%\begin{tikzpicture}[scale=0.9,
+%    declare function={poisson(\k,\lambda)=exp(-\lambda) * \lambda^\k / (\k!);}
+%]
+%\begin{axis}[ymin=0,ymax=0.09,
+%    xlabel=$k$,
+%    bar width=3,
+%    ylabel=$p_{\ra}(k)$
+%    ]
+%\addplot [fill=red, samples at={25}, fill opacity=1,ybar=0pt] {poisson(x,25)};
+%\addplot [fill=red, samples at={26,...,30}, fill opacity=0.2,ybar=0pt] {poisson(x,25)};
+%\addplot [fill=red, samples at={20,...,24}, fill opacity=0.2,ybar=0pt] {poisson(x,25)};
+%\addplot [fill=blue, samples at={9,...,19}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+%\addplot [fill=blue, samples at={31,...,41}, fill opacity=0.7,ybar=0pt] {poisson(x,25)}; 
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Uniform random variable}
+%\begin{align*}
+%\E\sqbr{\rnd{u}} & = \frac{a+b}{2} \\  
+%\E\sqbr{\rnd{u}^2} & = \int_{u = -\infty}^{\infty} u^2 f_{\ra}\brac{u} \diff{u}\\
+%&  \uncover<2->{= \int_{u = a}^{b} \frac{u^2}{b-a}\diff{u}} \\
+%& \uncover<3->{= \frac{b^3 - a^3}{3\brac{b-a}} }\\
+%& \uncover<4->{= \frac{a^2+a  b + b^2 }{3} }\\ { } \\
+%\uncover<5->{ \Var \sqbr{\rnd{u}} & = \E \sqbr{\rnd{u}^2} - \E\sqbr{\rnd{u}}^2}\\
+%  \uncover<6->{& = \blue{ \frac{(b- a)^2}{12} } } % \qquad \qquad \qquad \qquad \qquad \qquad
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Uniform in $[0,1]$}
+%
+%\begin{center}
+%\begin{tikzpicture}[scale=0.9]
+%\begin{axis}[legend pos = north west, ymin=0,xmin= -0.5, xmax=1.5, xlabel=$a$,ylabel=$f_{\ra}\brac{a}$, scale=0.9]
+%\addplot[blue,name path=f, very thick, samples=2] coordinates {(0,1)(1,1)};
+%\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+%\addplot[blue,dashed, thick, samples=2] coordinates {(1,0)(1,1)};
+%%\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+%\path[name path=axis] (axis cs:0,0) -- (axis cs:1,0);
+%\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0.211:0.789}];
+%\addplot[red, very thick, samples=2] coordinates {(0.5,0)(0.5,1)};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Exponential random variable}
+%\begin{align*}
+%\E\sqbr{\ra} & = \frac{1}{\lambda}\\
+%\E\sqbr{\ra^2} & =\int_{a=-\infty}^{\infty} a^2 f_{\ra}\brac{a} \diff{a} \\
+%& \uncover<2->{= \int_{a=0}^{\infty} a^2 \lambda e^{-\lambda a}\diff{a}}\\
+%& \uncover<3->{= a^2 e^{-\lambda a} \large]_{0}^{\infty} + 2 \frac{1}{\lambda} \int_{0}^{\infty} a \lambda e^{-\lambda a} \diff{a}  }\\
+%& \uncover<4->{= \blue{   \frac{2}{\lambda^2}  } }\\ { } \\
+%\uncover<5->{\Var \sqbr{\ra} & = \E \sqbr{\ra^2} - \E\sqbr{\ra}^2 } \uncover<6->{= \blue{ \frac{1}{\lambda^2} }}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Exponential, $\lambda := 1$}
+%
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[legend pos = north west, xlabel=$a$, ylabel=$f_{\ra}\brac{a}$, scale=0.9,ymin=0]
+%\addplot[ name path=f, blue,very thick, domain=0:5, samples=201]  {exp(-x)};
+%\path[name path=axis] (axis cs:0,0) -- (axis cs:2,0);
+%\addplot[blue,dashed, thick, samples=2] coordinates {(0,0)(0,1)};
+%\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=0:2}];
+%\addplot[red, very thick, samples=2] coordinates {(1,0)(1,0.368)};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Call center data}
+%\begin{center}
+%\includegraphics[width=0.5\linewidth]{../figs/continuous_variables/call_center/call_center_interarrival_times_histogram_conditional0} \vspace{0.35cm}\\
+%Sample mean = \uncover<2->{30.8} \quad \quad
+%Sample standard deviation = \uncover<3->{33.6 } \\
+%\end{center}
+%}
+%
+%\frame{
+%\frametitle{Gaussian random variable}
+% \uncover<3->{Change of variables $t = \brac{a-\mu}/\sigma$}
+%\begin{align*}
+%\E\sqbr{\ra} & = \mu \\ 
+%\E\sqbr{\ra^2} & = \int_{a=-\infty}^{\infty} a^2 f_{\ra}\brac{a} \diff{a} \\
+%&  \uncover<2->{= \int_{a=-\infty}^{\infty} \frac{a^2}{\sqrt{2 \pi} \sigma} e^{- \frac{\brac{a-\mu}^2}{2\sigma^2}}  \diff{a} } \\
+%& \uncover<4->{= \frac{\sigma^2}{\sqrt{2 \pi }} \int_{t=-\infty}^{\infty}t^2 e^{- \frac{t^2}{2} } \text{d}t +   \frac{2 \mu \sigma}{\sqrt{2 \pi }} \int_{t=-\infty}^{\infty}t e^{- \frac{t^2}{2} } \text{d}t\\
+%& \quad + \frac{\mu^2}{\sqrt{2 \pi }} \int_{t=-\infty}^{\infty} e^{- \frac{t^2}{2} } \text{d}t }\\
+%& \uncover<5->{ = \frac{\sigma^2}{\sqrt{2 \pi }}\brac{t^2 e^{- \frac{t^2}{2}}]_{-\infty}^{\infty} +  \int_{t=-\infty}^{\infty} e^{- \frac{t^2}{2} } \text{d}t }+ \mu^2 } \\
+%& \uncover<6->{= \sigma^2 + \mu^2 }\\
+% \uncover<7->{\Var \sqbr{\ra} & =\E \sqbr{\ra^2} - \E\sqbr{\ra}^2}   \uncover<8->{ =\blue{ \sigma^2 }}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Gaussian  $\mu := 0$, $\sigma^2:=1$}
+%
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[legend pos = north west, xmin= -4, xmax=4, xlabel=$a$, ylabel=$f_{\ra}\brac{a}$, scale=0.9,ymin=0]
+%\addplot[ name path=f, blue,very thick, domain=-5.5:5.5, samples=201] {exp(-(x^2/2))/sqrt(2 * pi ) };
+%\path[name path=axis] (axis cs:-1,0) -- (axis cs:1,0);
+%\addplot [thick, color=red, fill=red, fill opacity=0.2] fill between[ of=f and axis, soft clip={domain=-1:1}];
+%\addplot[red, very thick, samples=2] coordinates {(0,0)(0,0.399)};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+
+\end{document}

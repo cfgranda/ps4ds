@@ -1,0 +1,91 @@
+%\begin{figure}
+\def \zoomscale{0.6}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (2.5,1.25) { $D_2$ };
+\node at (2.5,4.5) { $D_1$ };
+\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (3.5,3.25) circle (2);  % node {A};
+\node at (3.5,3.25) { $C^{-1}$ };
+\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\begin{scope}
+  \clip  (0,3) rectangle (6,6);
+  \fill[gray!30]  (3.5,3.25) circle (2);
+ % \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (2,2) circle (2); % node {A};
+\end{scope}
+\draw[very thick] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (2.8,3.75) { \scriptsize{$D_1 \cap C^{-1}$} };
+\node at (3,2.5) { \scriptsize{$D_2 \cap C^{-1}$} };
+\node at (3.75,1.75) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.25) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}  \\
+%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0.5,5.5) { $\R$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\node at (0.45,3.85) { $d_1$ };
+\node at (1.75,4) { $\bullet$ $\rnd{d}(\omega_1)$ };
+\node at (0.45,1.85) { $d_2$ };
+\node at (1.75,2) { $\bullet$ $\rnd{d}(\omega_2)$ };
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (1.5,1) -- (4.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.6cm] 
+{ $C$}; 
+\node at (2,1) { $\bullet$ };
+\node at (2,1.75) { $\rnd{c}(\omega_2)$ };
+\node at (4,1) { $\bullet$ };
+\node at (4,1.75) { $\rnd{c}(\omega_1)$ };
+\end{tikzpicture}
+&
+\begin{tikzpicture}[scale=\zoomscale]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\draw[very thick,dashed,<->] (0.5,0) -- (0.5,6);
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\node at (4,4) {$\bullet$};
+\node at (4,5) {  \scriptsize{$\MAT{\rnd{c}(\omega_1) \\ \rnd{d}(\omega_1)}$} };
+\node at (2,2) {$\bullet$ } ;
+\node at (3.15,2) { \scriptsize{$\MAT{\rnd{c}(\omega_2) \\ \rnd{d}(\omega_2)}$} };
+\node at (0,4) { $d_1$ };
+\node at (0,2) { $d_2$ };
+\draw[very thick] (1.5,4) -- (4.5,4);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.6cm] 
+{ $C$}; 
+\end{tikzpicture} % \\
+%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+\end{tabular}
+%\end{figure}

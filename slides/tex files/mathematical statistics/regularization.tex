@@ -1,0 +1,683 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+%\tikzexternalize%[shell escape=-enable-write18]
+%%\tikzset{external/force remake}
+%\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+% \usetheme{ShowFace}
+  \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{ \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Regularization}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Mathematical Statistics} \\ 
+ \vspace{0.4cm}
+Carlos Fernandez-Granda }
+\titlegraphic{ 
+%\hspace{-4cm}
+%\vspace{0.3cm}% \hspace{-1cm}
+%\includegraphics[width=3cm]{nyu_logo.jpg}\hspace{1.4cm}
+%\includegraphics[width=3.35cm]{cds_logo.jpg}\vspace{0.4cm}}
+%\includegraphics[width=2.55cm]{cds_logo.jpg}%\vspace{0.3cm}
+}
+%\definecolor{darkblue}{rgb}{0,0,0.9}
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+%\vspace{0.5cm}
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}%\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+\titlepage
+}
+
+\frame{
+\frametitle{Regression}
+\blue{Goal:} Estimate response from features %\\ $ $\\
+%\uncover<2->{For example, temperature in Versailles (Kentucky) from temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{Linear regression}
+Linear minimum MSE estimator of response $\ry$ given features $\rx$
+ \begin{align*}
+\uncover<1->{\ell_{\op{MMSE}}(\rx) &=  \Sigma_{\rx\ry}^T \Sigma_{\rv{x}}^{-1} \brac{ \rx - \mu_{\rx} } +  \mu_{\ry}}
+\end{align*} $ $\\
+\uncover<2->{Ordinary-least-squares estimator from dataset \\$(x_1,y_1)$, $(x_2,y_2)$, \ldots, $(x_n,y_n)$}
+% \\ { } \\
+%&  \approx 
+ \begin{align*}
+\uncover<2->{\ell_{\op{OLS}} (x_i)  & =}\uncover<2->{ \Sigma_{XY}^T \Sigma_{X}^{-1} \brac{ x_i - m(X) } + m(Y) } 
+\end{align*} $ $ \\
+\uncover<3->{For simplicity, from now on everything centered to have zero mean}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<2->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Training and test error}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/weather/OLS_training_test_error} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression}
+\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+\begin{align*}
+ \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+ \end{align*} 
+\uncover<2->{\textbf{Solution:} \blue{Regularization}, penalize the norm of the coefficients
+\begin{align*}
+   \beta_{\op{RR}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{\lambda \sum_{j=1}^{d} \beta_j^2}
+\end{align*} 
+}
+\uncover<3->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<4->{When $\lambda \rightarrow 0$?} \uncover<5->{\blue{$\beta_{\op{RR}} \rightarrow \beta_{\op{OLS}}$} }\\ $ $ \\
+\uncover<6->{When $\lambda \rightarrow \infty$?} \uncover<7->{\blue{$\beta_{\op{RR}} \rightarrow 0$}}
+}
+
+\frame{
+\frametitle{Temperature prediction via ridge regression ($n=200$)}
+\centering 
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{How should we choose $\lambda$?}
+\uncover<2->{
+\centering 
+%\vspace{-0.7cm}
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/weather/ridge_alpha} \vspace{0.6cm} \\ 
+}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ OLS & \uncover<2->{Ridge regression}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/OLS_coefficients}
+&
+\uncover<2->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_training_test_error}
+   \end{center}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{\op{train}} & := X_{\op{train}} \beta_{\op{true}} + \blue{\rz} \\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<3->{Noise $\rnd{z}$ is \blue{i.i.d. with variance $\sigma^2$} and independent from the features} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<4->{For simplicity, everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 0.1)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 2)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 10)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Empirical observations}
+\begin{itemize}
+\item<2-> OLS coefficients are centered at true coefficients \\ $ $ 
+\item<3-> Variance decreases as number of training data \blue{$n$} grows \\ $ $
+\item<4-> When features are collinear, variance is large in \blue{directions of low feature variance}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Empirical observations}
+\begin{itemize}
+\item<2-> Unlike OLS, ridge-regression estimates are \blue{not centered} at true coefficients \\ $ $ 
+\item<3-> As $\lambda$ increases, variance \blue{decreases}
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{OLS coefficients}
+ \begin{align*}
+\uncover<1->{\ell_{\op{OLS}} (x_i)  & = \blue{\beta_{\op{OLS}}^T} \,x_i } \\ { } \\
+\uncover<1->{ \beta_{\op{OLS}} & =  \Sigma_{X}^{-1} \Sigma_{XY}}\\
+ \uncover<6->{ & = \blue{\beta_{\op{true}}}+ \red{\Sigma_{X}^{-1} \widetilde{\Sigma}_{XZ}} \quad \red{overfitting!}}\\ { } \\
+ \uncover<2->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_iy_i} \\
+  \uncover<3->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_i(x_i^T\beta_{\op{true}} + \rnd{z}_i)} \\
+ \uncover<4->{& =   \brac{\frac{1}{n-1} \sum_{i=1}^{n}x_ix_i^T}\beta_{\op{true}} +  \frac{1}{n-1} \sum_{i=1}^{n}x_i \rnd{z}_i} \\
+ \uncover<5->{& = \Sigma_{X}\beta_{\op{true}}+  \widetilde{\Sigma}_{XZ} }
+\end{align*}
+}
+
+%\frame{
+%\frametitle{OLS cost function in matrix vector form}
+% \begin{align*}
+%\sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 &= \normTwo{ y_{\op{train}} -X_{\op{train}} \beta}^2 
+%   \end{align*}
+%  \begingroup
+%\renewcommand*{\arraystretch}{1.25}
+% \begin{align*}
+% \uncover<2->{
+%   y_{\op{train}} & = \MAT{y_1 \\ y_2 \\ \cdots \\ y_n }
+%}  \qquad
+% \uncover<3->{
+% X_{\op{train}}  := \MAT{x_1^T \\ x_2^T \\ \cdots \\ x_n^T } 
+% } 
+%\end{align*}
+%\endgroup
+%}
+
+\frame{
+\frametitle{Ridge regression cost function}
+  \begingroup
+\renewcommand*{\arraystretch}{1.25}
+ \begin{align*}
+  & \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \lambda \sum_{j=1}^{d} \beta_j^2 \\
+  \uncover<2->{&= \normTwo{ y_{\op{train}} -X_{\op{train}} \beta}^2 +  \normTwo{ 0 -\sqrt{\lambda} I \beta}^2} \\
+\uncover<3->{& =  \normTwo{ \MAT{y_{\op{train}} \\ 0 } - \MAT{X_{\op{train}} \\ \sqrt{\lambda} I } \beta}^2}\\
+\uncover<4->{   & = \normTwo{ y_{\op{RR}}  -X_{\op{RR}}\beta}^2 }
+   \end{align*}
+\endgroup $ $ \\
+ \uncover<5->{
+Equivalent to OLS cost function with
+ \begin{align*}
+   X_{\op{RR}} & := \MAT{X_{\op{train}} \\ \sqrt{\lambda} I } \qquad y_{\op{RR}}  := \MAT{y_{\op{train}} \\ 0 } 
+  \end{align*}
+}
+}
+
+\frame{
+\frametitle{OLS estimator in matrix-vector form}
+\begin{align*}
+ \beta_{\op{OLS}} 
+ & = \arg \min_{\beta } \normTwo{X_{\op{train}} \beta - y_{\op{train}}}^2 \\
+ & = \Sigma_{X}^{-1}\Sigma_{XY}  \\
+  \uncover<4->{& = \brac{X_{\op{train}}^TX_{\op{train}}}^{-1}X_{\op{train}}^Ty_{\op{train}} }\\ { } \\
+ \uncover<2->{\Sigma_{X} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_ix_i^T  =  \frac{1}{n-1} X_{\op{train}}^TX_{\op{train}}} \\ 
+ \uncover<3->{ \Sigma_{XY} & =  \frac{1}{n-1} \sum_{i=1}^{n}x_iy_i = \frac{1}{n-1}X_{\op{train}}^Ty_{\op{train}}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Ridge-regression estimator}
+ \begin{align*}
+ \beta_{\op{RR}} & =  \arg \min_{\beta}  \normTwo{ y_{\op{RR}}  -X_{\op{RR}} \beta}^2  \\ 
+  \uncover<2->{ & = \brac{X_{\op{RR}}^TX_{\op{RR}}}^{-1}X_{\op{RR}}^Ty_{\op{RR}}}  \\
+ \uncover<3->{ &= \brac{\MAT{X_{\op{train}}^T & \sqrt{\lambda} I}\MAT{X_{\op{train}} \\ \sqrt{\lambda} I} }^{-1} \MAT{X_{\op{train}}^T & \sqrt{\lambda} I}\MAT{y_{\op{train}} \\ 0 } }\\
+& \uncover<4->{ =\brac{ X_{\op{train}}^TX_{\op{train}} + \lambda I }^{-1} X_{\op{train}}^T y_{\op{train}} } \\
+& \uncover<5->{ =\brac{ \Sigma_{X} \blue{+ \frac{\lambda}{n-1} I} }^{-1}  \Sigma_{XY} }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Ridge-regression coefficients}
+ \begin{align*}
+\uncover<1->{\ell_{\op{RR}} (x_i)  & = \blue{\beta_{\op{RR}}^T} \,x_i } \\ { } \\
+\uncover<1->{ \beta_{\op{RR}} & =   \brac{ \Sigma_{X} \blue{+ \frac{\lambda}{n-1} I} }^{-1}  \Sigma_{XY}}\\
+ \uncover<3->{ & = \blue{ \brac{ \Sigma_{X} \blue{+ \frac{\lambda}{n-1} I} }^{-1} \Sigma_{X}\beta_{\op{true}}}+ \red{\brac{ \Sigma_{X} + \frac{\lambda}{n-1} I }^{-1} \widetilde{\Sigma}_{XZ}} }\\ { } \\
+ \uncover<2->{ \Sigma_{XY} & =  \Sigma_{X}\beta_{\op{true}}+  \widetilde{\Sigma}_{XZ} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Empirical observations}
+\begin{itemize}
+\item<2-> Unlike OLS, ridge-regression estimates are \blue{not centered} at true coefficients \\ $ $ 
+\item<3-> As $\lambda$ increases, variance \blue{decreases}
+\end{itemize}
+}
+
+\frame{
+\frametitle{Collinear features ($n:=8$)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_x_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 OLS coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_betas_n0_rho0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 0.1)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 2)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{100 ridge-regression coefficients ($\lambda$ := 10)}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/correlated_features/linear_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Sparse regression}
+\uncover<2->{\textbf{Goal:} Identify a \blue{small subset} of features that provide a good fit} \\ $ $ \\
+\uncover<3->{Equivalently, find \blue{sparse} coefficients $\beta$ that provide a good fit}  \\ $ $ \\
+\uncover<4->{If $k$ out of $d$ coefficients are nonzero}
+%Let $\ml{K}$ be the set of nonzero coefficients and $d$ the total number of features
+% \begin{enumerate}
+%\item<2-> Provides good fit to the data
+%\begin{align*}
+%x_i^T\beta \approx y_i, \qquad 1 \leq i \leq n 
+%\end{align*}
+%\item<3-> Is as \blue{sparse} as possible
+% \end{enumerate}
+%if the coefficient vector $\beta \in \R^d$ has $k$ nonzero entries, then the resulting model just depends on the corresponding $k$ features, because
+\begin{align*}
+  \uncover<4->{\sum_{j =1}^{d} \beta[\,j] x[\,j]} \uncover<5->{ = \sum_{j \in \ml{K}} \beta[\,j] x[\,j]}
+\end{align*}  
+\uncover<5->{where $x \in \R^d$ is a feature vector and $\ml{K}$ the set of nonzero coefficients}
+}
+
+\frame{
+\frametitle{Ridge regression}
+%%\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+%\begin{align*}
+% \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+% \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+% \end{align*} $ $ 
+\uncover<1->{Ridge regression penalizes the $\ell_2$ norm of the coefficients
+\begin{align*}
+   \beta_{\op{RR}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{\lambda \sum_{j=1}^{d} \beta_j^2}
+\end{align*} 
+}
+\uncover<1->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<2->{Does this produce \blue{sparse coefficients?}}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{i} & := x_{i}[1] + \rz \quad 1 \leq i \leq n\\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1[1] & x_1[2] \\ x_2[1] & x_2[2] \\ \cdots \\ x_n[1] & x_n[2] } } \qquad \uncover<3->{\beta_{\op{true}} = \blue{\MAT{1 \\ 0}} }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<4->{Noise $\rnd{z}$ is i.i.d. with fixed variance} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<5->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Ridge regression: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_ridge_lambda2} 
+\end{center}
+}
+
+%\frame{
+%\frametitle{What is going on?}
+%\uncover<2->{Promoting sparsity requires shrinking entries} \\ $ $ \\
+%\uncover<3->{Ridge regression \blue{shrinks} the OLS coefficients \emph{in the \blue{principal directions} of the features}} \\ $ $ \\
+%\uncover<4->{Principal directions are usually dense, so ridge-regression coefficients are \blue{not sparse}}
+%}
+
+
+\frame{
+\frametitle{$\ell_2$ norm vs $\ell_1$ norm}
+\begin{align*}
+  \normTwo{\beta} & :=\sqrt{ \sum_{i = 1}^{d} \beta[i]^2 } \\ { } \\
+   \uncover<2->{\normOne{\beta} & := \sum_{i = 1}^{d} \abs{\beta[i]}}
+\end{align*}
+}
+
+\frame{
+\frametitle{$\ell_2$ norm vs $\ell_1$ norm}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{alignat*}{3}
+\uncover<2->{\beta_{\op{dense}} &:= \MAT{\frac{1}{\sqrt{d}} \\ \frac{1}{\sqrt{d}} \\ \cdots \\ \frac{1}{\sqrt{d}}}  }
+\qquad \qquad \qquad \quad
+\uncover<3->{ && \quad \beta_{\op{sparse}} && := \MAT{1 \\ 0 \\ \cdots \\ 0} } 
+ \\ { } \\
+\uncover<4->{\normTwo{\beta_{\op{dense}}}^2 & = \sum_{i=1}^{d} \beta_{\op{dense}}[i]^2 } 
+\qquad \quad &&
+\uncover<6->{\normTwo{\beta_{\op{sparse}}}^2 && = \sum_{i=1}^{d} \beta_{\op{sparse}}[i]^2 }
+ \\
+\uncover<5->{& = 1} && && \uncover<7->{= 1} \\ 
+\uncover<8->{\normOne{\beta_{\op{dense}}} & = \sum_{i=1}^{d} \abs{\beta_{\op{dense}}[i] } }
+ \qquad \qquad &&
+\uncover<10->{\normOne{\beta_{\op{sparse}}} && = \sum_{i=1}^{d} \abs{\beta_{\op{sparse}}[i] } }\\
+\uncover<9->{& = \blue{\sqrt{d}}} && &&\uncover<11->{ = \blue{1}}
+\end{alignat*}
+\endgroup
+}
+
+\frame{
+\frametitle{The lasso}
+%\textbf{Problem:} For small $n$, large coefficients \blue{overfit} the training data
+%\begin{align*}
+% \beta_{\op{OLS}}  & = \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+% \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 
+% \end{align*} 
+\uncover<2->{Regularization penalizes the \blue{$\ell_1$ norm} of the coefficients\\ (instead of $\ell_2$ norm)
+\begin{align*}
+   \beta_{\op{lasso}}  & := \arg \min_{ \linearconst } % \normcov{  \rb - ( \linearconst  \ra + \addconst) }^2\\
+ \sum_{i=1}^{n}\brac{ y_i - \linearconst^T x_i  }^2 + \blue{ \lambda \normOne{\beta} }
+\end{align*} 
+}
+\uncover<2->{$\lambda >0$ is a regularization parameter} \\
+$ $\\
+%\uncover<3->{$\lambda I$ increases the singular values of $X^TX$}\\$ $\\
+\uncover<3->{Does this produce \blue{sparse coefficients?}}
+}
+
+\frame{
+\frametitle{Linear response with random additive noise}
+\begingroup
+\renewcommand*{\arraystretch}{1.25}
+\begin{align*}
+\ry_{i} & := x_{i}[1] + \rz \quad 1 \leq i \leq n\\ { } \\
+\uncover<2->{X_{\op{train}} & := \MAT{x_1[1] & x_1[2] \\ x_2[1] & x_2[2] \\ \cdots \\ x_n[1] & x_n[2] } } \qquad \uncover<3->{\beta_{\op{true}} = \blue{\MAT{1 \\ 0}} }%\label{eq:design_matrix_X}
+\end{align*}
+\endgroup $ $ \\ 
+\uncover<4->{Noise $\rnd{z}$ is i.i.d. with fixed variance} \\ $ $ \\
+% \uncover<2->{Noise $\rnd{z}$ is independent from the features $\rnd{x}$} \\ $ $ \\
+\uncover<5->{Everything is centered to have zero mean}% \\ $ $ \\
+%\uncover<3->{What MSE can we hope to achieve?} \uncover<4->{$\sigma^2$}
+}
+
+\frame{
+\frametitle{Lasso: Small $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda0} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Medium $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda1} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso: Large $\lambda$}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/sparse_regression_2_features_lasso_lambda2} 
+\end{center}
+}
+
+\frame{
+\frametitle{Lasso coefficients}
+\begin{center}
+\includegraphics[width=0.8\linewidth]{../figs/regression_classification/lasso/lasso_two_features_lambda} 
+\end{center}
+}
+
+
+\frame{
+\frametitle{OLS cost function}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/OLS_landscape_sparse} & \uncover<2->{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$  \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_OLS} }
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Regularization term (medium $\lambda$)}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/l1_landscape_sparse} & \uncover<2->{{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$ } \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_l1_regularization}  }     
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Lasso cost function (medium $\lambda$)}
+\begin{tabular}{  
+>{\centering\arraybackslash}m{0.55\linewidth} >{\centering\arraybackslash}m{0.35\linewidth}   }
+   \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/lasso_landscape} & \uncover<2->{{\footnotesize $\beta[1]:=\beta_{\op{lasso}}[1]$ } \includegraphics[width=\linewidth]{../figs/regression_classification/lasso/slice_lasso} }      
+   \end{tabular}
+}
+
+\frame{
+\frametitle{Temperature prediction}
+\uncover<1->{\blue{Response:} Temperature in Versailles (Kentucky)} \\ $ $ \\ 
+\uncover<1->{\blue{Features:} Temperatures at $133$ other locations}
+}
+
+\frame{
+\frametitle{OLS coefficients (large $n$)}
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_coeffs_map} 
+\end{center}
+}
+
+\frame{
+\frametitle{OLS coefficients}
+\begin{center}
+\includegraphics[width=0.7\linewidth]{../figs/regression_classification/weather/OLS_coefficients} 
+\end{center}
+}
+
+\frame{
+\frametitle{Ridge regression ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/ridge_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Lasso ($n=200$)}
+\centering 
+\includegraphics[width=0.9\linewidth]{../figs/regression_classification/weather/lasso_coeffs_reg_param}
+}
+
+\frame{
+\frametitle{Lasso ($n=200$)}
+\centering 
+\includegraphics[width=0.65\linewidth]{../figs/regression_classification/weather/lasso_alpha}
+}
+
+\frame{
+\frametitle{Coefficients}
+\begin{tabular}{  
+ >{\centering}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Ridge regression & \uncover<2->{Lasso}  \\ 
+ & \\
+ \includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/ridge_coefficients}
+&
+\uncover<2->{\includegraphics[width=1.05\linewidth]{../figs/regression_classification/weather/lasso_coefficients}}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Error}
+ \begin{center}
+ \includegraphics[width=\linewidth]{../figs/regression_classification/weather/OLS_ridge_lasso_training_test_error}
+   \end{center}
+}
+
+
+\end{document}

@@ -1,0 +1,434 @@
+\documentclass[handout]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, urlcolor=blue}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{The Probability Density Function}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+These slides are based on the book \href{https://www.ps4ds.net}{Probability and Statistics for Data Science} by Carlos Fernandez-Granda, available for purchase \href{https://a.co/d/cAss9mO}{here}. A free preprint, videos, code, slides and solutions to exercises are available at \url{https://www.ps4ds.net} 
+}
+
+
+\frame{
+\frametitle{Goal}
+
+Define probability density and describe its properties
+}
+
+\frame{
+\frametitle{Continuous random variables}
+ \def \zoomscale{0.7}
+\begin{tabular}{>{\centering\arraybackslash}m{0.45\linewidth}  >{\centering\arraybackslash}m{0.45\linewidth}  }
+\uncover<1->{\begin{tikzpicture}[scale=0.7]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,5.5) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+  \fill[gray!30]  (4.25,4.25) circle (1.25);
+\draw[very thick]  (4.25,4.25) circle (1.25);
+ \fill[gray!30]  (0.5,0.5) rectangle (3,3);
+ \draw[very thick] (0.5,0.5) rectangle (3,3);
+\node at (1.7,2.25) { $\ml{I}_2^{-1}$ };
+\node at (4.25,4) { $\ml{I}_1^{-1}$ };
+\node at (1.25,1) { $\bullet$ $\omega_3$ };
+\node at (2.25,1.45) { $\bullet$ $\omega_2$ };
+\node at (4.5,4.75) { $\bullet$ $\omega_1$ };
+\end{tikzpicture}}  &
+\begin{tikzpicture}[scale=0.7]
+%\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (-0.5,1) -- (7,1);
+\draw[very thick] (0.8,1) -- (2,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(0.8,1) -- (2,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_1$};
+\node at (1.5,1) { $\bullet$ };
+\node at (1.5,1.5) { $\rnd{a}(\omega_1)$ };
+\draw[very thick] (3,1) -- (5.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(3,1) -- (5.5,1) node [black,midway,yshift=-0.6cm] 
+{ $\ml{I}_2$};
+\node at (3.5,1) { $\bullet$ };
+\node at (3.5,1.5) { $\rnd{a}(\omega_2)$ };
+\node at (5,1) { $\bullet$ };
+\node at (5,1.5) { $\rnd{a}(\omega_3)$ };
+\end{tikzpicture}
+\end{tabular}
+}
+
+\frame{
+\frametitle{Continuous random variables}
+We describe continuous random variables in terms of the probability that they belong to \blue{any interval}\\ $ $ \\
+\uncover<2->{How do we encode this information?} 
+}
+
+\frame{
+\frametitle{Cumulative distribution function}
+The cumulative distribution function (cdf) of a random variable $\ra$ is \\ $ $ \\
+\begin{align*}
+F_{\ra}\brac{a} & := \P( \rnd{a} \leq a ) %\P \brac{ X \leq x }.
+\end{align*} $ $ \\
+\uncover<2->{Probability that $\ra$ is less than or equal to $a$, for all $a \in \R$}
+}
+
+
+\frame{
+\frametitle{Probability of an interval}
+
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -1, xmax=4.9, ymin=-0.1, ymax=1.2, xlabel=$x$,
+ylabel=$F_{\ra}(x)$,extra x ticks={0.5, 2.5},width=0.9\textwidth,
+        height=0.5\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\addplot[ only marks, purple, very thick] coordinates  {(0.5,0.25)};
+\addplot[ only marks, purple, very thick] coordinates  {(2.5,0.625)};
+\addplot[dashed,red, thick, samples=2] coordinates {(0.5,0.25)(2.75,0.25)};
+\addplot[dashed,red, thick, samples=2] coordinates {(2.5,0.625)(2.75,0.625)};
+\draw [thick,decoration={brace,mirror,raise=5pt},decorate] 
+  (axis cs:2.6,0.25) --
+    node[right=7pt] { {{$P$($\ra$ $\in$ $(0.5,2.5]$)}}} 
+  (axis cs:2.6,0.625);
+\end{axis}
+\end{tikzpicture} 
+\end{center} 
+}
+
+\frame{
+\frametitle{Probability density}
+The cdf is a \blue{global} quantity \\ $ $ \\
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.9\textwidth,
+        height=0.4\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\uncover<2->{How can we characterize \blue{local} behavior?}\\ $ $ \\
+\uncover<3->{Use density!}
+}
+
+\frame{
+\frametitle{Probability density}
+
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -1.2, xmax=0.8, ymin=-3, ymax=1.5, 
+legend entries={\footnotesize{$P\brac{\ra \in [a-\epsilon,a] }\approx \epsilon f_{\ra}(a)$}},
+    legend pos=south west,
+    legend style={draw=none},
+    xtick style={draw=none},
+   xticklabels={$a$,\footnotesize $-$,$\epsilon$,$a$}, xtick={-0.2,-0.15,-0.1,0},
+yticklabels={0,$f_{\ra}(a)$}, ytick={-3,1},
+xticklabel style={yshift=-2pt},width=\textwidth,
+        height=0.55\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[teal,very thick, domain=-1.2:0.8, samples=201,name path=pdf] {(1 - x^2 + x^3};
+\path[name path=axispdf] (axis cs:-0.2,-3) -- (axis cs:0.2,-3);
+\addplot [thick, color=red, fill=violet,opacity = 0.7] fill between[ of=axispdf and pdf, soft clip={domain=-0.2:0}];
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{The density is the derivative of the cdf}
+\begin{align*}
+f_{\ra}(a) & = \lim_{\epsilon \rightarrow 0} \frac{\P(a-\epsilon \leq \ra \leq a )}{\epsilon} \\
+& \uncover<2->{ = \lim_{\epsilon \rightarrow 0} \frac{F(a ) - F(a-\epsilon)}{\epsilon} } \\
+& \uncover<3->{ = \frac{ \text{d} F_{\ra}\brac{a} }{ \diff{a} }} 
+\end{align*}
+}
+
+\frame{
+\frametitle{The pdf is the derivative of the cdf}
+
+\begin{center}
+\begin{tikzpicture}% [font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$F_{\ra}(a)$,width=0.9\textwidth,
+        height=0.4\textwidth]
+\addplot[blue, very thick, samples=2] coordinates {(-1,0)(0,0)};
+\addplot[blue, very thick, samples=2] coordinates {(0,0)(1,0.5)};
+\addplot[blue, very thick, samples=2] coordinates {(1,0.5)(2,0.5)};
+\addplot[blue, very thick, domain=2:3, samples=21] {0.5+0.5 *(x-2)^2};
+\addplot[ blue, very thick, samples=2] coordinates  {(3,1)(5,1)};
+\end{axis}
+\end{tikzpicture} \vspace{0.2cm}\\
+ \uncover<2->{ 
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$a$,
+ylabel=$f_{\ra}(a)$,width=0.9\textwidth, height=0.4\textwidth
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[blue, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(1,0)(2,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(3,0)(5,0)};
+\addplot[blue, very thick, samples=2,name path=constant] coordinates {(0,0.5)(1,0.5)};
+\addplot[blue, very thick, samples=2,name path=linear] coordinates {(2,0)(3,1)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:5,0);
+\addplot[dashed,blue, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[dashed,blue, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\addplot[dashed, blue, very thick, samples=2] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Probability density function}
+Let $\ra: \Omega \rightarrow \R$ be a random variable with cdf $F_{\ra}$\\ $ $ \\ 
+If $F_{\ra}$ is differentiable, the \blue{probability density function} (pdf) of $\ra$ is
+\begin{align*}
+f_{\ra}\brac{a} & :=  \frac{ \diff{ F_{\ra} }\brac{a} }{ \diff{a} }
+%\\ & = \lim_{h \rightarrow 0} \frac{F_{\ra}\brac{x + h} - F_{\ra}\brac{a} }{h}.
+\end{align*}
+}
+
+\frame{
+\frametitle{Uniform distribution}
+
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -0.5, xmax=1.5, ymin=-0.2, ymax=1.5, xlabel=$u$,
+ylabel=$F_{\rnd{u}}(u)$,
+xticklabels={0,0.5,1}, xtick={0,0.5,1},
+yticklabels={0,0.5,1}, ytick={0,0.5,1},width=0.7\textwidth,
+        height=0.5\textwidth]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[black, very thick,  samples=2] coordinates {(1,1)(1.5,1)};
+\addplot[black, very thick, samples=2] coordinates {(0,0)(1,1)};
+\end{axis}
+\end{tikzpicture}
+\end{center} 
+}
+
+\frame{
+\frametitle{Uniform distribution}
+\begin{center}
+\begin{tikzpicture}[scale=1]
+\begin{axis}[xmin= -0.5, xmax=1.5, ymin=-0.2, ymax=1.5, xlabel=$u$,
+ylabel=$f_{\rnd{u}}(u)$,
+xticklabels={0,0.5,1}, xtick={0,0.5,1},
+yticklabels={0,0.5,1}, ytick={0,0.5,1},width=0.7\textwidth,
+        height=0.5\textwidth]
+%\addplot+[ycomb, black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[black, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[black, very thick,  samples=2] coordinates {(1,0)(1.5,0)};
+\addplot[black, very thick, samples=2] coordinates {(0,1)(1,1)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[dashed, black, very thick, samples=2] coordinates {(1,0)(1,1)};
+\addplot[dashed,black, very thick, samples=2] coordinates {(0,0)(0,1)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Uniform distribution}
+A uniform random variable $\rnd{u}$ on the interval $[a,b]$ has pdf
+\begin{align*}
+f_{\rnd{u}}(u) &= 
+\begin{cases} 
+\frac{1}{b-a}, \qquad & \text{if } a \leq u \leq b\\
+0, \qquad & \text{otherwise}
+\end{cases}
+\end{align*} $ $ \\ $ $ \\
+\uncover<2->{Can a pdf be larger than one?}
+}
+
+\frame{
+\frametitle{Using pdf to compute probabilities}
+For an interval
+\begin{align*}
+\P \brac{ a < \ra \leq b  } &= F_{\ra}\brac{b} - F_{\ra}\brac{a}\\
+& \uncover<2->{ =  \int_{a}^{b} f_{\ra}\brac{a} \diff{a}} \qquad \qquad \qquad \qquad \qquad \qquad \qquad { } 
+\end{align*}
+\uncover<3->{For any countable union of disjoint intervals, $B = \cup_{i} \ml{I}_i$}
+\begin{align*}
+\uncover<3->{ \P \brac{ \ra \in B } &= \P \brac{ \ra \in  \cup_{i} \ml{I}_i  }}\\
+\uncover<4->{ & = \sum_{i=1}^{n}   \P \brac{ \ra \in \ml{I}_i } }\\
+\uncover<5->{ & = \sum_{i=1}^{n}   \int_{\ml{I}_i} f_{\ra}\brac{a} \diff{a} }\\
+\uncover<6->{ &  = \int_B f_{\ra}\brac{a} \diff{a}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Using pdf to compute probabilities}
+
+\begin{center}
+\begin{tikzpicture}%[font=\footnotesize]
+\begin{axis}[xmin= -0.5, xmax=3.5, ymin=-0.1, ymax=1.2, xlabel=$x$,
+ylabel=$f_{\ra}(x)$,width=0.95\textwidth, height=0.5\textwidth, legend entries={{$P\brac{\ra \in(0.5,2.5]}$}},
+    legend pos=north west,
+    legend style={draw=none}
+    ]
+    \addlegendimage{only marks, mark=square*,color=violet, fill=violet,opacity = 0.7}
+\addplot[blue, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(1,0)(2,0)};
+\addplot[blue, very thick,  samples=2] coordinates {(3,0)(5,0)};
+\addplot[blue, very thick, samples=2,name path=constant] coordinates {(0,0.5)(1,0.5)};
+\addplot[blue, very thick, samples=2,name path=linear] coordinates {(2,0)(3,1)};
+\path[name path=axis] (axis cs:0,0) -- (axis cs:5,0);
+\addplot [thick, color=violet, fill=violet,opacity = 0.7] fill between[ of=constant and axis, soft clip={domain=0.5:1}];
+\addplot [thick, color=violet, fill=violet,opacity = 0.7] fill between[ of=linear and axis, soft clip={domain=2:2.5}];
+\addplot[dashed,blue, very thick, samples=2] coordinates {(0,0)(0,0.5)};
+\addplot[dashed,blue, very thick, samples=2] coordinates {(1,0)(1,0.5)};
+\addplot[dashed, blue, very thick, samples=2] coordinates {(3,0)(3,1)};
+\end{axis}
+\end{tikzpicture} 
+\end{center}
+}
+
+\frame{
+\frametitle{Properties}
+Are pdfs always \blue{nonnegative}? \\ $ $ \\
+\uncover<2->{Yes, because the cdf is \blue{nondecreasing}} \\ $ $ \\
+\begin{align*}
+\uncover<3->{ \int_{\R}f_{\ra}(a)\diff{a} } \uncover<4->{= \P \brac{\ra \in \R} } \uncover<5->{= 1}
+\end{align*}
+}
+
+\frame{
+\frametitle{What functions are valid pdfs?}
+Any nonnegative function $f:\R \rightarrow \R$ 
+\begin{align*}
+\int_{\R}f(a)\diff{a} = 1
+\end{align*}
+can be interpreted as the pdf of a continuous random variable\\ $ $ \\
+\uncover<2->{We can reverse engineer the underlying probability space}
+}
+
+\frame{
+\frametitle{What have we learned?}
+Definition and properties of probability density function
+}
+
+\end{document}

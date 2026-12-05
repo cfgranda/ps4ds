@@ -1,0 +1,1253 @@
+\documentclass{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\usepackage{pifont,wasysym}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par% \vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{% \vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Discrete and Continuous Variables (Review)}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+  \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+\frame{
+\frametitle{Plan}
+\begin{itemize}
+\item Mathematical definition\\ $ $  \\
+\item Conditional distribution of continuous variables given discrete variables \\ $ $ \\
+\item Conditional distribution of discrete variables given continuous variables\\ $ $ \\
+\item Bayesian models \\ $ $ \\
+\item Modeling an election
+\end{itemize}
+}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+How can we jointly model discrete and continuous quantities? \\ $ $ \\
+\uncover<2->{We represent them as random variables \blue{in the same probability space}}
+}
+
+\frame{
+\frametitle{Discrete and continuous variables}
+\def \zoomscale{0.45}
+\begin{tabular}{>{\centering\arraybackslash}m{0.3\linewidth}  >{\centering\arraybackslash}m{0.3\linewidth} >{\centering\arraybackslash}m{0.3\linewidth}  }
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+%\fill[gray!30] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (2.5,1.25) { $D_2$ };
+\node at (2.5,4.5) { $D_1$ };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\fill[gray!30] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (3.5,3.25) circle (2);  % node {A};
+\node at (3.5,3.25) { $C^{-1}$ };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture}
+}
+&
+\uncover<4->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-1) rectangle (6.5,6.5);
+\node at (0.25,-0.45) { $\Omega$ };
+\draw[very thick] (0,0) -- (6,0) -- (6,6) -- (0,6) -- (0,0);
+\begin{scope}
+  \clip  (0,3) rectangle (6,6);
+  \fill[gray!30]  (3.5,3.25) circle (2);
+ % \draw[very thick] (1,0.5) -- (4.5,0.5) -- (4.5,4) -- (1,4) -- (1,0.5);
+%\draw[very thick] (2,2) circle (2); % node {A};
+\end{scope}
+\draw[very thick] (3.5,3.25) circle (2); % node {A};
+\draw[very thick] (0,0) rectangle (6,3);
+\draw[very thick] (0,3) rectangle (6,6);
+\node at (3,3.5) { \scriptsize{$D_1 \cap C^{-1}$} };
+\node at (4.25,4.25) { $\bullet$ $\omega$ };
+\end{tikzpicture} 
+} 
+\\
+%$A^{-1} :=\set{\omega }{\rnd{a}(\omega) \in A}$ &
+%$B^{-1} :=\set{\omega }{\rnd{b}(\omega) \in B}$ &
+\uncover<2->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+%\node at (0.5,5.5) { $\R$ };
+\draw[very thick,dashed,<->] (1,0) -- (1,6);
+\node at (0.45,3.85) { $d_1$ };
+\node at (2,4) { $\bullet$ $\rnd{d}(\omega)$ };
+\node at (0.45,1.85) { $d_2$ };
+\end{tikzpicture}
+}
+&
+\uncover<3->{
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\node at (0.5,0.5) { $\R$ };
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\draw[very thick] (1.5,1) -- (4.5,1);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.4cm] 
+{ $C$}; 
+\node at (4,1) { $\bullet$ };
+\node at (4,1.75) { $\rnd{c}(\omega)$ };
+\end{tikzpicture}
+}
+&
+\begin{tikzpicture}[scale=0.45]
+\clip (-0.5,-0.5) rectangle (6.5,6.5);
+\draw[very thick,dashed,<->] (0.5,0) -- (0.5,6);
+\draw[very thick,dashed,<->] (0,1) -- (6,1);
+\node at (0,4) { $d_1$ };
+\node at (0,2) { $d_2$ };
+\draw[very thick] (1.5,4) -- (4.5,4);
+\draw [decorate,decoration={brace,amplitude=5pt,mirror},xshift=0pt,yshift=-4pt]
+(1.5,1) -- (4.5,1) node [black,midway,yshift=-0.4cm] 
+{ $C$}; 
+\node at (4,4) {$\bullet$};
+\node at (4,5) {  \scriptsize{$\MAT{\rnd{c}(\omega) \\ \rnd{d}(\omega)}$} };
+\end{tikzpicture} % \\
+%\footnotesize{$\P(\ra \in A) = \P(\omega \in A^{-1})$} & 
+%\footnotesize{$\P(\rb \in B) = \P(\omega \in B^{-1})$} & 
+%\footnotesize{$\P \brac{ \MAT{\ra\\ \rb} \in A\times B}  = \P(\omega \in A^{-1}\cap B^{-1})$}
+\end{tabular}
+}
+
+\frame{
+\frametitle{User interface}
+Joint pmf? \uncover<2->{\xmark} \\ $ $ \\
+\uncover<1->{Joint pdf?} \uncover<2->{\xmark} \\ $ $ \\
+\uncover<1->{Joint cdf?} \uncover<2->{\tick} \uncover<2->{but \frownie}\\ $ $\\
+\uncover<1->{Alternatives?} \uncover<2->{How about marginal pmf and conditional cdf/pdf?} 
+}
+
+\frame{
+\frametitle{Pmf + conditional cdf / pdf} 
+Discrete random variable $\rnd{d}$ and continuous random variable $\rnd{c}$ \\ $ $ \\
+\begin{align*}
+\uncover<1->{\P \brac{ \rnd{d}=d, \rnd{c} \leq c }} & \uncover<2->{= \P \brac{ \rnd{d} = d } \P\brac{\rnd{c} \leq c \cnd \rnd{d}=d} } \\ 
+&   \uncover<2->{= \red{p_{\rnd{d}}\brac{ d } } \; \blue{ F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} } }
+\end{align*} $ $ \\
+\begin{align*}
+\uncover<2->{f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} & := \lim_{\epsilon \rightarrow 0} \frac{ \P ( c - \epsilon < \rnd{c} \leq c \cnd \rnd{d} = d )}{\epsilon} }\\
+\uncover<3->{& = \lim_{\epsilon \rightarrow 0} \frac{ F_{\rnd{c}\cnd \rnd{d}} (c \cnd d) -F_{\rnd{c}\cnd \rnd{d}} (c - \epsilon \cnd d)}{\epsilon}} \\
+\uncover<3->{& = \frac{ \text{\emph{d}} F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d}}{\text{\emph{d}}c }}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mauna Loa}
+Temperature ($\rnd{c}$) and precipitation ($\rnd{d}$)
+}
+
+\frame{
+\frametitle{Marginal pmf of precipitation}
+ \begin{center}
+  \includegraphics[width=0.55\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Conditional pdf of temperature given precipitation}
+ \begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \end{center}
+ }
+
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{c}$}
+We know $p_{\rnd{d}}$ and $f_{\rnd{c} \cnd \rnd{d}}(\cdot \cnd d)$ for all $d$\\ $ $ \\
+Marginal distribution of $\rnd{c}$? \\ 
+\begin{align*}
+ \uncover<1->{F_{\rnd{c}} \brac{c} & =} \uncover<2->{\P \brac{\rnd{c} \leq c} }\\ 
+& \uncover<2->{= \sum_{d \in D} \P \brac{\rnd{d} = d} \P \brac{\rnd{c} \leq c \cnd \rnd{d}=d} }\\
+& \uncover<2->{= \sum_{d \in D} p_{\rnd{d}}\brac{d} F_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d} }\\ { } \\
+\uncover<2->{f_{\rnd{c}} \brac{c} & = \sum_{d \in D} p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d}
+}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mauna Loa}
+
+Temperature ($\rnd{c}$) and precipitation ($d$) \\ $ $ \\
+ \begin{center}
+  \includegraphics[width=0.45\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \hspace{0.3cm}
+ \includegraphics[width=0.35\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Mauna Loa}
+
+$f_{\rnd{c}} \brac{c}  = \uncover<2->{p_{\rnd{d}}\brac{0} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd 0} + p_{\rnd{d}}\brac{1} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd 1}$} \\ $ $ \\
+ \begin{center}
+ \uncover<2->{
+  \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_temp1_station45}
+ }
+ \end{center}
+ }
+
+%\frame{
+%\frametitle{Mixture models}
+%Continuous distribution with discrete parameters modeled as random variables \\ $ $ \\
+%When conditional distribution is Gaussian we call them \blue{Gaussian mixture models}\\ $ $ \\
+%Popular technique for clustering data
+%}
+
+\frame{
+\frametitle{Height data}
+4,082 men and 1,986 women in the United States army \\ $ $ \\
+\uncover<1->{\blue{Goal:} Design parametric model}
+}
+
+\frame{
+\frametitle{Gaussian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Just the men}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/continuous_variables/stature/gaussian_stature_ml} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+\blue{Height}: Continuous random variable $\rnd{h}$ \\ $ $ \\
+\uncover<1->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<1->{Conditional distribution of $\rnd{h}$ given $\rnd{s}$ is Gaussian}
+}
+
+\frame{
+\frametitle{Distribution of $\rnd{s}$?}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$?}
+\uncover<2->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$?}
+\uncover<2->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{h}$?}
+\begin{align*}
+ f_{\rnd{h}}\brac{h}   \uncover<2->{&= \sum_{s=0}^{1} p_{\rnd{s}}\brac{s}f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd s} } \\
+&  \uncover<2->{= \frac{ \pi_{\text{women}}}{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} \\
+& \quad + \frac{ \pi_{\text{men}}}{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Gaussian model}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional pmf}
+Conditional pmf of $\rnd{d}$ given $\rnd{c}=c$? \\ $ $ \\
+\uncover<2->{\blue{Problem}: $\P(\rnd{c}=c)=0$}\\ $ $ \\
+\uncover<3->{As usual, we resort to limits \\
+\begin{align*}
+p_{\rnd{d}\cnd \rnd{c}}\brac{d \cnd c} : = \lim_{\epsilon \rightarrow 0 }  \P \brac{ \rnd{d} = d \cnd  c - \epsilon < \rnd{c} \leq c } 
+\end{align*}}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{d}$}
+We know $f_{\rnd{c}}$ and $p_{\rnd{d} \cnd \rnd{c}}(\cdot \cnd c)$ for all $c$\\ $ $ \\
+Marginal distribution of $\rnd{d}$? \\ 
+\uncover<2->{\begin{align*}
+p_{\rnd{d}} \brac{d} & = \int_{c = -\infty}^{ \infty} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}} \brac{d \cnd c} \diff{c}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Sketch of proof}
+Grid $\keys{..., c_{-1}, c_0, c_1,...}$ with step size $\epsilon$ \\ 
+\begin{align*}
+p_{\rnd{d}} \brac{d} & = \sum_{i=-\infty}^{\infty} \P \brac{ \rnd{d} = d,  c_i - \epsilon < \rnd{c} \leq c_i }
+\end{align*}
+\uncover<1->{As $\epsilon \rightarrow 0$}
+\begin{align*}
+\uncover<1->{p_{\rnd{d}} \brac{d} & = \int_{c=-\infty}^{\infty} \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ \rnd{d} = d,  c - \epsilon < \rnd{c} \leq c }}{\epsilon} \text{d}c}  \\
+\uncover<2->{& = \int_{c=-\infty}^{\infty} \lim_{\epsilon \rightarrow 0 } \frac{\P \brac{ c - \epsilon < \rnd{c} \leq c }}{\epsilon} \cdot \frac{ \P \brac{ \rnd{d} = d,  c - \epsilon < \rnd{c} \leq c }}{\P \brac{ c - \epsilon < \rnd{c} \leq c }}  \text{d}c }\\
+\uncover<2->{& = \int_{c = -\infty}^{ \infty} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}} \brac{d \cnd c} \diff{c}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Chain rule}
+
+For discrete $\ra$ and $\rb$
+\begin{align*}
+p_{\ra,\rb}\brac{a,b} & = p_{\ra}\brac{a} p_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = p_{\rb}\brac{b} p_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+\uncover<1->{For continuous $\ra$ and $\rb$
+\begin{align*}
+f_{\ra,\rb}\brac{a,b} & = f_{\ra}\brac{a} f_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = f_{\rb}\brac{b} f_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+}
+For discrete $\rnd{d}$ and continuous $\rnd{c}$ ?
+\uncover<1->{\begin{align*}
+p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} \quad ?
+\end{align*}}
+}
+
+\frame{
+\frametitle{Chain rule}
+\begin{align*}
+p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} & =\uncover<2->{ \P \sbrac{ \rnd{d}= d }  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}  }\\
+\uncover<2->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \sbrac{ \rnd{d}= d } \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}}\\
+\uncover<2->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ \rnd{d}= d , c - \epsilon < \rnd{c} \leq c  } }{ \epsilon} }\\
+\uncover<2->{&  = \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c } }{ \epsilon}  \P \brac{ \rnd{d} = d \cnd c - \epsilon < \rnd{c} \leq c } } \\
+\uncover<2->{& = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c}}
+\end{align*}
+}
+
+ \frame{
+\frametitle{Mauna Loa}
+%\vspace{1cm}
+\begin{align*}
+p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} = \uncover<2->{\frac{p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}}{ f_{\rnd{c}} (c)} }  \qquad \qquad  \qquad \qquad   \qquad \qquad
+\end{align*}  \\ $ $ \\
+ \begin{center}
+ \uncover<2->{
+  \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditionals_prec_1_station45}
+ }
+ \end{center}
+ }
+ 
+\frame{
+\frametitle{Gaussian mixture model}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{s}$ given $\rnd{h}$?}
+{\small
+\begin{align*}
+&p_{\rnd{s}\cnd \rnd{h}}\brac{ 0 \cnd h} \\
+& = \uncover<2->{\frac{ p_{\rnd{s}}\brac{0} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd0} }{ p_{\rnd{s}}\brac{0} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd 0} + p_{\rnd{s}}\brac{1} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd1}  } }\\
+& \uncover<2->{=  \frac{   \frac{ \theta }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2}  }{  \frac{ \theta }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} 
+ + \frac{ 1- \theta }{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2}  }} \\
+&\uncover<2->{ = \frac{ 1  }{ 1 +\frac{ 1-\theta}{\theta} \frac{ \sigma_{\text{women}} }{\sigma_{\text{men}}}    \exp\brac{ \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{ \sigma_{\text{women}} }}^2 - \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{\sigma_{\text{men}} }}^2}   }} \\
+& \uncover<2->{= \frac{ 1  }{ 1 + 0.7  \exp\brac{ 0.0017 h^2 - 0.28 h }   } } 
+% exp( (x-163)^2/6.4^2/2 - (x-176)^2/6.9^2 / 2) 6.4 * 0.67 / 0.33 / 6.9 = 1.88318 e^(-0.981196 - 0.28279 x + 0.00170504 x^2)
+% 1.88318 exp(-0.981196) = 0.705934
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional pmf of $\rnd{s}$ given $\rnd{h}$}
+\begin{center}
+   \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_conditional_pmf} 
+  \end{center}
+}
+
+%\frame{
+%\frametitle{Gaussian mixture model with fixed variance}
+%Means $\mu_1$ and $\mu_2$ are different, but variance $\sigma^2$ is the same
+%\begin{align*}
+%\uncover<1->{p_{\rnd{s}\cnd \rnd{c}}\brac{ 1 \cnd c} & = \frac{ p_{\rnd{s}}\brac{1} f_{\rnd{c}\cnd \rnd{s}}\brac{c\cnd1} }{ p_{\rnd{s}}\brac{0} f_{\rnd{c}\cnd \rnd{s}}\brac{c\cnd 0} + p_{\rnd{s}}\brac{1} f_{\rnd{c}\cnd \rnd{s}}\brac{c\cnd1}  }} \\
+%\uncover<2->{& = \frac{ \frac{ \theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2}  }{ \frac{ \theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2} +\frac{ 1-\theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_0}{\sigma }}^2}  }} \\
+%\uncover<2->{& = \frac{ 1  }{ 1 +\frac{ 1-\theta }{\theta }  \exp\brac{\frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2- \frac{1}{2}\brac{\frac{c-\mu_0}{\sigma }}^2}    }} \\ 
+%\uncover<2->{& = \frac{ 1  }{ 1 +\frac{ 1-\theta }{\theta }  \exp\brac{ \frac{ \mu_0 -\mu_1  }{\sigma^{2}}c + \frac{1}{2\sigma^2}\brac{ \mu_1^2 - \mu_0^2 }} }}\\
+%\uncover<2->{& = \blue{\frac{1}{1 + \alpha \exp( - \beta c) }}}
+%\end{align*}
+%}
+%
+%\frame{
+%\frametitle{Logistic function}
+%\begin{center}
+%\begin{tikzpicture}
+%\begin{axis}[xmin= -3, ymin=-0.05, xmax = 3, ymax=1.05,xlabel=$c$,
+%ylabel=$p_{\rnd{d} \cnd \rnd{c}}\brac{1 \cnd c }$,width=0.9\textwidth,
+%        height=0.5\textwidth]
+%\addplot[black,very thick, domain=-3:3, samples=401] {1/(1+exp(-2*x))};
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Height and handedness}
+
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Marginal pdf of height & \uncover<2->{Conditional pdf of height}   \\ 
+  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_marginal_height_1}
+&
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_conditional_height_1}
+}
+ \end{tabular}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Height and handedness}
+
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Marginal pmf of handedness & \uncover<2->{Conditional pmf of handedness} \\ 
+  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_marginal_pmf}
+&
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_conditional_pmf_1}}
+ \end{tabular}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Independence}
+
+Two random variables $\rnd{c}$ and $\rnd{d}$ are independent if our uncertainty about $\rnd{c}$ does \blue{not} change when information about $\rnd{d}$ is revealed
+}
+
+ 
+ \frame{
+\frametitle{Independence}
+
+For a continuous random variable $\rnd{c}$ and a discrete random variable $\rnd{d}$, for any possible values of $c$ and $d$ we should have \\
+\begin{align*}
+p_{\rnd{d} \cnd \rnd{c}}( d \cnd c) & = p_{\rnd{d} }(d ) \\ { } \\
+f_{\rnd{c} \cnd \rnd{d}}( c \cnd d) & = f_{\rnd{c} }(c )
+\end{align*}
+}
+ 
+\frame{
+\frametitle{Conditional independence}
+
+Two random variables $\rnd{c}$ and $\rnd{d}$ are \blue{conditionally} independent given $\rnd{a}$ if our uncertainty about $\rnd{c}$ does \emph{not} change when information about $\rnd{d}$ is revealed, \blue{as long as the value of $\rnd{a}$ is known} 
+}
+
+  \frame{
+\frametitle{Conditional independence}
+
+A pair of continuous and discrete random variables $\rnd{c}$ and $\rnd{d}$ are conditionally independent given $\rnd{a}$ if and only if\\
+\begin{align*}
+p_{\rnd{d} \cnd \rnd{c} ,\ra}( d \cnd c,a) & = p_{\rnd{d} \cnd \ra }(d \cnd a )\\
+f_{\rnd{c} \cnd \rnd{d}, \ra}( c \cnd d,a) & = f_{\rnd{c}\cnd \ra }(c \cnd a ) \quad \text{ for all } a,c,d
+\end{align*}
+ }
+
+\frame{
+\frametitle{Parametric modeling}
+
+\begin{center}
+\includegraphics[width=0.75\linewidth]{../figs/discrete_variables/free_throws/free_throws_parametric_full} 
+\end{center}
+}
+
+\frame{
+\frametitle{Bayesian parametric modeling}
+Key idea: Interpret parameters as random variables %\\ $ $ \
+%\uncover<2->{\blue{Good news:} Makes quantifying uncertainty of estimate very easy }\\ $ $\\
+%\blue{Bad news:} Some more decisions to take
+}
+
+\frame{
+\frametitle{Modeling decisions}
+Parameters: $\rnd{\theta}$\\ $ $ \\
+Data: $\rnd{x}$\\ $ $ \\ 
+\uncover<1->{We need to make 2 decisions:} \\ $ $ 
+\begin{enumerate}
+\item<2-> \blue{Prior} distribution of parameters: $f_{\rnd{\theta}}$\\ $ $ 
+\item<2-> Conditional distribution or \blue{likelihood} of the data given the parameters $p_{\rnd{x} \cnd \rnd{\theta}}$ or  $f_{\rnd{x} \cnd \rnd{\theta}}$\\ $ $ 
+\end{enumerate}
+%\uncover<4->{Likelihood has different interpretation than previously} \\ $ $ \\
+\uncover<2->{\blue{Goal}: Compute \blue{posterior} distribution of parameters given data}
+}
+
+\frame{
+\frametitle{Single coin flip}
+Traditional parametric modeling \\ $ $\\
+\uncover<1->{Parameter: Probability of heads $\theta$} \\ $ $ \\
+\uncover<1->{Likelihood}
+\begin{align*}
+\uncover<1->{\ml{L}\brac{\theta} = \begin{cases}
+\uncover<2->{\theta \qquad &\text{if flip is heads} }\\ 
+\uncover<2->{1 - \theta \qquad &\text{if flip is tails} }
+\end{cases}}
+\end{align*}
+\uncover<1->{Maximum-likelihood estimate}
+\begin{align*}
+\uncover<1->{\theta_{\op{ML}} = \begin{cases}
+\uncover<2->{1 \qquad \text{if flip is heads} }\\ 
+\uncover<2->{0 \qquad \text{if flip is tails}}
+\end{cases}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Bayesian modeling}
+\uncover<1->{Parameter: Probability of heads \blue{$\tilde{\theta}$}} \\ $ $ \\
+\uncover<1->{Prior: $f_{\rnd{\theta}}$} \\ $ $ \\
+\uncover<1->{Likelihood}
+\begin{align*}
+\uncover<2->{p_{\rnd{r} \cnd \rnd{\theta}}(r \cnd \theta) =\begin{cases}
+\uncover<2->{\theta \qquad &\text{if $r=1$} }\\ 
+\uncover<2->{1 - \theta \qquad &\text{if $r=0$} }
+\end{cases}}
+\end{align*}
+\uncover<2->{Posterior: $f_{\rnd{\theta} \cnd \rnd{r}}$}
+}
+
+\frame{
+\frametitle{Uniform prior}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north east, xlabel = $\theta$,ymax=1.5,xmin=-0.25,xmax=1.25]
+\addplot[teal,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[teal,very thick, domain=1:1.25, samples=2] {0};
+\addplot[teal,very thick, domain=0:1, samples=2] {1};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(1,0)(1,1)};
+\legend{$f_{\rnd{\theta}} \brac{ \theta}$ }
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Posterior}
+Data: Coin lands on tails\\ $ $ \\
+\uncover<1->{Posterior pdf of $\rnd{\theta}$ given this information?}\\ $ $ \\
+\begin{align*}
+\uncover<1->{f_{\rnd{\theta}\cnd\rnd{r}}\brac{\theta\cnd0} & =} \uncover<2->{
+\frac{f_{\rnd{\theta}}\brac{\theta} p_{\rnd{r}\cnd \rnd{\theta}}\brac{0\cnd \theta} }{p_{\rnd{r}}\brac{0}} }\\
+&  \uncover<2->{= \frac{ 1-\theta }{ \int_{u = -\infty}^{ \infty} f_{\rnd{\theta}} \brac{u} p_{\rnd{r} \cnd \rnd{\theta}} \brac{0 \cnd u} \diff{u}} } \\
+&  \uncover<2->{= \frac{ 1-\theta }{ \int_{u = 0}^{ 1}  (1-u) \diff{u}}} \\
+&  \uncover<2->{= 2\brac{1-\theta} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Posterior}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north east, xlabel = $\theta$,xmin=-0.25,xmax=1.25]
+\addplot[teal,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[purple,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[teal,very thick, domain=1:1.25, samples=2] {0};
+\addplot[purple,very thick, domain=1:1.25, samples=2] {0};
+\addplot[teal,very thick, domain=0:1, samples=2] {1};
+\addplot[purple,very thick, domain=0:1, samples=10] {2*(1-x)};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(0,0)(0,1)};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(1,0)(1,1)};
+\addplot[purple, dashed, very thick, samples=2] coordinates {(0,0)(0,2)};
+\legend{$f_{\rnd{\theta}} \brac{ \theta}$, $f_{\rnd{\theta}\cnd\rnd{r}}\brac{\theta\cnd0}$ }
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Triangular prior}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, xlabel = $\theta$,xmin=-0.25,xmax=1.25]
+\addplot[teal,very thick, domain=0:1, samples=10] {2*x};
+\addplot[teal,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[teal,very thick, domain=1:1.25, samples=2] {0};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(1,0)(1,2)};
+\legend{$f_{\rnd{\theta}} \brac{ \theta}$ }
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Posterior}
+Data: Coin lands on tails\\ $ $ \\
+\uncover<1->{Posterior pdf of $\rnd{\theta}$ given this information?}\\ $ $ \\
+\begin{align*}
+\uncover<1->{f_{\rnd{\theta}\cnd\rnd{r}}\brac{\theta\cnd0} & =} \uncover<2->{\frac{f_{\rnd{\theta}}\brac{\theta} p_{\rnd{r}\cnd \rnd{\theta}}\brac{0\cnd \theta} }{p_{\rnd{r}}\brac{0}}} \\
+& \uncover<2->{= \frac{ 2\theta \brac{1-\theta} }{ \int_{u = -\infty}^{ \infty} f_{\rnd{\theta}} \brac{u} p_{\rnd{r} \cnd \rnd{\theta}} \brac{0 \cnd u} \diff{u}}} \\
+& \uncover<2->{= \frac{ 2\theta \brac{1-\theta} }{ \int_{u = 0}^{ 1} 2u \brac{1-u} \diff{u}}} \\
+& \uncover<2->{= 6\theta\brac{1-\theta}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Posterior}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\begin{axis}[legend pos = north west, xlabel = $\theta$,xmin=-0.25,xmax=1.25]
+\addplot[teal,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[purple,very thick, domain=-0.25:0, samples=2] {0};
+\addplot[teal,very thick, domain=1:1.25, samples=2] {0};
+\addplot[purple,very thick, domain=1:1.25, samples=2] {0};
+\addplot[teal,very thick, domain=0:1, samples=10] {2*x};
+\addplot[purple,very thick, domain=0:1, samples=201] {6*x*(1-x)};
+\addplot[teal, dashed, very thick, samples=2] coordinates {(1,0)(1,2)};
+\legend{$f_{\rnd{\theta}} \brac{ \theta}$, $f_{\rnd{\theta}\cnd\rnd{r}}\brac{\theta\cnd0}$ }
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Beta distribution}
+
+Unimodal prior for parameters that represent probabilities\\ $ $
+
+\uncover<1->{The pdf of a beta random variable $\rnd{t}$ with parameters $a$ and $b$ is  \\ $ $ 
+\begin{align*}
+f_{\rnd{t}}\brac{t} := %\begin{cases} 
+\frac{t^{a-1}\brac{1-t}^{b-1}}{\beta\brac{a,b}} \qquad  \text{if} \quad 0 \leq t \leq 1
+%\\
+%0 \qquad & \text{otherwise},
+% \end{cases}
+\end{align*}
+and zero otherwise}\uncover<1->{, 
+where
+\begin{align*}
+ \beta\brac{a,b} := \int_{u} u^{a-1} \brac{1-u}^{b-1} \diff{u}
+\end{align*}
+is a beta function or Euler integral of the first kind
+}
+}
+
+
+
+%\frame{
+%\frametitle{Beta distribution}
+%
+%\begin{center}
+%\begin{tikzpicture}[declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+%\begin{axis}[legend pos = north east, xmin= -0.05, xmax=1.05, ymin=-0.05, ymax=7,
+%xlabel=$x$, ylabel=$f_{X}\brac{x}$, width=0.9\textwidth, height=0.6\textwidth]
+%\addplot[teal,very thick, domain=0:1, samples=101] {beta(1.0,1.0,1.0,x)};
+%\addplot[orange,very thick, domain=0:1, samples=101] {beta(1,2,0.5,x)};
+%\addplot[purple,very thick, domain=0:1, samples=101] {beta(5,5,0.001587,x)};
+%\addplot[violet,very thick, domain=0:1, samples=101] {beta(6,2,0.0238,x)};
+%\addplot[black,very thick, domain=0:1, samples=201] {beta(3,20,0.00021645,x)};
+%\addplot[dashed,blue, very thick, samples=2] coordinates {(0,0)(0,1)};
+%\addplot[dashed,orange, very thick, samples=2] coordinates {(0,0)(0,2)};
+%\addplot[dashed, blue, very thick, samples=2] coordinates {(1,0)(1,1)};
+%\addplot[teal, very thick, samples=2] coordinates {(-0.5,0)(0,0)};
+%\addplot[teal, very thick,  samples=2] coordinates {(1,0)(1.5,0)};
+%\legend{$a=1$ $b=1$,$a=1$ $b=2$,$a=3$ $b=3$,$a=6$ $b=2$, \hspace{1pt} $a=3$ $b=15$ }
+%\end{axis}
+%\end{tikzpicture}
+%\end{center}
+%}
+
+\frame{
+\frametitle{Beta distribution}
+{\footnotesize
+\def \ymax{5.5}
+\begin{tabular}{  
+ >{\centering\arraybackslash}m{0.1\linewidth}  >{\centering\arraybackslash}m{0.23\linewidth} >{\centering\arraybackslash}m{0.23\linewidth} >{\centering\arraybackslash}m{0.23\linewidth}  }
+& $a = 3$ & \uncover<1->{$a = 6$} & \uncover<1->{$a = 10$} \\ 
+$b=2$ 
+&
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101]  {beta(3.0,2.0,0.083333,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101]{beta(6.0,2.0,0.0238,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,2.0,0.00909,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+ \\
+\uncover<1->{$b = 5$}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(3.0,5.0,0.00952,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(6.0,5.0,0.000794,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,5.0,0.0001,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+ \\
+\uncover<1->{$b = 15$ }
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(3.0,15.0,0.00049,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(6.0,15.0,0.00000423,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+&
+\uncover<1->{
+\begin{tikzpicture}[ 
+declare function={beta(\a,\b,\norm,\x) = (\x^(\a-1)) * ((1-\x)^(\b-1))) / \norm;} ]
+\begin{axis}[xmin= -0.05, xmax=1.05, ymin=-0.4, ymax=\ymax,
+%xlabel=$t$, %ylabel=$f_{a,b}\brac{t}$, 
+width=1.1\linewidth, height=1.1\linewidth,font=\footnotesize]
+\addplot[black,very thick, domain=0:1, samples=101] {beta(10.0,15.0,0.00000005099,x)};
+\addplot[black, very thick, samples=2] coordinates {(-0.1,0)(0,0)};
+\addplot[black, very thick, samples=2] coordinates {(1,0)(1.1,0)};
+\end{axis}
+\end{tikzpicture}
+}
+ \end{tabular}
+ }
+}
+
+\frame{
+\frametitle{Conditional independence}
+What if we have more data?\\ $ $ \\
+\uncover<2->{Common assumption: Data are \blue{conditionally independent} given parameters} \\ $ $ \\
+\uncover<2->{Same effect as iid assumption: likelihood factorizes}
+\begin{align*}
+\uncover<2->{p_{\rx \cnd \rnd{\theta} }(x \cnd \theta) & = \prod_{i=1}^{n}p_{\rx[i] \cnd \rnd{\theta} }(x[i] \cnd \theta) }\\ { } \\
+\uncover<2->{f_{\rx \cnd \rnd{\theta} }(x \cnd \theta) & = \prod_{i=1}^{n}f_{\rx[i] \cnd \rnd{\theta} }(x[i] \cnd \theta) }
+\end{align*} 
+}
+
+\frame{
+\frametitle{Estimating parameter of Bernoulli}
+
+\blue{Data}: Sequence of $n$ binary outcomes (0 or 1)\\ $ $ \\
+\uncover<1->{\blue{Prior}: Parameter $\rnd{\theta}$ modeled as beta with parameters $a$ and $b$} \\ $ $ \\
+\uncover<1->{\blue{Likelihood}: Given $\rnd{\theta} = \theta$, each data point is Bernoulli with parameter $\theta$}\\ $ $ \\
+\uncover<1->{Distribution of number of 1s if data are conditionally independent given $\rnd{\theta}$?} \\ $ $ \\
+\uncover<2->{Binomial with parameters $n$ and $\theta$}
+}
+
+\frame{
+\frametitle{Posterior distribution}
+
+\begin{align*}
+f_{\rnd{\theta} \cnd  \rx }\brac{ \theta \cnd x } & = \uncover<2->{\frac{f_{\rnd{\theta}}\brac{\theta} p_{\rx \cnd \rnd{\theta} }\brac{x \cnd \theta} }{ p_{\rx}\brac{x}} }\\
+ &\uncover<2->{ = \frac{f_{\rnd{\theta}}\brac{\theta} p_{\rx \cnd \rnd{\theta} }\brac{x \cnd \theta} }{ \int_{u} f_{\rnd{\theta}}\brac{u} p_{\rx \cnd \rnd{\theta} }\brac{x \cnd u} \diff{u} }}\\
+ & \uncover<2->{ = \frac{ \theta^{a-1}\brac{1-\theta}^{b-1} \binom{n}{x} \theta^{x}\brac{1-\theta}^{n-x}}{ \int_{u} u^{a-1}\brac{1-u}^{b-1} \binom{n}{x} u^{x}\brac{1-u}^{n-x} \diff{u} }}\\
+ &\uncover<2->{  = \frac{ \theta^{x+a-1}\brac{1-\theta}^{n-x + b-1} }{ \int_{u} u^{x+a-1}\brac{1-u}^{n-x+b-1} \diff{u} } } 
+\end{align*} $ $ \\
+ \uncover<2->{Beta random variable with parameters \blue{$x+a$} and \blue{$n-x+b$}}
+}
+
+\frame{
+\frametitle{Estimating parameter of Bernoulli}
+
+\blue{Data}: Sequence of $n$ binary outcomes (0 or 1)\\ $ $ \\
+\uncover<1->{\blue{Prior}: Parameter $\rnd{\theta}$ modeled as beta with parameters $a$ and $b$} \\ $ $ \\
+\uncover<1->{\blue{Likelihood}: Given $\rnd{\theta} = \theta$, each data point is Bernoulli with parameter $\theta$, so number of 1s is binomial with parameters $n$ and $\theta$}\\ $ $ \\
+%\uncover<1->{Under conditional independence assumption, distribution of $n$ data points is binomial with parameters $n$ and $\theta$} \\ $ $ \\
+\uncover<1->{\blue{Posterior} distribution is beta with parameters \blue{$x+a$} and \blue{$n-x+b$}}\\ $ $ \\
+\uncover<1->{The beta distribution is a \blue{conjugate prior} for the binomial likelihood}
+}
+
+\frame{
+\frametitle{Real poll (Pennsylvania)}
+
+\blue{Data}: 281 people intend to vote for Trump, 300 for Biden\\ $ $ \\
+\uncover<1->{Traditional parametric modeling}\\ $ $ \\
+\uncover<1->{Parameter: Fraction of Trump voters $\theta$}\\ $ $ \\
+\uncover<1->{Maximum likelihood estimate} \uncover<2->{$\theta_{\op{ML}} = \frac{281}{581} = 0.484$} \\ $ $ \\
+ \uncover<1->{Probability that Trump wins in Pennsylvania?} \\  $ $ \\
+ \uncover<2->{ \begin{center}\begin{tikzpicture}[scale=3,baseline,x=0.8\ht\strutbox,y=0.8\ht\strutbox,line width=0.125ex]
+\def\arm{(-2.5,0.95) to (-2,0.95) (-1.9,1) to (-1.5,0) (-1.35,0) to (-0.8,0)};
+\draw \arm;
+\draw[xscale=-1] \arm;
+\def\headpart{(0.6,0) arc[start angle=-40, end angle=40,x radius=0.6,y radius=0.8]};
+\draw \headpart;
+\draw[xscale=-1] \headpart;
+\def\eye{(-0.075,0.15) .. controls (0.02,0) .. (0.075,-0.15)};
+\draw[shift={(-0.3,0.8)}] \eye;
+\draw[shift={(0,0.85)}] \eye;
+% draw mouth
+\draw (-0.1,0.2) to [out=15,in=-100] (0.4,0.95); 
+\end{tikzpicture} 
+\end{center}
+}
+  }
+  
+  
+\frame{
+\frametitle{Bayesian model}
+\uncover<1->{Parameter: Fraction of Trump voters \blue{$\tilde{\theta}$}} \\ $ $ \\
+\uncover<1->{Prior: $f_{\rnd{\theta}}$} \uncover<2->{Beta with parameters $a$ and $b$} \\ $ $ \\
+\uncover<1->{Likelihood: $p_{\rnd{x} \cnd \rnd{\theta}}$ } \uncover<2->{Binomial with parameters $n$ and $\theta$} \\ $ $\\ 
+\uncover<1->{Posterior: $f_{\rnd{\theta} \cnd \rnd{r}}$} \uncover<2->{Beta with parameters} \uncover<2->{\blue{$a+281$} and \blue{$b+300$}} \\ $ $ \\
+ \uncover<1->{Probability that Trump wins in Pennsylvania?} \uncover<2->{$P(\rnd{\theta} > 0.5 \cnd \rnd{x} = x)$}
+ }
+
+ 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a4}
+\end{center}
+ }
+ 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a5}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a6}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a40}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a50}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a60}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a400}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a500}
+\end{center}
+ } 
+ \frame{
+\frametitle{Poll in Pennsylvania}
+
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/election_beta/election_beta_a600}
+\end{center}
+ } 
+
+\frame{
+\frametitle{United States presidential election}
+
+\begin{itemize}
+\item<1-> Indirect election, citizens of the US cast ballots for \emph{electors}\\ 
+in the Electoral College \\ $ $ \\
+\item<1-> These electors vote for the President and Vice President \\ $ $ \\
+\item<1-> Number of electors per state = members of Congress\\ (Washington D.C. gets 3) \\ $ $ \\
+\item<1-> All electors in a state are assigned to candidate who wins the state (except in Maine and Nebraska)
+\end{itemize}
+}
+
+
+\frame{
+\frametitle{Predicting the election}
+
+\begin{enumerate}
+\item<1-> Use poll data to predict probability that candidates win in each state 
+\uncover<1->{
+\begin{align*}
+\rnd{v}_i = \begin{cases}
+1 \qquad & \text{if candidate A wins state $i$} \\
+0 \qquad & \text{if candidate B wins state $i$}
+\end{cases}
+\end{align*} 
+}
+\item<1-> Aggregate results to estimate outcome of election
+\begin{align*}
+\rnd{e} := \begin{cases}
+1 \quad & \text{if} \; \sum_{i=1}^{51} \rnd{v}_i \cdot \text{electors in state $i$}  > \frac{\text{total electors}}{2} \\
+0\quad & \text{otherwise}
+\end{cases}
+\end{align*} 
+\end{enumerate}
+\uncover<1->{Computing pmf of $\rnd{e}$ requires estimating joint pmf of $\rnd{v}_1$,\ldots,$\rnd{v}_{51}$}
+}
+
+\frame{
+\frametitle{Joint pmf}
+%\frametitle{Variable dependence in probabilistic modeling}
+%
+How many entries does the joint pmf have?\\ $ $ \\ 
+\uncover<2->{\blue{$2^{51}-1\geq 10^{15}$}} \\ $  $ \\
+%Modeling dependence between variables is crucial \\ $  $\\ 
+%(Conditional) independence assumptions are \red{unavoidable} \\ $ $ \\
+\uncover<2->{If outcomes in each state are \blue{independent}?} \uncover<3->{\blue{51} parameters} \\ $ $ \\
+\uncover<3->{What could go wrong?}
+}
+
+\frame{
+\frametitle{What could go wrong?}
+
+\begin{center}
+\includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/election/hillary_trump} 
+\end{center}
+}
+
+\frame{
+\frametitle{Cartoon U.S. election}
+
+51 states, one elector each, whoever wins more states wins the election\\ $ $ \\
+\uncover<1->{Result in state $i$ modeled by Bernoulli random variable
+\begin{align*}
+\rnd{v}[i] = \begin{cases}
+1 \qquad \text{if Republican candidate wins} \\
+0 \qquad \text{otherwise}
+\end{cases}
+\end{align*}}
+\uncover<1->{Result of whole election is given by the random variable
+\begin{align*}
+\rnd{e} = \begin{cases}
+1 \qquad \text{if } \sum_{i=1}^{51} \rnd{v}[i] > 25\\
+0 \qquad \text{otherwise}
+\end{cases}
+\end{align*}}
+}
+
+\frame{
+\frametitle{Cartoon U.S. election}
+Using poll data we determine:\\ $ $ \\
+\uncover<1->{Fraction of rural voters voting for Republican candidate: 0.6}\\ $ $ \\
+\uncover<1->{Fraction of urban voters voting for Republican candidate: 0.1}\\ $ $ \\
+\uncover<1->{\blue{Problem:} Turnout of rural voters on election day is uncertain}\\ $ $ \\
+\uncover<1->{We model it by a uniform random variable $\rnd{r}_i$ in [0,1]} \\ $ $ \\
+\uncover<1->{Assumption: $\rnd{r}_1$, $\rnd{r}_2$, \ldots, $\rnd{r}_{51}$ are \blue{independent}}
+}
+
+\frame{
+\frametitle{Probability of winning each state}
+
+Conditioned on $\rnd{r}_i = r$, Republican candidate wins state i with probability \\ 
+\begin{align*}
+p_{\rnd{v}[i] \cnd \rnd{r}_i}(1 \cnd r) & = \uncover<1->{ 0.6 r+ 0.1 (1-r)} \\ { } \\
+ \uncover<1->{ p_{\rnd{v}[i] }(1) & =} \uncover<2->{ \int_{r=0}^{1} f_{\rnd{r}_i}(r) p_{\rnd{v}[i] \cnd \rnd{r}_i}(1 \cnd r) \diff{r}}\\
+ \uncover<2->{& = \int_{r=0}^{1} (0.5r + 0.1) \diff{r}}\\
+ \uncover<2->{&= 0.35}
+\end{align*}
+}
+
+\frame{
+\frametitle{Prediction}
+
+Under our assumptions, $p_{\rnd{v}[1]}(1) = p_{\rnd{v}[2]}(1) = \cdots = p_{\rnd{v}[51]}(1) = 0.35 $\\ $ $ \\
+\uncover<1->{ $\rnd{v}[1]$, $\rnd{v}[2]$, \ldots, $\rnd{v}[51]$ are independent}\\ $ $ \\
+\uncover<1->{What is the distribution of $\sum_{i=1}^{51} \rnd{v}[i] $?}\\ $ $ \\
+ \uncover<2->{\blue{Binomial} with parameters $n=51$ and $\theta=0.35$}
+\begin{align*}
+ \uncover<2->{p_{\rnd{e}}(1) & =} \uncover<3->{\sum_{i=26}^{51} {51 \choose i} 0.35^i (1-0.35)^{51-i}} \\
+\uncover<3->{& = 0.014} 
+\end{align*}
+\uncover<3->{Is the independence assumption reasonable?}
+}
+
+\frame{
+\frametitle{Alternative model}
+
+Rural turnout $\rnd{r}$ shared across states (still uniform in $[0,1]$) \\ $ $ \\
+\uncover<1->{ $\rnd{v}[1]$, $\rnd{v}[2]$, \ldots, $\rnd{v}[51]$ are conditionally independent given $\rnd{r}$}\\ $ $ \\
+\uncover<1->{Conditioned on $\rnd{r} = r$, Republican candidate wins state i with probability}
+\begin{align*}
+\uncover<1->{p_{\rnd{v}[i] \cnd \rnd{r}}(1 \cnd r) & = \uncover<1->{ 0.6 r+ 0.1 (1-r)}} 
+\end{align*} 
+\uncover<1->{Marginal distribution of $\rnd{v}[1]$,\ldots,$\rnd{v}[51]$?} \uncover<2->{Same as before!}
+}
+
+
+\frame{
+\frametitle{Alternative model}
+\vspace{1cm}
+\begin{align*}
+\uncover<1->{p_{\rnd{e}}(1) & =} \uncover<2->{\int_{r=0}^{1} f_{\rnd{r}}(r) p_{\rnd{e} \cnd \rnd{r}}(1 \cnd r) \diff{r}}\\
+\uncover<2->{& =\int_{r=0}^{1}  f_{\rnd{r}}(r) \P\brac{\sum_{i=1}^{51} \rnd{v}[i]  > 25 \cnd \rnd{r}=r} \diff{r}}\\
+\uncover<2->{& =\int_{r=0}^{1} \sum_{i=26}^{51} {51 \choose i} (0.6r + 0.1) ^i (1-(0.6r + 0.1))^{51-i}\diff{r} }%\\
+%\uncover<6->{& = 0.204}}
+\end{align*} $ $ \\
+\uncover<3->{What if we don't know how to compute the integral?}
+}
+
+
+
+\frame{
+\frametitle{Monte Carlo method}
+%\vspace{1cm}
+%To approximate result from the election we\\ $ $ \\
+\begin{enumerate}
+\item<2-> Simulate $n$ elections:\\ $ $ \\
+\begin{enumerate}
+\item<2-> Generate rural turnout $r_j$ \\ $ $ \\
+\item<2-> Generate result in each state conditioned on $r_j$ \\ $ $ \\
+\item<2-> Aggregate state results to generate $e_j$ \\ $ $ \\
+\end{enumerate}
+\item<2-> Compute the fraction of times each candidate wins,
+\begin{align*}
+\P_{\text{MC}} \brac{\rnd{e}=1}&:= \frac{ \sum_{j=1}^{n} 1_{e_j= 1} }{n}
+\end{align*}
+where $1_{e_j =1}$ is one if $e_j=1$ and zero otherwise 
+\end{enumerate} 
+}
+
+
+\frame{
+\frametitle{Cartoon U.S. election}
+Independent model: $p_{\rnd{e}}(1)  = 1.4\%$ \\ $ $ \\
+\uncover<2->{Alternative model: $p_{\rnd{e}}(1)  = \red{20.4\%}$} \\ $ $ \\
+\uncover<2->{
+\begin{center}
+\includegraphics[width=0.85\linewidth]{../figs/discrete_and_continuous_variables/election_turnout} 
+\end{center}
+}
+}
+
+
+\end{document}

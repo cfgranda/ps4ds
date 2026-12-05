@@ -1,0 +1,414 @@
+\documentclass[aspectratio=76]{beamer}
+ %\usepackage[utf8]{inputenc}
+ \usepackage[english]{babel}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+ \usepackage[normalem]{ulem}
+ \usepackage[latin1]{inputenc}
+ \usepackage{babel}
+ \usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{array}
+\usepackage{url}
+\usepackage{soul}
+\usepackage{pgf,tikz,multirow}
+\usepackage{pgfplots}
+\usetikzlibrary{spy}
+\usepgfplotslibrary{external}
+\usepgfplotslibrary{fillbetween}
+\tikzexternalize%[shell escape=-enable-write18]
+%\tikzset{external/force remake}
+\tikzsetexternalprefix{figs_tikz/}
+
+\usepackage{tikz-qtree}
+
+\usetikzlibrary{arrows,positioning} 
+\tikzset{
+    %Define standard arrow tip
+    >=stealth',
+    %Define style for boxes
+    punkt/.style={
+           rectangle,
+           rounded corners,
+           draw=black, very thick,
+           text width=6.5em,
+           minimum height=2em,
+           text centered},
+    % Define arrow style
+    pil/.style={
+           ->,
+           thick,
+           shorten <=2pt,
+           shorten >=2pt,}
+}
+
+
+\usetikzlibrary{calc,shadows}
+%\usetikzlibrary{pgfplots.groupplots}
+\newcommand{\mat}[1]{\mathbf{#1}}
+
+%\pgfplotsset{width=7cm,compat=1.3}
+
+\newcommand\pp[0]{
+\begin{tikzpicture}
+\fill [black,opacity=0.5] circle (4pt);
+\end{tikzpicture}
+}
+
+\usepackage{beamerthemesplit}
+\setbeamertemplate{navigation symbols}{} %no nav symbols
+%\usetheme[secheader]{Boadilla}
+%\usetheme{CambridgeUSmodif}
+%\usetheme{CambridgeUS}
+%\usetheme{ShowFace}
+ \usetheme{NoFace}
+%\usepackage{caption}
+%\usepackage{sidecap}
+%\captionsetup{labelformat=empty,labelsep=none}
+
+%\include{macros}
+% \include{macros_cfg}
+\input{macros}
+
+\AtBeginSection[]
+{
+   \begin{frame}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+\defbeamertemplate*{title page}{customized}[1][]
+{
+  \begin{center}
+\vspace{0.25cm}
+\inserttitlegraphic \par
+\vspace{1.1cm}
+\usebeamerfont{titlelike}\inserttitle\par\vspace{1cm}
+%  \bigskip
+  \usebeamerfont{author}\insertauthor\par \vspace{0.4cm}
+\usebeamerfont{date}\insertdate
+\end{center}
+}
+
+\title{\vspace{1cm}
+\textcolor{darkblue}{ \large{\textbf{Dependence and Independence Between\\ Discrete and Continuous Random Variables}}} }
+\institute{Courant Institute}
+\date{}
+\author{\vspace{0.4cm}\textbf{Probability and Statistics for Data Science} \\ 
+ \vspace{1cm}
+Carlos Fernandez-Granda }
+\setbeamercolor{bgcolor}{bg=blue!10!white}
+\setbeamercolor{titlecolor}{bg=white,fg=darkblue}
+
+\begin{document}
+
+\setbeamerfont*{date}{size=\normalsize}
+\setbeamerfont*{institute}{size=\large}
+\setbeamerfont*{titlelike}{size=\LARGE}
+\setbeamerfont*{author}{size=\normalsize}
+\setbeamercolor*{titlelike}{bg=white,fg=darkblue}
+
+\frame{
+\titlepage
+\begin{center}
+\includegraphics[width=4cm]{nyu_logo.jpg}\hspace{1.5cm}\includegraphics[width=3.35cm]{cds_logo.jpg}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Mauna Loa}
+Temperature ($\rnd{c}$) and precipitation ($\rnd{d}$)
+}
+
+\frame{
+\frametitle{Marginal pmf of precipitation}
+ \begin{center}
+  \includegraphics[width=0.55\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Conditional pdf of temperature given precipitation}
+ \begin{center}
+  \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \end{center}
+ }
+
+\frame{
+\frametitle{Conditional pmf}
+Conditional pmf of $\rnd{d}$ given $\rnd{c}=c$? \\ $ $ \\
+\uncover<2->{\blue{Problem}: $\P(\rnd{c}=c)=0$}\\ $ $ \\
+\uncover<3->{As usual, we resort to limits \\
+\begin{align*}
+p_{\rnd{d}\cnd \rnd{c}}\brac{d \cnd c} : = \lim_{\epsilon \rightarrow 0 }  \P \brac{ \rnd{d} = d \cnd  c - \epsilon < \rnd{c} \leq c } 
+\end{align*}}
+}
+
+\frame{
+\frametitle{Marginal distributions}
+For discrete $\ra$ and $\rb$
+\begin{align*}
+p_{\ra}\brac{a} & = \sum_{b}p_{\ra,\rb}\brac{a,b} 
+\end{align*}
+\uncover<2->{For continuous $\ra$ and $\rb$
+\begin{align*}
+f_{\ra}\brac{a} & = \int_{b} f_{\ra,\rb}\brac{a,b} \diff{b}
+\end{align*}
+}
+\uncover<3->{For discrete $\rnd{d}$ and continuous $\rnd{c}$ }
+\begin{align*}
+\uncover<3->{f_{\rnd{c}} \brac{c} & = \sum_{d \in D} p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}} \brac{c \cnd d}} \\ { } \\
+\uncover<4->{
+p_{\rnd{d}} \brac{d} & = \int_{c = -\infty}^{ \infty} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}} \brac{d \cnd c} \diff{c} \quad ???}
+\end{align*}
+}
+
+\frame{
+\frametitle{Sketch of proof}
+Grid $\keys{..., c_{-1}, c_0, c_1,...}$ with step size $\epsilon$ \\ 
+\begin{align*}
+p_{\rnd{d}} \brac{d} & = \sum_{i=-\infty}^{\infty} \P \brac{ \rnd{d} = d,  c_i - \epsilon < \rnd{c} \leq c_i }
+\end{align*}
+\uncover<2->{As $\epsilon \rightarrow 0$}
+\begin{align*}
+& \uncover<2->{p_{\rnd{d}} \brac{d} \\
+& = \int_{c=-\infty}^{\infty} \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ \rnd{d} = d,  c - \epsilon < \rnd{c} \leq c }}{\epsilon} \text{d}c}  \\
+\uncover<3->{& = \int_{c=-\infty}^{\infty} \lim_{\epsilon \rightarrow 0 } \frac{\P \brac{ c - \epsilon < \rnd{c} \leq c }}{\epsilon}  \P \brac{ \rnd{d} = d \cnd  c - \epsilon < \rnd{c} \leq c }  \text{d}c }\\
+\uncover<4->{& = \int_{c = -\infty}^{ \infty} f_{\rnd{c}}\brac{c} p_{\rnd{d}\cnd \rnd{c}} \brac{d \cnd c} \diff{c}}
+\end{align*}
+}
+
+
+\frame{
+\frametitle{Chain rule}
+
+For discrete $\ra$ and $\rb$
+\begin{align*}
+p_{\ra,\rb}\brac{a,b} & = p_{\ra}\brac{a} p_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = p_{\rb}\brac{b} p_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+\uncover<2->{For continuous $\ra$ and $\rb$
+\begin{align*}
+f_{\ra,\rb}\brac{a,b} & = f_{\ra}\brac{a} f_{\rb \cnd \ra}\brac{b \cnd a} \\
+& = f_{\rb}\brac{b} f_{\ra \cnd \rb}\brac{a \cnd b} 
+\end{align*}
+}
+\uncover<3->{For discrete $\rnd{d}$ and continuous $\rnd{c}$ ?
+\begin{align*}
+p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} \quad ?
+\end{align*}}
+}
+
+\frame{
+\frametitle{Chain rule}
+\begin{align*}
+&p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d} \\
+& =\uncover<2->{ \P \sbrac{ \rnd{d}= d }  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}  }\\
+\uncover<3->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \sbrac{ \rnd{d}= d } \P \brac{ c - \epsilon < \rnd{c} \leq c  \cnd \rnd{d}= d } }{ \epsilon}}\\
+\uncover<4->{& =  \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ \rnd{d}= d , c - \epsilon < \rnd{c} \leq c  } }{ \epsilon} }\\
+\uncover<5->{&  = \lim_{\epsilon \rightarrow 0 } \frac{ \P \brac{ c - \epsilon < \rnd{c} \leq c } }{ \epsilon}  \P \brac{ \rnd{d} = d \cnd c - \epsilon < \rnd{c} \leq c } } \\
+\uncover<6->{& = f_{\rnd{c}} \brac{c} p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Mauna Loa}
+
+Temperature ($\rnd{c}$) and precipitation ($d$) \\ $ $ \\
+ \begin{center}
+  \includegraphics[width=0.45\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditional_temp1_station45}
+ \hspace{0.3cm}
+ \includegraphics[width=0.35\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_marginal_pmf_station_45}
+ \end{center}
+ }
+
+ \frame{
+\frametitle{Mauna Loa}
+%\vspace{1cm}
+\begin{align*}
+p_{\rnd{d}\cnd \rnd{c}}\brac{d\cnd c} = \uncover<2->{\frac{p_{\rnd{d}}\brac{d} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd d}}{ f_{\rnd{c}} (c)} }  \qquad \qquad  \qquad \qquad   \qquad \qquad
+\end{align*}  \\ $ $ \\
+ \begin{center}
+ \uncover<3->{
+  \includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/precipitation_temperature/precipitation_temperature_conditionals_prec_1_station45}
+ }
+ \end{center}
+ }
+ 
+\frame{
+\frametitle{Gaussian mixture model}
+\blue{Height}: Continuous random variable $\rnd{h}$ \\ $ $ \\
+\uncover<2->{\blue{Sex}: Discrete random variable $\rnd{s}$} \\ $ $ \\
+\uncover<3->{Conditional distribution of $\rnd{h}$ given $\rnd{s}$ is Gaussian}
+}
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{s}$}
+1,986 women and 4,082 men
+\vspace{0.5cm}
+\begin{center}
+\uncover<1->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_marginal_pmf} 
+}
+\end{center}
+}
+
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{woman}$}
+\uncover<2->{Gaussian with $\mu_{\text{women}} = 163$ cm and $\sigma_{\text{women}} =6.4$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_women} 
+}
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{h}$ given $\rnd{s} = \text{man}$}
+\uncover<2->{Gaussian with $\mu_{\text{men}} =176$ cm and $\sigma_{\text{men}} =6.9$ cm}
+\vspace{0.5cm}
+\begin{center}
+\uncover<2->{
+\includegraphics[width=0.5\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_gaussian_men} 
+}
+\end{center}
+}
+
+
+
+\frame{
+\frametitle{Marginal distribution of $\rnd{h}$}
+\begin{align*}
+ f_{\rnd{h}}\brac{h}   \uncover<2->{&= \sum_{s=0}^{1} p_{\rnd{s}}\brac{s}f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd s} } \\
+&  \uncover<3->{= \frac{ \pi_{\text{women}}}{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} \\
+& \quad + \frac{ \pi_{\text{men}}}{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2} }
+\end{align*}
+}
+
+\frame{
+\frametitle{Gaussian mixture model}
+\begin{center}
+\includegraphics[width=0.65\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_mixture_all} 
+\end{center}
+}
+
+\frame{
+\frametitle{Conditional distribution of $\rnd{s}$ given $\rnd{h}$?}
+{\small
+\begin{align*}
+&p_{\rnd{s}\cnd \rnd{h}}\brac{ 0 \cnd h} \\
+& = \uncover<2->{\frac{ p_{\rnd{s}}\brac{0} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd0} }{ p_{\rnd{s}}\brac{0} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd 0} + p_{\rnd{s}}\brac{1} f_{\rnd{h}\cnd \rnd{s}}\brac{h\cnd1}  } }\\
+& \uncover<3->{=  \frac{   \frac{ \theta }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2}  }{  \frac{ \theta }{ \sqrt{2 \pi} \sigma_{\text{women}}}  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{\sigma_{\text{women}} }}^2} 
+ + \frac{ 1- \theta }{  \sqrt{2 \pi}  \sigma_{\text{men}} }  \exp\brac{- \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{ \sigma_{\text{men}} }}^2}  }} \\
+&\uncover<4->{ = \frac{ 1  }{ 1 +\frac{ 1-\theta}{\theta} \frac{ \sigma_{\text{women}} }{\sigma_{\text{men}}}    \exp\brac{ \frac{1}{2}\brac{\frac{h-\mu_{\text{women}}}{ \sigma_{\text{women}} }}^2 - \frac{1}{2}\brac{\frac{h-\mu_{\text{men}}}{\sigma_{\text{men}} }}^2}   }} \\
+& \uncover<5->{= \frac{ 1  }{ 1 + 0.7  \exp\brac{ 0.0017 h^2 - 0.28 h }   } } 
+% exp( (x-163)^2/6.4^2/2 - (x-176)^2/6.9^2 / 2) 6.4 * 0.67 / 0.33 / 6.9 = 1.88318 e^(-0.981196 - 0.28279 x + 0.00170504 x^2)
+% 1.88318 exp(-0.981196) = 0.705934
+\end{align*}
+}
+}
+
+\frame{
+\frametitle{Conditional pmf of $\rnd{s}$ given $\rnd{h}$}
+\begin{center}
+   \includegraphics[width=0.7\linewidth]{../figs/discrete_and_continuous_variables/sex_height/height_sex_conditional_pmf} 
+  \end{center}
+}
+
+\frame{
+\frametitle{Gaussian mixture model with fixed variance}
+Means $\mu_1$ and $\mu_2$ are different, but variance $\sigma^2$ is the same
+\begin{align*}
+\uncover<2->{p_{\rnd{d}\cnd \rnd{c}}\brac{ 1 \cnd c} & = \frac{ p_{\rnd{d}}\brac{1} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd1} }{ p_{\rnd{d}}\brac{0} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd 0} + p_{\rnd{d}}\brac{1} f_{\rnd{c}\cnd \rnd{d}}\brac{c\cnd1}  }} \\
+\uncover<3->{& = \frac{ \frac{ \theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2}  }{ \frac{ \theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2} +\frac{ 1-\theta }{\sigma \sqrt{2 \pi} }  \exp\brac{- \frac{1}{2}\brac{\frac{c-\mu_0}{\sigma }}^2}  }} \\
+\uncover<4->{& = \frac{ 1  }{ 1 +\frac{ 1-\theta }{\theta }  \exp\brac{\frac{1}{2}\brac{\frac{c-\mu_1}{\sigma }}^2- \frac{1}{2}\brac{\frac{c-\mu_0}{\sigma }}^2}    }} \\ 
+\uncover<5->{& = \frac{ 1  }{ 1 +\frac{ 1-\theta }{\theta }  \exp\brac{ \frac{ \mu_0 -\mu_1  }{\sigma^{2}}c + \frac{1}{2\sigma^2}\brac{ \mu_1^2 - \mu_0^2 }} }}\\
+\uncover<6->{& = \blue{\frac{1}{1 + \alpha \exp( - \beta c) }}}
+\end{align*}
+}
+
+\frame{
+\frametitle{Logistic function}
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[xmin= -3, ymin=-0.05, xmax = 3, ymax=1.05,xlabel=$c$,
+ylabel=$p_{\rnd{d} \cnd \rnd{c}}\brac{1 \cnd c }$,width=0.8\textwidth,
+        height=0.5\textwidth]
+\addplot[black,very thick, domain=-3:3, samples=401] {1/(1+exp(-2*x))};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+}
+
+\frame{
+\frametitle{Height and handedness}
+
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Marginal pdf of height & \uncover<2->{Conditional pdf of height}   \\ 
+  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_marginal_height_1}
+&
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_conditional_height_1}
+}
+ \end{tabular}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Height and handedness}
+
+ \begin{center}
+ \begin{tabular}{  
+ >{\centering\arraybackslash}m{0.45\linewidth} >{\centering\arraybackslash}m{0.45\linewidth}   }
+ Marginal pmf of handedness & \uncover<2->{Conditional pmf of handedness} \\ 
+  \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_marginal_pmf}
+&
+\uncover<2->{ \includegraphics[width=\linewidth]{../figs/discrete_and_continuous_variables/hand_height/height_hand_conditional_pmf_1}}
+ \end{tabular}
+ \end{center}
+ }
+ 
+ \frame{
+\frametitle{Independence}
+
+Two random variables $\rnd{c}$ and $\rnd{d}$ are independent if our uncertainty about $\rnd{c}$ does \blue{not} change when information about $\rnd{d}$ is revealed
+}
+
+ 
+ \frame{
+\frametitle{Independence}
+
+For a continuous random variable $\rnd{c}$ and a discrete random variable $\rnd{d}$, for any possible values of $c$ and $d$ we should have \\
+\begin{align*}
+p_{\rnd{d} \cnd \rnd{c}}( d \cnd c) & = p_{\rnd{d} }(d ) \\ { } \\
+f_{\rnd{c} \cnd \rnd{d}}( c \cnd d) & = f_{\rnd{c} }(c )
+\end{align*}
+}
+ 
+\frame{
+\frametitle{Conditional independence}
+
+Two random variables $\rnd{c}$ and $\rnd{d}$ are \blue{conditionally} independent given $\rnd{a}$ if our uncertainty about $\rnd{c}$ does \emph{not} change when information about $\rnd{d}$ is revealed, \blue{as long as the value of $\rnd{a}$ is known} 
+}
+
+  \frame{
+\frametitle{Conditional independence}
+
+A pair of continuous and discrete random variables $\rnd{c}$ and $\rnd{d}$ are conditionally independent given $\rnd{a}$ if and only if\\
+\begin{align*}
+p_{\rnd{d} \cnd \rnd{c} ,\ra}( d \cnd c,a) & = p_{\rnd{d} \cnd \ra }(d \cnd a )\\
+f_{\rnd{c} \cnd \rnd{d}, \ra}( c \cnd d,a) & = f_{\rnd{c}\cnd \ra }(c \cnd a ) \quad \text{ for all } a,c,d
+\end{align*}
+ }
+ 
+\frame{
+\frametitle{What have we learned?}
+\uncover<2->{How to characterize dependence between discrete and continuous random variables}\\ $ $ \\
+\uncover<3->{Definition of independence between discrete and continuous variables}
+}
+
+\end{document}
